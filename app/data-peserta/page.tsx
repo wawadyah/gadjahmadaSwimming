@@ -3,6 +3,7 @@ import CardAtlet from '@/components/data-peserta/CardAtlet'
 import TableAtlet from '@/components/data-peserta/TableAtlet'
 import Sidebar from '@/components/Sidebar'
 import React from 'react'
+import Link from 'next/link'
 
 type Props = {}
 
@@ -82,10 +83,11 @@ const page = (props: Props) => {
           
           {/* Sisi Kanan: Tombol Hijau Tambah Atlet */}
           {/* Catatan: py-3.5 diganti ke flex items-center agar teks '+' dan 'Tambah Atlet' selalu berada di tengah vertikal */}
-          <button className="bg-[#198182] hover:bg-[#124747] text-white text-sm font-bold px-6 rounded-xl flex items-center justify-center gap-x-2 flex-shrink-0 shadow-sm transition-colors cursor-pointer">
+          <Link href="/data-peserta/tambah-atlet" 
+          className="bg-[#198182] hover:bg-[#124747] text-white text-sm font-bold px-6 rounded-xl flex items-center justify-center gap-x-2 flex-shrink-0 shadow-sm transition-colors cursor-pointer">
             <span className="text-base font-black leading-none">+</span> 
             <span className="leading-none">Tambah Atlet</span>
-          </button>
+          </Link>
         </div>
         <TableAtlet />
       </main>
