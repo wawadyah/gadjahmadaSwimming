@@ -2,7 +2,7 @@ import React from 'react'
 import Navbar from '../../components/navbar' 
 import Image from 'next/image'
 import coba from '@/components/coba'
-import CardGlass from '../../components/cardGlass'
+import CardLogin from '../../components/CardLogin'
 
 
 
@@ -37,7 +37,7 @@ const Page = (props: Props) => {
             height={314}
             className="z-20 object-contain m-auto"
             />
-            <CardGlass />  
+            <CardLogin />  
 
 
             {/* tanaman  */}
