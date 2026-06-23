@@ -1,0 +1,81 @@
+'use client' 
+
+import React from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { Icon } from '@iconify/react'
+
+function SidebarAdmin() {
+    const currentPath = usePathname()
+    const menus = [
+    { name: 'Dashboard', icon: 'mingcute:home-5-fill', path: '/admin/dashboard' },
+    { name: 'Verif Docs', icon: 'mdi:users', path: '/admin/verif-docs' },
+    { name: 'Verif Payment', icon: 'gridicons:user', path: '/admin/verif-payment' },
+    { name: 'Nomor Lomba', icon: 'fa-solid:swimmer', path: '/admin/nomor-lomba' },
+    { name: 'Buku Acara', icon: 'ion:document', path: '/admin/buku-acara' },
+    { name: 'Hasil Acara', icon: 'ep:success-filled', path: '/admin/hasil-acara' },
+    { name: 'Kelola Wasit', icon: 'stash:arrow-up-solid', path: '/admin/kelola-wasit' },
+  ]
+  return (
+    <div className='
+    fixed top-0 bottom-0 p-7 w-[265px] bg-white box-border z-20'>
+        {/* Custom Dashed Border with Rounded Left Side */}
+        <div 
+          className="absolute top-0 right-0 bottom-0 w-[6px]"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='3' height='45' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6,0 L3,0 C1.34,0 0,1.34 0,3 L0,27 C0,28.66 1.34,30 3,30 L6,30 Z' fill='%23198182' /%3E%3C/svg%3E")`,
+            backgroundRepeat: 'repeat-y',
+            backgroundPosition: 'right top'
+          }}
+        />
+
+        <div className="profile gap-x-3 flex items-center mb-6">
+            <div className="w-[45px] h-[45px] rounded-full bg-[#124747] flex-shrink-0"></div>
+            <div>
+                <p className="font-semibold text-[16px] text-gray-900 leading-tight">Farrel Raditya</p>
+                <button className="text-[11px] text-gray-500 hover:text-gray-700 block text-left">Admin GSC 001</button>
+            </div>
+        </div>
+
+        <nav className="flex flex-col gap-2">
+          {menus.map((menu) => {
+            const isActive = currentPath === menu.path
+      
+            return (
+              <Link
+                key={menu.name}
+                href={menu.path}
+                className={`
+                  flex items-center gap-4 px-4 py-3.5 rounded-xl font-bold text-[13px] transition-all duration-200
+                  ${isActive 
+                    ? 'bg-[#198182] text-white shadow-sm' 
+                    : 'text-[#198182] hover:bg-[#E6F3F3]'
+                  }
+                `}
+              >
+                <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
+                  <Icon 
+                    icon={menu.icon} 
+                    className={`text-xl ${isActive ? 'text-white' : 'text-[#198182]'}`} 
+                  />
+                </div>
+                
+                <span>{menu.name}</span>
+              </Link>
+            )
+          })}
+        </nav>
+
+        {/* Butuh Bantuan Card */}
+        <div className="absolute bottom-8 left-7 right-7 border border-[#198182]/20 rounded-xl p-4 bg-white">
+          <h4 className="text-xs font-bold text-[#198182] mb-1">Butuh Bantuan?</h4>
+          <p className="text-[10px] text-gray-500 mb-3 leading-tight">Hubungi panitia jika terdapat kendala</p>
+          <button className="w-full bg-[#198182] text-white text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-2">
+            <Icon icon="mdi:chat" /> Hubungi Panitia
+          </button>
+        </div>
+    </div>
+  )
+}
+
+export default SidebarAdmin

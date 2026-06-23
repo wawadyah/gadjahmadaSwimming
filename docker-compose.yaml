@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:16
+    container_name: gsc_db_gsc
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: gsc
+    ports:
+      - "5432:5432"
+    volumes:
+      - lomba_renang_data:/var/lib/postgresql/data
+
+volumes:
+  lomba_renang_data:

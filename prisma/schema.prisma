@@ -1,0 +1,265 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output       = "./generated"
+  moduleFormat = "cjs"
+}
+
+datasource db { 
+  provider = "postgresql"
+}
+
+// TABLE USERS
+
+model User {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String   @db.VarChar
+  username      String?  @unique @db.VarChar
+  email         String   @unique @db.VarChar
+  password_hash String   @db.VarChar
+  role          Role
+  institution   String?  @db.VarChar
+  is_active     Boolean  @default(true)
+  created_by    String?  @db.Uuid
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+ // Self-relation (super_admin buat admin, admin buat wasit)
+  creator           User?  @relation("UserCreatedBy", fields: [created_by], references: [id])
+  created_users     User[] @relation("UserCreatedBy")
+
+  // Relasi ke tabel lain
+  athletes          Athlete[]         @relation("ManagerAthletes")
+  registrations     Registration[]    @relation("ManagerRegistrations")
+  payments          Payment[]         @relation("ManagerPayments")
+  assigned_heats    RaceHeat[]        @relation("RefereeHeats")
+  recorded_results  RaceResult[]      @relation("RefereeResults")
+  notifications     Notification[]    @relation("RecipientNotifications")
+  sent_notifications Notification[]   @relation("SenderNotifications")
+  verified_athletes Athlete[]         @relation("AdminVerifiedAthletes")
+  verified_docs     AthleteDocument[] @relation("AdminVerifiedDocs")
+  verified_payments Payment[]         @relation("AdminVerifiedPayments")
+  curated_books     EventBook[]       @relation("AdminCuratedBooks")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  MANAGER
+  REFEREE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum AthleteStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum Status {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum DocStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum RegistrationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REJECTED
+}
+
+enum HeatStatus {
+  SCHEDULED
+  ON_GOING
+  FINISHED
+}
+
+enum NotifType {
+  INFO
+  WARNING
+  SUCCESS
+  DANGER
+}
+
+enum BookType {
+  PROGRAM_BOOK
+  RESULT_BOOK
+}
+
+model AthleteDocument {
+  id               String    @id @default(uuid()) @db.Uuid
+  athlete_id       String    @db.Uuid
+  doc_type         DocType
+  file_path        String    @db.VarChar
+  file_name        String    @db.VarChar
+  status           DocStatus @default(PENDING)
+  rejection_reason String?   @db.VarChar
+  verified_by      String?   @db.Uuid
+  verified_at      DateTime?
+  uploaded_at      DateTime  @default(now())
+
+  athlete  Athlete @relation(fields: [athlete_id], references: [id])
+  verifier User?   @relation("AdminVerifiedDocs", fields: [verified_by], references: [id])
+}
+
+enum DocType {
+  IDENTITY_CARD
+  STUDENT_CARD
+  PHOTO
+  HEALTH_CERT
+  OTHER
+}
+
+model SwimmingCategory {
+  id               String  @id @default(uuid()) @db.Uuid
+  name             String  @db.VarChar
+  stroke           String  @db.VarChar
+  distance_meters  Int
+  gender           Gender
+  registration_fee Decimal @db.Decimal(10, 2)
+  max_participants Int?
+  result_visible   Boolean @default(false)
+  created_at       DateTime @default(now())
+
+  registrations Registration[]
+  race_heats    RaceHeat[]
+  event_books   EventBook[]
+}
+
+model Athlete {
+  id               String        @id @default(uuid()) @db.Uuid
+  manager_id       String        @db.Uuid
+  full_name        String        @db.VarChar
+  gender           Gender
+  birth_date       DateTime      @db.Date
+  student_id       String        @db.VarChar
+  institution      String        @db.VarChar
+  status           AthleteStatus @default(PENDING)
+  rejection_reason String?       @db.VarChar
+  verified_by      String?       @db.Uuid
+  verified_at      DateTime?
+  created_at       DateTime      @default(now())
+
+  manager       User              @relation("ManagerAthletes", fields: [manager_id], references: [id])
+  verifier      User?             @relation("AdminVerifiedAthletes", fields: [verified_by], references: [id])
+  documents     AthleteDocument[]
+  registrations Registration[]
+}
+
+model Registration {
+  id            String             @id @default(uuid()) @db.Uuid
+  athlete_id    String             @db.Uuid
+  category_id   String             @db.Uuid
+  manager_id    String             @db.Uuid
+  bib_number    String?            @db.VarChar
+  status        RegistrationStatus @default(PENDING)
+  fee_amount    Decimal            @db.Decimal(10, 2)
+  registered_at DateTime           @default(now())
+
+  athlete      Athlete          @relation(fields: [athlete_id], references: [id])
+  category     SwimmingCategory @relation(fields: [category_id], references: [id])
+  manager      User             @relation("ManagerRegistrations", fields: [manager_id], references: [id])
+  payment      Payment?
+  race_results RaceResult[]
+}
+
+model Payment {
+  id               String        @id @default(uuid()) @db.Uuid
+  registration_id  String        @unique @db.Uuid
+  manager_id       String        @db.Uuid
+  amount           Decimal       @db.Decimal(10, 2)
+  screenshot_path  String        @db.VarChar
+  status           PaymentStatus @default(PENDING)
+  rejection_reason String?       @db.VarChar
+  verified_by      String?       @db.Uuid
+  verified_at      DateTime?
+  submitted_at     DateTime      @default(now())
+
+  registration Registration @relation(fields: [registration_id], references: [id])
+  manager      User         @relation("ManagerPayments", fields: [manager_id], references: [id])
+  verifier     User?        @relation("AdminVerifiedPayments", fields: [verified_by], references: [id])
+}
+
+model RaceHeat {
+  id                  String     @id @default(uuid()) @db.Uuid
+  category_id         String     @db.Uuid
+  heat_number         Int
+  assigned_referee_id String?    @db.Uuid
+  status              HeatStatus @default(SCHEDULED)
+  scheduled_at        DateTime?
+  started_at          DateTime?
+  finished_at         DateTime?
+
+  category          SwimmingCategory @relation(fields: [category_id], references: [id])
+  assigned_referee  User?            @relation("RefereeHeats", fields: [assigned_referee_id], references: [id])
+  results           RaceResult[]
+}
+
+model RaceResult {
+  id                      String   @id @default(uuid()) @db.Uuid
+  heat_id                 String   @db.Uuid
+  registration_id         String   @db.Uuid
+  lane_number             Int
+  finish_position         Int?
+  finish_time             String?  @db.VarChar
+  is_disqualified         Boolean  @default(false)
+  disqualification_reason String?  @db.VarChar
+  recorded_by             String?  @db.Uuid
+  recorded_at             DateTime @default(now())
+
+  heat         RaceHeat     @relation(fields: [heat_id], references: [id])
+  registration Registration @relation(fields: [registration_id], references: [id])
+  recorder     User?        @relation("RefereeResults", fields: [recorded_by], references: [id])
+}
+
+model Notification {
+  id                String    @id @default(uuid()) @db.Uuid
+  recipient_id      String    @db.Uuid
+  sender_id         String?   @db.Uuid
+  title             String    @db.VarChar
+  message           String    @db.Text
+  type              NotifType
+  related_entity_id String?   @db.Uuid
+  is_read           Boolean   @default(false)
+  sent_at           DateTime  @default(now())
+
+  recipient User  @relation("RecipientNotifications", fields: [recipient_id], references: [id])
+  sender    User? @relation("SenderNotifications", fields: [sender_id], references: [id])
+}
+
+model EventBook {
+  id                    String    @id @default(uuid()) @db.Uuid
+  type                  BookType
+  category_id           String    @db.Uuid
+  is_visible_to_manager Boolean   @default(false)
+  is_curated            Boolean   @default(false)
+  exported_pdf_path     String?   @db.VarChar
+  curated_by            String?   @db.Uuid
+  curated_at            DateTime?
+  updated_at            DateTime  @updatedAt
+
+  category  SwimmingCategory @relation(fields: [category_id], references: [id])
+  curator   User?            @relation("AdminCuratedBooks", fields: [curated_by], references: [id])
+}
