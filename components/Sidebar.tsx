@@ -9,11 +9,11 @@ function Sidebar() {
     const currentPath = usePathname()
     const menus = [
     { name: 'Dashboard', icon: '/images/sidebar/home.png', path: '/dashboard' },
-    { name: 'Data Peserta', icon: '/images/sidebar/user.png', path: '/peserta' },
-    { name: 'Daftar Lomba', icon: '/images/sidebar/swim.png', path: '/lomba' },
-    { name: 'Hasil Acara', icon: '/images/sidebar/trophy.png', path: '/hasil_acara' },
+    { name: 'Data Peserta', icon: '/images/sidebar/user.png', path: '/data-peserta' },
+    { name: 'Daftar Lomba', icon: '/images/sidebar/swim.png', path: '/daftar-lomba' },
+    { name: 'Hasil Acara', icon: '/images/sidebar/trophy.png', path: '/hasil-acara' },
+    { name: 'Buku Acara', icon: '/images/sidebar/document.png', path: '/buku-acara' },
     { name: 'Pengaturan', icon: '/images/sidebar/settings.png', path: '/pengaturan' },
-    { name: 'Buku Acara', icon: '/images/sidebar/document.png', path: '/buku_acara' },
   ]
   return (
     <div className='
@@ -38,7 +38,7 @@ function Sidebar() {
 
         <nav className="flex flex-col gap-3">
           {menus.map((menu) => {
-            const isActive = currentPath === menu.path
+            const isActive = currentPath === menu.path || (menu.path !== '/' && currentPath.startsWith(menu.path))
       
 
             return (
