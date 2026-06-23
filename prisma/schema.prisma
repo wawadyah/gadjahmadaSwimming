@@ -156,6 +156,11 @@ model Athlete {
   birth_date       DateTime      @db.Date
   student_id       String        @db.VarChar
   institution      String        @db.VarChar
+  institution_address String     @db.Text
+  city                String     @db.VarChar
+  province            String     @db.VarChar
+  postal_code         String     @db.VarChar
+  institution_type    String     @default("SMA") @db.VarChar(50)
   status           AthleteStatus @default(PENDING)
   rejection_reason String?       @db.VarChar
   verified_by      String?       @db.Uuid

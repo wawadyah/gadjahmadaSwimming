@@ -56,11 +56,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Hanya Manager yang bisa menambah atlet' }, { status: 403 })
     }
 
-    const { full_name, gender, birth_date, student_id, institution } = await req.json()
+    const { full_name, 
+      gender,
+      birth_date, 
+      student_id, 
+      institution,
+      address,
+      city,
+      province,
+      postal_code,
+      institution_type
+     } = await req.json()
 
-    if (!full_name || !gender || !birth_date || !student_id || !institution) {
+    if (!full_name || !gender || !birth_date || !student_id || !institution || !address || !city || !province || !postal_code) {
       return NextResponse.json(
-        { message: 'full_name, gender, birth_date, student_id, institution wajib diisi' },
+        { message: 'Semua data institusi dan data diri wajib diisi' },
         { status: 400 }
       )
     }
@@ -73,6 +83,11 @@ export async function POST(req: NextRequest) {
         birth_date: new Date(birth_date),
         student_id,
         institution,
+        institution_address: address,
+        city,
+        province,
+        postal_code,
+        institution_type: institution_type || 'SMA',
         status: 'PENDING',
       },
     })
