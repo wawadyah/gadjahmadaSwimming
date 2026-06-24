@@ -71,6 +71,7 @@ const page = (props: Props) => {
             {/* Grid 4 Kartu Status */}
             <div className='grid grid-cols-1 md:grid-cols-4 gap-5 items-start'>
                 {cardData.map((data, index) => (
+                    // @ts-ignore
                     <CardAtlet 
                         key={index}
                         // PENTING: Kita panggil fungsi formatValue agar nominal rupiah ter-render rapi

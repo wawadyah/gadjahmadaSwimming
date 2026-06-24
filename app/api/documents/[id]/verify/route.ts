@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 // PATCH /api/documents/[id]/verify — Verifikasi dokumen (Admin only)
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
     const adminId = req.headers.get('x-user-id')!
@@ -21,11 +21,11 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       return NextResponse.json({ message: 'rejection_reason wajib diisi jika ditolak' }, { status: 400 })
     }
 
-    const doc = await prisma.athleteDocument.findUnique({ where: { id: params.id } })
+    const doc = await prisma.athleteDocument.findUnique({ where: { id: (await params).id } })
     if (!doc) return NextResponse.json({ message: 'Dokumen tidak ditemukan' }, { status: 404 })
 
     const updated = await prisma.athleteDocument.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: {
         status,
         rejection_reason: status === 'REJECTED' ? rejection_reason : null,
@@ -45,7 +45,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
           message: status === 'APPROVED'
             ? `Dokumen ${doc.doc_type} untuk atlet berhasil diverifikasi.`
             : `Dokumen ${doc.doc_type} ditolak. Alasan: ${rejection_reason}`,
-          type: 'DOC_VERIFICATION',
+          type: status === 'VERIFIED' ? 'SUCCESS' : 'DANGER',
           related_entity_id: doc.id,
           is_read: false,
         },

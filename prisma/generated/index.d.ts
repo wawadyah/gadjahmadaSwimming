@@ -6013,6 +6013,11 @@ export namespace Prisma {
     birth_date: Date | null
     student_id: string | null
     institution: string | null
+    institution_address: string | null
+    city: string | null
+    province: string | null
+    postal_code: string | null
+    institution_type: string | null
     status: $Enums.AthleteStatus | null
     rejection_reason: string | null
     verified_by: string | null
@@ -6028,6 +6033,11 @@ export namespace Prisma {
     birth_date: Date | null
     student_id: string | null
     institution: string | null
+    institution_address: string | null
+    city: string | null
+    province: string | null
+    postal_code: string | null
+    institution_type: string | null
     status: $Enums.AthleteStatus | null
     rejection_reason: string | null
     verified_by: string | null
@@ -6043,6 +6053,11 @@ export namespace Prisma {
     birth_date: number
     student_id: number
     institution: number
+    institution_address: number
+    city: number
+    province: number
+    postal_code: number
+    institution_type: number
     status: number
     rejection_reason: number
     verified_by: number
@@ -6060,6 +6075,11 @@ export namespace Prisma {
     birth_date?: true
     student_id?: true
     institution?: true
+    institution_address?: true
+    city?: true
+    province?: true
+    postal_code?: true
+    institution_type?: true
     status?: true
     rejection_reason?: true
     verified_by?: true
@@ -6075,6 +6095,11 @@ export namespace Prisma {
     birth_date?: true
     student_id?: true
     institution?: true
+    institution_address?: true
+    city?: true
+    province?: true
+    postal_code?: true
+    institution_type?: true
     status?: true
     rejection_reason?: true
     verified_by?: true
@@ -6090,6 +6115,11 @@ export namespace Prisma {
     birth_date?: true
     student_id?: true
     institution?: true
+    institution_address?: true
+    city?: true
+    province?: true
+    postal_code?: true
+    institution_type?: true
     status?: true
     rejection_reason?: true
     verified_by?: true
@@ -6178,6 +6208,11 @@ export namespace Prisma {
     birth_date: Date
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type: string
     status: $Enums.AthleteStatus
     rejection_reason: string | null
     verified_by: string | null
@@ -6210,6 +6245,11 @@ export namespace Prisma {
     birth_date?: boolean
     student_id?: boolean
     institution?: boolean
+    institution_address?: boolean
+    city?: boolean
+    province?: boolean
+    postal_code?: boolean
+    institution_type?: boolean
     status?: boolean
     rejection_reason?: boolean
     verified_by?: boolean
@@ -6230,6 +6270,11 @@ export namespace Prisma {
     birth_date?: boolean
     student_id?: boolean
     institution?: boolean
+    institution_address?: boolean
+    city?: boolean
+    province?: boolean
+    postal_code?: boolean
+    institution_type?: boolean
     status?: boolean
     rejection_reason?: boolean
     verified_by?: boolean
@@ -6247,6 +6292,11 @@ export namespace Prisma {
     birth_date?: boolean
     student_id?: boolean
     institution?: boolean
+    institution_address?: boolean
+    city?: boolean
+    province?: boolean
+    postal_code?: boolean
+    institution_type?: boolean
     status?: boolean
     rejection_reason?: boolean
     verified_by?: boolean
@@ -6264,6 +6314,11 @@ export namespace Prisma {
     birth_date?: boolean
     student_id?: boolean
     institution?: boolean
+    institution_address?: boolean
+    city?: boolean
+    province?: boolean
+    postal_code?: boolean
+    institution_type?: boolean
     status?: boolean
     rejection_reason?: boolean
     verified_by?: boolean
@@ -6271,7 +6326,7 @@ export namespace Prisma {
     created_at?: boolean
   }
 
-  export type AthleteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "manager_id" | "full_name" | "gender" | "birth_date" | "student_id" | "institution" | "status" | "rejection_reason" | "verified_by" | "verified_at" | "created_at", ExtArgs["result"]["athlete"]>
+  export type AthleteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "manager_id" | "full_name" | "gender" | "birth_date" | "student_id" | "institution" | "institution_address" | "city" | "province" | "postal_code" | "institution_type" | "status" | "rejection_reason" | "verified_by" | "verified_at" | "created_at", ExtArgs["result"]["athlete"]>
   export type AthleteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     manager?: boolean | UserDefaultArgs<ExtArgs>
     verifier?: boolean | Athlete$verifierArgs<ExtArgs>
@@ -6304,6 +6359,11 @@ export namespace Prisma {
       birth_date: Date
       student_id: string
       institution: string
+      institution_address: string
+      city: string
+      province: string
+      postal_code: string
+      institution_type: string
       status: $Enums.AthleteStatus
       rejection_reason: string | null
       verified_by: string | null
@@ -6743,6 +6803,11 @@ export namespace Prisma {
     readonly birth_date: FieldRef<"Athlete", 'DateTime'>
     readonly student_id: FieldRef<"Athlete", 'String'>
     readonly institution: FieldRef<"Athlete", 'String'>
+    readonly institution_address: FieldRef<"Athlete", 'String'>
+    readonly city: FieldRef<"Athlete", 'String'>
+    readonly province: FieldRef<"Athlete", 'String'>
+    readonly postal_code: FieldRef<"Athlete", 'String'>
+    readonly institution_type: FieldRef<"Athlete", 'String'>
     readonly status: FieldRef<"Athlete", 'AthleteStatus'>
     readonly rejection_reason: FieldRef<"Athlete", 'String'>
     readonly verified_by: FieldRef<"Athlete", 'String'>
@@ -14384,6 +14449,11 @@ export namespace Prisma {
     birth_date: 'birth_date',
     student_id: 'student_id',
     institution: 'institution',
+    institution_address: 'institution_address',
+    city: 'city',
+    province: 'province',
+    postal_code: 'postal_code',
+    institution_type: 'institution_type',
     status: 'status',
     rejection_reason: 'rejection_reason',
     verified_by: 'verified_by',
@@ -15031,6 +15101,11 @@ export namespace Prisma {
     birth_date?: DateTimeFilter<"Athlete"> | Date | string
     student_id?: StringFilter<"Athlete"> | string
     institution?: StringFilter<"Athlete"> | string
+    institution_address?: StringFilter<"Athlete"> | string
+    city?: StringFilter<"Athlete"> | string
+    province?: StringFilter<"Athlete"> | string
+    postal_code?: StringFilter<"Athlete"> | string
+    institution_type?: StringFilter<"Athlete"> | string
     status?: EnumAthleteStatusFilter<"Athlete"> | $Enums.AthleteStatus
     rejection_reason?: StringNullableFilter<"Athlete"> | string | null
     verified_by?: UuidNullableFilter<"Athlete"> | string | null
@@ -15050,6 +15125,11 @@ export namespace Prisma {
     birth_date?: SortOrder
     student_id?: SortOrder
     institution?: SortOrder
+    institution_address?: SortOrder
+    city?: SortOrder
+    province?: SortOrder
+    postal_code?: SortOrder
+    institution_type?: SortOrder
     status?: SortOrder
     rejection_reason?: SortOrderInput | SortOrder
     verified_by?: SortOrderInput | SortOrder
@@ -15072,6 +15152,11 @@ export namespace Prisma {
     birth_date?: DateTimeFilter<"Athlete"> | Date | string
     student_id?: StringFilter<"Athlete"> | string
     institution?: StringFilter<"Athlete"> | string
+    institution_address?: StringFilter<"Athlete"> | string
+    city?: StringFilter<"Athlete"> | string
+    province?: StringFilter<"Athlete"> | string
+    postal_code?: StringFilter<"Athlete"> | string
+    institution_type?: StringFilter<"Athlete"> | string
     status?: EnumAthleteStatusFilter<"Athlete"> | $Enums.AthleteStatus
     rejection_reason?: StringNullableFilter<"Athlete"> | string | null
     verified_by?: UuidNullableFilter<"Athlete"> | string | null
@@ -15091,6 +15176,11 @@ export namespace Prisma {
     birth_date?: SortOrder
     student_id?: SortOrder
     institution?: SortOrder
+    institution_address?: SortOrder
+    city?: SortOrder
+    province?: SortOrder
+    postal_code?: SortOrder
+    institution_type?: SortOrder
     status?: SortOrder
     rejection_reason?: SortOrderInput | SortOrder
     verified_by?: SortOrderInput | SortOrder
@@ -15112,6 +15202,11 @@ export namespace Prisma {
     birth_date?: DateTimeWithAggregatesFilter<"Athlete"> | Date | string
     student_id?: StringWithAggregatesFilter<"Athlete"> | string
     institution?: StringWithAggregatesFilter<"Athlete"> | string
+    institution_address?: StringWithAggregatesFilter<"Athlete"> | string
+    city?: StringWithAggregatesFilter<"Athlete"> | string
+    province?: StringWithAggregatesFilter<"Athlete"> | string
+    postal_code?: StringWithAggregatesFilter<"Athlete"> | string
+    institution_type?: StringWithAggregatesFilter<"Athlete"> | string
     status?: EnumAthleteStatusWithAggregatesFilter<"Athlete"> | $Enums.AthleteStatus
     rejection_reason?: StringNullableWithAggregatesFilter<"Athlete"> | string | null
     verified_by?: UuidNullableWithAggregatesFilter<"Athlete"> | string | null
@@ -15950,6 +16045,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_at?: Date | string | null
@@ -15968,6 +16068,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_by?: string | null
@@ -15984,6 +16089,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -16002,6 +16112,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -16019,6 +16134,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_by?: string | null
@@ -16033,6 +16153,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -16047,6 +16172,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -17141,6 +17271,11 @@ export namespace Prisma {
     birth_date?: SortOrder
     student_id?: SortOrder
     institution?: SortOrder
+    institution_address?: SortOrder
+    city?: SortOrder
+    province?: SortOrder
+    postal_code?: SortOrder
+    institution_type?: SortOrder
     status?: SortOrder
     rejection_reason?: SortOrder
     verified_by?: SortOrder
@@ -17156,6 +17291,11 @@ export namespace Prisma {
     birth_date?: SortOrder
     student_id?: SortOrder
     institution?: SortOrder
+    institution_address?: SortOrder
+    city?: SortOrder
+    province?: SortOrder
+    postal_code?: SortOrder
+    institution_type?: SortOrder
     status?: SortOrder
     rejection_reason?: SortOrder
     verified_by?: SortOrder
@@ -17171,6 +17311,11 @@ export namespace Prisma {
     birth_date?: SortOrder
     student_id?: SortOrder
     institution?: SortOrder
+    institution_address?: SortOrder
+    city?: SortOrder
+    province?: SortOrder
+    postal_code?: SortOrder
+    institution_type?: SortOrder
     status?: SortOrder
     rejection_reason?: SortOrder
     verified_by?: SortOrder
@@ -19323,6 +19468,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_at?: Date | string | null
@@ -19339,6 +19489,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_by?: string | null
@@ -19563,6 +19718,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_at?: Date | string | null
@@ -19580,6 +19740,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_at?: Date | string | null
@@ -19819,6 +19984,11 @@ export namespace Prisma {
     birth_date?: DateTimeFilter<"Athlete"> | Date | string
     student_id?: StringFilter<"Athlete"> | string
     institution?: StringFilter<"Athlete"> | string
+    institution_address?: StringFilter<"Athlete"> | string
+    city?: StringFilter<"Athlete"> | string
+    province?: StringFilter<"Athlete"> | string
+    postal_code?: StringFilter<"Athlete"> | string
+    institution_type?: StringFilter<"Athlete"> | string
     status?: EnumAthleteStatusFilter<"Athlete"> | $Enums.AthleteStatus
     rejection_reason?: StringNullableFilter<"Athlete"> | string | null
     verified_by?: UuidNullableFilter<"Athlete"> | string | null
@@ -20099,6 +20269,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_at?: Date | string | null
@@ -20116,6 +20291,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_by?: string | null
@@ -20202,6 +20382,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20219,6 +20404,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20773,6 +20963,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_at?: Date | string | null
@@ -20790,6 +20985,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_by?: string | null
@@ -20972,6 +21172,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20989,6 +21194,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22362,6 +22572,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_by?: string | null
@@ -22443,6 +22658,11 @@ export namespace Prisma {
     birth_date: Date | string
     student_id: string
     institution: string
+    institution_address: string
+    city: string
+    province: string
+    postal_code: string
+    institution_type?: string
     status?: $Enums.AthleteStatus
     rejection_reason?: string | null
     verified_at?: Date | string | null
@@ -22554,6 +22774,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -22570,6 +22795,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22586,6 +22816,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -22804,6 +23039,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -22821,6 +23061,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -22837,6 +23082,11 @@ export namespace Prisma {
     birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
+    institution_address?: StringFieldUpdateOperationsInput | string
+    city?: StringFieldUpdateOperationsInput | string
+    province?: StringFieldUpdateOperationsInput | string
+    postal_code?: StringFieldUpdateOperationsInput | string
+    institution_type?: StringFieldUpdateOperationsInput | string
     status?: EnumAthleteStatusFieldUpdateOperationsInput | $Enums.AthleteStatus
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null

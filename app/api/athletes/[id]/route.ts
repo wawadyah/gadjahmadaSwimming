@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 // GET /api/athletes/[id]
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
     const userId = req.headers.get('x-user-id')!
 
     const athlete = await prisma.athlete.findUnique({
-      where: { id: params.id },
+      where: { id: (await params).id },
       include: {
         documents: true,
         registrations: {
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 // PUT /api/athletes/[id] — Update atlet (Manager only, hanya atlet miliknya)
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
     const userId = req.headers.get('x-user-id')!
@@ -41,7 +41,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
-    const athlete = await prisma.athlete.findUnique({ where: { id: params.id } })
+    const athlete = await prisma.athlete.findUnique({ where: { id: (await params).id } })
     if (!athlete) return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
     if (athlete.manager_id !== userId) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
@@ -50,7 +50,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     const { full_name, gender, birth_date, student_id, institution } = await req.json()
 
     const updated = await prisma.athlete.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: {
         ...(full_name && { full_name }),
         ...(gender && { gender }),
@@ -70,7 +70,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 // DELETE /api/athletes/[id] — Hapus atlet
 // Admin bisa hapus atlet manapun
 // Manager hanya bisa hapus atlet miliknya yang belum punya 2 registrasi
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
     const userId = req.headers.get('x-user-id')!
@@ -80,7 +80,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     }
 
     const athlete = await prisma.athlete.findUnique({
-      where: { id: params.id },
+      where: { id: (await params).id },
       include: { registrations: true },
     })
 
@@ -99,7 +99,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       }
     }
 
-    await prisma.athlete.delete({ where: { id: params.id } })
+    await prisma.athlete.delete({ where: { id: (await params).id } })
 
     return NextResponse.json({ message: 'Atlet berhasil dihapus' })
   } catch (error) {
@@ -109,7 +109,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
 }
 
 // PATCH /api/athletes/[id] — Verifikasi atlet (Admin only)
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
     const adminId = req.headers.get('x-user-id')!
@@ -129,7 +129,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     }
 
     const updated = await prisma.athlete.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: {
         status,
         rejection_reason: status === 'REJECTED' ? rejection_reason : null,

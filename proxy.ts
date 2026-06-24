@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 const PUBLIC_ROUTES = ['/api/auth/login']
 
-export function middleware(req: NextRequest) {
+export default function proxy(req: NextRequest) {
   if (PUBLIC_ROUTES.some(r => req.nextUrl.pathname.startsWith(r))) {
     return NextResponse.next()
   }

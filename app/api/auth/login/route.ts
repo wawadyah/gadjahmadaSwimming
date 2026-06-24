@@ -54,6 +54,7 @@ export async function POST(req: Request) {
     // Buat response
     const response = NextResponse.json({
       message: 'Login berhasil',
+      token,
       user: {
         id: user.id,
         name: user.name,

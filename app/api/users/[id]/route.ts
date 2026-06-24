@@ -3,17 +3,17 @@ import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 
 // GET /api/users/[id]
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
     const userId = req.headers.get('x-user-id')
 
-    if (role !== 'SUPER_ADMIN' && role !== 'ADMIN' && userId !== params.id) {
+    if (role !== 'SUPER_ADMIN' && role !== 'ADMIN' && userId !== (await params).id) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
     const user = await prisma.user.findUnique({
-      where: { id: params.id },
+      where: { id: (await params).id },
       select: {
         id: true,
         name: true,
@@ -35,12 +35,12 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 // PUT /api/users/[id]
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
     const userId = req.headers.get('x-user-id')
 
-    if (role !== 'SUPER_ADMIN' && role !== 'ADMIN' && userId !== params.id) {
+    if (role !== 'SUPER_ADMIN' && role !== 'ADMIN' && userId !== (await params).id) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
@@ -55,7 +55,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     }
 
     const user = await prisma.user.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: updateData,
       select: {
         id: true,
@@ -76,7 +76,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 }
 
 // DELETE /api/users/[id]
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
 
@@ -85,7 +85,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     }
 
     await prisma.user.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: { is_active: false },
     })
 

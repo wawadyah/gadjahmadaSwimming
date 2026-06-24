@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 // GET /api/categories/[id]
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const category = await prisma.swimmingCategory.findUnique({
-      where: { id: params.id },
+      where: { id: (await params).id },
       include: {
         registrations: {
           include: { athlete: true },
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 // PUT /api/categories/[id] — Admin only
-export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
 
@@ -34,7 +34,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     const { name, stroke, distance_meters, gender, registration_fee, max_participants, result_visible } = await req.json()
 
     const updated = await prisma.swimmingCategory.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: {
         ...(name && { name }),
         ...(stroke && { stroke }),
@@ -54,7 +54,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 }
 
 // DELETE /api/categories/[id] — Admin only
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
 
@@ -62,7 +62,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
-    await prisma.swimmingCategory.delete({ where: { id: params.id } })
+    await prisma.swimmingCategory.delete({ where: { id: (await params).id } })
 
     return NextResponse.json({ message: 'Nomor lomba berhasil dihapus' })
   } catch (error) {

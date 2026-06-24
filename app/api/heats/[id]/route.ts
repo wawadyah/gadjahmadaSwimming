@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 // GET /api/heats/[id]
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const heat = await prisma.raceHeat.findUnique({
-      where: { id: params.id },
+      where: { id: (await params).id },
       include: {
         category: true,
         assigned_referee: { select: { id: true, name: true, email: true } },
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 // PATCH /api/heats/[id] — Update status heat (Admin & Referee)
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
     const userId = req.headers.get('x-user-id')!
@@ -41,7 +41,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
     const { status, assigned_referee_id } = await req.json()
 
-    const heat = await prisma.raceHeat.findUnique({ where: { id: params.id } })
+    const heat = await prisma.raceHeat.findUnique({ where: { id: (await params).id } })
     if (!heat) return NextResponse.json({ message: 'Heat tidak ditemukan' }, { status: 404 })
 
     // Wasit hanya bisa update heat yang ditugaskan kepadanya
@@ -60,7 +60,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     }
 
     const updated = await prisma.raceHeat.update({
-      where: { id: params.id },
+      where: { id: (await params).id },
       data: updateData,
     })
 

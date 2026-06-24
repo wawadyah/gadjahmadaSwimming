@@ -24,6 +24,10 @@ export default function CardLogin() {
 
       const data = await res.json()
 
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('role', data.user.role)
+      localStorage.setItem('userId', data.user.id)
+
       if (!res.ok) {
         throw new Error(data.error || 'Login gagal')
       }

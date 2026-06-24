@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
 // GET /api/athletes/[id]/documents
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
     const userId = req.headers.get('x-user-id')!
 
-    const athlete = await prisma.athlete.findUnique({ where: { id: params.id } })
+    const athlete = await prisma.athlete.findUnique({ where: { id: (await params).id } })
     if (!athlete) return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
 
     if (role === 'MANAGER' && athlete.manager_id !== userId) {
@@ -15,7 +15,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     }
 
     const documents = await prisma.athleteDocument.findMany({
-      where: { athlete_id: params.id },
+      where: { athlete_id: (await params).id },
       orderBy: { uploaded_at: 'desc' },
     })
 
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 }
 
 // POST /api/athletes/[id]/documents — Upload dokumen (Manager only)
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const role = req.headers.get('x-user-role')
     const userId = req.headers.get('x-user-id')!
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       return NextResponse.json({ message: 'Hanya Manager yang bisa upload dokumen' }, { status: 403 })
     }
 
-    const athlete = await prisma.athlete.findUnique({ where: { id: params.id } })
+    const athlete = await prisma.athlete.findUnique({ where: { id: (await params).id } })
     if (!athlete) return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
     if (athlete.manager_id !== userId) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
     const doc = await prisma.athleteDocument.create({
       data: {
-        athlete_id: params.id,
+        athlete_id: (await params).id,
         doc_type,
         file_path,
         file_name,

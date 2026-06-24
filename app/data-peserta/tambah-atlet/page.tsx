@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Stepper from '@/components/data-peserta/Stepper'
 import FormInstitusion from '@/components/data-peserta/FormIntitution'
 import FormDokumen from '@/components/data-peserta/FormDokumen'
+import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
 export default function TambahAtletPage() {
   const router = useRouter();
@@ -20,34 +21,66 @@ export default function TambahAtletPage() {
     setStep(2);
   };
 
-  // Fungsi mengirim seluruh data gabungan ke backend Route API Next.js
   const handleSubmitAll = async (athletesData: any[]) => {
-    setLoading(true);
-    try {
-      const payload = {
-        institution: institutionData,
-        athletes: athletesData
+  setLoading(true);
+  try {
+    // 1. Transformasi & Normalisasi data Institusi agar cocok dengan skema Prisma
+    const formattedInstitution = {
+      name: institutionData.name,
+      address: institutionData.address,
+      city: institutionData.city,
+      province: institutionData.province,
+      postal_code: institutionData.postalCode, // Mengubah camelCase dari UI
+      institution_type: institutionData.category, // Mengubah 'category' menjadi 'institution_type'
+    };
+
+    // 2. Transformasi array data atlet agar pas dengan kolom database Anda
+    const formattedAthletes = athletesData.map((athlete) => {
+      // Kalkulasi birth_date berdasarkan field 'age' yang dikirim frontend
+      const currentYear = new Date().getFullYear();
+      const birthYear = currentYear - parseInt(athlete.age || '16');
+      const birthDateObj = new Date(`${birthYear}-01-01`); // Set default tanggal lahir 1 Januari
+
+      return {
+        full_name: athlete.fullName, // Mengubah camelCase ke snake_case database
+        gender: athlete.gender === 'Perempuan' ? 'FEMALE' : 'MALE', // Sinkronisasi ENUM
+        birth_date: birthDateObj.toISOString(), // Wajib ISO String untuk @db.Date
+        student_id: athlete.student_id || `NISN-${Math.floor(10000000 + Math.random() * 90000000)}`, // Fallback jika student_id kosong
       };
+    });
 
-      const res = await fetch('/api/atlet', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(payload),
-      });
+    // 3. Bungkus menjadi satu payload final
+    const payload = {
+      institution: formattedInstitution,
+      athletes: formattedAthletes
+    };
 
+    console.log("Payload Final Siap Dikirim via fetchWithAuth:", payload);
+
+    // 4. Kirim menggunakan fetchWithAuth kustom Anda
+    // Catatan: Biasanya fetchWithAuth sudah otomatis menambahkan headers 'Content-Type' 
+    // dan token Bearer di bawah layar, jadi Anda tinggal mengirimkan method dan body.
+    const res = await fetchWithAuth('/api/athletes', { 
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+
+    // Jika fetchWithAuth Anda tidak otomatis melempar error saat response !ok, 
+    // kita handle secara manual di sini:
+    if (!res.ok) {
       const result = await res.json();
-
-      if (!res.ok) throw new Error(result.error || 'Gagal menyimpan data');
-
-      alert('Seluruh data atlet & institusi berhasil disimpan ke server!');
-      router.push('/dashboard');
-    } catch (error: any) {
-      alert(`Error: ${error.message}`);
-    } finally {
-      setLoading(false);
+      throw new Error(result.message || 'Gagal menyimpan data');
     }
-  };
+
+    alert('Seluruh data atlet & institusi berhasil disimpan ke server!');
+    router.push('/dashboard');
+  } catch (error: any) {
+    alert(`Error Pengiriman: ${error.message}`);
+  } finally {
+    setLoading(false);
+  }
+};
+ 
 
   return (
     <div className="flex min-h-screen w-full bg-[#F4F9F9]">
