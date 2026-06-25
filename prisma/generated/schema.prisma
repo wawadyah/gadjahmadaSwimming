@@ -155,7 +155,7 @@ model Athlete {
   manager_id          String        @db.Uuid
   full_name           String        @db.VarChar
   gender              Gender
-  birth_date          DateTime      @db.Date
+  age                 Int
   student_id          String        @db.VarChar
   institution         String        @db.VarChar
   institution_address String        @db.Text

@@ -164,7 +164,7 @@ exports.Prisma.AthleteScalarFieldEnum = {
   manager_id: 'manager_id',
   full_name: 'full_name',
   gender: 'gender',
-  birth_date: 'birth_date',
+  age: 'age',
   student_id: 'student_id',
   institution: 'institution',
   institution_address: 'institution_address',

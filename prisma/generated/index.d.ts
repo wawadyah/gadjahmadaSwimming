@@ -6003,8 +6003,18 @@ export namespace Prisma {
 
   export type AggregateAthlete = {
     _count: AthleteCountAggregateOutputType | null
+    _avg: AthleteAvgAggregateOutputType | null
+    _sum: AthleteSumAggregateOutputType | null
     _min: AthleteMinAggregateOutputType | null
     _max: AthleteMaxAggregateOutputType | null
+  }
+
+  export type AthleteAvgAggregateOutputType = {
+    age: number | null
+  }
+
+  export type AthleteSumAggregateOutputType = {
+    age: number | null
   }
 
   export type AthleteMinAggregateOutputType = {
@@ -6012,7 +6022,7 @@ export namespace Prisma {
     manager_id: string | null
     full_name: string | null
     gender: $Enums.Gender | null
-    birth_date: Date | null
+    age: number | null
     student_id: string | null
     institution: string | null
     institution_address: string | null
@@ -6032,7 +6042,7 @@ export namespace Prisma {
     manager_id: string | null
     full_name: string | null
     gender: $Enums.Gender | null
-    birth_date: Date | null
+    age: number | null
     student_id: string | null
     institution: string | null
     institution_address: string | null
@@ -6052,7 +6062,7 @@ export namespace Prisma {
     manager_id: number
     full_name: number
     gender: number
-    birth_date: number
+    age: number
     student_id: number
     institution: number
     institution_address: number
@@ -6069,12 +6079,20 @@ export namespace Prisma {
   }
 
 
+  export type AthleteAvgAggregateInputType = {
+    age?: true
+  }
+
+  export type AthleteSumAggregateInputType = {
+    age?: true
+  }
+
   export type AthleteMinAggregateInputType = {
     id?: true
     manager_id?: true
     full_name?: true
     gender?: true
-    birth_date?: true
+    age?: true
     student_id?: true
     institution?: true
     institution_address?: true
@@ -6094,7 +6112,7 @@ export namespace Prisma {
     manager_id?: true
     full_name?: true
     gender?: true
-    birth_date?: true
+    age?: true
     student_id?: true
     institution?: true
     institution_address?: true
@@ -6114,7 +6132,7 @@ export namespace Prisma {
     manager_id?: true
     full_name?: true
     gender?: true
-    birth_date?: true
+    age?: true
     student_id?: true
     institution?: true
     institution_address?: true
@@ -6168,6 +6186,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: AthleteAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AthleteSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: AthleteMinAggregateInputType
@@ -6198,6 +6228,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: AthleteCountAggregateInputType | true
+    _avg?: AthleteAvgAggregateInputType
+    _sum?: AthleteSumAggregateInputType
     _min?: AthleteMinAggregateInputType
     _max?: AthleteMaxAggregateInputType
   }
@@ -6207,7 +6239,7 @@ export namespace Prisma {
     manager_id: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -6221,6 +6253,8 @@ export namespace Prisma {
     verified_at: Date | null
     created_at: Date
     _count: AthleteCountAggregateOutputType | null
+    _avg: AthleteAvgAggregateOutputType | null
+    _sum: AthleteSumAggregateOutputType | null
     _min: AthleteMinAggregateOutputType | null
     _max: AthleteMaxAggregateOutputType | null
   }
@@ -6244,7 +6278,7 @@ export namespace Prisma {
     manager_id?: boolean
     full_name?: boolean
     gender?: boolean
-    birth_date?: boolean
+    age?: boolean
     student_id?: boolean
     institution?: boolean
     institution_address?: boolean
@@ -6269,7 +6303,7 @@ export namespace Prisma {
     manager_id?: boolean
     full_name?: boolean
     gender?: boolean
-    birth_date?: boolean
+    age?: boolean
     student_id?: boolean
     institution?: boolean
     institution_address?: boolean
@@ -6291,7 +6325,7 @@ export namespace Prisma {
     manager_id?: boolean
     full_name?: boolean
     gender?: boolean
-    birth_date?: boolean
+    age?: boolean
     student_id?: boolean
     institution?: boolean
     institution_address?: boolean
@@ -6313,7 +6347,7 @@ export namespace Prisma {
     manager_id?: boolean
     full_name?: boolean
     gender?: boolean
-    birth_date?: boolean
+    age?: boolean
     student_id?: boolean
     institution?: boolean
     institution_address?: boolean
@@ -6328,7 +6362,7 @@ export namespace Prisma {
     created_at?: boolean
   }
 
-  export type AthleteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "manager_id" | "full_name" | "gender" | "birth_date" | "student_id" | "institution" | "institution_address" | "city" | "province" | "postal_code" | "institution_type" | "status" | "rejection_reason" | "verified_by" | "verified_at" | "created_at", ExtArgs["result"]["athlete"]>
+  export type AthleteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "manager_id" | "full_name" | "gender" | "age" | "student_id" | "institution" | "institution_address" | "city" | "province" | "postal_code" | "institution_type" | "status" | "rejection_reason" | "verified_by" | "verified_at" | "created_at", ExtArgs["result"]["athlete"]>
   export type AthleteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     manager?: boolean | UserDefaultArgs<ExtArgs>
     verifier?: boolean | Athlete$verifierArgs<ExtArgs>
@@ -6358,7 +6392,7 @@ export namespace Prisma {
       manager_id: string
       full_name: string
       gender: $Enums.Gender
-      birth_date: Date
+      age: number
       student_id: string
       institution: string
       institution_address: string
@@ -6802,7 +6836,7 @@ export namespace Prisma {
     readonly manager_id: FieldRef<"Athlete", 'String'>
     readonly full_name: FieldRef<"Athlete", 'String'>
     readonly gender: FieldRef<"Athlete", 'Gender'>
-    readonly birth_date: FieldRef<"Athlete", 'DateTime'>
+    readonly age: FieldRef<"Athlete", 'Int'>
     readonly student_id: FieldRef<"Athlete", 'String'>
     readonly institution: FieldRef<"Athlete", 'String'>
     readonly institution_address: FieldRef<"Athlete", 'String'>
@@ -14448,7 +14482,7 @@ export namespace Prisma {
     manager_id: 'manager_id',
     full_name: 'full_name',
     gender: 'gender',
-    birth_date: 'birth_date',
+    age: 'age',
     student_id: 'student_id',
     institution: 'institution',
     institution_address: 'institution_address',
@@ -15100,7 +15134,7 @@ export namespace Prisma {
     manager_id?: UuidFilter<"Athlete"> | string
     full_name?: StringFilter<"Athlete"> | string
     gender?: EnumGenderFilter<"Athlete"> | $Enums.Gender
-    birth_date?: DateTimeFilter<"Athlete"> | Date | string
+    age?: IntFilter<"Athlete"> | number
     student_id?: StringFilter<"Athlete"> | string
     institution?: StringFilter<"Athlete"> | string
     institution_address?: StringFilter<"Athlete"> | string
@@ -15124,7 +15158,7 @@ export namespace Prisma {
     manager_id?: SortOrder
     full_name?: SortOrder
     gender?: SortOrder
-    birth_date?: SortOrder
+    age?: SortOrder
     student_id?: SortOrder
     institution?: SortOrder
     institution_address?: SortOrder
@@ -15151,7 +15185,7 @@ export namespace Prisma {
     manager_id?: UuidFilter<"Athlete"> | string
     full_name?: StringFilter<"Athlete"> | string
     gender?: EnumGenderFilter<"Athlete"> | $Enums.Gender
-    birth_date?: DateTimeFilter<"Athlete"> | Date | string
+    age?: IntFilter<"Athlete"> | number
     student_id?: StringFilter<"Athlete"> | string
     institution?: StringFilter<"Athlete"> | string
     institution_address?: StringFilter<"Athlete"> | string
@@ -15175,7 +15209,7 @@ export namespace Prisma {
     manager_id?: SortOrder
     full_name?: SortOrder
     gender?: SortOrder
-    birth_date?: SortOrder
+    age?: SortOrder
     student_id?: SortOrder
     institution?: SortOrder
     institution_address?: SortOrder
@@ -15189,8 +15223,10 @@ export namespace Prisma {
     verified_at?: SortOrderInput | SortOrder
     created_at?: SortOrder
     _count?: AthleteCountOrderByAggregateInput
+    _avg?: AthleteAvgOrderByAggregateInput
     _max?: AthleteMaxOrderByAggregateInput
     _min?: AthleteMinOrderByAggregateInput
+    _sum?: AthleteSumOrderByAggregateInput
   }
 
   export type AthleteScalarWhereWithAggregatesInput = {
@@ -15201,7 +15237,7 @@ export namespace Prisma {
     manager_id?: UuidWithAggregatesFilter<"Athlete"> | string
     full_name?: StringWithAggregatesFilter<"Athlete"> | string
     gender?: EnumGenderWithAggregatesFilter<"Athlete"> | $Enums.Gender
-    birth_date?: DateTimeWithAggregatesFilter<"Athlete"> | Date | string
+    age?: IntWithAggregatesFilter<"Athlete"> | number
     student_id?: StringWithAggregatesFilter<"Athlete"> | string
     institution?: StringWithAggregatesFilter<"Athlete"> | string
     institution_address?: StringWithAggregatesFilter<"Athlete"> | string
@@ -16044,7 +16080,7 @@ export namespace Prisma {
     id?: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -16067,7 +16103,7 @@ export namespace Prisma {
     manager_id: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -16088,7 +16124,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -16111,7 +16147,7 @@ export namespace Prisma {
     manager_id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -16133,7 +16169,7 @@ export namespace Prisma {
     manager_id: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -16152,7 +16188,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -16171,7 +16207,7 @@ export namespace Prisma {
     manager_id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -17270,7 +17306,7 @@ export namespace Prisma {
     manager_id?: SortOrder
     full_name?: SortOrder
     gender?: SortOrder
-    birth_date?: SortOrder
+    age?: SortOrder
     student_id?: SortOrder
     institution?: SortOrder
     institution_address?: SortOrder
@@ -17285,12 +17321,16 @@ export namespace Prisma {
     created_at?: SortOrder
   }
 
+  export type AthleteAvgOrderByAggregateInput = {
+    age?: SortOrder
+  }
+
   export type AthleteMaxOrderByAggregateInput = {
     id?: SortOrder
     manager_id?: SortOrder
     full_name?: SortOrder
     gender?: SortOrder
-    birth_date?: SortOrder
+    age?: SortOrder
     student_id?: SortOrder
     institution?: SortOrder
     institution_address?: SortOrder
@@ -17310,7 +17350,7 @@ export namespace Prisma {
     manager_id?: SortOrder
     full_name?: SortOrder
     gender?: SortOrder
-    birth_date?: SortOrder
+    age?: SortOrder
     student_id?: SortOrder
     institution?: SortOrder
     institution_address?: SortOrder
@@ -17323,6 +17363,10 @@ export namespace Prisma {
     verified_by?: SortOrder
     verified_at?: SortOrder
     created_at?: SortOrder
+  }
+
+  export type AthleteSumOrderByAggregateInput = {
+    age?: SortOrder
   }
 
   export type EnumAthleteStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -19467,7 +19511,7 @@ export namespace Prisma {
     id?: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -19488,7 +19532,7 @@ export namespace Prisma {
     id?: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -19717,7 +19761,7 @@ export namespace Prisma {
     id?: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -19739,7 +19783,7 @@ export namespace Prisma {
     manager_id: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -19983,7 +20027,7 @@ export namespace Prisma {
     manager_id?: UuidFilter<"Athlete"> | string
     full_name?: StringFilter<"Athlete"> | string
     gender?: EnumGenderFilter<"Athlete"> | $Enums.Gender
-    birth_date?: DateTimeFilter<"Athlete"> | Date | string
+    age?: IntFilter<"Athlete"> | number
     student_id?: StringFilter<"Athlete"> | string
     institution?: StringFilter<"Athlete"> | string
     institution_address?: StringFilter<"Athlete"> | string
@@ -20268,7 +20312,7 @@ export namespace Prisma {
     id?: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -20290,7 +20334,7 @@ export namespace Prisma {
     manager_id: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -20381,7 +20425,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -20403,7 +20447,7 @@ export namespace Prisma {
     manager_id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -20962,7 +21006,7 @@ export namespace Prisma {
     id?: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -20984,7 +21028,7 @@ export namespace Prisma {
     manager_id: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -21171,7 +21215,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -21193,7 +21237,7 @@ export namespace Prisma {
     manager_id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -22571,7 +22615,7 @@ export namespace Prisma {
     id?: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -22657,7 +22701,7 @@ export namespace Prisma {
     manager_id: string
     full_name: string
     gender: $Enums.Gender
-    birth_date: Date | string
+    age: number
     student_id: string
     institution: string
     institution_address: string
@@ -22773,7 +22817,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -22794,7 +22838,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -22815,7 +22859,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -23038,7 +23082,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -23060,7 +23104,7 @@ export namespace Prisma {
     manager_id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string
@@ -23081,7 +23125,7 @@ export namespace Prisma {
     manager_id?: StringFieldUpdateOperationsInput | string
     full_name?: StringFieldUpdateOperationsInput | string
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
-    birth_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    age?: IntFieldUpdateOperationsInput | number
     student_id?: StringFieldUpdateOperationsInput | string
     institution?: StringFieldUpdateOperationsInput | string
     institution_address?: StringFieldUpdateOperationsInput | string

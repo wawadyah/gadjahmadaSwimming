@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Athlete" ALTER COLUMN "age" DROP DEFAULT;
