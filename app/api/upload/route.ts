@@ -1,10 +1,11 @@
+// app/api/upload/route.ts
 import { NextResponse, NextRequest } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
-// Inisialisasi Supabase langsung — tidak perlu cookies untuk storage upload
+// Inisialisasi Supabase
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
@@ -31,47 +32,63 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Invalid token' }, { status: 401 })
     }
 
-    // 2. Ambil file dari FormData
+    // 2. Ambil semua file dari FormData dengan .getAll()
     const formData = await req.formData()
-    const file = formData.get('file') as File | null
+    const files = formData.getAll('file') as File[]
 
-    if (!file) {
+    if (!files || files.length === 0) {
       return NextResponse.json({ message: 'File tidak ditemukan' }, { status: 400 })
     }
 
-    // 3. Konversi ke Buffer
-    const bytes = await file.arrayBuffer()
-    const buffer = Buffer.from(bytes)
+    // Array untuk menampung semua public URL hasil upload
+    const uploadedUrls: string[] = []
 
-    // 4. Generate nama file unik
-    const fileExtension = file.name.split('.').pop()
-    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExtension}`
-    const filePath = `atlet/${fileName}`
+    // 3. Looping untuk memproses dan mengunggah setiap file
+    for (const file of files) {
+      // Konversi ke Buffer
+      const bytes = await file.arrayBuffer()
+      const buffer = Buffer.from(bytes)
 
-    console.log('Uploading:', filePath)
-    console.log('Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL)
+      // Generate nama file unik
+      const fileExtension = file.name.split('.').pop()
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExtension}`
+      
+      // 💡 Menentukan folder tujuan berdasarkan nama asal file (opsional)
+      // Jika nama file mengandung kata 'bukti' atau 'payment', satukan ke folder payments
+      const isPayment = file.name.toLowerCase().includes('bukti') || file.name.toLowerCase().includes('payment')
+      const folderTarget = isPayment ? 'payments' : 'atlet'
+      const filePath = `${folderTarget}/${fileName}`
 
-    // 5. Upload ke Supabase Storage
-    const { error: uploadError } = await supabase.storage
-      .from('gsc-assets')
-      .upload(filePath, buffer, {
-        contentType: file.type,
-        upsert: true,
-      })
+      console.log('Uploading:', filePath)
 
-    if (uploadError) {
-      console.error('Supabase upload error:', uploadError)
-      throw new Error(uploadError.message)
+      // 4. Upload ke Supabase Storage
+      const { error: uploadError } = await supabase.storage
+        .from('gsc-assets')
+        .upload(filePath, buffer, {
+          contentType: file.type,
+          upsert: true,
+        })
+
+      if (uploadError) {
+        console.error(`Supabase upload error bagi file ${file.name}:`, uploadError)
+        throw new Error(`Gagal mengunggah ${file.name}: ${uploadError.message}`)
+      }
+
+      // 5. Ambil Public URL
+      const { data: urlData } = supabase.storage
+        .from('gsc-assets')
+        .getPublicUrl(filePath)
+
+      uploadedUrls.push(urlData.publicUrl)
     }
 
-    // 6. Ambil Public URL
-    const { data: urlData } = supabase.storage
-      .from('gsc-assets')
-      .getPublicUrl(filePath)
-
+    // 6. Kembalikan respon sukses beserta daftar URL
     return NextResponse.json({
       success: true,
-      imageUrl: urlData.publicUrl,
+      // Kembalikan 'imageUrl' (string) jika hanya 1 file agar backward-compatible dengan modal lama,
+      // dan 'imageUrls' (array) jika menangani banyak file sekaligus.
+      imageUrl: uploadedUrls[0], 
+      imageUrls: uploadedUrls,
     })
 
   } catch (error: any) {

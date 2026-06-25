@@ -193,22 +193,22 @@ model Registration {
   race_results RaceResult[]
 }
 
-model Payment {
-  id               String        @id @default(uuid()) @db.Uuid
-  registration_id  String        @unique @db.Uuid
-  manager_id       String        @db.Uuid
-  amount           Decimal       @db.Decimal(10, 2)
-  screenshot_path  String        @db.VarChar
-  status           PaymentStatus @default(PENDING)
-  rejection_reason String?       @db.VarChar
-  verified_by      String?       @db.Uuid
-  verified_at      DateTime?
-  submitted_at     DateTime      @default(now())
+  model Payment {
+    id               String        @id @default(uuid()) @db.Uuid
+    registration_id  String        @unique @db.Uuid
+    manager_id       String        @db.Uuid
+    amount           Decimal       @db.Decimal(10, 2)
+    screenshot_path  String        @db.VarChar
+    status           PaymentStatus @default(PENDING)
+    rejection_reason String?       @db.VarChar
+    verified_by      String?       @db.Uuid
+    verified_at      DateTime?
+    submitted_at     DateTime      @default(now())
 
-  registration Registration @relation(fields: [registration_id], references: [id])
-  manager      User         @relation("ManagerPayments", fields: [manager_id], references: [id])
-  verifier     User?        @relation("AdminVerifiedPayments", fields: [verified_by], references: [id])
-}
+    registration Registration @relation(fields: [registration_id], references: [id])
+    manager      User         @relation("ManagerPayments", fields: [manager_id], references: [id])
+    verifier     User?        @relation("AdminVerifiedPayments", fields: [verified_by], references: [id])
+  }
 
 model RaceHeat {
   id                  String     @id @default(uuid()) @db.Uuid
