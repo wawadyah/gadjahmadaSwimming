@@ -130,6 +130,7 @@ enum DocType {
   STUDENT_CARD
   PHOTO
   HEALTH_CERT
+  CERTIFICATE
   OTHER
 }
 

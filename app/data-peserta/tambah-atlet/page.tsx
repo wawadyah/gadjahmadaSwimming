@@ -21,58 +21,87 @@ export default function TambahAtletPage() {
     setStep(2);
   };
 
+  
+  const uploadFileToSupabase = async (file: File): Promise<string | null> => {
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const res = await fetchWithAuth('/api/upload', {
+        method: 'POST',
+        body: formData, // Mengirim objek FormData utuh (Jangan di-JSON.stringify)
+      })
+
+      if (!res.ok) return null
+      const result = await res.json()
+      return result.imageUrl // Mengembalikan string Public URL Supabase Storage
+    } catch (err) {
+      console.error('Gagal mengunggah file:', err)
+      return null
+    }
+  }
+
   const handleSubmitAll = async (athletesData: any[]) => {
   setLoading(true);
   try {
-    // 1. Transformasi & Normalisasi data Institusi agar cocok dengan skema Prisma
     const formattedInstitution = {
       name: institutionData.name,
       address: institutionData.address,
       city: institutionData.city,
       province: institutionData.province,
-      postal_code: institutionData.postalCode, // Mengubah camelCase dari UI
-      institution_type: institutionData.category, // Mengubah 'category' menjadi 'institution_type'
+      postal_code: institutionData.postalCode,
+      institution_type: institutionData.category,
     };
 
-    // 2. Transformasi array data atlet agar pas dengan kolom database Anda
-    const formattedAthletes = athletesData.map((athlete) => {
-      // Kalkulasi birth_date berdasarkan field 'age' yang dikirim frontend
-      const currentYear = new Date().getFullYear();
-      const birthYear = currentYear - parseInt(athlete.age || '16');
-      const birthDateObj = new Date(`${birthYear}-01-01`); // Set default tanggal lahir 1 Januari
+    // Proses multi-upload secara paralel menggunakan data dari komponen FormDokumen Anda
+    const formattedAthletes = await Promise.all(
+      athletesData.map(async (athlete) => {
+        const currentYear = new Date().getFullYear();
+        const birthYear = currentYear - parseInt(athlete.age || '16');
+        const birthDateObj = new Date(`${birthYear}-01-01`);
 
-      return {
-        full_name: athlete.fullName, // Mengubah camelCase ke snake_case database
-        gender: athlete.gender === 'Perempuan' ? 'FEMALE' : 'MALE', // Sinkronisasi ENUM
-        birth_date: birthDateObj.toISOString(), // Wajib ISO String untuk @db.Date
-        student_id: athlete.student_id || `NISN-${Math.floor(10000000 + Math.random() * 90000000)}`, // Fallback jika student_id kosong
-      };
-    });
+        let identityUrl = ""
 
-    // 3. Bungkus menjadi satu payload final
+        // 💡 SINKRONISASI: Menggunakan 'athlete.file' sesuai dengan onChange komponen Anda
+        if (athlete.file) {
+          identityUrl = await uploadFileToSupabase(athlete.file) || ""
+        }
+
+        return {
+          full_name: athlete.fullName,
+          gender: athlete.gender === 'Perempuan' ? 'FEMALE' : 'MALE',
+          birth_date: birthDateObj.toISOString(),
+          student_id: athlete.student_id || athlete.studentId || `NISN-${Math.floor(10000000 + Math.random() * 90000000)}`,
+          
+          // Kirimkan sebagai berkas identitas/siswa aktif ke backend
+          identity_card_url: identityUrl,
+          identity_card_name: athlete.file?.name || 'Surat_Keterangan_Siswa.png',
+          
+          // Set field dokumen lainnya sebagai string kosong jika di step form ini belum diunggah
+          photo_url: "",
+          photo_name: "",
+          certificate_url: "",
+          certificate_name: ""
+        };
+      })
+    );
+
     const payload = {
       institution: formattedInstitution,
       athletes: formattedAthletes
     };
 
-    console.log("Payload Final Siap Dikirim via fetchWithAuth:", payload);
-
-    // 4. Kirim menggunakan fetchWithAuth kustom Anda
-    // Catatan: Biasanya fetchWithAuth sudah otomatis menambahkan headers 'Content-Type' 
-    // dan token Bearer di bawah layar, jadi Anda tinggal mengirimkan method dan body.
     const res = await fetchWithAuth('/api/athletes', { 
       method: 'POST',
       body: JSON.stringify(payload),
     });
 
-    // Jika fetchWithAuth Anda tidak otomatis melempar error saat response !ok, 
-    // kita handle secara manual di sini:
     if (!res.ok) {
       const result = await res.json();
       throw new Error(result.message || 'Gagal menyimpan data');
     }
 
-    alert('Seluruh data atlet & institusi berhasil disimpan ke server!');
+    alert('Seluruh data atlet & dokumen berhasil disimpan ke server!');
     router.push('/dashboard');
   } catch (error: any) {
     alert(`Error Pengiriman: ${error.message}`);
@@ -80,7 +109,6 @@ export default function TambahAtletPage() {
     setLoading(false);
   }
 };
- 
 
   return (
     <div className="flex min-h-screen w-full bg-[#F4F9F9]">

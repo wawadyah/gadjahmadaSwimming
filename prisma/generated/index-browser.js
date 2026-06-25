@@ -277,6 +277,7 @@ exports.DocType = exports.$Enums.DocType = {
   STUDENT_CARD: 'STUDENT_CARD',
   PHOTO: 'PHOTO',
   HEALTH_CERT: 'HEALTH_CERT',
+  CERTIFICATE: 'CERTIFICATE',
   OTHER: 'OTHER'
 };
 
