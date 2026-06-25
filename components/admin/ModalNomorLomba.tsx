@@ -11,12 +11,14 @@ interface ModalNomorLombaProps {
     kategori: string;
     gender: string;
   } | null;
+  // 💡 Tambahkan prop onSubmit agar data bisa disimpan atau diproses ke backend/parent
+  onSubmit?: (data: { namaLomba: string; kategori: string; gender: string }) => void;
 }
 
-export default function ModalNomorLomba({ isOpen, onClose, mode, initialData }: ModalNomorLombaProps) {
+export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, onSubmit }: ModalNomorLombaProps) {
   const [namaLomba, setNamaLomba] = useState('');
-  const [kategori, setKategori] = useState('Semua Kategori');
-  const [gender, setGender] = useState('Semua Gender');
+  const [kategori, setKategori] = useState('Individu'); // 💡 Diubah dari 'Semua Kategori' agar tidak default disabled
+  const [gender, setGender] = useState('Putra');        // 💡 Diubah dari 'Semua Gender' agar tidak default disabled
 
   useEffect(() => {
     if (isOpen) {
@@ -26,13 +28,25 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData }: 
         setGender(initialData.gender);
       } else {
         setNamaLomba('');
-        setKategori('Semua Kategori');
-        setGender('Semua Gender');
+        setKategori('Individu');
+        setGender('Putra');
       }
     }
   }, [isOpen, mode, initialData]);
 
   if (!isOpen) return null;
+
+  const handleSubmit = () => {
+    if (!namaLomba.trim()) {
+      alert('Mohon isi nama nomor lomba terlebih dahulu!');
+      return;
+    }
+    
+    if (onSubmit) {
+      onSubmit({ namaLomba, kategori, gender });
+    }
+    onClose();
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
@@ -45,7 +59,7 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData }: 
           </h3>
           <button 
             onClick={onClose}
-            className="text-gray-900 hover:text-red-500 text-xl font-black p-1 cursor-pointer transition-colors"
+            className="text-gray-400 hover:text-red-500 text-xl font-black p-1 cursor-pointer transition-colors"
           >
             <Icon icon="mdi:close" />
           </button>
@@ -54,6 +68,7 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData }: 
         {/* Form Inputs */}
         <div className="flex flex-col gap-y-4">
           
+          {/* Input Nama Lomba */}
           <div className="flex flex-col gap-y-1.5">
             <label className="text-[11px] font-bold text-[#124747]">Nama Lomba</label>
             <input 
@@ -65,6 +80,7 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData }: 
             />
           </div>
 
+          {/* Select Kategori */}
           <div className="flex flex-col gap-y-1.5">
             <label className="text-[11px] font-bold text-[#124747]">Pilih Kategori</label>
             <div className="relative">
@@ -73,7 +89,6 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData }: 
                 onChange={(e) => setKategori(e.target.value)}
                 className="w-full bg-[#E6F3F3]/50 border border-[#D1F2DF] rounded-xl px-4 py-3 text-xs font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors appearance-none cursor-pointer"
               >
-                <option value="Semua Kategori" disabled>Semua Kategori</option>
                 <option value="Individu">Individu</option>
                 <option value="Estafet">Estafet</option>
               </select>
@@ -83,6 +98,7 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData }: 
             </div>
           </div>
 
+          {/* Select Gender */}
           <div className="flex flex-col gap-y-1.5">
             <label className="text-[11px] font-bold text-[#124747]">Pilih Gender</label>
             <div className="relative">
@@ -91,7 +107,6 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData }: 
                 onChange={(e) => setGender(e.target.value)}
                 className="w-full bg-[#E6F3F3]/50 border border-[#D1F2DF] rounded-xl px-4 py-3 text-xs font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors appearance-none cursor-pointer"
               >
-                <option value="Semua Gender" disabled>Semua Gender</option>
                 <option value="Putra">Putra</option>
                 <option value="Putri">Putri</option>
                 <option value="Campuran">Campuran</option>
@@ -107,10 +122,10 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData }: 
         {/* Action Button */}
         <div className="flex justify-center mt-4">
           <button 
-            onClick={onClose}
-            className="bg-[#198182] hover:bg-[#124747] text-white font-bold text-[11px] py-3 px-6 rounded-xl flex items-center justify-center gap-x-2 transition-all cursor-pointer shadow-sm"
+            onClick={handleSubmit}
+            className="bg-[#198182] hover:bg-[#124747] text-white font-bold text-[11px] py-3 px-6 rounded-xl flex items-center justify-center gap-x-2 transition-all cursor-pointer shadow-sm w-full"
           >
-            <Icon icon="mdi:plus" className="text-base" /> 
+            <Icon icon={mode === 'add' ? "mdi:plus" : "mdi:check"} className="text-base" /> 
             {mode === 'add' ? 'Tambah Nomor' : 'Simpan Perubahan Nomor'}
           </button>
         </div>

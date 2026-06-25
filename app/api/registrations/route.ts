@@ -1,12 +1,36 @@
+// app/api/registrations/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import jwt from 'jsonwebtoken' // 💡 Pastikan ini di-import
 
-// GET /api/registrations
+// 💡 Ambil SECRET dengan fallback yang sama persis seperti di API athletes Anda
+const SECRET = process.env.JWT_SECRET || 'super-secret-key'
+
+// ==================== GET METHOD ====================
 export async function GET(req: NextRequest) {
   try {
-    const role = req.headers.get('x-user-role')
-    const userId = req.headers.get('x-user-id')!
+    // 💡 Ekstraksi & Verifikasi Token Manual (Disamakan dengan API athletes)
+    const authHeader = req.headers.get('authorization')
+    let token = ''
+    if (authHeader?.startsWith('Bearer ')) {
+      token = authHeader.split(' ')[1]
+    } else {
+      token = req.cookies.get('auth_token')?.value || ''
+    }
 
+    if (!token) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+
+    let decoded: any;
+    try {
+      decoded = jwt.verify(token, SECRET)
+    } catch (e) {
+      return NextResponse.json({ message: 'Invalid token' }, { status: 401 })
+    }
+
+    const role = decoded.role
+    const userId = decoded.id
+
+    // Logika filter data pendaftaran sesuai role
     const where: any = {}
     if (role === 'MANAGER') where.manager_id = userId
 
@@ -27,20 +51,39 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/registrations — Manager mendaftarkan atlet ke nomor lomba
+// ==================== POST METHOD ====================
 export async function POST(req: NextRequest) {
   try {
-    const role = req.headers.get('x-user-role')
-    const managerId = req.headers.get('x-user-id')!
+    // 💡 Ekstraksi & Verifikasi Token Manual (Disamakan dengan API athletes)
+    const authHeader = req.headers.get('authorization')
+    let token = ''
+    if (authHeader?.startsWith('Bearer ')) {
+      token = authHeader.split(' ')[1]
+    } else {
+      token = req.cookies.get('auth_token')?.value || ''
+    }
 
+    if (!token) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+
+    let decoded: any;
+    try {
+      decoded = jwt.verify(token, SECRET)
+    } catch (e) {
+      return NextResponse.json({ message: 'Invalid token' }, { status: 401 })
+    }
+
+    const role = decoded.role
+    const managerId = decoded.id
+
+    // Validasi Role Manager
     if (role !== 'MANAGER') {
       return NextResponse.json({ message: 'Hanya Manager yang bisa mendaftarkan atlet' }, { status: 403 })
     }
 
-    const { athlete_id, category_id, bib_number } = await req.json()
+    const { athlete_id, categories, bib_number } = await req.json()
 
-    if (!athlete_id || !category_id) {
-      return NextResponse.json({ message: 'athlete_id dan category_id wajib diisi' }, { status: 400 })
+    if (!athlete_id || !categories || !Array.isArray(categories) || categories.length === 0) {
+      return NextResponse.json({ message: 'athlete_id dan daftar nomor lomba wajib diisi' }, { status: 400 })
     }
 
     // Validasi atlet milik manager ini
@@ -50,7 +93,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
-    // Validasi atlet sudah diverifikasi
+    // Validasi status verifikasi atlet
     if (athlete.status !== 'VERIFIED') {
       return NextResponse.json(
         { message: 'Atlet harus diverifikasi admin terlebih dahulu' },
@@ -58,45 +101,60 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Validasi max 2 nomor lomba per atlet
+    // Validasi batas pendaftaran maksimal 10 nomor lomba
     const existingCount = await prisma.registration.count({ where: { athlete_id } })
-    if (existingCount >= 2) {
+    const totalAkanDaftar = existingCount + categories.length
+
+    if (totalAkanDaftar > 10) {
       return NextResponse.json(
-        { message: 'Atlet maksimal mendaftar 2 nomor lomba' },
+        { message: `Atlet maksimal mendaftar 10 nomor lomba. Saat ini sudah terdaftar ${existingCount} nomor.` },
         { status: 400 }
       )
     }
 
-    // Cek apakah sudah daftar di kategori yang sama
-    const existing = await prisma.registration.findFirst({
-      where: { athlete_id, category_id },
+    // Proses penyimpanan data dengan Interactive Transaction (Aman dari error Overload Promise)
+    const newRegistrations = await prisma.$transaction(async (tx) => {
+      const savedList = []
+
+      for (const category_id of categories) {
+        // Cek duplikasi nomor lomba yang sama pada atlet tersebut
+        const existing = await tx.registration.findFirst({
+          where: { athlete_id, category_id },
+        })
+        if (existing) {
+          throw new Error(`Atlet sudah terdaftar di salah satu nomor lomba yang dipilih`)
+        }
+
+        // Ambil biaya dari kategori
+        const category = await tx.swimmingCategory.findUnique({ where: { id: category_id } })
+        if (!category) throw new Error('Salah satu nomor lomba tidak ditemukan')
+
+        const registration = await tx.registration.create({
+          data: {
+            athlete_id,
+            category_id,
+            manager_id: managerId,
+            bib_number,
+            status: 'PENDING',
+            fee_amount: category.registration_fee,
+          },
+        })
+
+        savedList.push(registration)
+      }
+
+      return savedList
     })
-    if (existing) {
-      return NextResponse.json({ message: 'Atlet sudah terdaftar di nomor lomba ini' }, { status: 409 })
-    }
 
-    // Ambil biaya dari kategori
-    const category = await prisma.swimmingCategory.findUnique({ where: { id: category_id } })
-    if (!category) return NextResponse.json({ message: 'Nomor lomba tidak ditemukan' }, { status: 404 })
+    return NextResponse.json({ 
+      message: 'Semua nomor lomba berhasil didaftarkan', 
+      data: newRegistrations 
+    }, { status: 201 })
 
-    const registration = await prisma.registration.create({
-      data: {
-        athlete_id,
-        category_id,
-        manager_id: managerId,
-        bib_number,
-        status: 'PENDING',
-        fee_amount: category.registration_fee,
-      },
-      include: {
-        athlete: { select: { full_name: true } },
-        category: { select: { name: true, stroke: true } },
-      },
-    })
-
-    return NextResponse.json({ message: 'Registrasi berhasil', data: registration }, { status: 201 })
-  } catch (error) {
+  } catch (error: any) {
     console.error(error)
-    return NextResponse.json({ message: 'Internal server error' }, { status: 500 })
+    return NextResponse.json({ 
+      message: error.message || 'Internal server error' 
+    }, { status: 500 })
   }
 }

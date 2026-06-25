@@ -1,15 +1,54 @@
 'use client'
-import React from 'react'
+import React, { useRef, useState } from 'react'
 import { Icon } from '@iconify/react'
 
 interface ModalPaymentPageProps {
   isOpen: boolean;
+  athleteId?: string;
   onClose: () => void;
   onVerifySuccess: () => void;
 }
 
-export default function ModalPaymentPage({ isOpen, onClose, onVerifySuccess}: ModalPaymentPageProps) {
+export default function ModalPaymentPage({ isOpen, athleteId, onClose, onVerifySuccess }: ModalPaymentPageProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
   if (!isOpen) return null;
+
+  // Fungsi untuk memicu jendela pencarian file saat kotak upload di-klik
+  const handleBoxClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  // Fungsi validasi berkas ketika pengguna memilih file
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // 1. Validasi format berkas (PDF, PNG, JPG, JPEG)
+    const validTypes = ["application/pdf", "image/png", "image/jpeg", "image/jpg"];
+    if (!validTypes.includes(file.type)) {
+      alert("Format berkas tidak valid! Hanya diperbolehkan berkas PDF, PNG, atau JPG.");
+      if (fileInputRef.current) fileInputRef.current.value = ""; // Reset input
+      return;
+    }
+
+    // 2. Validasi ukuran berkas (Maksimal 10MB)
+    const maxSizeInBytes = 10 * 1024 * 1024; // 10MB
+    if (file.size > maxSizeInBytes) {
+      alert("Ukuran berkas terlalu besar! Maksimal berkas adalah 10MB.");
+      if (fileInputRef.current) fileInputRef.current.value = ""; // Reset input
+      return;
+    }
+
+    setSelectedFile(file);
+  };
+
+  // Reset file state jika modal ditutup
+  const handleClose = () => {
+    setSelectedFile(null);
+    onClose();
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
@@ -21,7 +60,7 @@ export default function ModalPaymentPage({ isOpen, onClose, onVerifySuccess}: Mo
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-[#124747]">Laman Pembayaran</h3>
           <button 
-            onClick={onClose}
+            onClick={handleClose}
             className="text-gray-400 hover:text-gray-700 text-base font-bold p-1 cursor-pointer transition-colors"
           >
             ✕
@@ -63,24 +102,47 @@ export default function ModalPaymentPage({ isOpen, onClose, onVerifySuccess}: Mo
 
         {/* Kotak File Upload (Attach Bukti Transfer) */}
         <div className="flex flex-col gap-y-2 mt-1">
-          <div className="border border-dashed border-gray-400 hover:border-[#198182] rounded-md p-6 flex flex-row items-center justify-center gap-x-3 bg-white transition-colors cursor-pointer group">
-            <span className="text-gray-400 group-hover:text-[#198182] transition-colors text-lg">
-              <Icon icon="ph:upload-simple" />
+          {/* Input File Tersembunyi */}
+          <input 
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            accept=".pdf, .png, .jpg, .jpeg"
+            className="hidden"
+          />
+
+          <div 
+            onClick={handleBoxClick}
+            className={`border border-dashed rounded-md p-6 flex flex-row items-center justify-center gap-x-3 bg-white transition-colors cursor-pointer group ${
+              selectedFile 
+                ? "border-[#198182] bg-teal-50/20" 
+                : "border-gray-400 hover:border-[#198182]"
+            }`}
+          >
+            <span className={`transition-colors text-lg ${selectedFile ? "text-[#198182]" : "text-gray-400 group-hover:text-[#198182]"}`}>
+              <Icon icon={selectedFile ? "ph:file-check-duotone" : "ph:upload-simple"} />
             </span>
-            <span className="text-[11px] font-medium text-gray-500 group-hover:text-[#198182] transition-colors">
-              Upload Additional file
+            <span className={`text-[11px] font-medium transition-colors truncate max-w-[280px] ${selectedFile ? "text-[#198182]" : "text-gray-500 group-hover:text-[#198182]"}`}>
+              {selectedFile ? selectedFile.name : "Upload Additional file"}
             </span>
           </div>
-          <span className="text-[9px] font-medium text-gray-400 leading-normal">
-            Attach file. File size of your documents should not exceed 10MB
-          </span>
+          
+          <div className="flex justify-between text-[9px] font-medium text-gray-400 leading-normal">
+            <span>Attach file. File size of your documents should not exceed 10MB</span>
+            <span className="text-[#198182] font-semibold">Format: PDF, PNG, JPG</span>
+          </div>
         </div>
 
         {/* Tombol Verifikasi Pendaftaran */}
         <div className="mt-1 flex justify-end">
           <button 
             onClick={onVerifySuccess}
-            className="bg-[#198182] hover:bg-[#124747] text-white font-bold text-xs px-6 py-2.5 rounded-md transition-all active:scale-98 shadow-sm cursor-pointer"
+            disabled={!selectedFile} // 💡 Kunci tombol jika file bukti bayar belum diunggah
+            className={`font-bold text-xs px-6 py-2.5 rounded-md transition-all shadow-sm ${
+              selectedFile 
+                ? "bg-[#198182] hover:bg-[#124747] text-white active:scale-98 cursor-pointer" 
+                : "bg-gray-100 text-gray-400 cursor-not-allowed"
+            }`}
           >
             Verifikasi Pendaftaran
           </button>

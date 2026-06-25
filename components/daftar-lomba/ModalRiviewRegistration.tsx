@@ -4,11 +4,12 @@ import { Icon } from '@iconify/react'
 
 interface ModalRiviewRegistrationProps {
   isOpen: boolean;
+  athleteId?: string;
   onClose: () => void;
   onConfirmPay: () => void;
 }
 
-export default function ModalRiviewRegistration({ isOpen, onClose, onConfirmPay }: ModalRiviewRegistrationProps) {
+export default function ModalRiviewRegistration({ isOpen, athleteId, onClose, onConfirmPay }: ModalRiviewRegistrationProps) {
   if (!isOpen) return null;
 
   // Data dummy yang disesuaikan dengan isi struk ringkasan pada mockup Figma

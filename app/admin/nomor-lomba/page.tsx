@@ -1,15 +1,48 @@
 'use client'
 
 import SidebarAdmin from '@/components/SidebarAdmin'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Icon } from '@iconify/react'
 import Image from 'next/image'
+import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import ModalNomorLomba from '@/components/admin/ModalNomorLomba'
+
+interface NomorLombaRow {
+  id: string;
+  nama: string;
+  kategori: 'Individu' | 'Estafet';
+  peserta: string;
+  status: string;
+}
 
 export default function NomorLombaPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'add' | 'edit'>('add');
   const [selectedData, setSelectedData] = useState<any>(null);
+  const [nomorLombaList, setNomorLombaList] = useState<NomorLombaRow[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  // 🔄 Fungsi mengambil data dari API Route
+  const getNomorLombaData = async () => {
+    try {
+      setIsLoading(true); // 💡 PERBAIKAN: Menggunakan fungsi setter state yang benar
+      const url = '/api/nomor-lomba';
+      const res = await fetchWithAuth(url, { method: 'GET' });
+      
+      if (!res.ok) throw new Error('Gagal mengambil data dari server');
+      
+      const result = await res.json();
+      setNomorLombaList(result.data || []);
+    } catch (error) {
+      console.error('Fetch nomor lomba error:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getNomorLombaData();
+  }, []);
 
   const handleAdd = () => {
     setModalMode('add');
@@ -17,7 +50,7 @@ export default function NomorLombaPage() {
     setIsModalOpen(true);
   };
 
-  const handleEdit = (data: any) => {
+  const handleEdit = (data: NomorLombaRow) => {
     setModalMode('edit');
     setSelectedData({
       namaLomba: data.nama,
@@ -27,13 +60,30 @@ export default function NomorLombaPage() {
     setIsModalOpen(true);
   };
 
-  const dummyData = [
-    { nama: 'Gaya Bebas 50m Putra', kategori: 'Individu', peserta: '32 Peserta', status: 'Aktif' },
-    { nama: 'Gaya Bebas 50m Putra', kategori: 'Individu', peserta: '32 Peserta', status: 'Aktif' },
-    { nama: 'Gaya Bebas 50m Putra', kategori: 'Individu', peserta: '32 Peserta', status: 'Aktif' },
-    { nama: 'Gaya Bebas 50m Putra', kategori: 'Individu', peserta: '32 Peserta', status: 'Aktif' },
-    { nama: 'Gaya Bebas 200m Campuran', kategori: 'Estafet', peserta: '32 Peserta', status: 'Aktif' },
-  ];
+  // 🔥 Handler saat form modal berhasil disubmit
+  const handleModalSubmit = async (formData: { namaLomba: string; kategori: string; gender: string }) => {
+    try {
+      const url = '/api/nomor-lomba';
+      const method = modalMode === 'add' ? 'POST' : 'PUT';
+      
+      const res = await fetchWithAuth(url, {
+        method,
+        body: JSON.stringify(formData)
+      });
+
+      if (!res.ok) throw new Error('Gagal memproses data');
+      
+      // Refresh list agar tabel langsung terupdate data terbaru
+      getNomorLombaData(); 
+    } catch (error) {
+      console.error('Error submit nomor lomba:', error);
+    }
+  };
+
+  // 📊 Perhitungan Data Statistik secara Dinamis
+  const totalIndividu = nomorLombaList.filter(item => item.kategori === 'Individu').length;
+  const totalEstafet = nomorLombaList.filter(item => item.kategori === 'Estafet').length;
+  const totalLomba = nomorLombaList.length;
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
@@ -47,7 +97,7 @@ export default function NomorLombaPage() {
             <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Nomor Lomba</h1>
             <p className='text-xs text-gray-500 font-medium'>Kelola dan atur nomor lomba yang tersedia dalam kompetisi.</p>
           </div>
-          <div className='w-16 h-12 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0'>
+          <div className='w-16 h-12 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0 relative'>
              <Image src="/images/login/logo_gsc.png" alt="Logo" width={64} height={48} className="object-cover w-full h-full" />
           </div>
         </div>
@@ -61,7 +111,7 @@ export default function NomorLombaPage() {
                 <Icon icon="mdi:alert" />
               </div>
               <div className='flex flex-col'>
-                <span className='text-2xl font-extrabold text-[#198182]'>18</span>
+                <span className='text-2xl font-extrabold text-[#198182]'>{isLoading ? '...' : totalIndividu}</span>
                 <span className='text-[11px] font-bold text-gray-500 leading-tight'>Nomor Lomba<br/>Individu</span>
               </div>
             </div>
@@ -77,7 +127,7 @@ export default function NomorLombaPage() {
                 <Icon icon="mdi:clock-outline" />
               </div>
               <div className='flex flex-col'>
-                <span className='text-2xl font-extrabold text-[#198182]'>4</span>
+                <span className='text-2xl font-extrabold text-[#198182]'>{isLoading ? '...' : totalEstafet}</span>
                 <span className='text-[11px] font-bold text-gray-500 leading-tight'>Nomor Lomba<br/>Estafet</span>
               </div>
             </div>
@@ -93,7 +143,7 @@ export default function NomorLombaPage() {
                 <Icon icon="ep:success-filled" />
               </div>
               <div className='flex flex-col'>
-                <span className='text-2xl font-extrabold text-[#198182]'>22</span>
+                <span className='text-2xl font-extrabold text-[#198182]'>{isLoading ? '...' : totalLomba}</span>
                 <span className='text-[11px] font-bold text-gray-500 leading-tight'>Total<br/>Nomor Lomba</span>
               </div>
             </div>
@@ -117,11 +167,11 @@ export default function NomorLombaPage() {
               <div className='flex flex-col gap-y-0.5'>
                 <div className='flex items-center justify-between w-28'>
                   <span className='text-[9px] font-medium text-gray-600'>Individu</span>
-                  <span className='text-[9px] font-extrabold text-[#198182]'>Rp150.000</span>
+                  <span className='text-[9px] font-extrabold text-[#198182]'>Rp100k - 125k</span>
                 </div>
                 <div className='flex items-center justify-between w-28'>
                   <span className='text-[9px] font-medium text-gray-600'>Estafet</span>
-                  <span className='text-[9px] font-extrabold text-[#198182]'>Rp300.000</span>
+                  <span className='text-[9px] font-extrabold text-[#198182]'>Rp250.000</span>
                 </div>
               </div>
               <Icon icon="mdi:chevron-right" className='text-[#198182] text-lg' />
@@ -137,7 +187,7 @@ export default function NomorLombaPage() {
             <div className='flex items-center gap-x-3'>
               <div className='relative'>
                 <Icon icon="mdi:magnify" className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg' />
-                <input type="text" placeholder="Cari atlet..." className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182]' />
+                <input type="text" placeholder="Cari nomor lomba..." className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182]' />
               </div>
               <select className='border border-gray-200 rounded-xl px-4 py-2 text-xs font-bold text-[#198182] focus:outline-none appearance-none pr-8 relative bg-transparent'>
                 <option>Semua Kategori</option>
@@ -145,7 +195,7 @@ export default function NomorLombaPage() {
               <select className='border border-gray-200 rounded-xl px-4 py-2 text-xs font-bold text-[#198182] focus:outline-none appearance-none pr-8 relative bg-transparent'>
                 <option>Semua Gender</option>
               </select>
-              <button className='text-xs font-bold text-gray-500 flex items-center gap-x-1 hover:text-gray-700 cursor-pointer'>
+              <button onClick={getNomorLombaData} className='text-xs font-bold text-gray-500 flex items-center gap-x-1 hover:text-gray-700 cursor-pointer'>
                 <Icon icon="mdi:refresh" /> Reset
               </button>
             </div>
@@ -171,57 +221,73 @@ export default function NomorLombaPage() {
                 </tr>
               </thead>
               <tbody className='divide-y divide-gray-100'>
-                {dummyData.map((row, index) => (
-                  <tr key={index} className='hover:bg-gray-50/50 transition-colors'>
-                    <td className='py-4 px-6'>
-                      <div className='flex items-center gap-x-3'>
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${row.kategori === 'Estafet' ? 'bg-[#F4E6FC] text-[#9B51E0]' : 'bg-[#E6F3F3] text-[#198182]'}`}>
-                          <Icon icon="fa-solid:swimmer" className="text-xs" />
-                        </div>
-                        <span className='text-xs font-bold text-gray-800'>{row.nama}</span>
-                      </div>
-                    </td>
-                    <td className='py-4 px-4 text-center'>
-                      {row.kategori === 'Individu' ? (
-                        <span className='text-[10px] font-bold text-[#2ECC71] bg-[#E8F8F0] border border-[#D1F2DF] px-3 py-1 rounded-md mx-auto block w-fit'>
-                          Individu
-                        </span>
-                      ) : (
-                        <span className='text-[10px] font-bold text-white bg-[#9B51E0] border border-[#9B51E0] px-3 py-1 rounded-md mx-auto block w-fit shadow-sm'>
-                          Estafet
-                        </span>
-                      )}
-                    </td>
-                    <td className='py-4 px-4 text-center'>
-                      <span className='text-xs font-bold text-[#198182]'>{row.peserta}</span>
-                    </td>
-                    <td className='py-4 px-4 text-center'>
-                      <span className='text-[10px] font-bold text-[#3498DB] bg-[#EAF2F8] px-3 py-1 rounded-full flex items-center justify-center gap-x-1.5 w-fit mx-auto'>
-                        <div className='w-1.5 h-1.5 rounded-full bg-[#3498DB]'></div> Aktif
-                      </span>
-                    </td>
-                    <td className='py-4 px-4 text-center'>
-                      <div className='flex items-center justify-center gap-x-2'>
-                        <button 
-                          onClick={() => handleEdit(row)}
-                          className='w-8 h-8 border border-[#198182] text-[#198182] hover:bg-[#198182] hover:text-white rounded-lg flex items-center justify-center transition-colors cursor-pointer'
-                        >
-                          <Icon icon="mdi:pencil" className='text-sm' />
-                        </button>
-                        <button className='w-8 h-8 border border-[#E63946] text-[#E63946] hover:bg-[#E63946] hover:text-white rounded-lg flex items-center justify-center transition-colors cursor-pointer'>
-                          <Icon icon="mdi:trash-can" className='text-sm' />
-                        </button>
-                      </div>
+                {isLoading ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-xs text-gray-400">
+                      Memuat data nomor lomba dari server...
                     </td>
                   </tr>
-                ))}
+                ) : nomorLombaList.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-xs text-gray-400">
+                      Belum ada data nomor lomba tersedia.
+                    </td>
+                  </tr>
+                ) : (
+                  nomorLombaList.map((row) => (
+                    <tr key={row.id} className='hover:bg-gray-50/50 transition-colors'>
+                      <td className='py-4 px-6'>
+                        <div className='flex items-center gap-x-3'>
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${row.kategori === 'Estafet' ? 'bg-[#F4E6FC] text-[#9B51E0]' : 'bg-[#E6F3F3] text-[#198182]'}`}>
+                            <Icon icon="fa-solid:swimmer" className="text-xs" />
+                          </div>
+                          <span className='text-xs font-bold text-gray-800'>{row.nama}</span>
+                        </div>
+                      </td>
+                      <td className='py-4 px-4 text-center'>
+                        {row.kategori === 'Individu' ? (
+                          <span className='text-[10px] font-bold text-[#2ECC71] bg-[#E8F8F0] border border-[#D1F2DF] px-3 py-1 rounded-md mx-auto block w-fit'>
+                            Individu
+                          </span>
+                        ) : (
+                          <span className='text-[10px] font-bold text-white bg-[#9B51E0] border border-[#9B51E0] px-3 py-1 rounded-md mx-auto block w-fit shadow-sm'>
+                            Estafet
+                          </span>
+                        )}
+                      </td>
+                      <td className='py-4 px-4 text-center'>
+                        <span className='text-xs font-bold text-[#198182]'>{row.peserta}</span>
+                      </td>
+                      <td className='py-4 px-4 text-center'>
+                        <span className='text-[10px] font-bold text-[#3498DB] bg-[#EAF2F8] px-3 py-1 rounded-full flex items-center justify-center gap-x-1.5 w-fit mx-auto'>
+                          <div className='w-1.5 h-1.5 rounded-full bg-[#3498DB]'></div> {row.status}
+                        </span>
+                      </td>
+                      <td className='py-4 px-4 text-center'>
+                        <div className='flex items-center justify-center gap-x-2'>
+                          <button 
+                            onClick={() => handleEdit(row)}
+                            className='w-8 h-8 border border-[#198182] text-[#198182] hover:bg-[#198182] hover:text-white rounded-lg flex items-center justify-center transition-colors cursor-pointer'
+                          >
+                            <Icon icon="mdi:pencil" className='text-sm' />
+                          </button>
+                          <button className='w-8 h-8 border border-[#E63946] text-[#E63946] hover:bg-[#E63946] hover:text-white rounded-lg flex items-center justify-center transition-colors cursor-pointer'>
+                            <Icon icon="mdi:trash-can" className='text-sm' />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
 
           {/* Footer Pagination */}
           <div className='flex items-center justify-between border-t border-gray-100 pt-4'>
-            <span className='text-[11px] font-bold text-[#198182]'>Menampilkan 1 - 10 dari 25 data</span>
+            <span className='text-[11px] font-bold text-[#198182]'>
+              Menampilkan {nomorLombaList.length} nomor lomba tersedia
+            </span>
             <div className='flex items-center gap-x-4'>
               <button className='text-gray-400 hover:text-[#198182] transition-colors cursor-pointer'><Icon icon="mdi:chevron-left" className='text-xl' /></button>
               <button className='text-[#198182] hover:opacity-80 transition-opacity cursor-pointer'><Icon icon="mdi:chevron-right" className='text-xl' /></button>
@@ -236,6 +302,7 @@ export default function NomorLombaPage() {
         onClose={() => setIsModalOpen(false)}
         mode={modalMode}
         initialData={selectedData}
+        onSubmit={handleModalSubmit} // 💡 MENYAMBUNGKAN PROP SUBMIT MODAL KE API
       />
     </div>
   )

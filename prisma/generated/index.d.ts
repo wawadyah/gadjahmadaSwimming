@@ -80,7 +80,8 @@ export type Role = (typeof Role)[keyof typeof Role]
 
 export const Gender: {
   MALE: 'MALE',
-  FEMALE: 'FEMALE'
+  FEMALE: 'FEMALE',
+  MIXED: 'MIXED'
 };
 
 export type Gender = (typeof Gender)[keyof typeof Gender]

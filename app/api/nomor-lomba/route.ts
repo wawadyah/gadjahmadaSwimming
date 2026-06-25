@@ -1,0 +1,238 @@
+import { NextResponse, NextRequest } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import jwt from 'jsonwebtoken'
+
+const SECRET = process.env.JWT_SECRET || 'super-secret-key'
+
+// Helper ekstraksi & verifikasi token
+function getDecodedToken(req: NextRequest): { id: string; role: string } | null {
+  const authHeader = req.headers.get('authorization')
+  let token = ''
+
+  if (authHeader?.startsWith('Bearer ')) {
+    token = authHeader.split(' ')[1]
+  } else {
+    token = req.cookies.get('auth_token')?.value || ''
+  }
+
+  if (!token) return null
+
+  try {
+    return jwt.verify(token, SECRET) as { id: string; role: string }
+  } catch {
+    return null
+  }
+}
+
+// ==================== GET (With Pagination) ====================
+export async function GET(req: NextRequest) {
+  try {
+    const decoded = getDecodedToken(req)
+    if (!decoded) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
+
+    // 1. Ambil Parameter Pagination dari URL Query (?page=1&limit=10)
+    const { searchParams } = new URL(req.url)
+    const page = parseInt(searchParams.get('page') || '1', 10)
+    const limit = parseInt(searchParams.get('limit') || '10', 5)
+    const skip = (page - 1) * limit
+
+    // 2. Hitung total item keseluruhan sebelum dipotong pagination
+    const totalItems = await prisma.swimmingCategory.count()
+    const totalPages = Math.ceil(totalItems / limit)
+
+    // 3. Query dengan menyisipkan skip & take
+    const categories = await prisma.swimmingCategory.findMany({
+      skip: skip,
+      take: limit,
+      include: {
+        _count: {
+          select: { registrations: true },
+        },
+      },
+      orderBy: { name: 'asc' },
+    })
+
+    // 4. Format struktur data untuk Frontend Table
+    const formattedData = categories.map((cat) => ({
+      id: cat.id,
+      nama: cat.name,
+      stroke: cat.stroke,
+      jarak: cat.distance_meters,
+      gender: cat.gender,
+      kategori: cat.name.toLowerCase().includes('estafet') ? 'Estafet' : 'Individu',
+      peserta: `${cat._count.registrations} Peserta`,
+      maxPeserta: cat.max_participants ?? '-',
+      biaya: cat.registration_fee,
+      resultVisible: cat.result_visible,
+      status: 'Aktif',
+    }))
+
+    // 5. Kembalikan data beserta metadata pagination
+    return NextResponse.json({ 
+      success: true, 
+      data: formattedData,
+      pagination: {
+        totalItems,
+        totalPages,
+        currentPage: page,
+        limit
+      }
+    })
+
+  } catch (error: any) {
+    console.error('❌ GET nomor lomba error:', error)
+    return NextResponse.json(
+      { success: false, message: error.message || 'Gagal memuat data' },
+      { status: 500 }
+    )
+  }
+}
+
+// ==================== POST ====================
+export async function POST(req: NextRequest) {
+  try {
+    const decoded = getDecodedToken(req)
+    if (!decoded) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
+
+    if (decoded.role !== 'ADMIN' && decoded.role !== 'SUPER_ADMIN') {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
+    }
+
+    const body = await req.json()
+    const { namaLomba, gender, stroke, jarak, biaya, maxPeserta } = body
+
+    if (!namaLomba || !gender || !stroke || !jarak) {
+      return NextResponse.json(
+        { message: 'namaLomba, gender, stroke, dan jarak wajib diisi' },
+        { status: 400 }
+      )
+    }
+
+    const genderMap: Record<string, 'MALE' | 'FEMALE' | 'MIXED'> = {
+      'Putra': 'MALE',
+      'Putri': 'FEMALE',
+      'Campuran': 'MIXED',
+    }
+
+    const category = await prisma.swimmingCategory.create({
+      data: {
+        name: namaLomba,
+        stroke,
+        distance_meters: parseInt(jarak),
+        gender: genderMap[gender] ?? 'MALE',
+        registration_fee: parseFloat(biaya) || 0,
+        max_participants: maxPeserta ? parseInt(maxPeserta) : null,
+        result_visible: false,
+      },
+    })
+
+    return NextResponse.json(
+      { success: true, message: 'Nomor lomba berhasil ditambahkan', data: category },
+      { status: 201 }
+    )
+
+  } catch (error: any) {
+    console.error('❌ POST nomor lomba error:', error)
+    return NextResponse.json(
+      { success: false, message: error.message || 'Gagal menambah data' },
+      { status: 500 }
+    )
+  }
+}
+
+// ==================== PUT ====================
+export async function PUT(req: NextRequest) {
+  try {
+    const decoded = getDecodedToken(req)
+    if (!decoded) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
+
+    if (decoded.role !== 'ADMIN' && decoded.role !== 'SUPER_ADMIN') {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
+    }
+
+    const body = await req.json()
+    const { id, namaLomba, gender, stroke, jarak, biaya, maxPeserta, resultVisible } = body
+
+    if (!id) {
+      return NextResponse.json({ message: 'id wajib diisi' }, { status: 400 })
+    }
+
+    const genderMap: Record<string, 'MALE' | 'FEMALE' | 'MIXED'> = {
+      'Putra': 'MALE',
+      'Putri': 'FEMALE',
+      'Campuran': 'MIXED',
+    }
+
+    const updated = await prisma.swimmingCategory.update({
+      where: { id },
+      data: {
+        ...(namaLomba && { name: namaLomba }),
+        ...(stroke && { stroke }),
+        ...(jarak && { distance_meters: parseInt(jarak) }),
+        ...(gender && { gender: genderMap[gender] ?? 'MALE' }),
+        ...(biaya !== undefined && { registration_fee: parseFloat(biaya) }),
+        ...(maxPeserta !== undefined && { max_participants: parseInt(maxPeserta) }),
+        ...(resultVisible !== undefined && { result_visible: resultVisible }),
+      },
+    })
+
+    return NextResponse.json({
+      success: true,
+      message: 'Nomor lomba berhasil diupdate',
+      data: updated,
+    })
+
+  } catch (error: any) {
+    console.error('❌ PUT nomor lomba error:', error)
+    return NextResponse.json(
+      { success: false, message: error.message || 'Gagal mengupdate data' },
+      { status: 500 }
+    )
+  }
+}
+
+// ==================== DELETE ====================
+export async function DELETE(req: NextRequest) {
+  try {
+    const decoded = getDecodedToken(req)
+    if (!decoded) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
+
+    if (decoded.role !== 'ADMIN' && decoded.role !== 'SUPER_ADMIN') {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
+    }
+
+    const { searchParams } = new URL(req.url)
+    const id = searchParams.get('id')
+
+    if (!id) {
+      return NextResponse.json({ message: 'id wajib diisi' }, { status: 400 })
+    }
+
+    const count = await prisma.registration.count({ where: { category_id: id } })
+    if (count > 0) {
+      return NextResponse.json(
+        { message: `Tidak bisa dihapus, masih ada ${count} peserta terdaftar` },
+        { status: 400 }
+      )
+    }
+
+    await prisma.swimmingCategory.delete({ where: { id } })
+
+    return NextResponse.json({ success: true, message: 'Nomor lomba berhasil dihapus' })
+
+  } catch (error: any) {
+    console.error('❌ DELETE nomor lomba error:', error)
+    return NextResponse.json(
+      { success: false, message: error.message || 'Gagal menghapus data' },
+      { status: 500 }
+    )
+  }
+}

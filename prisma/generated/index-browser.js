@@ -288,7 +288,8 @@ exports.DocStatus = exports.$Enums.DocStatus = {
 
 exports.Gender = exports.$Enums.Gender = {
   MALE: 'MALE',
-  FEMALE: 'FEMALE'
+  FEMALE: 'FEMALE',
+  MIXED: 'MIXED'
 };
 
 exports.AthleteStatus = exports.$Enums.AthleteStatus = {

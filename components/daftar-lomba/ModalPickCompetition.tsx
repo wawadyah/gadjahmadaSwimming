@@ -1,10 +1,12 @@
 'use client'
 import React, { useState } from 'react'
+import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
 interface ModalPickCompetitionProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit?: () => void;
+  athleteId?: string;
   athleteName?: string;
   gender?: string;
 }
@@ -13,27 +15,89 @@ export default function ModalPickCompetition({
   isOpen, 
   onClose, 
   onSubmit,
-  athleteName = "Andi Santoso", 
-  gender = "Laki-laki" 
+  athleteId,
+  athleteName, 
+  gender 
 }: ModalPickCompetitionProps) {
   
-  // State for dynamic competition numbers
-  const [competitions, setCompetitions] = useState<number[]>([1]);
+  const [submitting, setSubmitting] = useState(false)
+
+  // 💡 Mengubah data struktural penampung dari angka mentah [1] menjadi array of object
+  const [competitions, setCompetitions] = useState<{ categoryId: string }[]>([
+    { categoryId: '' }
+  ]);
 
   if (!isOpen) return null;
 
+  // 💡 Fungsi pemicu tombol "+ Tambah Nomor" (Maksimal 10)
   const handleAddCompetition = () => {
-    setCompetitions([...competitions, competitions.length + 1]);
-  };
+    if (competitions.length >= 10) {
+      alert('Batas maksimal pendaftaran atlet adalah 10 nomor lomba!')
+      return
+    }
+    setCompetitions([...competitions, { categoryId: '' }])
+  }
+
+  // 💡 Fungsi pembaruan state saat dropdown di baris spesifik diubah
+  const handleCategoryChange = (index: number, value: string) => {
+    const updated = [...competitions]
+    updated[index].categoryId = value
+    setCompetitions(updated)
+  }
+
+  // 💡 Pengiriman Data Gabungan ke API Route massal
+  const handleRegisterCompetition = async () => {
+    // Ambil semua categoryId dan bersihkan jika ada baris kosong
+    const categoryIds = competitions.map(c => c.categoryId).filter(id => id !== '')
+
+    if (categoryIds.length === 0) {
+      alert('Mohon pilih minimal satu nomor lomba terlebih dahulu!')
+      return
+    }
+
+    if (categoryIds.length !== competitions.length) {
+      alert('Mohon lengkapi atau pilih nomor lomba pada baris yang kosong!')
+      return
+    }
+
+    try {
+      setSubmitting(true)
+      
+      const payload = {
+        athlete_id: athleteId,
+        categories: categoryIds, // 💡 Dikirimkan berupa Array string [] sesuai API terbaru kita
+        bib_number: "" 
+      }
+
+      const res = await fetchWithAuth('/api/registrations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      })
+
+      const result = await res.json()
+
+      if (!res.ok) {
+        throw new Error(result.message || 'Gagal mendaftarkan nomor lomba')
+      }
+
+      alert('Seluruh nomor lomba berhasil didaftarkan!')
+      if (onSubmit) onSubmit() // Pindah ke tahapan berikutnya / review bayar
+    } catch (error: any) {
+      alert(`Gagal: ${error.message}`)
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
-    // Backdrop / Overlay Blur Gelap belakang modal
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
       
-      {/* Kontainer Utama Card Modal */}
       <div className="bg-white w-full max-w-[480px] max-h-[90vh] flex flex-col rounded-3xl p-7 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
         
-        {/* Header Modal & Tombol Close */}
+        {/* Header Modal */}
         <div className="flex items-center justify-between mb-5 shrink-0">
           <h3 className="text-base font-bold text-[#124747]">Pilih Nomor Lomba Individu</h3>
           <button 
@@ -46,7 +110,8 @@ export default function ModalPickCompetition({
 
         {/* Scrollable Content */}
         <div className="flex flex-col gap-y-5 overflow-y-auto pr-2 custom-scrollbar flex-1 pb-4">
-          {/* Input Kelompok 1: Data Atlet (Disabled/ReadOnly sesuai figma) */}
+          
+          {/* Data Atlet (Read Only) */}
           <div className="flex flex-col gap-y-3.5">
             <div className="flex flex-col gap-y-1.5">
               <label className="text-[11px] font-bold text-[#124747]">Nama Lengkap</label>
@@ -59,7 +124,7 @@ export default function ModalPickCompetition({
             </div>
 
             <div className="flex flex-col gap-y-1.5">
-              <label className="text-[11px] font-bold text-hijau-tua">Jenis Kelamin</label>
+              <label className="text-[11px] font-bold text-[#124747]">Jenis Kelamin</label>
               <input 
                 type="text" 
                 value={gender} 
@@ -70,24 +135,29 @@ export default function ModalPickCompetition({
           </div>
 
           {/* Dynamic Form Pilihan Nomor Lomba */}
-          {competitions.map((compNum) => (
-            <div key={compNum} className="bg-hijau-muda border border-[#E6F3F3] rounded-2xl p-4 flex flex-col gap-y-3">
+          {competitions.map((comp, index) => (
+            <div key={index} className="bg-hijau-muda border border-[#E6F3F3] rounded-2xl p-4 flex flex-col gap-y-3">
               <h4 className="text-xs font-bold text-[#124747]">
-                Nomor Lomba Ke-{compNum} <span className="text-red-500">*</span>
+                Nomor Lomba Ke-{index + 1} <span className="text-red-500">*</span>
               </h4>
               
               <div className="flex gap-x-3 items-end">
                 {/* Dropdown Pilihan */}
                 <div className="flex-1 flex flex-col gap-y-1.5">
                   <span className="text-[10px] font-medium text-gray-400">Pilih Nomor Lomba</span>
-                  <select className="w-full bg-white border border-gray-100 rounded-xl px-3 h-[60px] text-xs font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors shadow-2xs">
+                  <select 
+                    value={comp.categoryId}
+                    onChange={(e) => handleCategoryChange(index, e.target.value)}
+                    className="w-full bg-white border border-gray-100 rounded-xl px-3 h-[60px] text-xs font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors shadow-2xs"
+                  >
                     <option value="">Pilihan Nomor Lomba</option>
-                    <option value="gaya-bebas-50m">Gaya Bebas 50m</option>
-                    <option value="gaya-dada-100m">Gaya Dada 100m</option>
+                    {/* Ganti value di bawah ini menggunakan UUID / ID kategori asli dari database Anda */}
+                    <option value="id_kategori_gaya_bebas_50m">Gaya Bebas 50m</option>
+                    <option value="id_kategori_gaya_dada_100m">Gaya Dada 100m</option>
                   </select>
                 </div>
 
-                {/* Input Kotak Seed Time (Split Inputs 00:00:00) */}
+                {/* Input Kotak Seed Time (Komponen Visual Statis) */}
                 <div className="shrink-0 flex flex-col gap-y-1.5">
                   <span className="text-[10px] font-medium text-gray-400">Input Seed Time</span>
                   <div className="flex items-center justify-between w-[175px] h-[60px] px-2.5 bg-white border border-gray-100 rounded-xl shadow-2xs">
@@ -109,6 +179,7 @@ export default function ModalPickCompetition({
         {/* Tombol Aksi Bawah */}
         <div className="flex items-center gap-x-3 mt-3 shrink-0 pt-2">
           <button 
+            type="button"
             onClick={handleAddCompetition}
             className="flex-1 border border-[#198182] text-[#198182] font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-2 transition-all active:scale-98 cursor-pointer bg-white hover:bg-[#E6F3F3]/30"
           >
@@ -116,16 +187,17 @@ export default function ModalPickCompetition({
           </button>
           
           <button 
-            onClick={onSubmit || onClose}
-            className="flex-1 bg-[#198182] hover:bg-[#124747] text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-2 transition-all active:scale-98 shadow-sm cursor-pointer"
+            type="button"
+            disabled={submitting}
+            onClick={handleRegisterCompetition}
+            className="flex-1 bg-[#198182] hover:bg-[#124747] disabled:bg-gray-300 text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-2 transition-all active:scale-98 shadow-sm cursor-pointer"
           >
-            📄 Daftarkan Nomor
+            📄 {submitting ? 'Menyimpan...' : 'Daftarkan Nomor'}
           </button>
         </div>
 
       </div>
       
-      {/* Scrollbar styling specifically for this modal */}
       <style dangerouslySetInnerHTML={{ __html: `
         .custom-scrollbar::-webkit-scrollbar {
           width: 6px;
