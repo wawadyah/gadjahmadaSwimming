@@ -35,7 +35,8 @@ export async function GET(req: NextRequest) {
     // 1. Ambil Parameter Pagination dari URL Query (?page=1&limit=10)
     const { searchParams } = new URL(req.url)
     const page = parseInt(searchParams.get('page') || '1', 10)
-    const limit = parseInt(searchParams.get('limit') || '10', 5)
+    // 🐛 FIX: radix sebelumnya salah ditulis "5", seharusnya "10"
+    const limit = parseInt(searchParams.get('limit') || '10', 10)
     const skip = (page - 1) * limit
 
     // 2. Hitung total item keseluruhan sebelum dipotong pagination
@@ -70,15 +71,15 @@ export async function GET(req: NextRequest) {
     }))
 
     // 5. Kembalikan data beserta metadata pagination
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       data: formattedData,
       pagination: {
         totalItems,
         totalPages,
         currentPage: page,
-        limit
-      }
+        limit,
+      },
     })
 
   } catch (error: any) {
@@ -112,6 +113,11 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    const parsedJarak = parseInt(jarak, 10)
+    if (isNaN(parsedJarak) || parsedJarak <= 0) {
+      return NextResponse.json({ message: 'jarak harus berupa angka lebih dari 0' }, { status: 400 })
+    }
+
     const genderMap: Record<string, 'MALE' | 'FEMALE' | 'MIXED'> = {
       'Putra': 'MALE',
       'Putri': 'FEMALE',
@@ -122,10 +128,10 @@ export async function POST(req: NextRequest) {
       data: {
         name: namaLomba,
         stroke,
-        distance_meters: parseInt(jarak),
+        distance_meters: parsedJarak,
         gender: genderMap[gender] ?? 'MALE',
         registration_fee: parseFloat(biaya) || 0,
-        max_participants: maxPeserta ? parseInt(maxPeserta) : null,
+        max_participants: maxPeserta ? parseInt(maxPeserta, 10) : null,
         result_visible: false,
       },
     })
@@ -174,10 +180,10 @@ export async function PUT(req: NextRequest) {
       data: {
         ...(namaLomba && { name: namaLomba }),
         ...(stroke && { stroke }),
-        ...(jarak && { distance_meters: parseInt(jarak) }),
+        ...(jarak !== undefined && jarak !== '' && { distance_meters: parseInt(jarak, 10) }),
         ...(gender && { gender: genderMap[gender] ?? 'MALE' }),
-        ...(biaya !== undefined && { registration_fee: parseFloat(biaya) }),
-        ...(maxPeserta !== undefined && { max_participants: parseInt(maxPeserta) }),
+        ...(biaya !== undefined && biaya !== '' && { registration_fee: parseFloat(biaya) }),
+        ...(maxPeserta !== undefined && maxPeserta !== '' && { max_participants: parseInt(maxPeserta, 10) }),
         ...(resultVisible !== undefined && { result_visible: resultVisible }),
       },
     })
@@ -190,6 +196,10 @@ export async function PUT(req: NextRequest) {
 
   } catch (error: any) {
     console.error('❌ PUT nomor lomba error:', error)
+    // Prisma P2025 = record tidak ditemukan
+    if (error.code === 'P2025') {
+      return NextResponse.json({ success: false, message: 'Nomor lomba tidak ditemukan' }, { status: 404 })
+    }
     return NextResponse.json(
       { success: false, message: error.message || 'Gagal mengupdate data' },
       { status: 500 }
@@ -230,6 +240,9 @@ export async function DELETE(req: NextRequest) {
 
   } catch (error: any) {
     console.error('❌ DELETE nomor lomba error:', error)
+    if (error.code === 'P2025') {
+      return NextResponse.json({ success: false, message: 'Nomor lomba tidak ditemukan' }, { status: 404 })
+    }
     return NextResponse.json(
       { success: false, message: error.message || 'Gagal menghapus data' },
       { status: 500 }

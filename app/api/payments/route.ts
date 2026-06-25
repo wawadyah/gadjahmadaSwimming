@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import jwt from 'jsonwebtoken'
-import { Prisma } from '../../../generated' // sesuaikan path output generator Prisma kamu
+import { Prisma } from '@prisma/client' // sesuaikan path output generator Prisma kamu
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 

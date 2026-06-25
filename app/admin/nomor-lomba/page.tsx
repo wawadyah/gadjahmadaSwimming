@@ -1,36 +1,60 @@
 'use client'
 
 import SidebarAdmin from '@/components/SidebarAdmin'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { Icon } from '@iconify/react'
 import Image from 'next/image'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
-import ModalNomorLomba from '@/components/admin/ModalNomorLomba'
+import ModalNomorLomba, { NomorLombaFormData } from '@/components/admin/ModalNomorLomba'
 
 interface NomorLombaRow {
   id: string;
   nama: string;
+  stroke: string;
+  jarak: number;
+  gender: 'MALE' | 'FEMALE' | 'MIXED';
   kategori: 'Individu' | 'Estafet';
   peserta: string;
+  maxPeserta: string | number;
+  biaya: number;
+  resultVisible: boolean;
   status: string;
 }
+
+const GENDER_LABEL_FROM_ENUM: Record<string, string> = {
+  MALE: 'Putra',
+  FEMALE: 'Putri',
+  MIXED: 'Campuran',
+}
+
+const ROWS_PER_PAGE = 5
 
 export default function NomorLombaPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'add' | 'edit'>('add');
-  const [selectedData, setSelectedData] = useState<any>(null);
+  const [selectedData, setSelectedData] = useState<NomorLombaFormData | null>(null);
   const [nomorLombaList, setNomorLombaList] = useState<NomorLombaRow[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  // Filter & search (client-side)
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterKategori, setFilterKategori] = useState('Semua Kategori');
+  const [filterGender, setFilterGender] = useState('Semua Gender');
+
+  // Pagination (client-side, karena search/filter juga di client)
+  const [currentPage, setCurrentPage] = useState(1);
+
   // 🔄 Fungsi mengambil data dari API Route
+  // Catatan: limit dibuat besar (mis. 100) supaya semua data dimuat sekali,
+  // lalu pagination & search dilakukan di client sesuai kebutuhan.
   const getNomorLombaData = async () => {
     try {
-      setIsLoading(true); // 💡 PERBAIKAN: Menggunakan fungsi setter state yang benar
-      const url = '/api/nomor-lomba';
+      setIsLoading(true);
+      const url = '/api/nomor-lomba?limit=100';
       const res = await fetchWithAuth(url, { method: 'GET' });
-      
+
       if (!res.ok) throw new Error('Gagal mengambil data dari server');
-      
+
       const result = await res.json();
       setNomorLombaList(result.data || []);
     } catch (error) {
@@ -53,44 +77,128 @@ export default function NomorLombaPage() {
   const handleEdit = (data: NomorLombaRow) => {
     setModalMode('edit');
     setSelectedData({
+      id: data.id,
       namaLomba: data.nama,
       kategori: data.kategori,
-      gender: data.nama.includes('Putra') ? 'Putra' : data.nama.includes('Putri') ? 'Putri' : 'Campuran'
+      gender: GENDER_LABEL_FROM_ENUM[data.gender] ?? 'Putra',
+      stroke: data.stroke,
+      jarak: String(data.jarak),
+      biaya: String(data.biaya ?? ''),
+      maxPeserta: data.maxPeserta && data.maxPeserta !== '-' ? String(data.maxPeserta) : '',
     });
     setIsModalOpen(true);
   };
 
-  // 🔥 Handler saat form modal berhasil disubmit
-  const handleModalSubmit = async (formData: { namaLomba: string; kategori: string; gender: string }) => {
-    try {
-      const url = '/api/nomor-lomba';
-      const method = modalMode === 'add' ? 'POST' : 'PUT';
-      
-      const res = await fetchWithAuth(url, {
-        method,
-        body: JSON.stringify(formData)
-      });
+  const handleDelete = async (row: NomorLombaRow) => {
+    const confirmed = window.confirm(`Hapus nomor lomba "${row.nama}"? Tindakan ini tidak dapat dibatalkan.`);
+    if (!confirmed) return;
 
-      if (!res.ok) throw new Error('Gagal memproses data');
-      
-      // Refresh list agar tabel langsung terupdate data terbaru
-      getNomorLombaData(); 
+    try {
+      const res = await fetchWithAuth(`/api/nomor-lomba?id=${row.id}`, { method: 'DELETE' });
+      const result = await res.json();
+
+      if (!res.ok) {
+        // Contoh kasus: masih ada peserta terdaftar di nomor lomba ini
+        alert(result.message || 'Gagal menghapus nomor lomba');
+        return;
+      }
+
+      getNomorLombaData();
     } catch (error) {
-      console.error('Error submit nomor lomba:', error);
+      console.error('Error hapus nomor lomba:', error);
+      alert('Terjadi kesalahan saat menghapus nomor lomba');
     }
   };
 
-  // 📊 Perhitungan Data Statistik secara Dinamis
+  // 🔥 Handler saat form modal berhasil disubmit (Tambah / Edit)
+  const handleModalSubmit = async (formData: NomorLombaFormData) => {
+    try {
+      const url = '/api/nomor-lomba';
+      const method = modalMode === 'add' ? 'POST' : 'PUT';
+
+      const res = await fetchWithAuth(url, {
+        method,
+        body: JSON.stringify(
+          modalMode === 'edit' ? { ...formData, id: formData.id } : formData
+        ),
+      });
+
+      const result = await res.json();
+      if (!res.ok) {
+        alert(result.message || 'Gagal memproses data nomor lomba');
+        return;
+      }
+
+      // Refresh list agar tabel langsung terupdate data terbaru
+      getNomorLombaData();
+    } catch (error) {
+      console.error('Error submit nomor lomba:', error);
+      alert('Terjadi kesalahan saat menyimpan nomor lomba');
+    }
+  };
+
+  // 📊 Perhitungan Data Statistik secara Dinamis (dari seluruh data, bukan hasil filter)
   const totalIndividu = nomorLombaList.filter(item => item.kategori === 'Individu').length;
   const totalEstafet = nomorLombaList.filter(item => item.kategori === 'Estafet').length;
   const totalLomba = nomorLombaList.length;
 
+  // 🔍 Filter + Search (client-side)
+  const filteredList = useMemo(() => {
+    return nomorLombaList.filter((row) => {
+      const matchSearch = searchQuery.trim()
+        ? row.nama.toLowerCase().includes(searchQuery.trim().toLowerCase())
+        : true;
+      const matchKategori = filterKategori === 'Semua Kategori' ? true : row.kategori === filterKategori;
+      const matchGender = filterGender === 'Semua Gender'
+        ? true
+        : GENDER_LABEL_FROM_ENUM[row.gender] === filterGender;
+
+      return matchSearch && matchKategori && matchGender;
+    });
+  }, [nomorLombaList, searchQuery, filterKategori, filterGender]);
+
+  // 📄 Pagination client-side dari hasil filter
+  const totalPages = Math.max(1, Math.ceil(filteredList.length / ROWS_PER_PAGE));
+
+  // Jika hasil filter berubah dan currentPage jadi out-of-range, kembalikan ke halaman valid
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [totalPages, currentPage]);
+
+  const paginatedList = filteredList.slice(
+    (currentPage - 1) * ROWS_PER_PAGE,
+    currentPage * ROWS_PER_PAGE
+  );
+
+  const handlePrevPage = () => setCurrentPage((p) => Math.max(1, p - 1));
+  const handleNextPage = () => setCurrentPage((p) => Math.min(totalPages, p + 1));
+
+  // Reset ke halaman 1 setiap kali search/filter berubah
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setCurrentPage(1);
+  };
+  const handleKategoriChange = (value: string) => {
+    setFilterKategori(value);
+    setCurrentPage(1);
+  };
+  const handleGenderChange = (value: string) => {
+    setFilterGender(value);
+    setCurrentPage(1);
+  };
+  const handleResetFilter = () => {
+    setSearchQuery('');
+    setFilterKategori('Semua Kategori');
+    setFilterGender('Semua Gender');
+    setCurrentPage(1);
+  };
+
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
       <SidebarAdmin />
-      
+
       <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
-        
+
         {/* Header Title & Top Right Logo */}
         <div className='flex items-start justify-between'>
           <div className='flex flex-col gap-y-1.5'>
@@ -181,26 +289,45 @@ export default function NomorLombaPage() {
 
         {/* Content Container */}
         <div className='bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-6'>
-          
+
           {/* Action & Filter Bar */}
           <div className='flex items-center justify-between'>
             <div className='flex items-center gap-x-3'>
               <div className='relative'>
                 <Icon icon="mdi:magnify" className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg' />
-                <input type="text" placeholder="Cari nomor lomba..." className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182]' />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  placeholder="Cari nomor lomba..."
+                  className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182]'
+                />
               </div>
-              <select className='border border-gray-200 rounded-xl px-4 py-2 text-xs font-bold text-[#198182] focus:outline-none appearance-none pr-8 relative bg-transparent'>
+              <select
+                value={filterKategori}
+                onChange={(e) => handleKategoriChange(e.target.value)}
+                className='border border-gray-200 rounded-xl px-4 py-2 text-xs font-bold text-[#198182] focus:outline-none appearance-none pr-8 relative bg-transparent'
+              >
                 <option>Semua Kategori</option>
+                <option value="Individu">Individu</option>
+                <option value="Estafet">Estafet</option>
               </select>
-              <select className='border border-gray-200 rounded-xl px-4 py-2 text-xs font-bold text-[#198182] focus:outline-none appearance-none pr-8 relative bg-transparent'>
+              <select
+                value={filterGender}
+                onChange={(e) => handleGenderChange(e.target.value)}
+                className='border border-gray-200 rounded-xl px-4 py-2 text-xs font-bold text-[#198182] focus:outline-none appearance-none pr-8 relative bg-transparent'
+              >
                 <option>Semua Gender</option>
+                <option value="Putra">Putra</option>
+                <option value="Putri">Putri</option>
+                <option value="Campuran">Campuran</option>
               </select>
-              <button onClick={getNomorLombaData} className='text-xs font-bold text-gray-500 flex items-center gap-x-1 hover:text-gray-700 cursor-pointer'>
+              <button onClick={handleResetFilter} className='text-xs font-bold text-gray-500 flex items-center gap-x-1 hover:text-gray-700 cursor-pointer'>
                 <Icon icon="mdi:refresh" /> Reset
               </button>
             </div>
-            
-            <button 
+
+            <button
               onClick={handleAdd}
               className='bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer shadow-sm'
             >
@@ -227,14 +354,16 @@ export default function NomorLombaPage() {
                       Memuat data nomor lomba dari server...
                     </td>
                   </tr>
-                ) : nomorLombaList.length === 0 ? (
+                ) : paginatedList.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-8 text-center text-xs text-gray-400">
-                      Belum ada data nomor lomba tersedia.
+                      {nomorLombaList.length === 0
+                        ? 'Belum ada data nomor lomba tersedia.'
+                        : 'Tidak ada nomor lomba yang cocok dengan pencarian/filter.'}
                     </td>
                   </tr>
                 ) : (
-                  nomorLombaList.map((row) => (
+                  paginatedList.map((row) => (
                     <tr key={row.id} className='hover:bg-gray-50/50 transition-colors'>
                       <td className='py-4 px-6'>
                         <div className='flex items-center gap-x-3'>
@@ -265,13 +394,16 @@ export default function NomorLombaPage() {
                       </td>
                       <td className='py-4 px-4 text-center'>
                         <div className='flex items-center justify-center gap-x-2'>
-                          <button 
+                          <button
                             onClick={() => handleEdit(row)}
                             className='w-8 h-8 border border-[#198182] text-[#198182] hover:bg-[#198182] hover:text-white rounded-lg flex items-center justify-center transition-colors cursor-pointer'
                           >
                             <Icon icon="mdi:pencil" className='text-sm' />
                           </button>
-                          <button className='w-8 h-8 border border-[#E63946] text-[#E63946] hover:bg-[#E63946] hover:text-white rounded-lg flex items-center justify-center transition-colors cursor-pointer'>
+                          <button
+                            onClick={() => handleDelete(row)}
+                            className='w-8 h-8 border border-[#E63946] text-[#E63946] hover:bg-[#E63946] hover:text-white rounded-lg flex items-center justify-center transition-colors cursor-pointer'
+                          >
                             <Icon icon="mdi:trash-can" className='text-sm' />
                           </button>
                         </div>
@@ -286,23 +418,40 @@ export default function NomorLombaPage() {
           {/* Footer Pagination */}
           <div className='flex items-center justify-between border-t border-gray-100 pt-4'>
             <span className='text-[11px] font-bold text-[#198182]'>
-              Menampilkan {nomorLombaList.length} nomor lomba tersedia
+              {filteredList.length === 0
+                ? 'Tidak ada nomor lomba'
+                : `Menampilkan ${(currentPage - 1) * ROWS_PER_PAGE + 1}-${Math.min(currentPage * ROWS_PER_PAGE, filteredList.length)} dari ${filteredList.length} nomor lomba`}
             </span>
             <div className='flex items-center gap-x-4'>
-              <button className='text-gray-400 hover:text-[#198182] transition-colors cursor-pointer'><Icon icon="mdi:chevron-left" className='text-xl' /></button>
-              <button className='text-[#198182] hover:opacity-80 transition-opacity cursor-pointer'><Icon icon="mdi:chevron-right" className='text-xl' /></button>
+              <button
+                onClick={handlePrevPage}
+                disabled={currentPage <= 1}
+                className='text-gray-400 hover:text-[#198182] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed'
+              >
+                <Icon icon="mdi:chevron-left" className='text-xl' />
+              </button>
+              <span className='text-[11px] font-bold text-gray-500'>
+                {currentPage} / {totalPages}
+              </span>
+              <button
+                onClick={handleNextPage}
+                disabled={currentPage >= totalPages}
+                className='text-[#198182] hover:opacity-80 transition-opacity cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed'
+              >
+                <Icon icon="mdi:chevron-right" className='text-xl' />
+              </button>
             </div>
           </div>
         </div>
 
       </main>
 
-      <ModalNomorLomba 
+      <ModalNomorLomba
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         mode={modalMode}
         initialData={selectedData}
-        onSubmit={handleModalSubmit} // 💡 MENYAMBUNGKAN PROP SUBMIT MODAL KE API
+        onSubmit={handleModalSubmit}
       />
     </div>
   )
