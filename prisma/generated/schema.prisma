@@ -185,6 +185,7 @@ model Registration {
   fee_amount    Decimal            @db.Decimal(10, 2)
   registered_at DateTime           @default(now())
 
+  seed_time    String           @default("00:00:00:00") @db.VarChar(20)
   athlete      Athlete          @relation(fields: [athlete_id], references: [id])
   category     SwimmingCategory @relation(fields: [category_id], references: [id])
   manager      User             @relation("ManagerRegistrations", fields: [manager_id], references: [id])

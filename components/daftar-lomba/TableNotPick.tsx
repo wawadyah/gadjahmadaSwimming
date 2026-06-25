@@ -1,10 +1,10 @@
 'use client'
-import React, { useState, useEffect } from 'react'
-import ModalPickCompetition from './ModalPickCompetition';
-import ModalRiviewRegistration from './ModalRiviewRegistration';
-import ModalPaymentPage from './ModalPaymentPage';
-import ModalSuccessPayment from './ModalSuccessPayment';
-import { fetchWithAuth } from '@/lib/fetchWithAuth'; // Pastikan utilitas fetchWithAuth sudah di-import
+import React, { useState, useEffect, useCallback } from 'react'
+import ModalPickCompetition from './ModalPickCompetition'
+import ModalRiviewRegistration from './ModalRiviewRegistration'
+import ModalPaymentPage from './ModalPaymentPage'
+import ModalSuccessPayment from './ModalSuccessPayment'
+import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
 interface AthleteData {
   id: string
@@ -17,36 +17,34 @@ interface AthleteData {
 function TableNotPick() {
   const [athletes, setAthletes] = useState<AthleteData[]>([])
   const [loading, setLoading] = useState<boolean>(true)
-  
-  // State untuk melacak atlet mana yang sedang aktif dipilih di dalam modal
   const [selectedAthlete, setSelectedAthlete] = useState<AthleteData | null>(null)
 
-  const [isLombaOpen, setIsLombaOpen] = useState(false);
-  const [isRiviewOpen, setIsRiviewOpen] = useState(false);
-  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
-  const [isSuksesOpen, setIsSuksesOpen] = useState(false);
+  // State Pengendali Visibilitas Alur Modal
+  const [isLombaOpen, setIsLombaOpen] = useState(false)
+  const [isRiviewOpen, setIsRiviewOpen] = useState(false)
+  const [isPaymentOpen, setIsPaymentOpen] = useState(false)
+  const [isSuksesOpen, setIsSuksesOpen] = useState(false)
 
-  // Ambil data dari server
-  useEffect(() => {
-    const fetchNotPickedAthletes = async () => {
-      try {
-        setLoading(true)
-        // Mengambil data dengan status PENDING (belum diverifikasi admin penuh/belum beres)
-        const res = await fetchWithAuth('/api/athletes?status=PENDING', { method: 'GET' })
-        if (!res.ok) throw new Error('Gagal mengambil data peserta')
-        const result = await res.json()
-        setAthletes(result.data || [])
-      } catch (error) {
-        console.error('Error fetching table not pick:', error)
-      } finally {
-        setLoading(false)
-      }
+  // 1. Fungsi Ambil Data dari Server (Dibungkus useCallback agar bisa direferensikan ke dalam Modal)
+  const fetchNotPickedAthletes = useCallback(async () => {
+    try {
+      setLoading(true)
+      const res = await fetchWithAuth('/api/athletes?status=PENDING', { method: 'GET' })
+      if (!res.ok) throw new Error('Gagal mengambil data peserta')
+      const result = await res.json()
+      setAthletes(result.data || [])
+    } catch (error) {
+      console.error('Error fetching table not pick:', error)
+    } finally {
+      setLoading(false)
     }
-
-    fetchNotPickedAthletes()
   }, [])
 
-  // Helper membuat inisial nama bulat
+  useEffect(() => {
+    fetchNotPickedAthletes()
+  }, [fetchNotPickedAthletes])
+
+  // 2. Helper Membuat Inisial Nama Bulat
   const getInitial = (name: string) => {
     return name ? name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() : '??'
   }
@@ -54,7 +52,7 @@ function TableNotPick() {
   return (
     <div className="w-full bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4">
       
-      {/* Header Tabel dengan Tombol Banner Merah */}
+      {/* Header Tabel */}
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold text-gray-900">
           Daftar Atlet <span className="text-[#E63946]">Belum</span> Memilih Nomor Lomba
@@ -65,7 +63,7 @@ function TableNotPick() {
         </button>
       </div>
 
-      {/* Tabel */}
+      {/* Kontainer Tabel */}
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
@@ -89,7 +87,6 @@ function TableNotPick() {
               </tr>
             ) : (
               athletes.map((atlet, index) => {
-                // Tentukan kondisi: Jika tidak ada record registrasi lomba, berarti belum memilih sama sekali
                 const hasChosenLomba = atlet.registrations && atlet.registrations.length > 0
                 
                 const statusText = hasChosenLomba 
@@ -128,11 +125,11 @@ function TableNotPick() {
                     <td className="py-4 px-4 text-center">
                       <button
                         onClick={() => {
-                          setSelectedAthlete(atlet) // Set data atlet yang diklik ke modal scope
+                          setSelectedAthlete(atlet)
                           if (!hasChosenLomba) {
-                            setIsLombaOpen(true);   // Buka modal isi nomor lomba
+                            setIsLombaOpen(true)
                           } else {
-                            setIsRiviewOpen(true);  // Buka modal review verifikasi pembayaran
+                            setIsRiviewOpen(true)
                           }
                         }}
                         className={`text-[11px] font-bold px-4 py-2 rounded-lg text-white w-full max-w-[170px] flex items-center justify-center gap-x-1 transition-colors cursor-pointer ${!hasChosenLomba ? 'bg-[#198182] hover:bg-[#124747]' : 'bg-[#1E6B6C] hover:bg-[#124747]'}`}
@@ -147,21 +144,17 @@ function TableNotPick() {
           </tbody>
         </table>
       </div>
+
       <button className="text-xs font-bold text-[#198182] text-left mt-1 hover:underline cursor-pointer w-fit">
         Lihat semua {athletes.length} atlet <span>▼</span>
       </button>
     
-      {/* ================= MODAL BINDING DENGAN STATE DINAMIS ================= */}
+      {/* ================= MODAL ALUR PENDAFTARAN & PEMBAYARAN ================= */}
       <ModalPickCompetition 
         isOpen={isLombaOpen} 
         onClose={() => setIsLombaOpen(false)} 
-        onSubmit={() => {
-            setIsLombaOpen(false);
-            setIsRiviewOpen(true);
-        }}
-        athleteId={selectedAthlete?.id}
-        athleteName={selectedAthlete?.full_name || 'Atlet'}
-        gender={selectedAthlete?.gender === 'MALE' ? 'Laki-laki' : 'Perempuan'}
+        athlete={selectedAthlete}
+        onSuccess={fetchNotPickedAthletes} // 💡 SINKRON: Berhasil isi langsung segarkan tabel utama
       />
 
       <ModalRiviewRegistration
@@ -169,8 +162,8 @@ function TableNotPick() {
         onClose={() => setIsRiviewOpen(false)}
         athleteId={selectedAthlete?.id}
         onConfirmPay={() => {
-            setIsRiviewOpen(false);
-            setIsPaymentOpen(true);
+          setIsRiviewOpen(false)
+          setIsPaymentOpen(true)
         }}
       />
 
@@ -179,8 +172,9 @@ function TableNotPick() {
         onClose={() => setIsPaymentOpen(false)}
         athleteId={selectedAthlete?.id}
         onVerifySuccess={() => {
-            setIsPaymentOpen(false);   
-            setIsSuksesOpen(true);      
+          setIsPaymentOpen(false)   
+          setIsSuksesOpen(true)      
+          fetchNotPickedAthletes() // Segarkan tabel kembali pasca bayar
         }}
       />
 

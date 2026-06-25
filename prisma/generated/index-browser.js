@@ -187,7 +187,8 @@ exports.Prisma.RegistrationScalarFieldEnum = {
   bib_number: 'bib_number',
   status: 'status',
   fee_amount: 'fee_amount',
-  registered_at: 'registered_at'
+  registered_at: 'registered_at',
+  seed_time: 'seed_time'
 };
 
 exports.Prisma.PaymentScalarFieldEnum = {

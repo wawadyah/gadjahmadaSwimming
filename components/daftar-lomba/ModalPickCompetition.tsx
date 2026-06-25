@@ -1,33 +1,57 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
 interface ModalPickCompetitionProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSubmit?: () => void;
-  athleteId?: string;
-  athleteName?: string;
-  gender?: string;
+  isOpen: boolean
+  onClose: () => void
+  athlete: { id: string; full_name: string; gender: 'MALE' | 'FEMALE' } | null
+  onSuccess: () => void
+}
+
+interface SwimmingCategory {
+  id: string
+  name: string
+  stroke: string
+  distance_meters: number
+  registration_fee: number
 }
 
 export default function ModalPickCompetition({ 
-  isOpen, 
-  onClose, 
-  onSubmit,
-  athleteId,
-  athleteName, 
-  gender 
+  isOpen, onClose, athlete, onSuccess
 }: ModalPickCompetitionProps) {
   
   const [submitting, setSubmitting] = useState(false)
+  const [categories, setCategories] = useState<SwimmingCategory[]>([])
+  const [selectedRows, setSelectedRows] = useState<{ categoryId: string; seedTime: string }[]>([
+    { categoryId: '', seedTime: '00:00:00:00' } // Baris pertama default
+  ])
+
+  useEffect(() => {
+    if (isOpen && athlete) {
+      const fetchCategories = async () => {
+        try {
+          const res = await fetchWithAuth(`/api/registrations?gender=${athlete.gender}`)
+          if (res.ok) {
+            const result = await res.json()
+            setCategories(result.data || [])
+          }
+        } catch (err) {
+          console.error('Gagal memuat kategori:', err)
+        }
+      }
+      fetchCategories()
+      // Reset pilihan setiap kali ganti atlet
+      setSelectedRows([{ categoryId: '', seedTime: '00:00:00:00' }])
+    }
+  }, [isOpen, athlete])
 
   // 💡 Mengubah data struktural penampung dari angka mentah [1] menjadi array of object
   const [competitions, setCompetitions] = useState<{ categoryId: string }[]>([
     { categoryId: '' }
   ]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !athlete) return null
 
   // 💡 Fungsi pemicu tombol "+ Tambah Nomor" (Maksimal 10)
   const handleAddCompetition = () => {
@@ -38,6 +62,18 @@ export default function ModalPickCompetition({
     setCompetitions([...competitions, { categoryId: '' }])
   }
 
+  // 2. Fungsi Menambah Baris Baru (Mendukung pemilihan lebih dari 1 nomor lomba)
+  const handleAddRow = () => {
+    setSelectedRows([...selectedRows, { categoryId: '', seedTime: '00:00:00:00' }])
+  }
+
+  // 3. Fungsi Mengubah Input Dropdown atau SeedTime per baris tertentu
+  const handleRowChange = (index: number, field: 'categoryId' | 'seedTime', value: string) => {
+    const updated = [...selectedRows]
+    updated[index][field] = value
+    setSelectedRows(updated)
+  }
+
   // 💡 Fungsi pembaruan state saat dropdown di baris spesifik diubah
   const handleCategoryChange = (index: number, value: string) => {
     const updated = [...competitions]
@@ -46,47 +82,39 @@ export default function ModalPickCompetition({
   }
 
   // 💡 Pengiriman Data Gabungan ke API Route massal
-  const handleRegisterCompetition = async () => {
-    // Ambil semua categoryId dan bersihkan jika ada baris kosong
-    const categoryIds = competitions.map(c => c.categoryId).filter(id => id !== '')
-
-    if (categoryIds.length === 0) {
-      alert('Mohon pilih minimal satu nomor lomba terlebih dahulu!')
+  const handleSubmit = async () => {
+    // Validasi: pastikan tidak ada baris yang kategori ID-nya kosong
+    const validRows = selectedRows.filter(row => row.categoryId !== '')
+    if (validRows.length === 0) {
+      alert('Silakan pilih minimal 1 nomor lomba terlebih dahulu!')
       return
     }
 
-    if (categoryIds.length !== competitions.length) {
-      alert('Mohon lengkapi atau pilih nomor lomba pada baris yang kosong!')
-      return
-    }
-
+    setSubmitting(true)
     try {
-      setSubmitting(true)
-      
-      const payload = {
-        athlete_id: athleteId,
-        categories: categoryIds, // 💡 Dikirimkan berupa Array string [] sesuai API terbaru kita
-        bib_number: "" 
-      }
+      const categoryIds = validRows.map(r => r.categoryId)
+      // Satukan seed_time menjadi bentuk Object/Map { [id_kategori]: "00:12:34" }
+      const seedTimes: Record<string, string> = {}
+      validRows.forEach(r => {
+        seedTimes[r.categoryId] = r.seedTime
+      })
 
       const res = await fetchWithAuth('/api/registrations', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          athlete_id: athlete.id,
+          category_ids: categoryIds,
+          seed_times: seedTimes
+        })
       })
 
-      const result = await res.json()
+      if (!res.ok) throw new Error('Gagal menyimpan pendaftaran lomba')
 
-      if (!res.ok) {
-        throw new Error(result.message || 'Gagal mendaftarkan nomor lomba')
-      }
-
-      alert('Seluruh nomor lomba berhasil didaftarkan!')
-      if (onSubmit) onSubmit() // Pindah ke tahapan berikutnya / review bayar
-    } catch (error: any) {
-      alert(`Gagal: ${error.message}`)
+      alert('Nomor lomba berhasil didaftarkan!')
+      onSuccess() // Memicu re-fetch tabel daftar peserta di halaman utama
+      onClose()
+    } catch (err: any) {
+      alert(err.message)
     } finally {
       setSubmitting(false)
     }
@@ -117,7 +145,7 @@ export default function ModalPickCompetition({
               <label className="text-[11px] font-bold text-[#124747]">Nama Lengkap</label>
               <input 
                 type="text" 
-                value={athleteName} 
+                value={athlete.full_name} 
                 readOnly 
                 className="w-full bg-input/20 text-input-gray text-xs font-normal px-4 py-3 rounded-md border border-transparent outline-none cursor-not-allowed"
               />
@@ -127,7 +155,7 @@ export default function ModalPickCompetition({
               <label className="text-[11px] font-bold text-[#124747]">Jenis Kelamin</label>
               <input 
                 type="text" 
-                value={gender} 
+                value={athlete.gender === 'FEMALE' ? 'Putri' : 'Putra'} 
                 readOnly 
                 className="w-full bg-input/20 text-input-gray text-xs font-normal px-4 py-3 rounded-md border border-transparent outline-none cursor-not-allowed"
               />
@@ -135,7 +163,7 @@ export default function ModalPickCompetition({
           </div>
 
           {/* Dynamic Form Pilihan Nomor Lomba */}
-          {competitions.map((comp, index) => (
+          {selectedRows.map((row, index) => (
             <div key={index} className="bg-hijau-muda border border-[#E6F3F3] rounded-2xl p-4 flex flex-col gap-y-3">
               <h4 className="text-xs font-bold text-[#124747]">
                 Nomor Lomba Ke-{index + 1} <span className="text-red-500">*</span>
@@ -146,31 +174,30 @@ export default function ModalPickCompetition({
                 <div className="flex-1 flex flex-col gap-y-1.5">
                   <span className="text-[10px] font-medium text-gray-400">Pilih Nomor Lomba</span>
                   <select 
-                    value={comp.categoryId}
-                    onChange={(e) => handleCategoryChange(index, e.target.value)}
-                    className="w-full bg-white border border-gray-100 rounded-xl px-3 h-[60px] text-xs font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors shadow-2xs"
-                  >
-                    <option value="">Pilihan Nomor Lomba</option>
-                    {/* Ganti value di bawah ini menggunakan UUID / ID kategori asli dari database Anda */}
-                    <option value="id_kategori_gaya_bebas_50m">Gaya Bebas 50m</option>
-                    <option value="id_kategori_gaya_dada_100m">Gaya Dada 100m</option>
-                  </select>
+                      value={row.categoryId} 
+                      onChange={(e) => handleRowChange(index, 'categoryId', e.target.value)}
+                      className="w-full bg-white border border-gray-200 text-gray-700 rounded-lg p-2 text-xs focus:outline-none focus:border-[#198182]"
+                    >
+                      <option value="">-- Pilihan Nomor Lomba --</option>
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.distance_meters}m {cat.stroke} ({cat.name})
+                        </option>
+                      ))}
+                    </select>
                 </div>
 
                 {/* Input Kotak Seed Time (Komponen Visual Statis) */}
-                <div className="shrink-0 flex flex-col gap-y-1.5">
-                  <span className="text-[10px] font-medium text-gray-400">Input Seed Time</span>
-                  <div className="flex items-center justify-between w-[175px] h-[60px] px-2.5 bg-white border border-gray-100 rounded-xl shadow-2xs">
-                    <input type="text" maxLength={1} placeholder="0" className="w-5 h-7 bg-[#E6F3F3]/50 text-center text-xs font-bold text-blue-gsc rounded-md outline-none" />
-                    <input type="text" maxLength={1} placeholder="0" className="w-5 h-7 bg-[#E6F3F3]/50 text-center text-xs font-bold text-blue-gsc rounded-md outline-none" />
-                    <span className="text-xs font-bold text-[#198182]">:</span>
-                    <input type="text" maxLength={1} placeholder="0" className="w-5 h-7 bg-[#E6F3F3]/50 text-center text-xs font-bold text-blue-gsc rounded-md outline-none" />
-                    <input type="text" maxLength={1} placeholder="0" className="w-5 h-7 bg-[#E6F3F3]/50 text-center text-xs font-bold text-blue-gsc rounded-md outline-none" />
-                    <span className="text-xs font-bold text-[#198182]">:</span>
-                    <input type="text" maxLength={1} placeholder="0" className="w-5 h-7 bg-[#E6F3F3]/50 text-center text-xs font-bold text-blue-gsc rounded-md outline-none" />
-                    <input type="text" maxLength={1} placeholder="0" className="w-5 h-7 bg-[#E6F3F3]/50 text-center text-xs font-bold text-blue-gsc rounded-md outline-none" />
+                <div>
+                    <label className="text-[10px] font-bold text-gray-400 block mb-1">Input Seed Time (J:M:D:R)</label>
+                    <input 
+                      type="text" 
+                      placeholder="00:00:00:00" 
+                      value={row.seedTime}
+                      onChange={(e) => handleRowChange(index, 'seedTime', e.target.value)}
+                      className="w-full bg-white border border-gray-200 text-gray-700 rounded-lg p-2 text-xs tracking-widest text-center font-mono focus:outline-none focus:border-[#198182]" 
+                    />
                   </div>
-                </div>
               </div>
             </div>
           ))}
@@ -180,7 +207,7 @@ export default function ModalPickCompetition({
         <div className="flex items-center gap-x-3 mt-3 shrink-0 pt-2">
           <button 
             type="button"
-            onClick={handleAddCompetition}
+            onClick={handleAddRow}
             className="flex-1 border border-[#198182] text-[#198182] font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-2 transition-all active:scale-98 cursor-pointer bg-white hover:bg-[#E6F3F3]/30"
           >
             <span className="text-sm font-black">+</span> Tambah Nomor
@@ -189,7 +216,7 @@ export default function ModalPickCompetition({
           <button 
             type="button"
             disabled={submitting}
-            onClick={handleRegisterCompetition}
+            onClick={handleSubmit}
             className="flex-1 bg-[#198182] hover:bg-[#124747] disabled:bg-gray-300 text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-2 transition-all active:scale-98 shadow-sm cursor-pointer"
           >
             📄 {submitting ? 'Menyimpan...' : 'Daftarkan Nomor'}

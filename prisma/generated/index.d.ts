@@ -7364,6 +7364,7 @@ export namespace Prisma {
     status: $Enums.RegistrationStatus | null
     fee_amount: Decimal | null
     registered_at: Date | null
+    seed_time: string | null
   }
 
   export type RegistrationMaxAggregateOutputType = {
@@ -7375,6 +7376,7 @@ export namespace Prisma {
     status: $Enums.RegistrationStatus | null
     fee_amount: Decimal | null
     registered_at: Date | null
+    seed_time: string | null
   }
 
   export type RegistrationCountAggregateOutputType = {
@@ -7386,6 +7388,7 @@ export namespace Prisma {
     status: number
     fee_amount: number
     registered_at: number
+    seed_time: number
     _all: number
   }
 
@@ -7407,6 +7410,7 @@ export namespace Prisma {
     status?: true
     fee_amount?: true
     registered_at?: true
+    seed_time?: true
   }
 
   export type RegistrationMaxAggregateInputType = {
@@ -7418,6 +7422,7 @@ export namespace Prisma {
     status?: true
     fee_amount?: true
     registered_at?: true
+    seed_time?: true
   }
 
   export type RegistrationCountAggregateInputType = {
@@ -7429,6 +7434,7 @@ export namespace Prisma {
     status?: true
     fee_amount?: true
     registered_at?: true
+    seed_time?: true
     _all?: true
   }
 
@@ -7527,6 +7533,7 @@ export namespace Prisma {
     status: $Enums.RegistrationStatus
     fee_amount: Decimal
     registered_at: Date
+    seed_time: string
     _count: RegistrationCountAggregateOutputType | null
     _avg: RegistrationAvgAggregateOutputType | null
     _sum: RegistrationSumAggregateOutputType | null
@@ -7557,6 +7564,7 @@ export namespace Prisma {
     status?: boolean
     fee_amount?: boolean
     registered_at?: boolean
+    seed_time?: boolean
     athlete?: boolean | AthleteDefaultArgs<ExtArgs>
     category?: boolean | SwimmingCategoryDefaultArgs<ExtArgs>
     manager?: boolean | UserDefaultArgs<ExtArgs>
@@ -7574,6 +7582,7 @@ export namespace Prisma {
     status?: boolean
     fee_amount?: boolean
     registered_at?: boolean
+    seed_time?: boolean
     athlete?: boolean | AthleteDefaultArgs<ExtArgs>
     category?: boolean | SwimmingCategoryDefaultArgs<ExtArgs>
     manager?: boolean | UserDefaultArgs<ExtArgs>
@@ -7588,6 +7597,7 @@ export namespace Prisma {
     status?: boolean
     fee_amount?: boolean
     registered_at?: boolean
+    seed_time?: boolean
     athlete?: boolean | AthleteDefaultArgs<ExtArgs>
     category?: boolean | SwimmingCategoryDefaultArgs<ExtArgs>
     manager?: boolean | UserDefaultArgs<ExtArgs>
@@ -7602,9 +7612,10 @@ export namespace Prisma {
     status?: boolean
     fee_amount?: boolean
     registered_at?: boolean
+    seed_time?: boolean
   }
 
-  export type RegistrationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "athlete_id" | "category_id" | "manager_id" | "bib_number" | "status" | "fee_amount" | "registered_at", ExtArgs["result"]["registration"]>
+  export type RegistrationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "athlete_id" | "category_id" | "manager_id" | "bib_number" | "status" | "fee_amount" | "registered_at" | "seed_time", ExtArgs["result"]["registration"]>
   export type RegistrationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     athlete?: boolean | AthleteDefaultArgs<ExtArgs>
     category?: boolean | SwimmingCategoryDefaultArgs<ExtArgs>
@@ -7642,6 +7653,7 @@ export namespace Prisma {
       status: $Enums.RegistrationStatus
       fee_amount: Prisma.Decimal
       registered_at: Date
+      seed_time: string
     }, ExtArgs["result"]["registration"]>
     composites: {}
   }
@@ -8078,6 +8090,7 @@ export namespace Prisma {
     readonly status: FieldRef<"Registration", 'RegistrationStatus'>
     readonly fee_amount: FieldRef<"Registration", 'Decimal'>
     readonly registered_at: FieldRef<"Registration", 'DateTime'>
+    readonly seed_time: FieldRef<"Registration", 'String'>
   }
     
 
@@ -14508,7 +14521,8 @@ export namespace Prisma {
     bib_number: 'bib_number',
     status: 'status',
     fee_amount: 'fee_amount',
-    registered_at: 'registered_at'
+    registered_at: 'registered_at',
+    seed_time: 'seed_time'
   };
 
   export type RegistrationScalarFieldEnum = (typeof RegistrationScalarFieldEnum)[keyof typeof RegistrationScalarFieldEnum]
@@ -15264,6 +15278,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFilter<"Registration"> | $Enums.RegistrationStatus
     fee_amount?: DecimalFilter<"Registration"> | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFilter<"Registration"> | Date | string
+    seed_time?: StringFilter<"Registration"> | string
     athlete?: XOR<AthleteScalarRelationFilter, AthleteWhereInput>
     category?: XOR<SwimmingCategoryScalarRelationFilter, SwimmingCategoryWhereInput>
     manager?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -15280,6 +15295,7 @@ export namespace Prisma {
     status?: SortOrder
     fee_amount?: SortOrder
     registered_at?: SortOrder
+    seed_time?: SortOrder
     athlete?: AthleteOrderByWithRelationInput
     category?: SwimmingCategoryOrderByWithRelationInput
     manager?: UserOrderByWithRelationInput
@@ -15299,6 +15315,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFilter<"Registration"> | $Enums.RegistrationStatus
     fee_amount?: DecimalFilter<"Registration"> | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFilter<"Registration"> | Date | string
+    seed_time?: StringFilter<"Registration"> | string
     athlete?: XOR<AthleteScalarRelationFilter, AthleteWhereInput>
     category?: XOR<SwimmingCategoryScalarRelationFilter, SwimmingCategoryWhereInput>
     manager?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -15315,6 +15332,7 @@ export namespace Prisma {
     status?: SortOrder
     fee_amount?: SortOrder
     registered_at?: SortOrder
+    seed_time?: SortOrder
     _count?: RegistrationCountOrderByAggregateInput
     _avg?: RegistrationAvgOrderByAggregateInput
     _max?: RegistrationMaxOrderByAggregateInput
@@ -15334,6 +15352,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusWithAggregatesFilter<"Registration"> | $Enums.RegistrationStatus
     fee_amount?: DecimalWithAggregatesFilter<"Registration"> | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeWithAggregatesFilter<"Registration"> | Date | string
+    seed_time?: StringWithAggregatesFilter<"Registration"> | string
   }
 
   export type PaymentWhereInput = {
@@ -16228,6 +16247,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     athlete: AthleteCreateNestedOneWithoutRegistrationsInput
     category: SwimmingCategoryCreateNestedOneWithoutRegistrationsInput
     manager: UserCreateNestedOneWithoutRegistrationsInput
@@ -16244,6 +16264,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     payment?: PaymentUncheckedCreateNestedOneWithoutRegistrationInput
     race_results?: RaceResultUncheckedCreateNestedManyWithoutRegistrationInput
   }
@@ -16254,6 +16275,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     athlete?: AthleteUpdateOneRequiredWithoutRegistrationsNestedInput
     category?: SwimmingCategoryUpdateOneRequiredWithoutRegistrationsNestedInput
     manager?: UserUpdateOneRequiredWithoutRegistrationsNestedInput
@@ -16270,6 +16292,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     payment?: PaymentUncheckedUpdateOneWithoutRegistrationNestedInput
     race_results?: RaceResultUncheckedUpdateManyWithoutRegistrationNestedInput
   }
@@ -16283,6 +16306,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
   }
 
   export type RegistrationUpdateManyMutationInput = {
@@ -16291,6 +16315,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
   }
 
   export type RegistrationUncheckedUpdateManyInput = {
@@ -16302,6 +16327,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
   }
 
   export type PaymentCreateInput = {
@@ -17405,6 +17431,7 @@ export namespace Prisma {
     status?: SortOrder
     fee_amount?: SortOrder
     registered_at?: SortOrder
+    seed_time?: SortOrder
   }
 
   export type RegistrationAvgOrderByAggregateInput = {
@@ -17420,6 +17447,7 @@ export namespace Prisma {
     status?: SortOrder
     fee_amount?: SortOrder
     registered_at?: SortOrder
+    seed_time?: SortOrder
   }
 
   export type RegistrationMinOrderByAggregateInput = {
@@ -17431,6 +17459,7 @@ export namespace Prisma {
     status?: SortOrder
     fee_amount?: SortOrder
     registered_at?: SortOrder
+    seed_time?: SortOrder
   }
 
   export type RegistrationSumOrderByAggregateInput = {
@@ -19565,6 +19594,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     athlete: AthleteCreateNestedOneWithoutRegistrationsInput
     category: SwimmingCategoryCreateNestedOneWithoutRegistrationsInput
     payment?: PaymentCreateNestedOneWithoutRegistrationInput
@@ -19579,6 +19609,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     payment?: PaymentUncheckedCreateNestedOneWithoutRegistrationInput
     race_results?: RaceResultUncheckedCreateNestedManyWithoutRegistrationInput
   }
@@ -20070,6 +20101,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFilter<"Registration"> | $Enums.RegistrationStatus
     fee_amount?: DecimalFilter<"Registration"> | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFilter<"Registration"> | Date | string
+    seed_time?: StringFilter<"Registration"> | string
   }
 
   export type PaymentUpsertWithWhereUniqueWithoutManagerInput = {
@@ -20530,6 +20562,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     athlete: AthleteCreateNestedOneWithoutRegistrationsInput
     manager: UserCreateNestedOneWithoutRegistrationsInput
     payment?: PaymentCreateNestedOneWithoutRegistrationInput
@@ -20544,6 +20577,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     payment?: PaymentUncheckedCreateNestedOneWithoutRegistrationInput
     race_results?: RaceResultUncheckedCreateNestedManyWithoutRegistrationInput
   }
@@ -20820,6 +20854,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     category: SwimmingCategoryCreateNestedOneWithoutRegistrationsInput
     manager: UserCreateNestedOneWithoutRegistrationsInput
     payment?: PaymentCreateNestedOneWithoutRegistrationInput
@@ -20834,6 +20869,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     payment?: PaymentUncheckedCreateNestedOneWithoutRegistrationInput
     race_results?: RaceResultUncheckedCreateNestedManyWithoutRegistrationInput
   }
@@ -21410,6 +21446,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     athlete: AthleteCreateNestedOneWithoutRegistrationsInput
     category: SwimmingCategoryCreateNestedOneWithoutRegistrationsInput
     manager: UserCreateNestedOneWithoutRegistrationsInput
@@ -21425,6 +21462,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     race_results?: RaceResultUncheckedCreateNestedManyWithoutRegistrationInput
   }
 
@@ -21560,6 +21598,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     athlete?: AthleteUpdateOneRequiredWithoutRegistrationsNestedInput
     category?: SwimmingCategoryUpdateOneRequiredWithoutRegistrationsNestedInput
     manager?: UserUpdateOneRequiredWithoutRegistrationsNestedInput
@@ -21575,6 +21614,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     race_results?: RaceResultUncheckedUpdateManyWithoutRegistrationNestedInput
   }
 
@@ -21971,6 +22011,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     athlete: AthleteCreateNestedOneWithoutRegistrationsInput
     category: SwimmingCategoryCreateNestedOneWithoutRegistrationsInput
     manager: UserCreateNestedOneWithoutRegistrationsInput
@@ -21986,6 +22027,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
     payment?: PaymentUncheckedCreateNestedOneWithoutRegistrationInput
   }
 
@@ -22099,6 +22141,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     athlete?: AthleteUpdateOneRequiredWithoutRegistrationsNestedInput
     category?: SwimmingCategoryUpdateOneRequiredWithoutRegistrationsNestedInput
     manager?: UserUpdateOneRequiredWithoutRegistrationsNestedInput
@@ -22114,6 +22157,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     payment?: PaymentUncheckedUpdateOneWithoutRegistrationNestedInput
   }
 
@@ -22638,6 +22682,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
   }
 
   export type PaymentCreateManyManagerInput = {
@@ -22880,6 +22925,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     athlete?: AthleteUpdateOneRequiredWithoutRegistrationsNestedInput
     category?: SwimmingCategoryUpdateOneRequiredWithoutRegistrationsNestedInput
     payment?: PaymentUpdateOneWithoutRegistrationNestedInput
@@ -22894,6 +22940,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     payment?: PaymentUncheckedUpdateOneWithoutRegistrationNestedInput
     race_results?: RaceResultUncheckedUpdateManyWithoutRegistrationNestedInput
   }
@@ -22906,6 +22953,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
   }
 
   export type PaymentUpdateWithoutManagerInput = {
@@ -23252,6 +23300,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
   }
 
   export type RaceHeatCreateManyCategoryInput = {
@@ -23281,6 +23330,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     athlete?: AthleteUpdateOneRequiredWithoutRegistrationsNestedInput
     manager?: UserUpdateOneRequiredWithoutRegistrationsNestedInput
     payment?: PaymentUpdateOneWithoutRegistrationNestedInput
@@ -23295,6 +23345,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     payment?: PaymentUncheckedUpdateOneWithoutRegistrationNestedInput
     race_results?: RaceResultUncheckedUpdateManyWithoutRegistrationNestedInput
   }
@@ -23307,6 +23358,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
   }
 
   export type RaceHeatUpdateWithoutCategoryInput = {
@@ -23394,6 +23446,7 @@ export namespace Prisma {
     status?: $Enums.RegistrationStatus
     fee_amount: Decimal | DecimalJsLike | number | string
     registered_at?: Date | string
+    seed_time?: string
   }
 
   export type AthleteDocumentUpdateWithoutAthleteInput = {
@@ -23438,6 +23491,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     category?: SwimmingCategoryUpdateOneRequiredWithoutRegistrationsNestedInput
     manager?: UserUpdateOneRequiredWithoutRegistrationsNestedInput
     payment?: PaymentUpdateOneWithoutRegistrationNestedInput
@@ -23452,6 +23506,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
     payment?: PaymentUncheckedUpdateOneWithoutRegistrationNestedInput
     race_results?: RaceResultUncheckedUpdateManyWithoutRegistrationNestedInput
   }
@@ -23464,6 +23519,7 @@ export namespace Prisma {
     status?: EnumRegistrationStatusFieldUpdateOperationsInput | $Enums.RegistrationStatus
     fee_amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     registered_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    seed_time?: StringFieldUpdateOperationsInput | string
   }
 
   export type RaceResultCreateManyRegistrationInput = {
