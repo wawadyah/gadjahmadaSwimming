@@ -19,6 +19,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 /**
+ * Model RefereeLog
+ * 
+ */
+export type RefereeLog = $Result.DefaultSelection<Prisma.$RefereeLogPayload>
+/**
  * Model AthleteDocument
  * 
  */
@@ -348,6 +353,16 @@ export class PrismaClient<
     * ```
     */
   get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.refereeLog`: Exposes CRUD operations for the **RefereeLog** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more RefereeLogs
+    * const refereeLogs = await prisma.refereeLog.findMany()
+    * ```
+    */
+  get refereeLog(): Prisma.RefereeLogDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.athleteDocument`: Exposes CRUD operations for the **AthleteDocument** model.
@@ -873,6 +888,7 @@ export namespace Prisma {
 
   export const ModelName: {
     User: 'User',
+    RefereeLog: 'RefereeLog',
     AthleteDocument: 'AthleteDocument',
     SwimmingCategory: 'SwimmingCategory',
     Athlete: 'Athlete',
@@ -897,7 +913,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "athleteDocument" | "swimmingCategory" | "athlete" | "registration" | "payment" | "raceHeat" | "raceResult" | "notification" | "eventBook"
+      modelProps: "user" | "refereeLog" | "athleteDocument" | "swimmingCategory" | "athlete" | "registration" | "payment" | "raceHeat" | "raceResult" | "notification" | "eventBook"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -972,6 +988,80 @@ export namespace Prisma {
           count: {
             args: Prisma.UserCountArgs<ExtArgs>
             result: $Utils.Optional<UserCountAggregateOutputType> | number
+          }
+        }
+      }
+      RefereeLog: {
+        payload: Prisma.$RefereeLogPayload<ExtArgs>
+        fields: Prisma.RefereeLogFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.RefereeLogFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefereeLogPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.RefereeLogFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefereeLogPayload>
+          }
+          findFirst: {
+            args: Prisma.RefereeLogFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefereeLogPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.RefereeLogFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefereeLogPayload>
+          }
+          findMany: {
+            args: Prisma.RefereeLogFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefereeLogPayload>[]
+          }
+          create: {
+            args: Prisma.RefereeLogCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefereeLogPayload>
+          }
+          createMany: {
+            args: Prisma.RefereeLogCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.RefereeLogCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefereeLogPayload>[]
+          }
+          delete: {
+            args: Prisma.RefereeLogDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefereeLogPayload>
+          }
+          update: {
+            args: Prisma.RefereeLogUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefereeLogPayload>
+          }
+          deleteMany: {
+            args: Prisma.RefereeLogDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.RefereeLogUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.RefereeLogUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefereeLogPayload>[]
+          }
+          upsert: {
+            args: Prisma.RefereeLogUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefereeLogPayload>
+          }
+          aggregate: {
+            args: Prisma.RefereeLogAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateRefereeLog>
+          }
+          groupBy: {
+            args: Prisma.RefereeLogGroupByArgs<ExtArgs>
+            result: $Utils.Optional<RefereeLogGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.RefereeLogCountArgs<ExtArgs>
+            result: $Utils.Optional<RefereeLogCountAggregateOutputType> | number
           }
         }
       }
@@ -1750,6 +1840,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     user?: UserOmit
+    refereeLog?: RefereeLogOmit
     athleteDocument?: AthleteDocumentOmit
     swimmingCategory?: SwimmingCategoryOmit
     athlete?: AthleteOmit
@@ -1840,6 +1931,7 @@ export namespace Prisma {
 
   export type UserCountOutputType = {
     created_users: number
+    referee_logs: number
     athletes: number
     registrations: number
     payments: number
@@ -1855,6 +1947,7 @@ export namespace Prisma {
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     created_users?: boolean | UserCountOutputTypeCountCreated_usersArgs
+    referee_logs?: boolean | UserCountOutputTypeCountReferee_logsArgs
     athletes?: boolean | UserCountOutputTypeCountAthletesArgs
     registrations?: boolean | UserCountOutputTypeCountRegistrationsArgs
     payments?: boolean | UserCountOutputTypeCountPaymentsArgs
@@ -1884,6 +1977,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountCreated_usersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: UserWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountReferee_logsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RefereeLogWhereInput
   }
 
   /**
@@ -2333,6 +2433,7 @@ export namespace Prisma {
     updated_at?: boolean
     creator?: boolean | User$creatorArgs<ExtArgs>
     created_users?: boolean | User$created_usersArgs<ExtArgs>
+    referee_logs?: boolean | User$referee_logsArgs<ExtArgs>
     athletes?: boolean | User$athletesArgs<ExtArgs>
     registrations?: boolean | User$registrationsArgs<ExtArgs>
     payments?: boolean | User$paymentsArgs<ExtArgs>
@@ -2395,6 +2496,7 @@ export namespace Prisma {
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     creator?: boolean | User$creatorArgs<ExtArgs>
     created_users?: boolean | User$created_usersArgs<ExtArgs>
+    referee_logs?: boolean | User$referee_logsArgs<ExtArgs>
     athletes?: boolean | User$athletesArgs<ExtArgs>
     registrations?: boolean | User$registrationsArgs<ExtArgs>
     payments?: boolean | User$paymentsArgs<ExtArgs>
@@ -2420,6 +2522,7 @@ export namespace Prisma {
     objects: {
       creator: Prisma.$UserPayload<ExtArgs> | null
       created_users: Prisma.$UserPayload<ExtArgs>[]
+      referee_logs: Prisma.$RefereeLogPayload<ExtArgs>[]
       athletes: Prisma.$AthletePayload<ExtArgs>[]
       registrations: Prisma.$RegistrationPayload<ExtArgs>[]
       payments: Prisma.$PaymentPayload<ExtArgs>[]
@@ -2840,6 +2943,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     creator<T extends User$creatorArgs<ExtArgs> = {}>(args?: Subset<T, User$creatorArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     created_users<T extends User$created_usersArgs<ExtArgs> = {}>(args?: Subset<T, User$created_usersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    referee_logs<T extends User$referee_logsArgs<ExtArgs> = {}>(args?: Subset<T, User$referee_logsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     athletes<T extends User$athletesArgs<ExtArgs> = {}>(args?: Subset<T, User$athletesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AthletePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     registrations<T extends User$registrationsArgs<ExtArgs> = {}>(args?: Subset<T, User$registrationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RegistrationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     payments<T extends User$paymentsArgs<ExtArgs> = {}>(args?: Subset<T, User$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3335,6 +3439,30 @@ export namespace Prisma {
   }
 
   /**
+   * User.referee_logs
+   */
+  export type User$referee_logsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogInclude<ExtArgs> | null
+    where?: RefereeLogWhereInput
+    orderBy?: RefereeLogOrderByWithRelationInput | RefereeLogOrderByWithRelationInput[]
+    cursor?: RefereeLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RefereeLogScalarFieldEnum | RefereeLogScalarFieldEnum[]
+  }
+
+  /**
    * User.athletes
    */
   export type User$athletesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3614,6 +3742,1056 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: UserInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model RefereeLog
+   */
+
+  export type AggregateRefereeLog = {
+    _count: RefereeLogCountAggregateOutputType | null
+    _min: RefereeLogMinAggregateOutputType | null
+    _max: RefereeLogMaxAggregateOutputType | null
+  }
+
+  export type RefereeLogMinAggregateOutputType = {
+    id: string | null
+    referee_id: string | null
+    action_text: string | null
+    created_at: Date | null
+  }
+
+  export type RefereeLogMaxAggregateOutputType = {
+    id: string | null
+    referee_id: string | null
+    action_text: string | null
+    created_at: Date | null
+  }
+
+  export type RefereeLogCountAggregateOutputType = {
+    id: number
+    referee_id: number
+    action_text: number
+    created_at: number
+    _all: number
+  }
+
+
+  export type RefereeLogMinAggregateInputType = {
+    id?: true
+    referee_id?: true
+    action_text?: true
+    created_at?: true
+  }
+
+  export type RefereeLogMaxAggregateInputType = {
+    id?: true
+    referee_id?: true
+    action_text?: true
+    created_at?: true
+  }
+
+  export type RefereeLogCountAggregateInputType = {
+    id?: true
+    referee_id?: true
+    action_text?: true
+    created_at?: true
+    _all?: true
+  }
+
+  export type RefereeLogAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RefereeLog to aggregate.
+     */
+    where?: RefereeLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RefereeLogs to fetch.
+     */
+    orderBy?: RefereeLogOrderByWithRelationInput | RefereeLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: RefereeLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RefereeLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RefereeLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned RefereeLogs
+    **/
+    _count?: true | RefereeLogCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: RefereeLogMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: RefereeLogMaxAggregateInputType
+  }
+
+  export type GetRefereeLogAggregateType<T extends RefereeLogAggregateArgs> = {
+        [P in keyof T & keyof AggregateRefereeLog]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateRefereeLog[P]>
+      : GetScalarType<T[P], AggregateRefereeLog[P]>
+  }
+
+
+
+
+  export type RefereeLogGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RefereeLogWhereInput
+    orderBy?: RefereeLogOrderByWithAggregationInput | RefereeLogOrderByWithAggregationInput[]
+    by: RefereeLogScalarFieldEnum[] | RefereeLogScalarFieldEnum
+    having?: RefereeLogScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: RefereeLogCountAggregateInputType | true
+    _min?: RefereeLogMinAggregateInputType
+    _max?: RefereeLogMaxAggregateInputType
+  }
+
+  export type RefereeLogGroupByOutputType = {
+    id: string
+    referee_id: string
+    action_text: string
+    created_at: Date
+    _count: RefereeLogCountAggregateOutputType | null
+    _min: RefereeLogMinAggregateOutputType | null
+    _max: RefereeLogMaxAggregateOutputType | null
+  }
+
+  type GetRefereeLogGroupByPayload<T extends RefereeLogGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<RefereeLogGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof RefereeLogGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], RefereeLogGroupByOutputType[P]>
+            : GetScalarType<T[P], RefereeLogGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type RefereeLogSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    referee_id?: boolean
+    action_text?: boolean
+    created_at?: boolean
+    referee?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["refereeLog"]>
+
+  export type RefereeLogSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    referee_id?: boolean
+    action_text?: boolean
+    created_at?: boolean
+    referee?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["refereeLog"]>
+
+  export type RefereeLogSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    referee_id?: boolean
+    action_text?: boolean
+    created_at?: boolean
+    referee?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["refereeLog"]>
+
+  export type RefereeLogSelectScalar = {
+    id?: boolean
+    referee_id?: boolean
+    action_text?: boolean
+    created_at?: boolean
+  }
+
+  export type RefereeLogOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "referee_id" | "action_text" | "created_at", ExtArgs["result"]["refereeLog"]>
+  export type RefereeLogInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    referee?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type RefereeLogIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    referee?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type RefereeLogIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    referee?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $RefereeLogPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "RefereeLog"
+    objects: {
+      referee: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      referee_id: string
+      action_text: string
+      created_at: Date
+    }, ExtArgs["result"]["refereeLog"]>
+    composites: {}
+  }
+
+  type RefereeLogGetPayload<S extends boolean | null | undefined | RefereeLogDefaultArgs> = $Result.GetResult<Prisma.$RefereeLogPayload, S>
+
+  type RefereeLogCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<RefereeLogFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: RefereeLogCountAggregateInputType | true
+    }
+
+  export interface RefereeLogDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['RefereeLog'], meta: { name: 'RefereeLog' } }
+    /**
+     * Find zero or one RefereeLog that matches the filter.
+     * @param {RefereeLogFindUniqueArgs} args - Arguments to find a RefereeLog
+     * @example
+     * // Get one RefereeLog
+     * const refereeLog = await prisma.refereeLog.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends RefereeLogFindUniqueArgs>(args: SelectSubset<T, RefereeLogFindUniqueArgs<ExtArgs>>): Prisma__RefereeLogClient<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one RefereeLog that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {RefereeLogFindUniqueOrThrowArgs} args - Arguments to find a RefereeLog
+     * @example
+     * // Get one RefereeLog
+     * const refereeLog = await prisma.refereeLog.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends RefereeLogFindUniqueOrThrowArgs>(args: SelectSubset<T, RefereeLogFindUniqueOrThrowArgs<ExtArgs>>): Prisma__RefereeLogClient<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RefereeLog that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefereeLogFindFirstArgs} args - Arguments to find a RefereeLog
+     * @example
+     * // Get one RefereeLog
+     * const refereeLog = await prisma.refereeLog.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends RefereeLogFindFirstArgs>(args?: SelectSubset<T, RefereeLogFindFirstArgs<ExtArgs>>): Prisma__RefereeLogClient<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RefereeLog that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefereeLogFindFirstOrThrowArgs} args - Arguments to find a RefereeLog
+     * @example
+     * // Get one RefereeLog
+     * const refereeLog = await prisma.refereeLog.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends RefereeLogFindFirstOrThrowArgs>(args?: SelectSubset<T, RefereeLogFindFirstOrThrowArgs<ExtArgs>>): Prisma__RefereeLogClient<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more RefereeLogs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefereeLogFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all RefereeLogs
+     * const refereeLogs = await prisma.refereeLog.findMany()
+     * 
+     * // Get first 10 RefereeLogs
+     * const refereeLogs = await prisma.refereeLog.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const refereeLogWithIdOnly = await prisma.refereeLog.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends RefereeLogFindManyArgs>(args?: SelectSubset<T, RefereeLogFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a RefereeLog.
+     * @param {RefereeLogCreateArgs} args - Arguments to create a RefereeLog.
+     * @example
+     * // Create one RefereeLog
+     * const RefereeLog = await prisma.refereeLog.create({
+     *   data: {
+     *     // ... data to create a RefereeLog
+     *   }
+     * })
+     * 
+     */
+    create<T extends RefereeLogCreateArgs>(args: SelectSubset<T, RefereeLogCreateArgs<ExtArgs>>): Prisma__RefereeLogClient<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many RefereeLogs.
+     * @param {RefereeLogCreateManyArgs} args - Arguments to create many RefereeLogs.
+     * @example
+     * // Create many RefereeLogs
+     * const refereeLog = await prisma.refereeLog.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends RefereeLogCreateManyArgs>(args?: SelectSubset<T, RefereeLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many RefereeLogs and returns the data saved in the database.
+     * @param {RefereeLogCreateManyAndReturnArgs} args - Arguments to create many RefereeLogs.
+     * @example
+     * // Create many RefereeLogs
+     * const refereeLog = await prisma.refereeLog.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many RefereeLogs and only return the `id`
+     * const refereeLogWithIdOnly = await prisma.refereeLog.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends RefereeLogCreateManyAndReturnArgs>(args?: SelectSubset<T, RefereeLogCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a RefereeLog.
+     * @param {RefereeLogDeleteArgs} args - Arguments to delete one RefereeLog.
+     * @example
+     * // Delete one RefereeLog
+     * const RefereeLog = await prisma.refereeLog.delete({
+     *   where: {
+     *     // ... filter to delete one RefereeLog
+     *   }
+     * })
+     * 
+     */
+    delete<T extends RefereeLogDeleteArgs>(args: SelectSubset<T, RefereeLogDeleteArgs<ExtArgs>>): Prisma__RefereeLogClient<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one RefereeLog.
+     * @param {RefereeLogUpdateArgs} args - Arguments to update one RefereeLog.
+     * @example
+     * // Update one RefereeLog
+     * const refereeLog = await prisma.refereeLog.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends RefereeLogUpdateArgs>(args: SelectSubset<T, RefereeLogUpdateArgs<ExtArgs>>): Prisma__RefereeLogClient<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more RefereeLogs.
+     * @param {RefereeLogDeleteManyArgs} args - Arguments to filter RefereeLogs to delete.
+     * @example
+     * // Delete a few RefereeLogs
+     * const { count } = await prisma.refereeLog.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends RefereeLogDeleteManyArgs>(args?: SelectSubset<T, RefereeLogDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RefereeLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefereeLogUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many RefereeLogs
+     * const refereeLog = await prisma.refereeLog.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends RefereeLogUpdateManyArgs>(args: SelectSubset<T, RefereeLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RefereeLogs and returns the data updated in the database.
+     * @param {RefereeLogUpdateManyAndReturnArgs} args - Arguments to update many RefereeLogs.
+     * @example
+     * // Update many RefereeLogs
+     * const refereeLog = await prisma.refereeLog.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more RefereeLogs and only return the `id`
+     * const refereeLogWithIdOnly = await prisma.refereeLog.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends RefereeLogUpdateManyAndReturnArgs>(args: SelectSubset<T, RefereeLogUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one RefereeLog.
+     * @param {RefereeLogUpsertArgs} args - Arguments to update or create a RefereeLog.
+     * @example
+     * // Update or create a RefereeLog
+     * const refereeLog = await prisma.refereeLog.upsert({
+     *   create: {
+     *     // ... data to create a RefereeLog
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the RefereeLog we want to update
+     *   }
+     * })
+     */
+    upsert<T extends RefereeLogUpsertArgs>(args: SelectSubset<T, RefereeLogUpsertArgs<ExtArgs>>): Prisma__RefereeLogClient<$Result.GetResult<Prisma.$RefereeLogPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of RefereeLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefereeLogCountArgs} args - Arguments to filter RefereeLogs to count.
+     * @example
+     * // Count the number of RefereeLogs
+     * const count = await prisma.refereeLog.count({
+     *   where: {
+     *     // ... the filter for the RefereeLogs we want to count
+     *   }
+     * })
+    **/
+    count<T extends RefereeLogCountArgs>(
+      args?: Subset<T, RefereeLogCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], RefereeLogCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a RefereeLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefereeLogAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends RefereeLogAggregateArgs>(args: Subset<T, RefereeLogAggregateArgs>): Prisma.PrismaPromise<GetRefereeLogAggregateType<T>>
+
+    /**
+     * Group by RefereeLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefereeLogGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends RefereeLogGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: RefereeLogGroupByArgs['orderBy'] }
+        : { orderBy?: RefereeLogGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, RefereeLogGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetRefereeLogGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the RefereeLog model
+   */
+  readonly fields: RefereeLogFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for RefereeLog.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__RefereeLogClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    referee<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the RefereeLog model
+   */
+  interface RefereeLogFieldRefs {
+    readonly id: FieldRef<"RefereeLog", 'String'>
+    readonly referee_id: FieldRef<"RefereeLog", 'String'>
+    readonly action_text: FieldRef<"RefereeLog", 'String'>
+    readonly created_at: FieldRef<"RefereeLog", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * RefereeLog findUnique
+   */
+  export type RefereeLogFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogInclude<ExtArgs> | null
+    /**
+     * Filter, which RefereeLog to fetch.
+     */
+    where: RefereeLogWhereUniqueInput
+  }
+
+  /**
+   * RefereeLog findUniqueOrThrow
+   */
+  export type RefereeLogFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogInclude<ExtArgs> | null
+    /**
+     * Filter, which RefereeLog to fetch.
+     */
+    where: RefereeLogWhereUniqueInput
+  }
+
+  /**
+   * RefereeLog findFirst
+   */
+  export type RefereeLogFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogInclude<ExtArgs> | null
+    /**
+     * Filter, which RefereeLog to fetch.
+     */
+    where?: RefereeLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RefereeLogs to fetch.
+     */
+    orderBy?: RefereeLogOrderByWithRelationInput | RefereeLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RefereeLogs.
+     */
+    cursor?: RefereeLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RefereeLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RefereeLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RefereeLogs.
+     */
+    distinct?: RefereeLogScalarFieldEnum | RefereeLogScalarFieldEnum[]
+  }
+
+  /**
+   * RefereeLog findFirstOrThrow
+   */
+  export type RefereeLogFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogInclude<ExtArgs> | null
+    /**
+     * Filter, which RefereeLog to fetch.
+     */
+    where?: RefereeLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RefereeLogs to fetch.
+     */
+    orderBy?: RefereeLogOrderByWithRelationInput | RefereeLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RefereeLogs.
+     */
+    cursor?: RefereeLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RefereeLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RefereeLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RefereeLogs.
+     */
+    distinct?: RefereeLogScalarFieldEnum | RefereeLogScalarFieldEnum[]
+  }
+
+  /**
+   * RefereeLog findMany
+   */
+  export type RefereeLogFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogInclude<ExtArgs> | null
+    /**
+     * Filter, which RefereeLogs to fetch.
+     */
+    where?: RefereeLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RefereeLogs to fetch.
+     */
+    orderBy?: RefereeLogOrderByWithRelationInput | RefereeLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing RefereeLogs.
+     */
+    cursor?: RefereeLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RefereeLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RefereeLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RefereeLogs.
+     */
+    distinct?: RefereeLogScalarFieldEnum | RefereeLogScalarFieldEnum[]
+  }
+
+  /**
+   * RefereeLog create
+   */
+  export type RefereeLogCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogInclude<ExtArgs> | null
+    /**
+     * The data needed to create a RefereeLog.
+     */
+    data: XOR<RefereeLogCreateInput, RefereeLogUncheckedCreateInput>
+  }
+
+  /**
+   * RefereeLog createMany
+   */
+  export type RefereeLogCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many RefereeLogs.
+     */
+    data: RefereeLogCreateManyInput | RefereeLogCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * RefereeLog createManyAndReturn
+   */
+  export type RefereeLogCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * The data used to create many RefereeLogs.
+     */
+    data: RefereeLogCreateManyInput | RefereeLogCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RefereeLog update
+   */
+  export type RefereeLogUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogInclude<ExtArgs> | null
+    /**
+     * The data needed to update a RefereeLog.
+     */
+    data: XOR<RefereeLogUpdateInput, RefereeLogUncheckedUpdateInput>
+    /**
+     * Choose, which RefereeLog to update.
+     */
+    where: RefereeLogWhereUniqueInput
+  }
+
+  /**
+   * RefereeLog updateMany
+   */
+  export type RefereeLogUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update RefereeLogs.
+     */
+    data: XOR<RefereeLogUpdateManyMutationInput, RefereeLogUncheckedUpdateManyInput>
+    /**
+     * Filter which RefereeLogs to update
+     */
+    where?: RefereeLogWhereInput
+    /**
+     * Limit how many RefereeLogs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RefereeLog updateManyAndReturn
+   */
+  export type RefereeLogUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * The data used to update RefereeLogs.
+     */
+    data: XOR<RefereeLogUpdateManyMutationInput, RefereeLogUncheckedUpdateManyInput>
+    /**
+     * Filter which RefereeLogs to update
+     */
+    where?: RefereeLogWhereInput
+    /**
+     * Limit how many RefereeLogs to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RefereeLog upsert
+   */
+  export type RefereeLogUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogInclude<ExtArgs> | null
+    /**
+     * The filter to search for the RefereeLog to update in case it exists.
+     */
+    where: RefereeLogWhereUniqueInput
+    /**
+     * In case the RefereeLog found by the `where` argument doesn't exist, create a new RefereeLog with this data.
+     */
+    create: XOR<RefereeLogCreateInput, RefereeLogUncheckedCreateInput>
+    /**
+     * In case the RefereeLog was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<RefereeLogUpdateInput, RefereeLogUncheckedUpdateInput>
+  }
+
+  /**
+   * RefereeLog delete
+   */
+  export type RefereeLogDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogInclude<ExtArgs> | null
+    /**
+     * Filter which RefereeLog to delete.
+     */
+    where: RefereeLogWhereUniqueInput
+  }
+
+  /**
+   * RefereeLog deleteMany
+   */
+  export type RefereeLogDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RefereeLogs to delete
+     */
+    where?: RefereeLogWhereInput
+    /**
+     * Limit how many RefereeLogs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * RefereeLog without action
+   */
+  export type RefereeLogDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefereeLog
+     */
+    select?: RefereeLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefereeLog
+     */
+    omit?: RefereeLogOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefereeLogInclude<ExtArgs> | null
   }
 
 
@@ -14459,6 +15637,16 @@ export namespace Prisma {
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+  export const RefereeLogScalarFieldEnum: {
+    id: 'id',
+    referee_id: 'referee_id',
+    action_text: 'action_text',
+    created_at: 'created_at'
+  };
+
+  export type RefereeLogScalarFieldEnum = (typeof RefereeLogScalarFieldEnum)[keyof typeof RefereeLogScalarFieldEnum]
+
+
   export const AthleteDocumentScalarFieldEnum: {
     id: 'id',
     athlete_id: 'athlete_id',
@@ -14870,6 +16058,7 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"User"> | Date | string
     creator?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     created_users?: UserListRelationFilter
+    referee_logs?: RefereeLogListRelationFilter
     athletes?: AthleteListRelationFilter
     registrations?: RegistrationListRelationFilter
     payments?: PaymentListRelationFilter
@@ -14897,6 +16086,7 @@ export namespace Prisma {
     updated_at?: SortOrder
     creator?: UserOrderByWithRelationInput
     created_users?: UserOrderByRelationAggregateInput
+    referee_logs?: RefereeLogOrderByRelationAggregateInput
     athletes?: AthleteOrderByRelationAggregateInput
     registrations?: RegistrationOrderByRelationAggregateInput
     payments?: PaymentOrderByRelationAggregateInput
@@ -14927,6 +16117,7 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"User"> | Date | string
     creator?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     created_users?: UserListRelationFilter
+    referee_logs?: RefereeLogListRelationFilter
     athletes?: AthleteListRelationFilter
     registrations?: RegistrationListRelationFilter
     payments?: PaymentListRelationFilter
@@ -14972,6 +16163,56 @@ export namespace Prisma {
     created_by?: UuidNullableWithAggregatesFilter<"User"> | string | null
     created_at?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updated_at?: DateTimeWithAggregatesFilter<"User"> | Date | string
+  }
+
+  export type RefereeLogWhereInput = {
+    AND?: RefereeLogWhereInput | RefereeLogWhereInput[]
+    OR?: RefereeLogWhereInput[]
+    NOT?: RefereeLogWhereInput | RefereeLogWhereInput[]
+    id?: UuidFilter<"RefereeLog"> | string
+    referee_id?: UuidFilter<"RefereeLog"> | string
+    action_text?: StringFilter<"RefereeLog"> | string
+    created_at?: DateTimeFilter<"RefereeLog"> | Date | string
+    referee?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type RefereeLogOrderByWithRelationInput = {
+    id?: SortOrder
+    referee_id?: SortOrder
+    action_text?: SortOrder
+    created_at?: SortOrder
+    referee?: UserOrderByWithRelationInput
+  }
+
+  export type RefereeLogWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: RefereeLogWhereInput | RefereeLogWhereInput[]
+    OR?: RefereeLogWhereInput[]
+    NOT?: RefereeLogWhereInput | RefereeLogWhereInput[]
+    referee_id?: UuidFilter<"RefereeLog"> | string
+    action_text?: StringFilter<"RefereeLog"> | string
+    created_at?: DateTimeFilter<"RefereeLog"> | Date | string
+    referee?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id">
+
+  export type RefereeLogOrderByWithAggregationInput = {
+    id?: SortOrder
+    referee_id?: SortOrder
+    action_text?: SortOrder
+    created_at?: SortOrder
+    _count?: RefereeLogCountOrderByAggregateInput
+    _max?: RefereeLogMaxOrderByAggregateInput
+    _min?: RefereeLogMinOrderByAggregateInput
+  }
+
+  export type RefereeLogScalarWhereWithAggregatesInput = {
+    AND?: RefereeLogScalarWhereWithAggregatesInput | RefereeLogScalarWhereWithAggregatesInput[]
+    OR?: RefereeLogScalarWhereWithAggregatesInput[]
+    NOT?: RefereeLogScalarWhereWithAggregatesInput | RefereeLogScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"RefereeLog"> | string
+    referee_id?: UuidWithAggregatesFilter<"RefereeLog"> | string
+    action_text?: StringWithAggregatesFilter<"RefereeLog"> | string
+    created_at?: DateTimeWithAggregatesFilter<"RefereeLog"> | Date | string
   }
 
   export type AthleteDocumentWhereInput = {
@@ -15778,6 +17019,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
@@ -15804,6 +17046,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
@@ -15830,6 +17073,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
@@ -15856,6 +17100,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
@@ -15908,6 +17153,54 @@ export namespace Prisma {
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefereeLogCreateInput = {
+    id?: string
+    action_text: string
+    created_at?: Date | string
+    referee: UserCreateNestedOneWithoutReferee_logsInput
+  }
+
+  export type RefereeLogUncheckedCreateInput = {
+    id?: string
+    referee_id: string
+    action_text: string
+    created_at?: Date | string
+  }
+
+  export type RefereeLogUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    action_text?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    referee?: UserUpdateOneRequiredWithoutReferee_logsNestedInput
+  }
+
+  export type RefereeLogUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    referee_id?: StringFieldUpdateOperationsInput | string
+    action_text?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefereeLogCreateManyInput = {
+    id?: string
+    referee_id: string
+    action_text: string
+    created_at?: Date | string
+  }
+
+  export type RefereeLogUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    action_text?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefereeLogUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    referee_id?: StringFieldUpdateOperationsInput | string
+    action_text?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AthleteDocumentCreateInput = {
@@ -16837,6 +18130,12 @@ export namespace Prisma {
     none?: UserWhereInput
   }
 
+  export type RefereeLogListRelationFilter = {
+    every?: RefereeLogWhereInput
+    some?: RefereeLogWhereInput
+    none?: RefereeLogWhereInput
+  }
+
   export type AthleteListRelationFilter = {
     every?: AthleteWhereInput
     some?: AthleteWhereInput
@@ -16891,6 +18190,10 @@ export namespace Prisma {
   }
 
   export type UserOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type RefereeLogOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -17064,6 +18367,32 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
+  }
+
+  export type UserScalarRelationFilter = {
+    is?: UserWhereInput
+    isNot?: UserWhereInput
+  }
+
+  export type RefereeLogCountOrderByAggregateInput = {
+    id?: SortOrder
+    referee_id?: SortOrder
+    action_text?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type RefereeLogMaxOrderByAggregateInput = {
+    id?: SortOrder
+    referee_id?: SortOrder
+    action_text?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type RefereeLogMinOrderByAggregateInput = {
+    id?: SortOrder
+    referee_id?: SortOrder
+    action_text?: SortOrder
+    created_at?: SortOrder
   }
 
   export type EnumDocTypeFilter<$PrismaModel = never> = {
@@ -17320,11 +18649,6 @@ export namespace Prisma {
     in?: $Enums.AthleteStatus[] | ListEnumAthleteStatusFieldRefInput<$PrismaModel>
     notIn?: $Enums.AthleteStatus[] | ListEnumAthleteStatusFieldRefInput<$PrismaModel>
     not?: NestedEnumAthleteStatusFilter<$PrismaModel> | $Enums.AthleteStatus
-  }
-
-  export type UserScalarRelationFilter = {
-    is?: UserWhereInput
-    isNot?: UserWhereInput
   }
 
   export type AthleteCountOrderByAggregateInput = {
@@ -17776,6 +19100,13 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
   }
 
+  export type RefereeLogCreateNestedManyWithoutRefereeInput = {
+    create?: XOR<RefereeLogCreateWithoutRefereeInput, RefereeLogUncheckedCreateWithoutRefereeInput> | RefereeLogCreateWithoutRefereeInput[] | RefereeLogUncheckedCreateWithoutRefereeInput[]
+    connectOrCreate?: RefereeLogCreateOrConnectWithoutRefereeInput | RefereeLogCreateOrConnectWithoutRefereeInput[]
+    createMany?: RefereeLogCreateManyRefereeInputEnvelope
+    connect?: RefereeLogWhereUniqueInput | RefereeLogWhereUniqueInput[]
+  }
+
   export type AthleteCreateNestedManyWithoutManagerInput = {
     create?: XOR<AthleteCreateWithoutManagerInput, AthleteUncheckedCreateWithoutManagerInput> | AthleteCreateWithoutManagerInput[] | AthleteUncheckedCreateWithoutManagerInput[]
     connectOrCreate?: AthleteCreateOrConnectWithoutManagerInput | AthleteCreateOrConnectWithoutManagerInput[]
@@ -17858,6 +19189,13 @@ export namespace Prisma {
     connectOrCreate?: UserCreateOrConnectWithoutCreatorInput | UserCreateOrConnectWithoutCreatorInput[]
     createMany?: UserCreateManyCreatorInputEnvelope
     connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+  }
+
+  export type RefereeLogUncheckedCreateNestedManyWithoutRefereeInput = {
+    create?: XOR<RefereeLogCreateWithoutRefereeInput, RefereeLogUncheckedCreateWithoutRefereeInput> | RefereeLogCreateWithoutRefereeInput[] | RefereeLogUncheckedCreateWithoutRefereeInput[]
+    connectOrCreate?: RefereeLogCreateOrConnectWithoutRefereeInput | RefereeLogCreateOrConnectWithoutRefereeInput[]
+    createMany?: RefereeLogCreateManyRefereeInputEnvelope
+    connect?: RefereeLogWhereUniqueInput | RefereeLogWhereUniqueInput[]
   }
 
   export type AthleteUncheckedCreateNestedManyWithoutManagerInput = {
@@ -17979,6 +19317,20 @@ export namespace Prisma {
     update?: UserUpdateWithWhereUniqueWithoutCreatorInput | UserUpdateWithWhereUniqueWithoutCreatorInput[]
     updateMany?: UserUpdateManyWithWhereWithoutCreatorInput | UserUpdateManyWithWhereWithoutCreatorInput[]
     deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
+  }
+
+  export type RefereeLogUpdateManyWithoutRefereeNestedInput = {
+    create?: XOR<RefereeLogCreateWithoutRefereeInput, RefereeLogUncheckedCreateWithoutRefereeInput> | RefereeLogCreateWithoutRefereeInput[] | RefereeLogUncheckedCreateWithoutRefereeInput[]
+    connectOrCreate?: RefereeLogCreateOrConnectWithoutRefereeInput | RefereeLogCreateOrConnectWithoutRefereeInput[]
+    upsert?: RefereeLogUpsertWithWhereUniqueWithoutRefereeInput | RefereeLogUpsertWithWhereUniqueWithoutRefereeInput[]
+    createMany?: RefereeLogCreateManyRefereeInputEnvelope
+    set?: RefereeLogWhereUniqueInput | RefereeLogWhereUniqueInput[]
+    disconnect?: RefereeLogWhereUniqueInput | RefereeLogWhereUniqueInput[]
+    delete?: RefereeLogWhereUniqueInput | RefereeLogWhereUniqueInput[]
+    connect?: RefereeLogWhereUniqueInput | RefereeLogWhereUniqueInput[]
+    update?: RefereeLogUpdateWithWhereUniqueWithoutRefereeInput | RefereeLogUpdateWithWhereUniqueWithoutRefereeInput[]
+    updateMany?: RefereeLogUpdateManyWithWhereWithoutRefereeInput | RefereeLogUpdateManyWithWhereWithoutRefereeInput[]
+    deleteMany?: RefereeLogScalarWhereInput | RefereeLogScalarWhereInput[]
   }
 
   export type AthleteUpdateManyWithoutManagerNestedInput = {
@@ -18149,6 +19501,20 @@ export namespace Prisma {
     deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
   }
 
+  export type RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput = {
+    create?: XOR<RefereeLogCreateWithoutRefereeInput, RefereeLogUncheckedCreateWithoutRefereeInput> | RefereeLogCreateWithoutRefereeInput[] | RefereeLogUncheckedCreateWithoutRefereeInput[]
+    connectOrCreate?: RefereeLogCreateOrConnectWithoutRefereeInput | RefereeLogCreateOrConnectWithoutRefereeInput[]
+    upsert?: RefereeLogUpsertWithWhereUniqueWithoutRefereeInput | RefereeLogUpsertWithWhereUniqueWithoutRefereeInput[]
+    createMany?: RefereeLogCreateManyRefereeInputEnvelope
+    set?: RefereeLogWhereUniqueInput | RefereeLogWhereUniqueInput[]
+    disconnect?: RefereeLogWhereUniqueInput | RefereeLogWhereUniqueInput[]
+    delete?: RefereeLogWhereUniqueInput | RefereeLogWhereUniqueInput[]
+    connect?: RefereeLogWhereUniqueInput | RefereeLogWhereUniqueInput[]
+    update?: RefereeLogUpdateWithWhereUniqueWithoutRefereeInput | RefereeLogUpdateWithWhereUniqueWithoutRefereeInput[]
+    updateMany?: RefereeLogUpdateManyWithWhereWithoutRefereeInput | RefereeLogUpdateManyWithWhereWithoutRefereeInput[]
+    deleteMany?: RefereeLogScalarWhereInput | RefereeLogScalarWhereInput[]
+  }
+
   export type AthleteUncheckedUpdateManyWithoutManagerNestedInput = {
     create?: XOR<AthleteCreateWithoutManagerInput, AthleteUncheckedCreateWithoutManagerInput> | AthleteCreateWithoutManagerInput[] | AthleteUncheckedCreateWithoutManagerInput[]
     connectOrCreate?: AthleteCreateOrConnectWithoutManagerInput | AthleteCreateOrConnectWithoutManagerInput[]
@@ -18301,6 +19667,20 @@ export namespace Prisma {
     update?: EventBookUpdateWithWhereUniqueWithoutCuratorInput | EventBookUpdateWithWhereUniqueWithoutCuratorInput[]
     updateMany?: EventBookUpdateManyWithWhereWithoutCuratorInput | EventBookUpdateManyWithWhereWithoutCuratorInput[]
     deleteMany?: EventBookScalarWhereInput | EventBookScalarWhereInput[]
+  }
+
+  export type UserCreateNestedOneWithoutReferee_logsInput = {
+    create?: XOR<UserCreateWithoutReferee_logsInput, UserUncheckedCreateWithoutReferee_logsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutReferee_logsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutReferee_logsNestedInput = {
+    create?: XOR<UserCreateWithoutReferee_logsInput, UserUncheckedCreateWithoutReferee_logsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutReferee_logsInput
+    upsert?: UserUpsertWithoutReferee_logsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutReferee_logsInput, UserUpdateWithoutReferee_logsInput>, UserUncheckedUpdateWithoutReferee_logsInput>
   }
 
   export type AthleteCreateNestedOneWithoutDocumentsInput = {
@@ -19433,6 +20813,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
@@ -19458,6 +20839,7 @@ export namespace Prisma {
     created_by?: string | null
     created_at?: Date | string
     updated_at?: Date | string
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
@@ -19488,6 +20870,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
@@ -19513,6 +20896,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
@@ -19533,6 +20917,28 @@ export namespace Prisma {
 
   export type UserCreateManyCreatorInputEnvelope = {
     data: UserCreateManyCreatorInput | UserCreateManyCreatorInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type RefereeLogCreateWithoutRefereeInput = {
+    id?: string
+    action_text: string
+    created_at?: Date | string
+  }
+
+  export type RefereeLogUncheckedCreateWithoutRefereeInput = {
+    id?: string
+    action_text: string
+    created_at?: Date | string
+  }
+
+  export type RefereeLogCreateOrConnectWithoutRefereeInput = {
+    where: RefereeLogWhereUniqueInput
+    create: XOR<RefereeLogCreateWithoutRefereeInput, RefereeLogUncheckedCreateWithoutRefereeInput>
+  }
+
+  export type RefereeLogCreateManyRefereeInputEnvelope = {
+    data: RefereeLogCreateManyRefereeInput | RefereeLogCreateManyRefereeInput[]
     skipDuplicates?: boolean
   }
 
@@ -19963,6 +21369,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
@@ -19988,6 +21395,7 @@ export namespace Prisma {
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
@@ -20032,6 +21440,32 @@ export namespace Prisma {
     created_by?: UuidNullableFilter<"User"> | string | null
     created_at?: DateTimeFilter<"User"> | Date | string
     updated_at?: DateTimeFilter<"User"> | Date | string
+  }
+
+  export type RefereeLogUpsertWithWhereUniqueWithoutRefereeInput = {
+    where: RefereeLogWhereUniqueInput
+    update: XOR<RefereeLogUpdateWithoutRefereeInput, RefereeLogUncheckedUpdateWithoutRefereeInput>
+    create: XOR<RefereeLogCreateWithoutRefereeInput, RefereeLogUncheckedCreateWithoutRefereeInput>
+  }
+
+  export type RefereeLogUpdateWithWhereUniqueWithoutRefereeInput = {
+    where: RefereeLogWhereUniqueInput
+    data: XOR<RefereeLogUpdateWithoutRefereeInput, RefereeLogUncheckedUpdateWithoutRefereeInput>
+  }
+
+  export type RefereeLogUpdateManyWithWhereWithoutRefereeInput = {
+    where: RefereeLogScalarWhereInput
+    data: XOR<RefereeLogUpdateManyMutationInput, RefereeLogUncheckedUpdateManyWithoutRefereeInput>
+  }
+
+  export type RefereeLogScalarWhereInput = {
+    AND?: RefereeLogScalarWhereInput | RefereeLogScalarWhereInput[]
+    OR?: RefereeLogScalarWhereInput[]
+    NOT?: RefereeLogScalarWhereInput | RefereeLogScalarWhereInput[]
+    id?: UuidFilter<"RefereeLog"> | string
+    referee_id?: UuidFilter<"RefereeLog"> | string
+    action_text?: StringFilter<"RefereeLog"> | string
+    created_at?: DateTimeFilter<"RefereeLog"> | Date | string
   }
 
   export type AthleteUpsertWithWhereUniqueWithoutManagerInput = {
@@ -20340,6 +21774,126 @@ export namespace Prisma {
     updated_at?: DateTimeFilter<"EventBook"> | Date | string
   }
 
+  export type UserCreateWithoutReferee_logsInput = {
+    id?: string
+    name: string
+    username?: string | null
+    email: string
+    password_hash: string
+    role: $Enums.Role
+    institution?: string | null
+    is_active?: boolean
+    created_at?: Date | string
+    updated_at?: Date | string
+    creator?: UserCreateNestedOneWithoutCreated_usersInput
+    created_users?: UserCreateNestedManyWithoutCreatorInput
+    athletes?: AthleteCreateNestedManyWithoutManagerInput
+    registrations?: RegistrationCreateNestedManyWithoutManagerInput
+    payments?: PaymentCreateNestedManyWithoutManagerInput
+    assigned_heats?: RaceHeatCreateNestedManyWithoutAssigned_refereeInput
+    recorded_results?: RaceResultCreateNestedManyWithoutRecorderInput
+    notifications?: NotificationCreateNestedManyWithoutRecipientInput
+    sent_notifications?: NotificationCreateNestedManyWithoutSenderInput
+    verified_athletes?: AthleteCreateNestedManyWithoutVerifierInput
+    verified_docs?: AthleteDocumentCreateNestedManyWithoutVerifierInput
+    verified_payments?: PaymentCreateNestedManyWithoutVerifierInput
+    curated_books?: EventBookCreateNestedManyWithoutCuratorInput
+  }
+
+  export type UserUncheckedCreateWithoutReferee_logsInput = {
+    id?: string
+    name: string
+    username?: string | null
+    email: string
+    password_hash: string
+    role: $Enums.Role
+    institution?: string | null
+    is_active?: boolean
+    created_by?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
+    registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
+    assigned_heats?: RaceHeatUncheckedCreateNestedManyWithoutAssigned_refereeInput
+    recorded_results?: RaceResultUncheckedCreateNestedManyWithoutRecorderInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutRecipientInput
+    sent_notifications?: NotificationUncheckedCreateNestedManyWithoutSenderInput
+    verified_athletes?: AthleteUncheckedCreateNestedManyWithoutVerifierInput
+    verified_docs?: AthleteDocumentUncheckedCreateNestedManyWithoutVerifierInput
+    verified_payments?: PaymentUncheckedCreateNestedManyWithoutVerifierInput
+    curated_books?: EventBookUncheckedCreateNestedManyWithoutCuratorInput
+  }
+
+  export type UserCreateOrConnectWithoutReferee_logsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutReferee_logsInput, UserUncheckedCreateWithoutReferee_logsInput>
+  }
+
+  export type UserUpsertWithoutReferee_logsInput = {
+    update: XOR<UserUpdateWithoutReferee_logsInput, UserUncheckedUpdateWithoutReferee_logsInput>
+    create: XOR<UserCreateWithoutReferee_logsInput, UserUncheckedCreateWithoutReferee_logsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutReferee_logsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutReferee_logsInput, UserUncheckedUpdateWithoutReferee_logsInput>
+  }
+
+  export type UserUpdateWithoutReferee_logsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password_hash?: StringFieldUpdateOperationsInput | string
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    creator?: UserUpdateOneWithoutCreated_usersNestedInput
+    created_users?: UserUpdateManyWithoutCreatorNestedInput
+    athletes?: AthleteUpdateManyWithoutManagerNestedInput
+    registrations?: RegistrationUpdateManyWithoutManagerNestedInput
+    payments?: PaymentUpdateManyWithoutManagerNestedInput
+    assigned_heats?: RaceHeatUpdateManyWithoutAssigned_refereeNestedInput
+    recorded_results?: RaceResultUpdateManyWithoutRecorderNestedInput
+    notifications?: NotificationUpdateManyWithoutRecipientNestedInput
+    sent_notifications?: NotificationUpdateManyWithoutSenderNestedInput
+    verified_athletes?: AthleteUpdateManyWithoutVerifierNestedInput
+    verified_docs?: AthleteDocumentUpdateManyWithoutVerifierNestedInput
+    verified_payments?: PaymentUpdateManyWithoutVerifierNestedInput
+    curated_books?: EventBookUpdateManyWithoutCuratorNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutReferee_logsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    password_hash?: StringFieldUpdateOperationsInput | string
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
+    registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
+    assigned_heats?: RaceHeatUncheckedUpdateManyWithoutAssigned_refereeNestedInput
+    recorded_results?: RaceResultUncheckedUpdateManyWithoutRecorderNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+    sent_notifications?: NotificationUncheckedUpdateManyWithoutSenderNestedInput
+    verified_athletes?: AthleteUncheckedUpdateManyWithoutVerifierNestedInput
+    verified_docs?: AthleteDocumentUncheckedUpdateManyWithoutVerifierNestedInput
+    verified_payments?: PaymentUncheckedUpdateManyWithoutVerifierNestedInput
+    curated_books?: EventBookUncheckedUpdateManyWithoutCuratorNestedInput
+  }
+
   export type AthleteCreateWithoutDocumentsInput = {
     id?: string
     full_name: string
@@ -20400,6 +21954,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
@@ -20425,6 +21980,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
@@ -20519,6 +22075,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
@@ -20544,6 +22101,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
@@ -20717,6 +22275,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
     assigned_heats?: RaceHeatCreateNestedManyWithoutAssigned_refereeInput
@@ -20742,6 +22301,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
     assigned_heats?: RaceHeatUncheckedCreateNestedManyWithoutAssigned_refereeInput
@@ -20772,6 +22332,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
@@ -20797,6 +22358,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
@@ -20908,6 +22470,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
     assigned_heats?: RaceHeatUpdateManyWithoutAssigned_refereeNestedInput
@@ -20933,6 +22496,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
     assigned_heats?: RaceHeatUncheckedUpdateManyWithoutAssigned_refereeNestedInput
@@ -20969,6 +22533,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
@@ -20994,6 +22559,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
@@ -21131,6 +22697,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
     assigned_heats?: RaceHeatCreateNestedManyWithoutAssigned_refereeInput
@@ -21156,6 +22723,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
     assigned_heats?: RaceHeatUncheckedCreateNestedManyWithoutAssigned_refereeInput
@@ -21352,6 +22920,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
     assigned_heats?: RaceHeatUpdateManyWithoutAssigned_refereeNestedInput
@@ -21377,6 +22946,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
     assigned_heats?: RaceHeatUncheckedUpdateManyWithoutAssigned_refereeNestedInput
@@ -21484,6 +23054,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     assigned_heats?: RaceHeatCreateNestedManyWithoutAssigned_refereeInput
@@ -21509,6 +23080,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     assigned_heats?: RaceHeatUncheckedCreateNestedManyWithoutAssigned_refereeInput
@@ -21539,6 +23111,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
@@ -21564,6 +23137,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
@@ -21642,6 +23216,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     assigned_heats?: RaceHeatUpdateManyWithoutAssigned_refereeNestedInput
@@ -21667,6 +23242,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     assigned_heats?: RaceHeatUncheckedUpdateManyWithoutAssigned_refereeNestedInput
@@ -21703,6 +23279,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
@@ -21728,6 +23305,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
@@ -21786,6 +23364,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
@@ -21811,6 +23390,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
@@ -21925,6 +23505,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
@@ -21950,6 +23531,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
@@ -22049,6 +23631,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
@@ -22074,6 +23657,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
@@ -22185,6 +23769,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
@@ -22210,6 +23795,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
@@ -22235,6 +23821,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
@@ -22260,6 +23847,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
@@ -22290,6 +23878,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
@@ -22315,6 +23904,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
@@ -22356,6 +23946,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
@@ -22381,6 +23972,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
@@ -22417,6 +24009,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
@@ -22442,6 +24035,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
@@ -22500,6 +24094,7 @@ export namespace Prisma {
     updated_at?: Date | string
     creator?: UserCreateNestedOneWithoutCreated_usersInput
     created_users?: UserCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogCreateNestedManyWithoutRefereeInput
     athletes?: AthleteCreateNestedManyWithoutManagerInput
     registrations?: RegistrationCreateNestedManyWithoutManagerInput
     payments?: PaymentCreateNestedManyWithoutManagerInput
@@ -22525,6 +24120,7 @@ export namespace Prisma {
     created_at?: Date | string
     updated_at?: Date | string
     created_users?: UserUncheckedCreateNestedManyWithoutCreatorInput
+    referee_logs?: RefereeLogUncheckedCreateNestedManyWithoutRefereeInput
     athletes?: AthleteUncheckedCreateNestedManyWithoutManagerInput
     registrations?: RegistrationUncheckedCreateNestedManyWithoutManagerInput
     payments?: PaymentUncheckedCreateNestedManyWithoutManagerInput
@@ -22605,6 +24201,7 @@ export namespace Prisma {
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     creator?: UserUpdateOneWithoutCreated_usersNestedInput
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
@@ -22630,6 +24227,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
@@ -22653,6 +24251,12 @@ export namespace Prisma {
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
+  }
+
+  export type RefereeLogCreateManyRefereeInput = {
+    id?: string
+    action_text: string
+    created_at?: Date | string
   }
 
   export type AthleteCreateManyManagerInput = {
@@ -22807,6 +24411,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUpdateManyWithoutManagerNestedInput
     payments?: PaymentUpdateManyWithoutManagerNestedInput
@@ -22832,6 +24437,7 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
     created_users?: UserUncheckedUpdateManyWithoutCreatorNestedInput
+    referee_logs?: RefereeLogUncheckedUpdateManyWithoutRefereeNestedInput
     athletes?: AthleteUncheckedUpdateManyWithoutManagerNestedInput
     registrations?: RegistrationUncheckedUpdateManyWithoutManagerNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutManagerNestedInput
@@ -22856,6 +24462,24 @@ export namespace Prisma {
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefereeLogUpdateWithoutRefereeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    action_text?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefereeLogUncheckedUpdateWithoutRefereeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    action_text?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefereeLogUncheckedUpdateManyWithoutRefereeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    action_text?: StringFieldUpdateOperationsInput | string
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AthleteUpdateWithoutManagerInput = {

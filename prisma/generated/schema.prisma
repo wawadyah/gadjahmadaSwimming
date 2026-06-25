@@ -33,6 +33,7 @@ model User {
   created_users User[] @relation("UserCreatedBy")
 
   // Relasi ke tabel lain
+  referee_logs       RefereeLog[]
   athletes           Athlete[]         @relation("ManagerAthletes")
   registrations      Registration[]    @relation("ManagerRegistrations")
   payments           Payment[]         @relation("ManagerPayments")
@@ -107,6 +108,15 @@ enum NotifType {
 enum BookType {
   PROGRAM_BOOK
   RESULT_BOOK
+}
+
+model RefereeLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  referee_id  String   @db.Uuid
+  action_text String   @db.VarChar // Contoh: "Wasit 001 Telah Menambahkan Hasil..."
+  created_at  DateTime @default(now()) // Untuk menampilkan jam (cth: 08.53)
+
+  referee User @relation(fields: [referee_id], references: [id], onDelete: Cascade)
 }
 
 model AthleteDocument {

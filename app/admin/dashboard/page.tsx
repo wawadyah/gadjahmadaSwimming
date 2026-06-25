@@ -1,11 +1,51 @@
 'use client'
 
 import SidebarAdmin from '@/components/SidebarAdmin'
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { Icon } from '@iconify/react'
 import Image from 'next/image'
 
+// Struktur interface TypeScript agar sesuai dengan data API
+interface LogWasit {
+  id: string
+  pesan: string
+  jam: string
+}
+
+interface DashboardData {
+  laporanSingkat: {
+    totalPendaftaran: number
+    totalUangTerverifikasi: number
+  }
+  aktivitasWasit: LogWasit[]
+}
+
 export default function AdminDashboard() {
+  // State untuk menyimpan data dan status loading
+  const [data, setData] = useState<DashboardData | null>(null)
+  const [loading, setLoading] = useState<boolean>(true)
+
+  // Ambil data secara real-time saat komponen dimuat
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const response = await fetch('/api/admin/dashboard')
+        if (response.ok) {
+          const result = await response.json()
+          if (result.success) {
+            setData(result.data)
+          }
+        }
+      } catch (error) {
+        console.error('Gagal mengambil data dashboard:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchDashboardData()
+  }, [])
+
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
       <SidebarAdmin />
@@ -18,13 +58,12 @@ export default function AdminDashboard() {
             <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Dashboard</h1>
             <p className='text-xs text-gray-500 font-medium'>Ringkasan Informasi pendaftaran dan aktivitas tim Anda</p>
           </div>
-          {/* Assuming there's a logo on top right based on the design */}
           <div className='w-16 h-12 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0'>
              <Image src="/images/login/logo_gsc.png" alt="Logo" width={64} height={48} className="object-cover w-full h-full" />
           </div>
         </div>
 
-        {/* 4 Top Cards */}
+        {/* 4 Top Cards (Statistik Statis/Dinamis Lainnya) */}
         <div className='grid grid-cols-4 gap-4'>
           {/* Card 1 */}
           <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4 justify-between'>
@@ -92,29 +131,45 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Main Content Grid (Aktivitas Wasit & Laporan/Perlu Tindakan) */}
+        {/* Main Content Grid */}
         <div className='grid grid-cols-3 gap-6 items-start'>
           
-          {/* Left Panel: Aktivitas Wasit */}
+          {/* Left Panel: Aktivitas Wasit (Dinamis) */}
           <div className='col-span-2 flex flex-col gap-y-4'>
             <h2 className='text-lg font-bold text-gray-900 ml-1'>Aktivitas Wasit</h2>
             <div className='bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col'>
               
               <div className='flex flex-col gap-y-6'>
-                {[1, 2, 3, 4, 5].map((item, index) => (
-                  <div key={index} className='flex items-start gap-x-4 border-b border-gray-50 pb-4 last:border-0 last:pb-0'>
-                    <div className='w-10 h-10 rounded-xl bg-[#DFFFFF] flex items-center justify-center text-[#198182] text-xl flex-shrink-0'>
-                      <Icon icon="fa7-solid:file-import" />
+                {loading ? (
+                  // Skeleton Loading saat data sedang diambil
+                  [1, 2, 3].map((n) => (
+                    <div key={n} className='animate-pulse flex items-start gap-x-4 pb-4 border-b border-gray-50'>
+                      <div className='w-10 h-10 bg-gray-200 rounded-xl flex-shrink-0'></div>
+                      <div className='flex-1 space-y-2 py-1'>
+                        <div className='h-3 bg-gray-200 rounded w-3/4'></div>
+                        <div className='h-2 bg-gray-200 rounded w-1/2'></div>
+                      </div>
                     </div>
-                    <div className='flex flex-col flex-1 mt-0.5'>
-                      <p className='text-[13px] font-bold text-gray-800 leading-tight'>
-                        Wasit 001 Telah Menambahkan Hasil Nomor Lomba 010 Heat 3
-                      </p>
-                      <p className='text-[11px] text-gray-500 font-medium mt-1'>Batas komplain pertandingan hanya 15 Menit!</p>
+                  ))
+                ) : data && data.aktivitasWasit.length > 0 ? (
+                  // 💡 PANGGIL DATA LOG WASIT DI SINI
+                  data.aktivitasWasit.map((log) => (
+                    <div key={log.id} className='flex items-start gap-x-4 border-b border-gray-50 pb-4 last:border-0 last:pb-0'>
+                      <div className='w-10 h-10 rounded-xl bg-[#DFFFFF] flex items-center justify-center text-[#198182] text-xl flex-shrink-0'>
+                        <Icon icon="fa7-solid:file-import" />
+                      </div>
+                      <div className='flex flex-col flex-1 mt-0.5'>
+                        <p className='text-[13px] font-bold text-gray-800 leading-tight'>
+                          {log.pesan}
+                        </p>
+                        <p className='text-[11px] text-gray-500 font-medium mt-1'>Batas komplain pertandingan hanya 15 Menit!</p>
+                      </div>
+                      <span className='text-[11px] font-bold text-gray-900 mt-1'>{log.jam}</span>
                     </div>
-                    <span className='text-[11px] font-bold text-gray-900 mt-1'>08.53</span>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  <p className='text-xs text-gray-400 text-center py-4'>Belum ada aktivitas wasit hari ini.</p>
+                )}
               </div>
 
               {/* Pagination Arrows */}
@@ -126,7 +181,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* Right Panel: Laporan Singkat & Perlu Tindakan */}
+          {/* Right Panel: Laporan Singkat (Dinamis) & Perlu Tindakan */}
           <div className='col-span-1 flex flex-col gap-y-6'>
             
             {/* Laporan Singkat */}
@@ -138,7 +193,10 @@ export default function AdminDashboard() {
                     <Icon icon="mdi:users" />
                   </div>
                   <div className='flex flex-col'>
-                    <span className='text-2xl font-extrabold text-[#124747]'>276</span>
+                    {/* 💡 PANGGIL TOTAL PENDAFTARAN NOMOR LOMBA */}
+                    <span className='text-2xl font-extrabold text-[#124747]'>
+                      {loading ? '...' : data?.laporanSingkat.totalPendaftaran || 0}
+                    </span>
                     <span className='text-[11px] font-bold text-[#198182] leading-tight'>Total Pendaftaran<br/>Nomor Lomba</span>
                   </div>
                 </div>
@@ -151,7 +209,12 @@ export default function AdminDashboard() {
                   </div>
                   <div className='flex flex-col gap-y-1.5'>
                     <span className='text-[11px] font-bold text-gray-600'>Nomor Lomba</span>
-                    <span className='text-lg font-extrabold text-[#198182] tracking-tight'>Rp50.750.000</span>
+                    
+                    {/* 💡 PANGGIL NOMINAL RUPIAH DAN FORMAT CURRENCY INDONESIA */}
+                    <span className='text-lg font-extrabold text-[#198182] tracking-tight'>
+                      {loading ? 'Rp...' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(data?.laporanSingkat.totalUangTerverifikasi || 0)}
+                    </span>
+                    
                     <span className='bg-[#198182] text-white text-[9px] font-bold px-2 py-0.5 rounded w-fit'># Terverifikasi</span>
                   </div>
                 </div>
@@ -191,39 +254,10 @@ export default function AdminDashboard() {
                   <Icon icon="mdi:arrow-right" className='text-[#C20003]' />
                 </div>
 
-                {/* Yellow Alert 2 */}
-                <div className='bg-[#FFF9E6] border border-[#FDEBD0] rounded-xl p-3.5 flex items-center justify-between cursor-pointer hover:shadow-sm transition-all'>
-                  <div className='flex items-center gap-x-3'>
-                    <div className='w-8 h-8 rounded-full bg-[#FAD7A1] text-[#D35400] flex items-center justify-center text-lg flex-shrink-0'>
-                      <Icon icon="ion:document" />
-                    </div>
-                    <div className='flex flex-col'>
-                      <span className='text-[11px] font-bold text-gray-900'>7 Pembayaran Perlu Ditinjau</span>
-                      <span className='text-[9px] font-medium text-gray-600'>Unggah ulang dokumen yang belum terverifikasi</span>
-                    </div>
-                  </div>
-                  <Icon icon="mdi:arrow-right" className='text-[#D35400]' />
-                </div>
-
-                {/* Red Alert 2 */}
-                <div className='bg-[#FCE8E6] border border-[#FADBD8] rounded-xl p-3.5 flex items-center justify-between cursor-pointer hover:shadow-sm transition-all'>
-                  <div className='flex items-center gap-x-3'>
-                    <div className='w-8 h-8 rounded-full bg-[#F5B7B1] text-[#C20003] flex items-center justify-center text-lg flex-shrink-0'>
-                      <Icon icon="ion:document" />
-                    </div>
-                    <div className='flex flex-col'>
-                      <span className='text-[11px] font-bold text-gray-900'>7 Pembayaran Harus Direvisi</span>
-                      <span className='text-[9px] font-medium text-gray-600'>Pantau Atlet yang Sudah Merevisi Pembayaran</span>
-                    </div>
-                  </div>
-                  <Icon icon="mdi:arrow-right" className='text-[#C20003]' />
-                </div>
-
               </div>
             </div>
 
           </div>
-
         </div>
 
       </main>

@@ -134,6 +134,13 @@ exports.Prisma.UserScalarFieldEnum = {
   updated_at: 'updated_at'
 };
 
+exports.Prisma.RefereeLogScalarFieldEnum = {
+  id: 'id',
+  referee_id: 'referee_id',
+  action_text: 'action_text',
+  created_at: 'created_at'
+};
+
 exports.Prisma.AthleteDocumentScalarFieldEnum = {
   id: 'id',
   athlete_id: 'athlete_id',
@@ -334,6 +341,7 @@ exports.BookType = exports.$Enums.BookType = {
 
 exports.Prisma.ModelName = {
   User: 'User',
+  RefereeLog: 'RefereeLog',
   AthleteDocument: 'AthleteDocument',
   SwimmingCategory: 'SwimmingCategory',
   Athlete: 'Athlete',
