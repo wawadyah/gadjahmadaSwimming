@@ -1,344 +1,357 @@
 'use client'
 
-import SidebarWasit from '@/components/SidebarWasit'
-import React, { useState } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { Icon } from '@iconify/react'
 import Image from 'next/image'
-import ModalSuccessSubmit from '@/components/wasit/ModalSuccessSubmit'
+import { useRouter } from 'next/navigation'
+import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import SidebarWasit from '@/components/SidebarWasit'
 
-type StatusHeat = 'belum_dimulai' | 'input' | 'menunggu_verifikasi' | 'published';
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface HeatItem {
+  id: string
+  heat_number: number
+  status: 'SCHEDULED' | 'ON_GOING' | 'FINISHED'
+  category: {
+    name: string
+    stroke: string
+    distance_meters: number
+    gender: string
+  }
+  total_heats_in_category: number
+  results: LaneResult[]
+}
+
+interface LaneResult {
+  id: string
+  registration_id: string
+  lane_number: number
+  finish_time: string | null
+  is_disqualified: boolean
+  athlete_name: string
+  institution: string
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function isValidTime(val: string): boolean {
+  return /^\d{2}:\d{2}\.\d{2}$/.test(val.trim())
+}
+
+function statusLabel(status: HeatItem['status']) {
+  switch (status) {
+    case 'ON_GOING': return { text: 'Sedang Dikerjakan', color: 'bg-[#E8F8F0] text-[#198182]' }
+    case 'FINISHED': return { text: 'Selesai',           color: 'bg-gray-100 text-gray-400' }
+    default:         return { text: 'Belum Dimulai',     color: 'bg-gray-100 text-gray-500' }
+  }
+}
+
+// ─── Component ────────────────────────────────────────────────────────────────
 
 export default function WasitInputDataPage() {
-  const [activeStatus, setActiveStatus] = useState<StatusHeat>('input');
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const router = useRouter()
 
-  // Daftar Heat di sebelah kiri
-  const daftarHeat = [
-    { title: '50m Gaya Bebas Putra', subtitle: 'Heat 5 dari 7', status: 'input', label: 'Sedang Dikerjakan' },
-    { title: '50m Gaya Bebas Putra', subtitle: 'Heat 5 dari 7', status: 'belum_dimulai', label: 'Belum Dimulai' },
-    { title: '50m Gaya Bebas Putra', subtitle: 'Heat 5 dari 7', status: 'menunggu_verifikasi', label: 'Menunggu Verifikasi Admin' },
-    { title: '50m Gaya Bebas Putra', subtitle: 'Heat 5 dari 7', status: 'published', label: 'Data Telah Publish' },
-  ];
+  const [heats, setHeats]               = useState<HeatItem[]>([])
+  const [selectedHeat, setSelectedHeat] = useState<HeatItem | null>(null)
+  const [times, setTimes]               = useState<Record<string, string>>({})
+  const [errors, setErrors]             = useState<Record<string, boolean>>({})
+  const [isLoading, setIsLoading]       = useState(true)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleSubmit = () => {
-    setIsModalOpen(true);
-    // Di aplikasi sungguhan, update status activeStatus setelah submit sukses.
-  };
+  // ── Fetch daftar heat ──────────────────────────────────────────────────────
+  const fetchHeats = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      const res = await fetchWithAuth('/api/referee/heats', { method: 'GET' })
+      if (res.status === 401) { localStorage.removeItem('token'); router.push('/login'); return }
 
-  const renderRightPanel = () => {
-    switch (activeStatus) {
-      case 'input':
-        return (
-          <div className='flex flex-col h-full gap-y-4'>
-            <div className='flex items-center justify-between'>
-              <h2 className='text-xl font-extrabold text-gray-900'>50m Gaya Bebas Putra</h2>
-              <span className='bg-[#E8F8F0] text-[#2ECC71] text-xs font-bold px-4 py-1.5 rounded-full'>Heat 5 dari 7</span>
-            </div>
+      const data = await res.json()
+      const list: HeatItem[] = data.data ?? []
+      setHeats(list)
 
-            <div className='bg-[#E6F3F3]/60 border border-[#D1F2DF] rounded-xl p-3.5 flex items-center gap-x-2'>
-              <div className='w-5 h-5 rounded-full bg-[#198182] text-white flex items-center justify-center flex-shrink-0 text-xs'>
-                <Icon icon="mdi:exclamation-thick" />
-              </div>
-              <span className='text-[11px] font-bold text-[#124747]'>Masukkan hasil waktu setiap lane dengan format mm:ss.cc (contoh: 00:27.15)</span>
-            </div>
+      // Auto-select heat ON_GOING pertama, fallback ke heat pertama
+      const auto = list.find(h => h.status === 'ON_GOING') ?? list[0] ?? null
+      if (auto) selectHeat(auto)
+    } catch {
+      /* silent */
+    } finally {
+      setIsLoading(false)
+    }
+  }, [router]) // eslint-disable-line react-hooks/exhaustive-deps
 
-            <div className='border border-gray-200 rounded-2xl overflow-hidden mt-2 bg-white'>
-              <table className='w-full text-center'>
-                <thead className='bg-gray-50 border-b border-gray-200'>
-                  <tr className='text-[11px] font-bold text-gray-800'>
-                    <th className='py-4'>Lane</th>
-                    <th className='py-4 text-left pl-4'>Atlet</th>
-                    <th className='py-4 text-left'>Asal Institusi</th>
-                    <th className='py-4'>Waktu</th>
-                  </tr>
-                </thead>
-                <tbody className='divide-y divide-gray-100'>
-                  {[1,2,3,4,5,6,7,8].map((lane) => (
-                    <tr key={lane} className='hover:bg-gray-50/30 transition-colors'>
-                      <td className='py-4 text-xs font-extrabold text-gray-900'>{lane}</td>
-                      <td className='py-4 text-[11px] font-medium text-gray-700 text-left pl-4'>Budi Santoso</td>
-                      <td className='py-4 text-[11px] font-medium text-gray-600 text-left'>SMA Negeri 1 Yogyakarta</td>
-                      <td className='py-4'>
-                        <div className='relative w-fit mx-auto'>
-                          <input 
-                            type="text" 
-                            placeholder="mm:ss.cc" 
-                            className={`border ${lane === 2 ? 'border-red-500' : 'border-gray-300'} rounded-lg px-3 py-1.5 text-xs text-center w-24 focus:outline-none focus:border-[#198182] font-medium text-[#198182]`}
-                          />
-                          {lane === 2 && (
-                            <div className='absolute -right-2 -top-2 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[8px]'>!</div>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+  useEffect(() => { fetchHeats() }, [fetchHeats])
 
-            <div className='mt-auto flex flex-col gap-y-4'>
-              <div className='bg-[#FFF9E6] border border-[#FDEBD0] rounded-xl p-5 flex items-start gap-x-4'>
-                <div className='w-8 h-8 rounded-full bg-[#FAD7A1] text-[#D35400] flex items-center justify-center text-lg flex-shrink-0 mt-1'>
-                  <Icon icon="mdi:alert" />
-                </div>
-                <div className='flex flex-col gap-y-1.5'>
-                  <span className='text-[13px] font-bold text-gray-900'>Pastikan data sudah benar sebelum dikirim</span>
-                  <ul className='text-[11px] font-medium text-gray-700 list-disc pl-4 flex flex-col gap-y-0.5'>
-                    <li>Periksa kembali waktu di setiap lane</li>
-                    <li>Pastikan tidak ada lane yang kosong</li>
-                    <li>Setelah dikirim, data akan menunggu kurasi admin</li>
-                  </ul>
-                  <span className='text-[10px] font-medium text-gray-500 italic mt-1'>*Data yang sudah dikirim tidak dapat diubah. Jika ada kesalahan, hubungi admin.</span>
-                </div>
-              </div>
-              <button 
-                onClick={handleSubmit}
-                className='w-full bg-[#198182] hover:bg-[#124747] text-white font-bold text-xs py-3.5 rounded-xl transition-colors shadow-sm'
+  // ── Pilih heat ─────────────────────────────────────────────────────────────
+  function selectHeat(heat: HeatItem) {
+    setSelectedHeat(heat)
+    const init: Record<string, string> = {}
+    heat.results.forEach(r => { init[r.registration_id] = r.finish_time ?? '' })
+    setTimes(init)
+    setErrors({})
+  }
+
+  // ── Input waktu per lane ───────────────────────────────────────────────────
+  function handleTimeChange(regId: string, val: string) {
+    setTimes(prev => ({ ...prev, [regId]: val }))
+    setErrors(prev => ({ ...prev, [regId]: false }))
+  }
+
+  // ── Submit ─────────────────────────────────────────────────────────────────
+  async function handleSubmit() {
+    if (!selectedHeat) return
+
+    const newErrors: Record<string, boolean> = {}
+    let hasError = false
+    selectedHeat.results.forEach(r => {
+      const val = times[r.registration_id] ?? ''
+      if (val && !isValidTime(val)) { newErrors[r.registration_id] = true; hasError = true }
+    })
+    if (hasError) { setErrors(newErrors); return }
+
+    try {
+      setIsSubmitting(true)
+      const res = await fetchWithAuth('/api/referee/results', {
+        method: 'POST',
+        body: JSON.stringify({
+          heat_id: selectedHeat.id,
+          results: selectedHeat.results.map(r => ({
+            registration_id: r.registration_id,
+            finish_time: times[r.registration_id]?.trim() || null,
+          })),
+        }),
+      })
+      if (res.status === 401) { localStorage.removeItem('token'); router.push('/login'); return }
+      const result = await res.json()
+      if (!res.ok) { alert(result.message || 'Gagal mengirim data'); return }
+
+      alert('Data berhasil dikirim ke Admin!')
+      fetchHeats()
+    } catch {
+      alert('Terjadi kesalahan saat mengirim data.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  // ─── Render ───────────────────────────────────────────────────────────────
+  return (
+    <div className="flex min-h-screen bg-[#F4F9F9]">
+      <SidebarWasit />
+
+      <main className="pl-[260px] w-full min-h-screen flex flex-col">
+
+        {/* Header */}
+        <header className="px-8 pt-7 pb-3 flex items-start justify-between">
+          <div>
+            <h1 className="text-2xl font-extrabold text-[#198182] tracking-tight">
+              Halo, Wasit!
+            </h1>
+            <p className="text-[11px] text-gray-400 font-medium mt-0.5">
+              Inputkan data dengan sepenuh hati untuk hasil yang mungkin!
+            </p>
+          </div>
+          <div className="w-14 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+            <Image src="/images/login/logo_gsc.png" alt="Logo" width={56} height={40} className="object-cover w-full h-full" />
+          </div>
+        </header>
+
+        {/* Body 2-col */}
+        <div className="flex flex-1 gap-x-5 px-8 pb-8 pt-2">
+
+          {/* ── Left: Daftar Heat ──────────────────────────────────────────── */}
+          <div className="w-[240px] flex-shrink-0 flex flex-col gap-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-extrabold text-gray-700">Daftar Heat Hari Ini</h2>
+              <button
+                onClick={fetchHeats}
+                title="Refresh"
+                className="text-gray-400 hover:text-[#198182] transition-colors cursor-pointer"
               >
-                Kirim Hasil Heat
+                <Icon icon="mdi:refresh" className="text-base" />
               </button>
             </div>
-          </div>
-        );
-      
-      case 'menunggu_verifikasi':
-        return (
-          <div className='flex flex-col h-full gap-y-4'>
-            <div className='flex items-center justify-between'>
-              <h2 className='text-xl font-extrabold text-gray-900'>50m Gaya Bebas Putra</h2>
-              <span className='bg-[#E8F8F0] text-[#2ECC71] text-xs font-bold px-4 py-1.5 rounded-full'>Heat 5 dari 7</span>
-            </div>
 
-            <div className='bg-[#E6F3F3]/60 border border-[#D1F2DF] rounded-xl p-3.5 flex items-center gap-x-2'>
-              <div className='w-5 h-5 rounded-full bg-[#198182] text-white flex items-center justify-center flex-shrink-0 text-xs'>
-                <Icon icon="mdi:exclamation-thick" />
-              </div>
-              <span className='text-[11px] font-bold text-[#124747]'>Kritik dan proses terhadap hasil yang telah di-publish hanya akan berlaku selama 15 menit</span>
-            </div>
-
-            <div className='border border-gray-200 rounded-2xl overflow-x-auto mt-2 bg-white w-full'>
-              <table className='w-full min-w-[500px] text-center'>
-                <thead className='bg-gray-50 border-b border-gray-200'>
-                  <tr className='text-[11px] font-bold text-gray-800'>
-                    <th className='py-4'>Lane</th>
-                    <th className='py-4 text-left pl-4'>Atlet</th>
-                    <th className='py-4 text-left'>Asal Institusi</th>
-                    <th className='py-4'>Waktu</th>
-                  </tr>
-                </thead>
-                <tbody className='divide-y divide-gray-100'>
-                  {[1,2,3,4,5,6,7,8].map((lane) => (
-                    <tr key={lane} className='hover:bg-gray-50/30 transition-colors'>
-                      <td className='py-4 text-xs font-extrabold text-gray-900'>{lane}</td>
-                      <td className='py-4 text-[11px] font-medium text-gray-700 text-left pl-4'>Budi Santoso</td>
-                      <td className='py-4 text-[11px] font-medium text-gray-600 text-left'>SMA Negeri 1 Yogyakarta</td>
-                      <td className='py-4'>
-                        <div className='border border-gray-300 bg-gray-50 rounded-lg px-3 py-1.5 text-xs text-center w-24 font-bold text-[#198182] mx-auto'>
-                          00:02.21
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className='mt-auto bg-[#FFF9E6] border border-[#FDEBD0] rounded-xl p-5 flex items-center gap-x-4'>
-              <div className='w-10 h-10 rounded-full bg-[#F39C12] text-white flex items-center justify-center text-xl flex-shrink-0'>
-                <Icon icon="mdi:alert" />
-              </div>
-              <div className='flex flex-col gap-y-0.5'>
-                <span className='text-xs font-bold text-gray-900'>Data Akan Diverifikasi Secepatnya oleh Admin</span>
-                <span className='text-[10px] font-medium text-gray-600'>*Data yang sudah dikirim tidak dapat diubah. Jika ada kesalahan, hubungi admin.</span>
-              </div>
-            </div>
-          </div>
-        );
-
-      case 'published':
-        return (
-          <div className='flex flex-col h-full gap-y-4'>
-            <div className='flex items-center justify-between'>
-              <h2 className='text-xl font-extrabold text-gray-900'>50m Gaya Bebas Putra</h2>
-              <span className='bg-[#E8F8F0] text-[#2ECC71] text-xs font-bold px-4 py-1.5 rounded-full'>Heat 5 dari 7</span>
-            </div>
-
-            <div className='bg-[#E6F3F3]/60 border border-[#D1F2DF] rounded-xl p-3.5 flex items-center justify-between relative overflow-hidden'>
-              <div className='flex items-center gap-x-2'>
-                <div className='w-5 h-5 rounded-full bg-[#198182] text-white flex items-center justify-center flex-shrink-0 text-xs'>
-                  <Icon icon="mdi:exclamation-thick" />
-                </div>
-                <span className='text-[11px] font-bold text-[#124747]'>Kritik dan proses terhadap hasil yang telah di-publish hanya akan berlaku selama 15 menit</span>
-              </div>
-              <div className='bg-[#D1F2DF] text-[#124747] text-[9px] font-bold px-3 py-1 rounded absolute right-4 top-1/2 -translate-y-1/2'>
-                00:02.21 diubah<br/>menjadi 00:02.21
-              </div>
-            </div>
-
-            <div className='border border-gray-200 rounded-2xl overflow-hidden mt-2 bg-white'>
-              <table className='w-full text-center'>
-                <thead className='bg-gray-50 border-b border-gray-200'>
-                  <tr className='text-[11px] font-bold text-gray-800'>
-                    <th className='py-4'>Lane</th>
-                    <th className='py-4 text-left pl-4'>Atlet</th>
-                    <th className='py-4 text-left'>Asal Institusi</th>
-                    <th className='py-4'>Waktu</th>
-                  </tr>
-                </thead>
-                <tbody className='divide-y divide-gray-100'>
-                  {[1,2,3,4,5,6,7,8].map((lane) => (
-                    <tr key={lane} className='hover:bg-gray-50/30 transition-colors'>
-                      <td className='py-4 text-xs font-extrabold text-gray-900'>{lane}</td>
-                      <td className='py-4 text-[11px] font-medium text-gray-700 text-left pl-4'>Budi Santoso</td>
-                      <td className='py-4 text-[11px] font-medium text-gray-600 text-left'>SMA Negeri 1 Yogyakarta</td>
-                      <td className='py-4 relative'>
-                        <div className={`border ${lane === 2 ? 'border-red-500' : 'border-[#198182]'} rounded-lg px-3 py-1.5 text-xs text-center w-24 font-bold text-[#198182] mx-auto relative`}>
-                          00:02.21
-                          {lane === 2 && (
-                            <div className='absolute -right-1.5 -top-1.5 w-3.5 h-3.5 bg-red-500 text-white rounded-full flex items-center justify-center text-[8px] font-bold'>!</div>
+            {isLoading ? (
+              <p className="text-[10px] text-gray-400 text-center py-6">Memuat heat...</p>
+            ) : heats.length === 0 ? (
+              <p className="text-[10px] text-gray-400 text-center py-6">Belum ada heat yang ditugaskan.</p>
+            ) : (
+              <div className="flex flex-col gap-y-2">
+                {heats.map((heat) => {
+                  const sl     = statusLabel(heat.status)
+                  const active = selectedHeat?.id === heat.id
+                  return (
+                    <button
+                      key={heat.id}
+                      onClick={() => selectHeat(heat)}
+                      className={`w-full text-left bg-white rounded-xl border px-3 py-3 flex items-center justify-between gap-x-2 transition-all cursor-pointer
+                        ${active
+                          ? 'border-[#198182] shadow-sm ring-1 ring-[#198182]/20'
+                          : 'border-gray-100 hover:border-[#198182]/40 hover:shadow-sm'}`}
+                    >
+                      <div className="flex flex-col gap-y-1 min-w-0">
+                        <span className="text-[11px] font-bold text-gray-800 leading-tight truncate">
+                          {heat.category.distance_meters}m {heat.category.name}
+                        </span>
+                        <span className="text-[9px] text-gray-400 font-medium">
+                          Heat {heat.heat_number} dari {heat.total_heats_in_category}
+                        </span>
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md w-fit mt-0.5 ${sl.color}`}>
+                          {sl.text}
+                          {heat.status === 'ON_GOING' && (
+                            <Icon icon="mdi:clock-fast" className="inline ml-1 text-[10px]" />
                           )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className='mt-auto bg-[#FFF9E6] border border-[#FDEBD0] rounded-xl p-5 flex items-center gap-x-4'>
-              <div className='w-10 h-10 rounded-full bg-[#F39C12] text-white flex items-center justify-center text-xl flex-shrink-0'>
-                <Icon icon="mdi:clock-outline" />
+                        </span>
+                      </div>
+                      <Icon icon="mdi:chevron-right" className="text-gray-300 text-lg flex-shrink-0" />
+                    </button>
+                  )
+                })}
               </div>
-              <div className='flex flex-col gap-y-0.5'>
-                <span className='text-lg font-extrabold text-gray-900'>00 : 10 : 53</span>
-                <span className='text-[11px] font-medium text-gray-600'>Waktu yang tersisa untuk melakukan protes dan kritik terhadap hasil</span>
+            )}
+          </div>
+
+          {/* ── Right: Detail Heat & Form ──────────────────────────────────── */}
+          <div className="flex-1 flex flex-col gap-y-4">
+            {!selectedHeat ? (
+              <div className="flex-1 flex items-center justify-center bg-white rounded-2xl border border-gray-100 text-xs text-gray-400">
+                Pilih heat dari daftar di sebelah kiri.
               </div>
-            </div>
-          </div>
-        );
-
-      case 'belum_dimulai':
-      default:
-        return (
-          <div className='flex flex-col h-full items-center justify-center opacity-50'>
-            <Icon icon="mdi:timer-sand" className='text-6xl text-gray-400 mb-4' />
-            <h2 className='text-lg font-bold text-gray-600'>Heat Belum Dimulai</h2>
-            <p className='text-xs text-gray-500'>Anda belum bisa melakukan input waktu untuk heat ini.</p>
-          </div>
-        );
-    }
-  };
-
-  return (
-    <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <SidebarWasit />
-      
-      <main className='pl-[290px] pr-8 py-8 w-full max-w-full min-h-screen flex flex-col gap-y-6 overflow-x-hidden'>
-        
-        {/* Header */}
-        <div className='flex items-start justify-between'>
-          <div className='flex flex-col gap-y-1.5'>
-            <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Halo, Wasit 001</h1>
-            <p className='text-xs text-[#198182] font-medium'>Inputkan data dengan seteliti mungkin!</p>
-          </div>
-          <div className='w-16 h-12 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0'>
-             <Image src="/images/login/logo_gsc.png" alt="Logo" width={64} height={48} className="object-cover w-full h-full" />
-          </div>
-        </div>
-
-        {/* Simulasi State Buttons (Dev Only) */}
-        <div className="flex gap-x-2 bg-gray-100 p-2 rounded-xl border border-gray-200 w-fit">
-          <span className="text-[10px] font-bold text-gray-500 self-center mr-2">Simulasi Klik Card Kiri:</span>
-          <button onClick={() => setActiveStatus('input')} className={`text-[10px] px-3 py-1 rounded-md font-bold ${activeStatus === 'input' ? 'bg-[#198182] text-white' : 'bg-white text-gray-600'}`}>Sedang Dikerjakan</button>
-          <button onClick={() => setActiveStatus('menunggu_verifikasi')} className={`text-[10px] px-3 py-1 rounded-md font-bold ${activeStatus === 'menunggu_verifikasi' ? 'bg-[#198182] text-white' : 'bg-white text-gray-600'}`}>Menunggu Verif</button>
-          <button onClick={() => setActiveStatus('published')} className={`text-[10px] px-3 py-1 rounded-md font-bold ${activeStatus === 'published' ? 'bg-[#198182] text-white' : 'bg-white text-gray-600'}`}>Data Telah Publish</button>
-        </div>
-
-        {/* Main Content Area */}
-        <div className='flex flex-col lg:flex-row gap-6 lg:gap-8 h-auto lg:h-[75vh] w-full'>
-            
-          {/* Left Column: Daftar Heat */}
-          <div className='w-full lg:w-[350px] flex-shrink-0 bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4 h-[400px] lg:h-full'>
-            <div className='flex items-center justify-between mb-2'>
-              <h3 className='text-sm font-bold text-gray-900'>Daftar Heat Hari Ini</h3>
-              <button className='text-gray-600 hover:text-[#198182]'><Icon icon="mdi:upload" className='text-lg'/></button>
-            </div>
-
-            <div className='flex flex-col gap-y-3 overflow-y-auto custom-scrollbar pr-2 flex-1'>
-              {daftarHeat.map((item, idx) => (
-                <div 
-                  key={idx} 
-                  onClick={() => setActiveStatus(item.status as StatusHeat)}
-                  className={`rounded-2xl p-4 border transition-all cursor-pointer flex flex-col gap-y-3 group ${
-                    activeStatus === item.status ? 'bg-white border-[#198182] shadow-sm' : 'bg-white border-gray-100 hover:border-[#198182]/50'
-                  }`}
-                >
-                  <div className='flex items-start justify-between'>
-                    <div className='flex flex-col'>
-                      <span className='text-xs font-bold text-gray-900'>{item.title}</span>
-                      <span className='text-[10px] font-medium text-[#198182] mt-0.5'>{item.subtitle}</span>
-                    </div>
-                    <Icon icon="mdi:chevron-right" className={`text-lg ${activeStatus === item.status ? 'text-[#198182]' : 'text-gray-400'}`} />
-                  </div>
-                  
-                  {/* Badges */}
-                  <div className='w-fit'>
-                    {item.status === 'input' && (
-                      <span className='bg-[#E8F8F0] border border-[#D1F2DF] text-[#2ECC71] text-[9px] font-bold px-3 py-1.5 rounded-md flex items-center gap-x-1'>
-                        {item.label} <Icon icon="mdi:pencil-circle" className="text-sm" />
-                      </span>
-                    )}
-                    {item.status === 'belum_dimulai' && (
-                      <span className='bg-gray-100 text-gray-500 text-[9px] font-bold px-3 py-1.5 rounded-md border border-gray-200'>
-                        {item.label}
-                      </span>
-                    )}
-                    {item.status === 'menunggu_verifikasi' && (
-                      <span className='bg-[#FFF9E6] border border-[#FDEBD0] text-[#F39C12] text-[9px] font-bold px-3 py-1.5 rounded-md'>
-                        {item.label}
-                      </span>
-                    )}
-                    {item.status === 'published' && (
-                      <span className='bg-[#E8F8F0] border border-[#D1F2DF] text-[#2ECC71] text-[9px] font-bold px-3 py-1.5 rounded-md flex items-center gap-x-1'>
-                        {item.label} <Icon icon="mdi:check-circle" className="text-[#F39C12]" /> {/* Icon di mockup pakai icon kuning */}
-                      </span>
-                    )}
-                  </div>
+            ) : (
+              <>
+                {/* Title bar */}
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-extrabold text-gray-900">
+                    {selectedHeat.category.distance_meters}m {selectedHeat.category.name}
+                  </h2>
+                  <span className="bg-[#E8F8F0] text-[#198182] text-[11px] font-extrabold px-4 py-1.5 rounded-full">
+                    Heat {selectedHeat.heat_number} dari {selectedHeat.total_heats_in_category}
+                  </span>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          {/* Right Column: Detail Panel */}
-          <div className='flex-1 min-w-0 bg-white rounded-2xl p-6 lg:p-8 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] h-auto lg:h-full flex flex-col overflow-y-auto custom-scrollbar'>
-            {renderRightPanel()}
-          </div>
+                {/* Info banner */}
+                <div className="bg-[#E8F8F0] border border-[#B2DFDB] rounded-xl px-4 py-2.5 flex items-center gap-x-2.5">
+                  <Icon icon="mdi:information-outline" className="text-[#198182] text-base flex-shrink-0" />
+                  <p className="text-[11px] text-[#198182] font-medium">
+                    Masukkan hasil waktu setiap lane dengan format{' '}
+                    <span className="font-extrabold">mm:ss.cc</span>{' '}
+                    <span className="text-gray-500">(contoh: 00:27.15)</span>
+                  </p>
+                </div>
 
+                {/* Tabel lane */}
+                <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.02)]">
+                  <table className="w-full text-sm border-collapse">
+                    <thead>
+                      <tr className="bg-[#F4F9F9] border-b border-gray-100 text-[11px] font-bold text-gray-600">
+                        <th className="py-3.5 px-4 text-center w-16">Lane</th>
+                        <th className="py-3.5 px-4 text-left">Atlet</th>
+                        <th className="py-3.5 px-4 text-left">Asal Institusi</th>
+                        <th className="py-3.5 px-4 text-center w-36">Waktu</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-50">
+                      {selectedHeat.results.length === 0 ? (
+                        <tr>
+                          <td colSpan={4} className="py-8 text-center text-xs text-gray-400">
+                            Belum ada atlet dalam heat ini.
+                          </td>
+                        </tr>
+                      ) : (
+                        [...selectedHeat.results]
+                          .sort((a, b) => a.lane_number - b.lane_number)
+                          .map((result) => {
+                            const hasError = errors[result.registration_id]
+                            const isFinished = selectedHeat.status === 'FINISHED'
+                            return (
+                              <tr key={result.registration_id} className="hover:bg-gray-50/50 transition-colors">
+                                <td className="py-3 px-4 text-center text-xs font-bold text-gray-700">
+                                  {result.lane_number}
+                                </td>
+                                <td className="py-3 px-4 text-xs font-semibold text-gray-800">
+                                  {result.athlete_name}
+                                </td>
+                                <td className="py-3 px-4 text-xs text-gray-500">
+                                  {result.institution}
+                                </td>
+                                <td className="py-3 px-4">
+                                  <div className="flex items-center justify-center">
+                                    <input
+                                      type="text"
+                                      value={times[result.registration_id] ?? ''}
+                                      onChange={(e) => handleTimeChange(result.registration_id, e.target.value)}
+                                      placeholder="mm:ss.cc"
+                                      maxLength={8}
+                                      disabled={isFinished}
+                                      className={`w-28 text-center text-xs font-mono px-2 py-1.5 border rounded-lg focus:outline-none transition-colors
+                                        ${hasError
+                                          ? 'border-red-400 bg-red-50 text-red-600 focus:border-red-500'
+                                          : 'border-gray-200 focus:border-[#198182] bg-white'}
+                                        ${isFinished ? 'bg-gray-50 text-gray-400 cursor-not-allowed' : ''}`}
+                                    />
+                                    {hasError && (
+                                      <Icon
+                                        icon="mdi:alert-circle"
+                                        className="text-red-500 text-base ml-1.5 flex-shrink-0"
+                                        title="Format salah. Gunakan mm:ss.cc"
+                                      />
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            )
+                          })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Warning box + tombol — hanya jika bukan FINISHED */}
+                {selectedHeat.status !== 'FINISHED' && (
+                  <>
+                    <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-4 py-3.5 flex items-start gap-x-3">
+                      <Icon icon="mdi:alert-outline" className="text-[#F59E0B] text-lg mt-0.5 flex-shrink-0" />
+                      <div className="flex flex-col gap-y-1">
+                        <p className="text-[11px] font-extrabold text-gray-800">Pastikan data sudah benar sebelum dikirim</p>
+                        <ul className="text-[10px] text-gray-600 list-disc list-inside space-y-0.5">
+                          <li>Periksa kembali waktu di setiap lane</li>
+                          <li>Pastikan tidak ada lane yang kosong</li>
+                          <li>Setelah dikirim, data akan menunggu kurasi admin</li>
+                        </ul>
+                        <p className="text-[9px] text-gray-400 mt-1">
+                          *Data yang sudah dikirim tidak dapat diubah. Jika ada kesalahan, hubungi admin.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end">
+                      <button
+                        onClick={handleSubmit}
+                        disabled={isSubmitting || selectedHeat.results.length === 0}
+                        className="bg-[#124747] hover:bg-[#198182] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-bold px-7 py-3 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer shadow-sm"
+                      >
+                        {isSubmitting
+                          ? <><Icon icon="mdi:loading" className="animate-spin text-base" /> Mengirim...</>
+                          : <><span>Kirim ke Admin</span><Icon icon="mdi:send" className="text-base" /></>
+                        }
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {selectedHeat.status === 'FINISHED' && (
+                  <div className="flex justify-end">
+                    <span className="bg-gray-100 text-gray-400 text-xs font-bold px-6 py-3 rounded-xl">
+                      Heat ini sudah selesai
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
-
       </main>
-
-      <ModalSuccessSubmit 
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        heatInfo="Heat 5 Gaya Bebas Putra 50m"
-      />
-
-      <style dangerouslySetInnerHTML={{ __html: `
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 5px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: transparent; 
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #e5e7eb; 
-          border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #d1d5db; 
-        }
-      `}} />
     </div>
   )
 }
