@@ -1,17 +1,61 @@
+'use client'
+
 import AlertTable from '@/components/data-peserta/AlertTable'
 import CardAtlet from '@/components/data-peserta/CardAtlet'
 import TableAtlet from '@/components/data-peserta/TableAtlet'
 import Sidebar from '@/components/Sidebar'
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
+import ModalDetailAtlet from '@/components/data-peserta/ModalDetailAtlet'
 
 type Props = {}
 
-const page = (props: Props) => {
+const Page = (props: Props) => {
+  const [selectedAthlete, setSelectedAthlete] = useState<any | null>(null)
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
+  const [athletesData, setAthletesData] = useState<any[]>([])
+  const [isLoading, setIsLoading] = useState<boolean>(false)
+
+  // Fungsi memuat data atlet dari API backend Anda
+  const fetchAthletes = async () => {
+    try {
+      setIsLoading(true)
+      const res = await fetch('/api/athletes?page=1&limit=50', { method: 'GET' })
+      if (res.ok) {
+        const result = await res.json()
+        setAthletesData(result.data || [])
+      }
+    } catch (error) {
+      console.error('Gagal memuat data peserta:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Efek samping untuk memuat data pertama kali saat halaman dibuka
+  useEffect(() => {
+    fetchAthletes()
+  }, [])
+
+  const handleOpenDetail = (athleteData: any) => {
+    setSelectedAthlete(athleteData)
+    setIsModalOpen(true)
+  }
+
+  const handleRefresh = () => {
+    console.log('Memuat ulang data dari database...')
+    fetchAthletes()
+  }
+
+  // Menghitung statistik berdasarkan status dokumen dari array riil database
+  const totalAthletes = athletesData.length
+  const verifiedCount = athletesData.filter(a => a.status === 'VERIFIED').length
+  const rejectedCount = athletesData.filter(a => a.status === 'REJECTED').length
+  const pendingCount = athletesData.filter(a => a.status === 'PENDING').length
 
   const cardData = [
     {
-      count: 25,
+      count: totalAthletes || 0,
       title: 'Total Atlet',
       status: 'Terdaftar',
       desc: 'Total seluruh atlet yang didaftarkan oleh tim/klub',
@@ -20,7 +64,7 @@ const page = (props: Props) => {
       icon: '/images/data-peserta/user_atlet.png'
     },
     {
-      count: 18,
+      count: verifiedCount || 0,
       title: 'Dokumen Atlet',
       status: 'Diverifikasi',
       desc: 'Atlet dengan dokumen lengkap dan disetujui panitia',
@@ -29,7 +73,7 @@ const page = (props: Props) => {
       icon: '/images/data-peserta/verification.png'
     },
     {
-      count: 4,
+      count: rejectedCount || 0,
       title: 'Dokumen Atlet',
       status: 'Perlu Revisi',
       desc: 'Atlet yang dokumennya perlu diperbaiki segera',
@@ -38,7 +82,7 @@ const page = (props: Props) => {
       icon: '/images/data-peserta/alerts.png'
     },
     {
-      count: 3,
+      count: pendingCount || 0,
       title: 'Dokumen Atlet',
       status: 'Belum Lengkap',
       desc: 'Atlet yang belum melengkapi berkas dokumen wajib',
@@ -49,19 +93,23 @@ const page = (props: Props) => {
   ]
 
   return (
-    <div className='flex min-h-screen bg-abu'>
+    <div className='flex min-h-screen bg-[#F4F9F9]'>
+      {/* SIDEBAR FIXED */}
       <Sidebar />
-      <main className='pl-(--my-padding) pr-8 py-8 w-full min-h-screen '>
+
+      {/* PANEL CONTENT UTAMA */}
+      <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col'>
         <div>
-
           <div className='mb-6'>
-              <h1 className='text-3xl font-bold text-[#124747]'>Data Peserta</h1>
-              <p className='text-xs text-gray-400 mt-1'>Informasi lengkap mengenai data peserta terdaftar, nomor lomba, dan aktivitas pembayaran.</p>
+            <h1 className='text-3xl font-bold text-[#124747]'>Data Peserta</h1>
+            <p className='text-xs text-gray-400 mt-1'>
+              Informasi lengkap mengenai data peserta terdaftar, nomor lomba, dan aktivitas pembayaran.
+            </p>
           </div>
-
         </div>
 
-        <div className='grid grid-cols-4 gap-5 items-start'>
+        {/* KELOMPOK CARD KINERJA */}
+        <div className='grid grid-cols-1 md:grid-cols-4 gap-5 items-start'>
           {cardData.map((data, index) => (
             <CardAtlet 
               key={index}
@@ -76,23 +124,36 @@ const page = (props: Props) => {
           ))}
         </div>
 
-
+        {/* ACTION BAR ATAS TABEL */}
         <div className="flex items-stretch justify-between gap-x-5 my-4">
-          {/* Sisi Kiri: Banner Perhatian (Sekarang akan otomatis meregang setinggi tombol) */}
           <AlertTable />
           
-          {/* Sisi Kanan: Tombol Hijau Tambah Atlet */}
-          {/* Catatan: py-3.5 diganti ke flex items-center agar teks '+' dan 'Tambah Atlet' selalu berada di tengah vertikal */}
-          <Link href="/data-peserta/tambah-atlet" 
-          className="bg-[#198182] hover:bg-[#124747] text-white text-sm font-bold px-6 rounded-xl flex items-center justify-center gap-x-2 flex-shrink-0 shadow-sm transition-colors cursor-pointer">
+          <Link 
+            href="/data-peserta/tambah-atlet" 
+            className="bg-[#198182] hover:bg-[#124747] text-white text-sm font-bold px-6 rounded-xl flex items-center justify-center gap-x-2 flex-shrink-0 shadow-sm transition-colors cursor-pointer"
+          >
             <span className="text-base font-black leading-none">+</span> 
             <span className="leading-none">Tambah Atlet</span>
           </Link>
         </div>
-        <TableAtlet />
+
+        {/* TABEL ATLET */}
+        <TableAtlet 
+          data={athletesData} 
+          isLoading={isLoading} 
+          onOpenDetail={handleOpenDetail} 
+        />
+
+        {/* MODAL DETAIL ATLET & RE-UPLOAD DOKUMEN */}
+        <ModalDetailAtlet 
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          athlete={selectedAthlete}
+          onRefreshData={handleRefresh}
+        />
       </main>
     </div>
   )
 }
 
-export default page
+export default Page

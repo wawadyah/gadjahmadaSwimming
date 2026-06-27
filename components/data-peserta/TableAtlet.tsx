@@ -1,76 +1,62 @@
 'use client'
+
 import Image from 'next/image'
-import React, { useState, useEffect } from 'react'
-import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import React, { useState } from 'react'
 
 interface AthleteFromServer {
   id: string
   full_name: string
   gender: string
   institution: string
-  status: 'PENDING' | 'VERIFIED' | 'REJECTED' // Menyesuaikan enum status backend Anda
+  status: 'PENDING' | 'VERIFIED' | 'REJECTED'
   documents?: any[]
   registrations?: any[]
 }
 
-function TableAtlet() {
-  const [athletes, setAthletes] = useState<AthleteFromServer[]>([])
-  const [loading, setLoading] = useState<boolean>(true)
+interface TableAtletProps {
+  data: AthleteFromServer[]
+  isLoading: boolean
+  onOpenDetail: (athlete: AthleteFromServer) => void
+}
+
+function TableAtlet({ data, isLoading, onOpenDetail }: TableAtletProps) {
   const [search, setSearch] = useState<string>('')
   const [statusFilter, setStatusFilter] = useState<string>('Semua Status Dokumen')
 
-  useEffect(() => {
-    const getAthletesData = async () => {
-      try {
-        setLoading(true)
-        // Jika filter diatur ke status tertentu, tambahkan query param ke URL
-        let url = '/api/athletes'
-        if (statusFilter !== 'Semua Status Dokumen') {
-          // Sesuaikan nama string filter UI dengan enum backend Anda
-          const mappedStatus = 
-            statusFilter === 'Terverifikasi' ? 'VERIFIED' : 
-            statusFilter === 'Ditinjau' ? 'PENDING' : 'REJECTED'
-          url += `?status=${mappedStatus}`
-        }
-
-        const res = await fetchWithAuth(url, { method: 'GET' })
-        if (!res.ok) throw new Error('Gagal mengambil data dari server')
-        
-        const result = await res.json()
-        setAthletes(result.data || [])
-      } catch (error) {
-        console.error('Fetch athletes error:', error)
-      } finally {
-        setLoading(false)
-      }
+  // 1. Filter Gabungan (Filter Status Dokumen & Fitur Pencarian Nama/Institusi)
+  const filteredAthletes = data.filter((atlet) => {
+    // A. Filter Dropdown Status Berkas
+    if (statusFilter !== 'Semua Status Dokumen') {
+      const mappedStatus = 
+        statusFilter === 'Terverifikasi' ? 'VERIFIED' : 
+        statusFilter === 'Ditinjau' ? 'PENDING' : 'REJECTED'
+      if (atlet.status !== mappedStatus) return false
     }
 
-    getAthletesData()
-  }, [statusFilter]) // Memicu re-fetch otomatis ketika dropdown filter status diganti
+    // B. Filter Input Pencarian (Dengan Proteksi Safe String)
+    const query = search.toLowerCase().trim()
+    if (!query) return true
 
-  // 2. Fungsi Filter Client-Side untuk Fitur Pencarian Nama/Institusi
-  const filteredAthletes = athletes.filter((atlet) => {
-    const query = search.toLowerCase()
     return (
-      atlet.full_name.toLowerCase().includes(query) ||
-      atlet.institution.toLowerCase().includes(query) ||
-      atlet.id.toLowerCase().includes(query)
+      atlet.full_name?.toLowerCase().includes(query) ||
+      atlet.institution?.toLowerCase().includes(query) ||
+      atlet.id?.toLowerCase().includes(query)
     )
   })
 
-  // Helper untuk menentukan warna badge status
+  // Helper menentukan warna dan teks badge status dokumen
   const getStatusStyle = (status: string) => {
     switch (status) {
       case 'VERIFIED':
         return { text: 'Terverifikasi', color: 'bg-[#E8F8F0] text-[#2ECC71]', icon: '✓ ' }
       case 'REJECTED':
-        return { text: 'Ditolak', color: 'bg-[#FCE8E6] text-[#E63946]', icon: '🚷 ' }
+        return { text: 'Ditolak', color: 'bg-[#FCE8E6] text-[#E63946]', icon: '❌ ' }
       default:
         return { text: 'Ditinjau', color: 'bg-[#FFF3CD] text-[#F39C12]', icon: '⚠️ ' }
     }
   }
 
-  // Helper untuk generate inisial avatar profil bulat (Andi Santoso -> AS)
+  // Helper membuat avatar inisial nama profil
   const getInitial = (name: string) => {
     return name ? name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() : '??'
   }
@@ -83,7 +69,7 @@ function TableAtlet() {
         {/* Sisi Kiri: Input Cari Nama */}
         <div className="relative flex-1 max-w-md">
           <Image 
-            className="absolute top-1/2 left-4 -translate-y-1/2 pointer-events-none "
+            className="absolute top-1/2 left-4 -translate-y-1/2 pointer-events-none"
             src="/images/data-peserta/search.png"
             alt="search"
             width={24}
@@ -94,18 +80,18 @@ function TableAtlet() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama atlet, institusi, atau nomor ID..." 
-            className="w-full pl-11 pr-4 py-3 bg-white border border-hijau-botol rounded-xl text-sm font-medium text-gray-700 placeholder-gray-400 focus:outline-none focus:border-[#198182] transition-colors"
+            className="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 placeholder-gray-400 focus:outline-none focus:border-[#198182] transition-colors"
           />
         </div>
 
-        {/* Sisi Kanan: Dropdown Status & Tombol Lainnya */}
+        {/* Sisi Kanan: Dropdown Filter Status */}
         <div className="flex items-center gap-x-3">
-          {/* Dropdown Status */}
           <div className="relative">
             <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)} 
-            className="appearance-none drop-shadow-button bg-white rounded-xl pl-4 pr-10 py-3 text-sm font-light text-hijau-tua focus:outline-none focus:border-[#198182] cursor-pointer">
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)} 
+              className="appearance-none drop-shadow-button bg-white rounded-xl pl-4 pr-10 py-3 text-sm font-light text-[#124747] border border-gray-100 focus:outline-none focus:border-[#198182] cursor-pointer"
+            >
               <option>Semua Status Dokumen</option>
               <option>Terverifikasi</option>
               <option>Ditinjau</option>
@@ -114,17 +100,14 @@ function TableAtlet() {
             <span className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-gray-400 text-xs">▼</span>
           </div>
 
-          {/* Tombol Lainnya */}
-          <button className="flex items-center gap-x-2 rounded-xl px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer">
+          <button className="flex items-center gap-x-2 rounded-xl px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer border border-gray-50">
             <Image 
-                src="/images/data-peserta/prisma.png"
-                width={22}
-                height={22}
-                alt="lainnya"
+              src="/images/data-peserta/prisma.png"
+              width={22}
+              height={22}
+              alt="lainnya"
             /> 
-            <span className='leading-none'>
-                Lainnya
-            </span>
+            <span className='leading-none'>Lainnya</span>
           </button>
         </div>
       </div>
@@ -134,28 +117,16 @@ function TableAtlet() {
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-[#E6F3F3]/50 text-[#198182] text-xs font-bold border-b border-gray-100">
-                {/* 1. Kolom Nomor: Dibuat kecil & statis */}
-                <th className="py-3 px-4 rounded-l-xl w-12 text-center">No.</th>
-                
-                {/* 2. KOLOM NAMA ATLET: Di sini tempat Anda memperkecil kustom luasnya */}
-                {/* Gunakan w-[25%] atau w-[30%] agar ukurannya mengecil dan proporsional */}
-                <th className="py-3 px-4 w-[28%] max-w-[280px]">Nama Atlet</th>
-                
-                {/* 3. Kolom Nomor ID */}
-                <th className="py-3 px-4 w-28">Nomor ID</th>
-                
-                {/* 4. Kolom Kategori */}
-                <th className="py-3 px-4 w-24">Kategori</th>
-                
-                {/* 5. Kolom Status Dokumen */}
-                <th className="py-3 px-4 text-center w-40">Status Dokumen</th>
-                
-                {/* 6. Kolom Aksi: Ditutup dengan rounded-r-xl */}
-                <th className="py-3 px-4 rounded-r-xl text-center w-32">Aksi</th>
+              <th className="py-3 px-4 rounded-l-xl w-12 text-center">No.</th>
+              <th className="py-3 px-4 w-[28%] max-w-[280px]">Nama Atlet</th>
+              <th className="py-3 px-4 w-28">Nomor ID</th>
+              <th className="py-3 px-4 w-24">Kategori</th>
+              <th className="py-3 px-4 text-center w-40">Status Dokumen</th>
+              <th className="py-3 px-4 rounded-r-xl text-center w-32">Aksi</th>
             </tr>
-            </thead>
+          </thead>
           <tbody className="divide-y divide-gray-100/70">
-            {loading ? (
+            {isLoading ? (
               <tr>
                 <td colSpan={6} className="py-10 text-center text-xs font-medium text-gray-400">
                   Sedang mengambil data dari database...
@@ -172,10 +143,8 @@ function TableAtlet() {
                 const statusMeta = getStatusStyle(atlet.status)
                 return (
                   <tr key={atlet.id} className="hover:bg-gray-50/50 transition-colors">
-                    {/* No */}
                     <td className="py-4 px-4 text-sm font-bold text-gray-900 text-center">{index + 1}</td>
                     
-                    {/* Nama Atlet & Instansi */}
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-x-3 max-w-full">
                         <div className="w-9 h-9 bg-[#E6F3F3] text-[#198182] font-bold text-xs rounded-full flex items-center justify-center flex-shrink-0">
@@ -186,28 +155,24 @@ function TableAtlet() {
                             {atlet.full_name}
                           </span>
                           <span className="text-[10px] font-medium text-gray-400 mt-0.5 truncate" title={atlet.institution}>
-                            {atlet.institution}
+                            {atlet.institution || 'Umum'}
                           </span>
                         </div>
                       </div>
                     </td>
                     
-                    {/* Nomor ID (Menggunakan substring 5 digit terakhir UUID agar rapi) */}
                     <td className="py-4 px-4 text-xs font-bold text-gray-900">
-                      {atlet.id.substring(0, 5).toUpperCase()}
+                      {atlet.id?.substring(0, 5).toUpperCase() || '—'}
                     </td>
                     
-                    {/* Kategori */}
                     <td className="py-4 px-4 text-xs font-medium text-gray-600">
                       {atlet.gender === 'FEMALE' ? 'Putri' : 'Putra'}
                     </td>
                     
-                    {/* Status Dokumen */}
                     <td className="py-4 px-4">
                       <div className="flex flex-col items-center justify-center gap-y-1">
                         <span className={`text-[10px] font-bold px-2.5 py-1 rounded-md ${statusMeta.color} select-none`}>
-                          {statusMeta.icon}
-                          {statusMeta.text}
+                          {statusMeta.icon}{statusMeta.text}
                         </span>
                         <span className="text-[10px] font-bold text-gray-900">
                           {atlet.documents?.length || 0} Dokumen
@@ -215,9 +180,11 @@ function TableAtlet() {
                       </div>
                     </td>
                     
-                    {/* Tombol Aksi */}
                     <td className="py-4 px-4 text-center">
-                      <button className="border border-[#198182] text-[#198182] hover:bg-[#198182] hover:text-white transition-all text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center justify-center gap-x-1.5 mx-auto cursor-pointer group">
+                      <button 
+                        onClick={() => onOpenDetail(atlet)}
+                        className="border border-[#198182] text-[#198182] hover:bg-[#198182] hover:text-white transition-all text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center justify-center gap-x-1.5 mx-auto cursor-pointer group"
+                      >
                         Lihat Detail <span className="transform transition-transform group-hover:translate-x-0.5">→</span>
                       </button>
                     </td>
