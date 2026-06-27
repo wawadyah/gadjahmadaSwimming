@@ -247,12 +247,25 @@ exports.Prisma.NotificationScalarFieldEnum = {
   sent_at: 'sent_at'
 };
 
+exports.Prisma.EventConfigScalarFieldEnum = {
+  id: 'id',
+  event_name: 'event_name',
+  registration_open: 'registration_open',
+  registration_close: 'registration_close',
+  event_date: 'event_date',
+  location: 'location',
+  is_registration_open: 'is_registration_open',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+};
+
 exports.Prisma.EventBookScalarFieldEnum = {
   id: 'id',
   type: 'type',
   category_id: 'category_id',
   is_visible_to_manager: 'is_visible_to_manager',
   is_curated: 'is_curated',
+  is_final: 'is_final',
   exported_pdf_path: 'exported_pdf_path',
   curated_by: 'curated_by',
   curated_at: 'curated_at',
@@ -350,6 +363,7 @@ exports.Prisma.ModelName = {
   RaceHeat: 'RaceHeat',
   RaceResult: 'RaceResult',
   Notification: 'Notification',
+  EventConfig: 'EventConfig',
   EventBook: 'EventBook'
 };
 

@@ -268,12 +268,27 @@ model Notification {
   sender    User? @relation("SenderNotifications", fields: [sender_id], references: [id])
 }
 
+model EventConfig {
+  id                  String   @id @default(uuid()) @db.Uuid
+  event_name          String   @db.VarChar
+  registration_open   DateTime // Waktu pendaftaran dibuka
+  registration_close  DateTime // Deadline pendaftaran (untuk countdown)
+  event_date          DateTime // Tanggal pelaksanaan lomba
+  location            String   @db.VarChar
+  is_registration_open Boolean @default(true)
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  @@map("event_config")
+}
+
 model EventBook {
   id                    String    @id @default(uuid()) @db.Uuid
   type                  BookType
   category_id           String    @db.Uuid
   is_visible_to_manager Boolean   @default(false)
   is_curated            Boolean   @default(false)
+  is_final              Boolean   @default(false)
   exported_pdf_path     String?   @db.VarChar
   curated_by            String?   @db.Uuid
   curated_at            DateTime?
@@ -281,4 +296,6 @@ model EventBook {
 
   category  SwimmingCategory @relation(fields: [category_id], references: [id])
   curator   User?            @relation("AdminCuratedBooks", fields: [curated_by], references: [id])
+
+  @@unique([category_id, type])
 }
