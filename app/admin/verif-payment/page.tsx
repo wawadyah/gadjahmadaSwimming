@@ -1,7 +1,7 @@
 'use client'
 
 import SidebarAdmin from '@/components/SidebarAdmin'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Icon } from '@iconify/react'
 import Image from 'next/image'
@@ -10,7 +10,6 @@ import ModalRingkasanPembayaran from '@/components/admin/ModalRingkasanPembayara
 import ModalBuktiPembayaran from '@/components/admin/ModalBuktiPembayaran'
 
 // ==================== Types ====================
-// Bentuk respons mengikuti hasil grouping di GET /api/payments
 interface PaymentItem {
   id: string
   registration_id: string
@@ -41,95 +40,128 @@ interface InvoiceData {
 
 type TabKey = 'PENDING' | 'REVISI' | 'SUCCESS' | 'ALL'
 
-// Tab UI -> query status di API
-// "Perlu Revisi" mencakup 2 status sekaligus: REJECTED dan FAILED
+// ⚠️ Penting: map tab ke query param status yang diterima API
+// API mendukung: PENDING | SUCCESS | FAILED | REJECTED (satu status per request)
+// Tab "Perlu Revisi" = dua request terpisah yang digabung di client
 const TAB_STATUS_MAP: Record<TabKey, string> = {
   PENDING: 'PENDING',
-  REVISI: 'REJECTED,FAILED',
+  REVISI:  'REJECTED',   // fetch REJECTED, lalu merge dengan FAILED di bawah
   SUCCESS: 'SUCCESS',
-  ALL: '',
+  ALL:     '',
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  PENDING: 'Ditinjau',
-  SUCCESS: 'Terverifikasi',
+  PENDING:  'Ditinjau',
+  SUCCESS:  'Terverifikasi',
   REJECTED: 'Ditolak',
-  FAILED: 'Gagal',
-  MIXED: 'Sebagian Diproses',
+  FAILED:   'Gagal',
+  MIXED:    'Sebagian',
 }
 
-const STATUS_BADGE_STYLE: Record<string, string> = {
-  PENDING: 'text-[#F39C12] bg-[#FFF9E6]',
-  SUCCESS: 'text-[#2ECC71] bg-[#E8F8F0]',
+const STATUS_BADGE: Record<string, string> = {
+  PENDING:  'text-[#F39C12] bg-[#FFF9E6]',
+  SUCCESS:  'text-[#2ECC71] bg-[#E8F8F0]',
   REJECTED: 'text-[#E63946] bg-[#FCE8E6]',
-  FAILED: 'text-[#E63946] bg-[#FCE8E6]',
-  MIXED: 'text-gray-600 bg-gray-100',
+  FAILED:   'text-[#E63946] bg-[#FCE8E6]',
+  MIXED:    'text-gray-600 bg-gray-100',
+}
+
+const STATUS_ICON: Record<string, string> = {
+  PENDING:  'mdi:clock-outline',
+  SUCCESS:  'ep:success-filled',
+  REJECTED: 'mdi:close-circle',
+  FAILED:   'mdi:alert-circle',
+  MIXED:    'mdi:minus-circle',
 }
 
 function formatCurrency(amount: number) {
-  return `Rp${amount.toLocaleString('id-ID')}`
+  return `Rp${Number(amount).toLocaleString('id-ID')}`
 }
 
+// ==================== Component ====================
 export default function VerifPaymentPage() {
   const router = useRouter()
 
   const [invoices, setInvoices] = useState<InvoiceData[]>([])
-  const [loading, setLoading] = useState<boolean>(true)
-  const [errorMsg, setErrorMsg] = useState<string>('')
+  const [loading, setLoading] = useState(true)
+  const [errorMsg, setErrorMsg] = useState('')
 
   const [activeTab, setActiveTab] = useState<TabKey>('PENDING')
-  const [searchQuery, setSearchQuery] = useState<string>('')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const [isRingkasanOpen, setIsRingkasanOpen] = useState(false)
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceData | null>(null)
-
   const [isBuktiOpen, setIsBuktiOpen] = useState(false)
 
-  // Untuk aksi Terima/Tolak yang sedang diproses (disable tombol saat loading)
   const [processingKey, setProcessingKey] = useState<string | null>(null)
 
-  const fetchPayments = async () => {
+  // Reject modal state
+  const [rejectTarget, setRejectTarget] = useState<InvoiceData | null>(null)
+  const [rejectReason, setRejectReason] = useState('')
+
+  // ── Fetch data ──────────────────────────────────────────────────────────────
+  const fetchPayments = useCallback(async () => {
     try {
       setLoading(true)
       setErrorMsg('')
-      const statusQuery = TAB_STATUS_MAP[activeTab]
-      const url = `/api/payments?limit=100${statusQuery ? `&status=${statusQuery}` : ''}`
-      const res = await fetchWithAuth(url, { method: 'GET' })
 
-      if (res.status === 401) {
-        // Token expired / tidak valid — fetchWithAuth tidak menangani ini otomatis
-        localStorage.removeItem('token')
-        router.push('/login')
-        return
+      let allInvoices: InvoiceData[] = []
+
+      if (activeTab === 'REVISI') {
+        // Tab "Perlu Revisi" menggabungkan REJECTED + FAILED
+        const [resR, resF] = await Promise.all([
+          fetchWithAuth('/api/payments?limit=100&status=REJECTED', { method: 'GET' }),
+          fetchWithAuth('/api/payments?limit=100&status=FAILED',   { method: 'GET' }),
+        ])
+
+        if (resR.status === 401 || resF.status === 401) {
+          localStorage.removeItem('token')
+          router.push('/login')
+          return
+        }
+
+        const [dataR, dataF] = await Promise.all([resR.json(), resF.json()])
+
+        // Gabungkan, deduplikasi berdasarkan invoice_key
+        const merged = new Map<string, InvoiceData>()
+        for (const inv of [...(dataR.data || []), ...(dataF.data || [])]) {
+          merged.set(inv.invoice_key, inv)
+        }
+        allInvoices = Array.from(merged.values())
+      } else {
+        const statusQuery = TAB_STATUS_MAP[activeTab]
+        const url = `/api/payments?limit=100${statusQuery ? `&status=${statusQuery}` : ''}`
+        const res = await fetchWithAuth(url, { method: 'GET' })
+
+        if (res.status === 401) {
+          localStorage.removeItem('token')
+          router.push('/login')
+          return
+        }
+        if (!res.ok) throw new Error('Gagal memuat data pembayaran')
+
+        const result = await res.json()
+        allInvoices = result.data || []
       }
-      if (!res.ok) throw new Error('Gagal memuat data pembayaran')
 
-      const result = await res.json()
-      setInvoices(result.data || [])
-    } catch (error) {
+      // Urutkan terbaru dulu
+      allInvoices.sort(
+        (a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()
+      )
+      setInvoices(allInvoices)
+    } catch (error: any) {
       console.error('Gagal memuat data pembayaran:', error)
-      setErrorMsg('Gagal memuat data pembayaran. Silakan coba lagi.')
+      setErrorMsg('Gagal memuat data. Silakan coba lagi.')
     } finally {
       setLoading(false)
     }
-  }
+  }, [activeTab, router])
 
   useEffect(() => {
     fetchPayments()
-  }, [activeTab])
+  }, [fetchPayments])
 
-  const handleOpenRingkasan = (invoice: InvoiceData) => {
-    setSelectedInvoice(invoice)
-    setIsRingkasanOpen(true)
-  }
-
-  const handleOpenBukti = (invoice: InvoiceData) => {
-    setSelectedInvoice(invoice)
-    setIsBuktiOpen(true)
-  }
-
-  // Terima / Tolak — sesuai keputusan sebelumnya, aksi ini berlaku
-  // untuk SELURUH payment dalam 1 invoice sekaligus (PATCH /api/payments)
+  // ── Verifikasi ──────────────────────────────────────────────────────────────
   const handleVerifikasi = async (
     invoice: InvoiceData,
     status: 'SUCCESS' | 'REJECTED',
@@ -138,13 +170,14 @@ export default function VerifPaymentPage() {
     if (!invoice.manager) return
     try {
       setProcessingKey(invoice.invoice_key)
+
       const res = await fetchWithAuth('/api/payments', {
         method: 'PATCH',
         body: JSON.stringify({
-          manager_id: invoice.manager.id,
-          screenshot_path: invoice.screenshot_path,
+          manager_id:       invoice.manager.id,
+          screenshot_path:  invoice.screenshot_path,
           status,
-          rejection_reason: rejectionReason,
+          rejection_reason: rejectionReason || null,
         }),
       })
 
@@ -153,25 +186,26 @@ export default function VerifPaymentPage() {
         router.push('/login')
         return
       }
-      if (!res.ok) {
-        const err = await res.json()
-        throw new Error(err.message || 'Gagal memproses verifikasi')
-      }
+
+      const result = await res.json()
+      if (!res.ok) throw new Error(result.message || 'Gagal memproses verifikasi')
+
       await fetchPayments()
     } catch (error: any) {
-      console.error('Gagal verifikasi pembayaran:', error)
       alert(error.message || 'Gagal memproses verifikasi')
     } finally {
       setProcessingKey(null)
     }
   }
 
-  const handleTolak = (invoice: InvoiceData) => {
-    const reason = window.prompt('Alasan penolakan pembayaran:')
-    if (!reason) return // batal jika kosong
-    handleVerifikasi(invoice, 'REJECTED', reason)
+  const handleTolakConfirm = async () => {
+    if (!rejectTarget || !rejectReason.trim()) return
+    await handleVerifikasi(rejectTarget, 'REJECTED', rejectReason)
+    setRejectTarget(null)
+    setRejectReason('')
   }
 
+  // ── Filter ──────────────────────────────────────────────────────────────────
   const filteredInvoices = invoices.filter((inv) => {
     const q = searchQuery.toLowerCase()
     if (!q) return true
@@ -182,17 +216,19 @@ export default function VerifPaymentPage() {
     )
   })
 
-  // ---------- Ringkasan angka untuk 4 card atas ----------
-  const countPending = invoices.filter((i) => i.status === 'PENDING').length
-  const countRevisi = invoices.filter((i) => i.status === 'REJECTED' || i.status === 'FAILED').length
+  // ── Summary cards ───────────────────────────────────────────────────────────
+  // Ambil dari semua tab (tidak terpengaruh tab aktif)
+  // agar angka card atas selalu akurat
+  const countPending  = invoices.filter((i) => i.status === 'PENDING').length
+  const countRevisi   = invoices.filter((i) => ['REJECTED', 'FAILED'].includes(i.status)).length
   const countVerified = invoices.filter((i) => i.status === 'SUCCESS').length
   const totalTagihanPending = invoices
     .filter((i) => i.status === 'PENDING')
-    .reduce((sum, i) => sum + i.total_amount, 0)
-  const totalNomorIndividuPending = invoices
+    .reduce((sum, i) => sum + Number(i.total_amount), 0)
+  const totalIndividuPending = invoices
     .filter((i) => i.status === 'PENDING')
     .reduce((sum, i) => sum + i.total_individual, 0)
-  const totalNomorRelayPending = invoices
+  const totalRelayPending = invoices
     .filter((i) => i.status === 'PENDING')
     .reduce((sum, i) => sum + i.total_relay, 0)
 
@@ -202,254 +238,312 @@ export default function VerifPaymentPage() {
 
       <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
-        {/* Header Title & Top Right Logo */}
+        {/* Header */}
         <div className='flex items-start justify-between'>
-          <div className='flex flex-col gap-y-1.5'>
+          <div>
             <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Verifikasi Pembayaran</h1>
-            <p className='text-xs text-gray-500 font-medium'>Ringkasan Informasi pendaftaran dan aktivitas tim Anda</p>
+            <p className='text-xs text-gray-500 font-medium'>Tinjau dan verifikasi bukti pembayaran pendaftaran atlet</p>
           </div>
           <div className='w-16 h-12 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0'>
-             <Image src="/images/login/logo_gsc.png" alt="Logo" width={64} height={48} className="object-cover w-full h-full" />
+            <Image src="/images/login/logo_gsc.png" alt="Logo" width={64} height={48} className="object-cover w-full h-full" />
           </div>
         </div>
 
-        {/* 4 Top Cards */}
+        {/* Top Cards */}
         <div className='grid grid-cols-4 gap-4'>
           {/* Card 1 */}
-          <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4 justify-between'>
+          <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-10 h-10 rounded-full bg-[#FFF9E6] text-[#F39C12] flex items-center justify-center text-xl'>
                 <Icon icon="mdi:alert" />
               </div>
-              <div className='flex flex-col'>
-                <span className='text-2xl font-extrabold text-[#198182]'>{countPending}</span>
-                <span className='text-[11px] font-bold text-gray-500 leading-tight'>Pembayaran<br/>Menunggu Verif</span>
+              <div>
+                <span className='text-2xl font-extrabold text-[#198182]'>{loading ? '—' : countPending}</span>
+                <p className='text-[11px] font-bold text-gray-500 leading-tight'>Menunggu Verif</p>
               </div>
             </div>
             <div className='bg-gray-50 rounded-lg px-3 py-2'>
-              <span className='text-[9px] font-bold text-gray-700'>{countPending} Invoice menunggu ditinjau</span>
+              <span className='text-[9px] font-bold text-gray-700'>• {countPending} invoice menunggu ditinjau</span>
             </div>
           </div>
 
           {/* Card 2 */}
-          <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-3 justify-between'>
+          <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col gap-y-3 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-10 h-10 rounded-full bg-[#FCE8E6] text-[#E63946] flex items-center justify-center text-xl'>
                 <Icon icon="mdi:clock-outline" />
               </div>
-              <div className='flex flex-col'>
-                <span className='text-2xl font-extrabold text-[#198182]'>{countRevisi}</span>
-                <span className='text-[11px] font-bold text-gray-500 leading-tight'>Pembayaran<br/>Perlu Revisi</span>
+              <div>
+                <span className='text-2xl font-extrabold text-[#198182]'>{loading ? '—' : countRevisi}</span>
+                <p className='text-[11px] font-bold text-gray-500 leading-tight'>Perlu Revisi</p>
               </div>
             </div>
-            <div className='bg-[#FFF9E6]/50 rounded-lg px-3 py-2 flex flex-col gap-y-0.5'>
-              <span className='text-[9px] font-bold text-[#124747]'>{countRevisi} Invoice ditolak/gagal</span>
+            <div className='bg-[#FFF9E6]/50 rounded-lg px-3 py-2'>
+              <span className='text-[9px] font-bold text-[#124747]'>• {countRevisi} invoice ditolak/gagal</span>
             </div>
           </div>
 
           {/* Card 3 */}
-          <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4 justify-between'>
+          <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-10 h-10 rounded-full bg-[#E8F8F0] text-[#2ECC71] flex items-center justify-center text-xl'>
                 <Icon icon="ep:success-filled" />
               </div>
-              <div className='flex flex-col'>
-                <span className='text-2xl font-extrabold text-[#198182]'>{countVerified}</span>
-                <span className='text-[11px] font-bold text-gray-500 leading-tight'>Pembayaran<br/>Terverifikasi</span>
+              <div>
+                <span className='text-2xl font-extrabold text-[#198182]'>{loading ? '—' : countVerified}</span>
+                <p className='text-[11px] font-bold text-gray-500 leading-tight'>Terverifikasi</p>
               </div>
             </div>
             <div className='bg-gray-50 rounded-lg px-3 py-2'>
-              <span className='text-[9px] font-medium text-gray-500 leading-tight block'>Dokumen telah diverifikasi karena sudah sesuai dengan ketentuan</span>
+              <span className='text-[9px] font-medium text-gray-500'>Sesuai ketentuan regulasi</span>
             </div>
           </div>
 
-          {/* Card 4 - Tagihan */}
-          <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col justify-between items-start gap-y-2'>
+          {/* Card 4 */}
+          <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col justify-between gap-y-2'>
             <div className='flex items-center gap-x-3'>
               <div className='w-10 h-10 rounded-full bg-[#FCE8E6] text-[#E63946] flex items-center justify-center text-xl flex-shrink-0'>
-                <Icon icon="mdi:clock-outline" />
+                <Icon icon="mdi:cash-clock" />
               </div>
-              <div className='flex flex-col'>
-                <span className='text-lg font-extrabold text-[#C20003]'>{formatCurrency(totalTagihanPending)}</span>
-                <span className='text-[9px] font-bold text-[#198182] leading-tight'>Pembayaran<br/>Menunggu Verifikasi</span>
+              <div>
+                <span className='text-lg font-extrabold text-[#C20003]'>
+                  {loading ? '—' : formatCurrency(totalTagihanPending)}
+                </span>
+                <p className='text-[9px] font-bold text-[#198182] leading-tight'>Menunggu Verifikasi</p>
               </div>
             </div>
-            <div className='bg-[#FCE8E6]/50 border border-[#FADBD8] rounded-lg px-3 py-2 mt-auto w-full'>
-              <span className='text-[9px] font-bold text-gray-700 block'>{totalNomorIndividuPending} Nomor Lomba Individu</span>
-              <span className='text-[9px] font-bold text-gray-700 block'>{totalNomorRelayPending} Nomor Lomba Estafet</span>
+            <div className='bg-[#FCE8E6]/50 border border-[#FADBD8] rounded-lg px-3 py-2'>
+              <span className='text-[9px] font-bold text-gray-700 block'>{totalIndividuPending} Nomor Individu</span>
+              <span className='text-[9px] font-bold text-gray-700 block'>{totalRelayPending} Nomor Estafet</span>
             </div>
           </div>
         </div>
 
-        {/* Content Container */}
-        <div className='bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-6'>
+        {/* Content */}
+        <div className='bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-5'>
 
-          {/* Tabs & Search Filter */}
+          {/* Tabs & Search */}
           <div className='flex items-center justify-between border-b border-gray-100'>
-            <div className='flex items-center gap-x-8'>
-              <button
-                onClick={() => setActiveTab('PENDING')}
-                className={`text-xs font-bold pb-3 px-2 ${activeTab === 'PENDING' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400'}`}
-              >
-                Menunggu Verifikasi
-              </button>
-              <button
-                onClick={() => setActiveTab('REVISI')}
-                className={`text-xs font-bold pb-3 px-2 ${activeTab === 'REVISI' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400'}`}
-              >
-                Perlu Revisi
-              </button>
-              <button
-                onClick={() => setActiveTab('SUCCESS')}
-                className={`text-xs font-bold pb-3 px-2 ${activeTab === 'SUCCESS' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400'}`}
-              >
-                Terverifikasi
-              </button>
-              <button
-                onClick={() => setActiveTab('ALL')}
-                className={`text-xs font-bold pb-3 px-2 ${activeTab === 'ALL' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400'}`}
-              >
-                Semua
-              </button>
+            <div className='flex items-center gap-x-6'>
+              {([ 
+                { key: 'PENDING',  label: 'Menunggu Verifikasi' },
+                { key: 'REVISI',   label: 'Perlu Revisi' },
+                { key: 'SUCCESS',  label: 'Terverifikasi' },
+                { key: 'ALL',      label: 'Semua' },
+              ] as { key: TabKey; label: string }[]).map(tab => (
+                <button key={tab.key}
+                  onClick={() => { setActiveTab(tab.key); setSearchQuery('') }}
+                  className={`text-xs font-bold pb-3 px-1 transition-all ${
+                    activeTab === tab.key
+                      ? 'text-[#198182] border-b-2 border-[#198182]'
+                      : 'text-gray-400 hover:text-gray-600'
+                  }`}>
+                  {tab.label}
+                </button>
+              ))}
             </div>
+
             <div className='flex items-center gap-x-3 pb-3'>
               <div className='relative'>
                 <Icon icon="mdi:magnify" className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg' />
-                <input
-                  type="text"
-                  value={searchQuery}
+                <input type="text" value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari atlet, manager, invoice..."
-                  className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182]'
-                />
+                  className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182] w-56' />
               </div>
-              <button
-                onClick={fetchPayments}
-                className='border border-gray-200 text-gray-700 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-x-2'
-              >
+              <button onClick={fetchPayments}
+                className='border border-gray-200 text-gray-600 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-x-1.5 hover:border-[#198182] hover:text-[#198182] transition-colors cursor-pointer'>
                 <Icon icon="mdi:refresh" /> Muat Ulang
               </button>
             </div>
           </div>
 
-          {/* Error State */}
+          {/* Error */}
           {errorMsg && (
-            <div className='bg-[#FCE8E6] text-[#E63946] text-xs font-bold px-4 py-3 rounded-xl'>
-              {errorMsg}
+            <div className='bg-[#FCE8E6] text-[#E63946] text-xs font-bold px-4 py-3 rounded-xl flex items-center gap-x-2'>
+              <Icon icon="mdi:alert-circle" /> {errorMsg}
             </div>
           )}
 
-          {/* Loading State */}
+          {/* Loading */}
           {loading ? (
-            <div className='flex items-center justify-center py-16 text-gray-400 text-xs font-bold gap-x-2'>
-              <Icon icon="mdi:loading" className='text-xl animate-spin' /> Memuat data pembayaran...
+            <div className='flex items-center justify-center py-16 text-gray-400 text-xs gap-x-2'>
+              <Icon icon="mdi:loading" className='text-xl animate-spin text-[#198182]' />
+              Memuat data pembayaran...
             </div>
           ) : filteredInvoices.length === 0 ? (
-            <div className='flex flex-col items-center justify-center py-16 text-gray-400 gap-y-2'>
-              <Icon icon="mdi:file-search-outline" className='text-3xl' />
+            <div className='flex flex-col items-center justify-center py-16 text-gray-400 gap-y-3'>
+              <Icon icon="mdi:file-search-outline" className='text-4xl' />
               <span className='text-xs font-bold'>Tidak ada data pembayaran pada kategori ini</span>
             </div>
           ) : (
-            /* Cards Grid */
             <div className='grid grid-cols-3 gap-5'>
-              {filteredInvoices.map((invoice) => (
-                <div key={invoice.invoice_key} className='bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-col gap-y-3'>
+              {filteredInvoices.map((invoice) => {
+                const isProcessing = processingKey === invoice.invoice_key
 
-                  <div className='flex items-center justify-between border-b border-gray-100 pb-2'>
-                    <span className='text-sm font-extrabold text-gray-900'>{invoice.invoice_number}</span>
-                    <span className={`text-[10px] font-bold px-2 py-1 rounded-md flex items-center gap-x-1 ${STATUS_BADGE_STYLE[invoice.status]}`}>
-                      <Icon icon="mdi:alert" /> {STATUS_LABEL[invoice.status]}
-                    </span>
-                  </div>
+                return (
+                  <div key={invoice.invoice_key}
+                    className='bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-col gap-y-3'>
 
-                  <div className='flex items-center gap-x-3'>
-                    <div className='flex-1 flex flex-col gap-y-2'>
-                      <div className='flex flex-col'>
-                        <span className='text-[9px] font-medium text-gray-500'>Manager</span>
-                        <span className='text-[11px] font-bold text-[#198182] flex items-center gap-x-1'>
-                          <Icon icon="mdi:account" /> {invoice.manager?.name ?? '-'}
-                        </span>
-                      </div>
-
-                      <div className='flex items-center gap-x-4'>
-                        <div className='flex flex-col'>
-                          <span className='text-[9px] font-medium text-gray-500'>Nomor Individu</span>
-                          <span className='text-[11px] font-bold text-gray-900'>{invoice.total_individual} nomor</span>
-                        </div>
-                        <div className='flex flex-col'>
-                          <span className='text-[9px] font-medium text-gray-500'>Nomor Estafet</span>
-                          <span className='text-[11px] font-bold text-gray-900'>{invoice.total_relay} nomor</span>
-                        </div>
-                      </div>
-
-                      <div className='flex flex-col mt-1'>
-                        <span className='text-[9px] font-medium text-gray-500'>Total Tagihan</span>
-                        <span className='text-sm font-extrabold text-[#198182]'>{formatCurrency(invoice.total_amount)}</span>
-                      </div>
+                    {/* Invoice header */}
+                    <div className='flex items-center justify-between border-b border-gray-100 pb-2'>
+                      <span className='text-xs font-extrabold text-gray-900 truncate max-w-[160px]'>
+                        {invoice.invoice_number}
+                      </span>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-x-1 flex-shrink-0 ${STATUS_BADGE[invoice.status]}`}>
+                        <Icon icon={STATUS_ICON[invoice.status]} />
+                        {STATUS_LABEL[invoice.status]}
+                      </span>
                     </div>
 
-                    {/* Kotak Lihat Bukti */}
-                    <div
-                      onClick={() => handleOpenBukti(invoice)}
-                      className='w-24 h-28 bg-[#5F7F7A] rounded-xl flex flex-col items-center justify-center text-white cursor-pointer hover:bg-[#4E6C68] transition-colors'
-                    >
-                      <Icon icon="mdi:eye" className='text-3xl mb-1' />
-                      <span className='text-[10px] font-bold'>Lihat Bukti</span>
+                    <div className='flex items-start gap-x-3'>
+                      {/* Info */}
+                      <div className='flex-1 flex flex-col gap-y-2'>
+                        <div>
+                          <span className='text-[9px] font-medium text-gray-500'>Manager</span>
+                          <p className='text-[11px] font-bold text-[#198182] flex items-center gap-x-1 truncate'>
+                            <Icon icon="mdi:account" className="flex-shrink-0" />
+                            {invoice.manager?.name ?? '-'}
+                          </p>
+                        </div>
+                        <div className='flex items-center gap-x-4'>
+                          <div>
+                            <span className='text-[9px] font-medium text-gray-500'>Individu</span>
+                            <p className='text-[11px] font-bold text-gray-900'>{invoice.total_individual} nomor</p>
+                          </div>
+                          <div>
+                            <span className='text-[9px] font-medium text-gray-500'>Estafet</span>
+                            <p className='text-[11px] font-bold text-gray-900'>{invoice.total_relay} nomor</p>
+                          </div>
+                        </div>
+                        <div>
+                          <span className='text-[9px] font-medium text-gray-500'>Total Tagihan</span>
+                          <p className='text-sm font-extrabold text-[#198182]'>
+                            {formatCurrency(Number(invoice.total_amount))}
+                          </p>
+                        </div>
+                        <div>
+                          <span className='text-[9px] font-medium text-gray-500'>Dikirim</span>
+                          <p className='text-[9px] text-gray-500'>
+                            {new Date(invoice.submitted_at).toLocaleDateString('id-ID', {
+                              day: 'numeric', month: 'short', year: 'numeric',
+                              hour: '2-digit', minute: '2-digit',
+                            })}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Lihat Bukti */}
+                      <button
+                        onClick={() => { setSelectedInvoice(invoice); setIsBuktiOpen(true) }}
+                        disabled={!invoice.screenshot_path}
+                        className='w-24 h-28 bg-[#5F7F7A] hover:bg-[#4E6C68] disabled:opacity-40 disabled:cursor-not-allowed rounded-xl flex flex-col items-center justify-center text-white transition-colors cursor-pointer flex-shrink-0 gap-y-1'>
+                        <Icon icon="mdi:eye" className='text-3xl' />
+                        <span className='text-[10px] font-bold'>Lihat Bukti</span>
+                      </button>
                     </div>
-                  </div>
 
-                  {/* Buttons Action */}
-                  <div className='flex items-center gap-x-2 mt-2 pt-3 border-t border-gray-100'>
-                    <button
-                      onClick={() => handleOpenRingkasan(invoice)}
-                      className='flex-1 bg-[#198182] hover:bg-[#124747] text-white text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-1 transition-colors'
-                    >
-                      Lihat Detail <Icon icon="mdi:arrow-right" />
-                    </button>
-
-                    {invoice.status === 'PENDING' && (
-                      <>
-                        <button
-                          disabled={processingKey === invoice.invoice_key}
-                          onClick={() => handleTolak(invoice)}
-                          className='border border-[#E63946] text-[#E63946] hover:bg-[#FCE8E6] text-[10px] font-bold py-2 px-3 rounded-lg flex items-center justify-center gap-x-1 transition-colors disabled:opacity-50'
-                        >
-                          Tolak <Icon icon="mdi:close-circle-outline" />
-                        </button>
-                        <button
-                          disabled={processingKey === invoice.invoice_key}
-                          onClick={() => handleVerifikasi(invoice, 'SUCCESS')}
-                          className='border border-[#2ECC71] text-[#2ECC71] hover:bg-[#E8F8F0] text-[10px] font-bold py-2 px-3 rounded-lg flex items-center justify-center gap-x-1 transition-colors disabled:opacity-50'
-                        >
-                          Terima <Icon icon="mdi:check" />
-                        </button>
-                      </>
+                    {/* Rejection reason */}
+                    {['REJECTED', 'FAILED', 'MIXED'].includes(invoice.status) && (
+                      <div className='bg-[#FCE8E6] rounded-lg px-3 py-2'>
+                        <p className='text-[9px] font-bold text-[#E63946]'>
+                          {invoice.payments.find(p => p.rejection_reason)?.rejection_reason
+                            || 'Pembayaran ditolak'}
+                        </p>
+                      </div>
                     )}
-                  </div>
 
-                </div>
-              ))}
+                    {/* Action buttons */}
+                    <div className='flex items-center gap-x-2 pt-3 border-t border-gray-100'>
+                      <button
+                        onClick={() => { setSelectedInvoice(invoice); setIsRingkasanOpen(true) }}
+                        className='flex-1 bg-[#198182] hover:bg-[#124747] text-white text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-1 transition-colors cursor-pointer'>
+                        Lihat Detail <Icon icon="mdi:arrow-right" />
+                      </button>
+
+                      {invoice.status === 'PENDING' && (
+                        <>
+                          <button
+                            disabled={isProcessing}
+                            onClick={() => { setRejectTarget(invoice); setRejectReason('') }}
+                            className='border border-[#E63946] text-[#E63946] hover:bg-[#FCE8E6] disabled:opacity-50 text-[10px] font-bold py-2 px-3 rounded-lg flex items-center gap-x-1 transition-colors cursor-pointer'>
+                            Tolak <Icon icon="mdi:close-circle-outline" />
+                          </button>
+                          <button
+                            disabled={isProcessing}
+                            onClick={() => handleVerifikasi(invoice, 'SUCCESS')}
+                            className='border border-[#2ECC71] text-[#2ECC71] hover:bg-[#E8F8F0] disabled:opacity-50 text-[10px] font-bold py-2 px-3 rounded-lg flex items-center gap-x-1 transition-colors cursor-pointer'>
+                            {isProcessing
+                              ? <Icon icon="mdi:loading" className="animate-spin" />
+                              : <><Icon icon="mdi:check" /> Terima</>}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           )}
-
         </div>
-
       </main>
 
+      {/* Modal Ringkasan */}
       <ModalRingkasanPembayaran
         isOpen={isRingkasanOpen}
-        onClose={() => setIsRingkasanOpen(false)}
+        onClose={() => { setIsRingkasanOpen(false); setSelectedInvoice(null) }}
         invoice={selectedInvoice}
       />
 
+      {/* Modal Bukti */}
       <ModalBuktiPembayaran
         isOpen={isBuktiOpen}
-        onClose={() => setIsBuktiOpen(false)}
+        onClose={() => { setIsBuktiOpen(false); setSelectedInvoice(null) }}
         invoiceNumber={selectedInvoice?.invoice_number ?? ''}
         screenshotUrl={selectedInvoice?.screenshot_path ?? ''}
         manager={selectedInvoice?.manager?.name}
-        total={selectedInvoice ? formatCurrency(selectedInvoice.total_amount) : ''}
+        total={selectedInvoice ? formatCurrency(Number(selectedInvoice.total_amount)) : ''}
       />
+
+      {/* Modal Tolak */}
+      {rejectTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[400px] p-6 flex flex-col gap-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-black text-[#124747]">Alasan Penolakan</h3>
+                <p className="text-[10px] text-gray-400 mt-0.5">{rejectTarget.invoice_number}</p>
+              </div>
+              <button onClick={() => setRejectTarget(null)}
+                className="text-gray-400 hover:text-red-400 cursor-pointer">
+                <Icon icon="mdi:close" />
+              </button>
+            </div>
+
+            <textarea
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="Tulis alasan penolakan pembayaran ini..."
+              className="w-full border border-gray-200 rounded-xl p-3 text-xs font-medium text-gray-700 outline-none focus:border-[#198182] resize-none h-24"
+            />
+
+            <div className="flex gap-x-3">
+              <button onClick={() => setRejectTarget(null)}
+                className="flex-1 border border-gray-200 text-gray-500 text-xs font-bold py-2.5 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
+                Batal
+              </button>
+              <button
+                onClick={handleTolakConfirm}
+                disabled={!rejectReason.trim() || processingKey === rejectTarget.invoice_key}
+                className="flex-1 bg-[#E63946] hover:bg-red-700 disabled:opacity-50 text-white text-xs font-bold py-2.5 rounded-xl cursor-pointer transition-colors flex items-center justify-center gap-x-1">
+                {processingKey === rejectTarget.invoice_key
+                  ? <><Icon icon="mdi:loading" className="animate-spin" /> Memproses...</>
+                  : 'Konfirmasi Tolak'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
