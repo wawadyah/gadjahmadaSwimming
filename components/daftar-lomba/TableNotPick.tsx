@@ -5,6 +5,7 @@ import ModalRiviewRegistration from './ModalRiviewRegistration'
 import ModalPaymentPage from './ModalPaymentPage'
 import ModalSuccessPayment from './ModalSuccessPayment'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { Icon } from '@iconify/react'
 
 interface AthleteData {
   id: string
@@ -14,18 +15,19 @@ interface AthleteData {
   registrations: any[]
 }
 
+const ROWS_PER_PAGE = 5
+
 function TableNotPick() {
-  const [athletes, setAthletes] = useState<AthleteData[]>([])
-  const [loading, setLoading] = useState<boolean>(true)
+  const [athletes, setAthletes]         = useState<AthleteData[]>([])
+  const [loading, setLoading]           = useState(true)
+  const [currentPage, setCurrentPage]   = useState(1)
   const [selectedAthlete, setSelectedAthlete] = useState<AthleteData | null>(null)
 
-  // State Pengendali Visibilitas Alur Modal
-  const [isLombaOpen, setIsLombaOpen] = useState(false)
+  const [isLombaOpen, setIsLombaOpen]   = useState(false)
   const [isRiviewOpen, setIsRiviewOpen] = useState(false)
   const [isPaymentOpen, setIsPaymentOpen] = useState(false)
   const [isSuksesOpen, setIsSuksesOpen] = useState(false)
 
-  // 1. Fungsi Ambil Data dari Server (Dibungkus useCallback agar bisa direferensikan ke dalam Modal)
   const fetchNotPickedAthletes = useCallback(async () => {
     try {
       setLoading(true)
@@ -33,6 +35,7 @@ function TableNotPick() {
       if (!res.ok) throw new Error('Gagal mengambil data peserta')
       const result = await res.json()
       setAthletes(result.data || [])
+      setCurrentPage(1)
     } catch (error) {
       console.error('Error fetching table not pick:', error)
     } finally {
@@ -40,30 +43,30 @@ function TableNotPick() {
     }
   }, [])
 
-  useEffect(() => {
-    fetchNotPickedAthletes()
-  }, [fetchNotPickedAthletes])
+  useEffect(() => { fetchNotPickedAthletes() }, [fetchNotPickedAthletes])
 
-  // 2. Helper Membuat Inisial Nama Bulat
-  const getInitial = (name: string) => {
-    return name ? name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() : '??'
-  }
+  const getInitial = (name: string) =>
+    name ? name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() : '??'
+
+  // ── Pagination ─────────────────────────────────────────────────────────────
+  const totalPages   = Math.max(1, Math.ceil(athletes.length / ROWS_PER_PAGE))
+  const startIdx     = (currentPage - 1) * ROWS_PER_PAGE
+  const paginatedData = athletes.slice(startIdx, startIdx + ROWS_PER_PAGE)
 
   return (
     <div className="w-full bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4">
-      
-      {/* Header Tabel */}
+
+      {/* Header */}
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold text-gray-900">
           Daftar Atlet <span className="text-[#E63946]">Belum</span> Memilih Nomor Lomba
         </h3>
-        
         <button className="bg-[#FCE8E6] hover:bg-[#FAD2CD] text-[#E63946] text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer">
           {athletes.length} Pendaftaran Belum Lengkap! <span className="text-sm">›</span>
         </button>
       </div>
 
-      {/* Kontainer Tabel */}
+      {/* Tabel */}
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
@@ -79,27 +82,31 @@ function TableNotPick() {
           <tbody className="divide-y divide-gray-100/70">
             {loading ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-xs text-gray-400 font-medium">Memuat data atlet dari server...</td>
+                <td colSpan={6} className="py-8 text-center text-xs text-gray-400 font-medium">
+                  Memuat data atlet dari server...
+                </td>
               </tr>
             ) : athletes.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-xs text-gray-400 font-medium">Semua atlet sudah memilih nomor lomba.</td>
+                <td colSpan={6} className="py-8 text-center text-xs text-gray-400 font-medium">
+                  Semua atlet sudah memilih nomor lomba.
+                </td>
               </tr>
             ) : (
-              athletes.map((atlet, index) => {
+              paginatedData.map((atlet, index) => {
                 const hasChosenLomba = atlet.registrations && atlet.registrations.length > 0
-                
-                const statusText = hasChosenLomba 
-                  ? 'Pembayaran nomor lomba sedang diverifikasi' 
+                const statusText     = hasChosenLomba
+                  ? 'Pembayaran nomor lomba sedang diverifikasi'
                   : 'Belum memilih nomor lomba'
-                
-                const statusColor = hasChosenLomba 
-                  ? 'bg-[#FFF3CD] text-[#F39C12]' 
+                const statusColor    = hasChosenLomba
+                  ? 'bg-[#FFF3CD] text-[#F39C12]'
                   : 'bg-[#FCE8E6] text-[#E63946]'
 
                 return (
                   <tr key={atlet.id} className="hover:bg-gray-50/50 transition-colors">
-                    <td className="py-4 px-4 text-sm font-bold text-gray-900 text-center">{index + 1}</td>
+                    <td className="py-4 px-4 text-sm font-bold text-gray-900 text-center">
+                      {startIdx + index + 1}
+                    </td>
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-x-3">
                         <div className="w-9 h-9 bg-[#E6F3F3] text-[#198182] font-bold text-xs rounded-full flex items-center justify-center flex-shrink-0">
@@ -126,13 +133,10 @@ function TableNotPick() {
                       <button
                         onClick={() => {
                           setSelectedAthlete(atlet)
-                          if (!hasChosenLomba) {
-                            setIsLombaOpen(true)
-                          } else {
-                            setIsRiviewOpen(true)
-                          }
+                          hasChosenLomba ? setIsRiviewOpen(true) : setIsLombaOpen(true)
                         }}
-                        className={`text-[11px] font-bold px-4 py-2 rounded-lg text-white w-full max-w-[170px] flex items-center justify-center gap-x-1 transition-colors cursor-pointer ${!hasChosenLomba ? 'bg-[#198182] hover:bg-[#124747]' : 'bg-[#1E6B6C] hover:bg-[#124747]'}`}
+                        className={`text-[11px] font-bold px-4 py-2 rounded-lg text-white w-full max-w-[170px] flex items-center justify-center gap-x-1 transition-colors cursor-pointer
+                          ${!hasChosenLomba ? 'bg-[#198182] hover:bg-[#124747]' : 'bg-[#1E6B6C] hover:bg-[#124747]'}`}
                       >
                         {!hasChosenLomba ? 'Pilih Nomor Lomba' : 'Tinjau Ulang Pmbyrn'} <span>→</span>
                       </button>
@@ -145,40 +149,64 @@ function TableNotPick() {
         </table>
       </div>
 
-      <button className="text-xs font-bold text-[#198182] text-left mt-1 hover:underline cursor-pointer w-fit">
-        Lihat semua {athletes.length} atlet <span>▼</span>
-      </button>
-    
-      {/* ================= MODAL ALUR PENDAFTARAN & PEMBAYARAN ================= */}
-      <ModalPickCompetition 
-        isOpen={isLombaOpen} 
-        onClose={() => setIsLombaOpen(false)} 
-        athlete={selectedAthlete}
-        onSuccess={fetchNotPickedAthletes} // 💡 SINKRON: Berhasil isi langsung segarkan tabel utama
-      />
+      {/* ── Footer: info + pagination ────────────────────────────────────────── */}
+      {!loading && athletes.length > 0 && (
+        <div className="flex items-center justify-between pt-1">
+          <span className="text-[10px] text-gray-400 font-medium">
+            Menampilkan {startIdx + 1}–{Math.min(startIdx + ROWS_PER_PAGE, athletes.length)} dari {athletes.length} atlet
+          </span>
 
+          <div className="flex items-center gap-x-1">
+            {/* Prev */}
+            <button
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              <Icon icon="mdi:chevron-left" className="text-base" />
+            </button>
+
+            {/* Page numbers */}
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                className={`w-7 h-7 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer
+                  ${page === currentPage
+                    ? 'bg-[#198182] border-[#198182] text-white'
+                    : 'border-gray-200 text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182]'}`}
+              >
+                {page}
+              </button>
+            ))}
+
+            {/* Next */}
+            <button
+              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              <Icon icon="mdi:chevron-right" className="text-base" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Modals */}
+      <ModalPickCompetition
+        isOpen={isLombaOpen}
+        onClose={() => setIsLombaOpen(false)}
+        athlete={selectedAthlete}
+        onSuccess={fetchNotPickedAthletes}
+      />
       <ModalRiviewRegistration
         isOpen={isRiviewOpen}
         onClose={() => setIsRiviewOpen(false)}
         athleteId={selectedAthlete?.id}
-        onConfirmPay={() => {
-          setIsRiviewOpen(false)
-          setIsPaymentOpen(true)
-        }}
+        onConfirmPay={() => { setIsRiviewOpen(false); setIsPaymentOpen(true) }}
       />
-
-      <ModalPaymentPage 
-        isOpen={isPaymentOpen}
-        onClose={() => setIsPaymentOpen(false)}
-        athleteId={selectedAthlete?.id}
-        onVerifySuccess={() => {
-          setIsPaymentOpen(false)   
-          setIsSuksesOpen(true)      
-          fetchNotPickedAthletes() // Segarkan tabel kembali pasca bayar
-        }}
-      />
-
-      <ModalSuccessPayment 
+      
+      <ModalSuccessPayment
         isOpen={isSuksesOpen}
         onClose={() => setIsSuksesOpen(false)}
       />
