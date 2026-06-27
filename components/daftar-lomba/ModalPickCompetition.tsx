@@ -1,5 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react'
+import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
 interface ModalPickCompetitionProps {
@@ -17,15 +18,39 @@ interface SwimmingCategory {
   registration_fee: number
 }
 
-export default function ModalPickCompetition({ 
+// Seed time disimpan internal sebagai 3 segmen (Menit, Detik, Ratusan)
+// lalu digabung jadi string "00:00:00:00" (dengan Jam selalu "00") saat
+// dikirim ke API — backend tetap menerima format 4 segmen seperti sebelumnya.
+interface SeedTimeParts {
+  minute: string
+  second: string
+  hundredth: string
+}
+
+interface RowState {
+  categoryId: string
+  seed: SeedTimeParts
+}
+
+const EMPTY_SEED: SeedTimeParts = { minute: '00', second: '00', hundredth: '00' }
+
+function createEmptyRow(): RowState {
+  return { categoryId: '', seed: { ...EMPTY_SEED } }
+}
+
+function seedPartsToString(seed: SeedTimeParts): string {
+  // Backend tetap menerima format lama (J:M:D:R) — Jam dikunci "00"
+  // karena lomba renang tidak ada yang berdurasi jam.
+  return `00:${seed.minute}:${seed.second}:${seed.hundredth}`
+}
+
+export default function ModalPickCompetition({
   isOpen, onClose, athlete, onSuccess
 }: ModalPickCompetitionProps) {
-  
+
   const [submitting, setSubmitting] = useState(false)
   const [categories, setCategories] = useState<SwimmingCategory[]>([])
-  const [selectedRows, setSelectedRows] = useState<{ categoryId: string; seedTime: string }[]>([
-    { categoryId: '', seedTime: '00:00:00:00' } // Baris pertama default
-  ])
+  const [rows, setRows] = useState<RowState[]>([createEmptyRow()])
 
   useEffect(() => {
     if (isOpen && athlete) {
@@ -41,50 +66,70 @@ export default function ModalPickCompetition({
         }
       }
       fetchCategories()
-      // Reset pilihan setiap kali ganti atlet
-      setSelectedRows([{ categoryId: '', seedTime: '00:00:00:00' }])
+      setRows([createEmptyRow()])
     }
   }, [isOpen, athlete])
 
-  // 💡 Mengubah data struktural penampung dari angka mentah [1] menjadi array of object
-  const [competitions, setCompetitions] = useState<{ categoryId: string }[]>([
-    { categoryId: '' }
-  ]);
-
   if (!isOpen || !athlete) return null
 
-  // 💡 Fungsi pemicu tombol "+ Tambah Nomor" (Maksimal 10)
-  const handleAddCompetition = () => {
-    if (competitions.length >= 10) {
-      alert('Batas maksimal pendaftaran atlet adalah 10 nomor lomba!')
+  const MAX_ROWS = 10
+
+  const handleAddRow = () => {
+    if (rows.length >= MAX_ROWS) {
+      alert(`Batas maksimal pendaftaran atlet adalah ${MAX_ROWS} nomor lomba!`)
       return
     }
-    setCompetitions([...competitions, { categoryId: '' }])
+    setRows([...rows, createEmptyRow()])
   }
 
-  // 2. Fungsi Menambah Baris Baru (Mendukung pemilihan lebih dari 1 nomor lomba)
-  const handleAddRow = () => {
-    setSelectedRows([...selectedRows, { categoryId: '', seedTime: '00:00:00:00' }])
+  const handleRemoveRow = (index: number) => {
+    if (rows.length === 1) return
+    setRows(rows.filter((_, i) => i !== index))
   }
 
-  // 3. Fungsi Mengubah Input Dropdown atau SeedTime per baris tertentu
-  const handleRowChange = (index: number, field: 'categoryId' | 'seedTime', value: string) => {
-    const updated = [...selectedRows]
-    updated[index][field] = value
-    setSelectedRows(updated)
-  }
-
-  // 💡 Fungsi pembaruan state saat dropdown di baris spesifik diubah
   const handleCategoryChange = (index: number, value: string) => {
-    const updated = [...competitions]
-    updated[index].categoryId = value
-    setCompetitions(updated)
+    const updated = [...rows]
+    updated[index] = { ...updated[index], categoryId: value }
+    setRows(updated)
   }
 
-  // 💡 Pengiriman Data Gabungan ke API Route massal
+  // Validasi tiap segmen seed time: hanya angka, maksimal 2 digit.
+  // Alert ditampilkan jika user mencoba mengetik huruf/karakter non-angka.
+  const handleSeedPartChange = (index: number, part: keyof SeedTimeParts, raw: string) => {
+    const numericOnly = raw.replace(/[^0-9]/g, '')
+
+    if (raw !== numericOnly) {
+      alert('Seed time hanya boleh diisi angka (0-9).')
+    }
+
+    if (numericOnly.length > 2) {
+      alert('Setiap bagian seed time maksimal 2 digit (contoh: 02, 15).')
+    }
+
+    const limited = numericOnly.slice(0, 2)
+
+    const updated = [...rows]
+    updated[index] = {
+      ...updated[index],
+      seed: { ...updated[index].seed, [part]: limited },
+    }
+    setRows(updated)
+  }
+
+  // Saat input ditinggalkan (blur), normalisasi jadi 2 digit (mis. "2" -> "02")
+  const handleSeedPartBlur = (index: number, part: keyof SeedTimeParts) => {
+    const updated = [...rows]
+    const current = updated[index].seed[part]
+    const padded = current.padStart(2, '0').slice(0, 2) || '00'
+    updated[index] = {
+      ...updated[index],
+      seed: { ...updated[index].seed, [part]: padded },
+    }
+    setRows(updated)
+  }
+
   const handleSubmit = async () => {
-    // Validasi: pastikan tidak ada baris yang kategori ID-nya kosong
-    const validRows = selectedRows.filter(row => row.categoryId !== '')
+    const validRows = rows.filter((row) => row.categoryId !== '')
     if (validRows.length === 0) {
       alert('Silakan pilih minimal 1 nomor lomba terlebih dahulu!')
       return
@@ -92,11 +137,10 @@ export default function ModalPickCompetition({
 
     setSubmitting(true)
     try {
-      const categoryIds = validRows.map(r => r.categoryId)
-      // Satukan seed_time menjadi bentuk Object/Map { [id_kategori]: "00:12:34" }
+      const categoryIds = validRows.map((r) => r.categoryId)
       const seedTimes: Record<string, string> = {}
-      validRows.forEach(r => {
-        seedTimes[r.categoryId] = r.seedTime
+      validRows.forEach((r) => {
+        seedTimes[r.categoryId] = seedPartsToString(r.seed)
       })
 
       const res = await fetchWithAuth('/api/registrations', {
@@ -104,14 +148,14 @@ export default function ModalPickCompetition({
         body: JSON.stringify({
           athlete_id: athlete.id,
           category_ids: categoryIds,
-          seed_times: seedTimes
-        })
+          seed_times: seedTimes,
+        }),
       })
 
       if (!res.ok) throw new Error('Gagal menyimpan pendaftaran lomba')
 
       alert('Nomor lomba berhasil didaftarkan!')
-      onSuccess() // Memicu re-fetch tabel daftar peserta di halaman utama
+      onSuccess()
       onClose()
     } catch (err: any) {
       alert(err.message)
@@ -122,123 +166,162 @@ export default function ModalPickCompetition({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      
+
       <div className="bg-white w-full max-w-[480px] max-h-[90vh] flex flex-col rounded-3xl p-7 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-        
+
         {/* Header Modal */}
         <div className="flex items-center justify-between mb-5 shrink-0">
           <h3 className="text-base font-bold text-[#124747]">Pilih Nomor Lomba Individu</h3>
-          <button 
+          <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 text-lg font-bold p-1 cursor-pointer transition-colors"
+            className="text-gray-900 hover:text-red-500 text-xl font-black p-1 cursor-pointer transition-colors"
           >
-            ✕
+            <Icon icon="mdi:close" />
           </button>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="flex flex-col gap-y-5 overflow-y-auto pr-2 custom-scrollbar flex-1 pb-4">
-          
-          {/* Data Atlet (Read Only) */}
-          <div className="flex flex-col gap-y-3.5">
-            <div className="flex flex-col gap-y-1.5">
-              <label className="text-[11px] font-bold text-[#124747]">Nama Lengkap</label>
-              <input 
-                type="text" 
-                value={athlete.full_name} 
-                readOnly 
-                className="w-full bg-input/20 text-input-gray text-xs font-normal px-4 py-3 rounded-md border border-transparent outline-none cursor-not-allowed"
-              />
-            </div>
-
-            <div className="flex flex-col gap-y-1.5">
-              <label className="text-[11px] font-bold text-[#124747]">Jenis Kelamin</label>
-              <input 
-                type="text" 
-                value={athlete.gender === 'FEMALE' ? 'Putri' : 'Putra'} 
-                readOnly 
-                className="w-full bg-input/20 text-input-gray text-xs font-normal px-4 py-3 rounded-md border border-transparent outline-none cursor-not-allowed"
-              />
-            </div>
+        {/* Data Atlet (Read Only) — TETAP, tidak ikut scroll */}
+        <div className="flex flex-col gap-y-3.5 shrink-0 mb-5">
+          <div className="flex flex-col gap-y-1.5">
+            <label className="text-[11px] font-bold text-[#124747]">Nama Lengkap</label>
+            <input
+              type="text"
+              value={athlete.full_name}
+              readOnly
+              className="w-full bg-[#E6F3F3]/40 text-gray-500 text-xs font-medium px-4 py-3 rounded-xl border border-transparent outline-none cursor-not-allowed"
+            />
           </div>
 
-          {/* Dynamic Form Pilihan Nomor Lomba */}
-          {selectedRows.map((row, index) => (
-            <div key={index} className="bg-hijau-muda border border-[#E6F3F3] rounded-2xl p-4 flex flex-col gap-y-3">
-              <h4 className="text-xs font-bold text-[#124747]">
-                Nomor Lomba Ke-{index + 1} <span className="text-red-500">*</span>
-              </h4>
-              
-              <div className="flex gap-x-3 items-end">
-                {/* Dropdown Pilihan */}
-                <div className="flex-1 flex flex-col gap-y-1.5">
-                  <span className="text-[10px] font-medium text-gray-400">Pilih Nomor Lomba</span>
-                  <select 
-                      value={row.categoryId} 
-                      onChange={(e) => handleRowChange(index, 'categoryId', e.target.value)}
-                      className="w-full bg-white border border-gray-200 text-gray-700 rounded-lg p-2 text-xs focus:outline-none focus:border-[#198182]"
-                    >
-                      <option value="">-- Pilihan Nomor Lomba --</option>
-                      {categories.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.distance_meters}m {cat.stroke} ({cat.name})
-                        </option>
-                      ))}
-                    </select>
-                </div>
+          <div className="flex flex-col gap-y-1.5">
+            <label className="text-[11px] font-bold text-[#124747]">Jenis Kelamin</label>
+            <input
+              type="text"
+              value={athlete.gender === 'FEMALE' ? 'Putri' : 'Putra'}
+              readOnly
+              className="w-full bg-[#E6F3F3]/40 text-gray-500 text-xs font-medium px-4 py-3 rounded-xl border border-transparent outline-none cursor-not-allowed"
+            />
+          </div>
+        </div>
 
-                {/* Input Kotak Seed Time (Komponen Visual Statis) */}
-                <div>
-                    <label className="text-[10px] font-bold text-gray-400 block mb-1">Input Seed Time (J:M:D:R)</label>
-                    <input 
-                      type="text" 
-                      placeholder="00:00:00:00" 
-                      value={row.seedTime}
-                      onChange={(e) => handleRowChange(index, 'seedTime', e.target.value)}
-                      className="w-full bg-white border border-gray-200 text-gray-700 rounded-lg p-2 text-xs tracking-widest text-center font-mono focus:outline-none focus:border-[#198182]" 
-                    />
-                  </div>
+        {/* List Nomor Lomba — INI yang scroll, tinggi card luar tetap */}
+        <div className="flex flex-col gap-y-3 overflow-y-auto pr-2 custom-scrollbar flex-1 min-h-0 max-h-[320px]">
+          {rows.map((row, index) => (
+            <div key={index} className="bg-[#E6F3F3]/40 border border-[#D1F2DF] rounded-2xl p-4 flex flex-col gap-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-bold text-[#124747]">
+                  Nomor Lomba Ke-{index + 1} <span className="text-red-500">*</span>
+                </h4>
+                {rows.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveRow(index)}
+                    className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+                  >
+                    <Icon icon="mdi:trash-can-outline" className="text-sm" />
+                  </button>
+                )}
+              </div>
+
+              {/* Dropdown — restyle agar konsisten dengan card lain (border teal, rounded-xl) */}
+              <div className="flex flex-col gap-y-1.5">
+                <span className="text-[10px] font-medium text-gray-500">Pilih Nomor Lomba</span>
+                <div className="relative">
+                  <select
+                    value={row.categoryId}
+                    onChange={(e) => handleCategoryChange(index, e.target.value)}
+                    className="w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-[#198182] appearance-none pr-8 cursor-pointer"
+                  >
+                    <option value="">-- Pilihan Nomor Lomba --</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.distance_meters}m {cat.stroke} ({cat.name})
+                      </option>
+                    ))}
+                  </select>
+                  <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-[#198182] text-base pointer-events-none" />
+                </div>
+              </div>
+
+              {/* Seed Time — 3 input terpisah Menit:Detik:Ratusan, validasi angka-only */}
+              <div className="flex flex-col gap-y-1.5">
+                <span className="text-[10px] font-medium text-gray-500">Seed Time (Menit:Detik:Ratusan)</span>
+                <div className="flex items-center gap-x-1.5">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={2}
+                    value={row.seed.minute}
+                    onChange={(e) => handleSeedPartChange(index, 'minute', e.target.value)}
+                    onBlur={() => handleSeedPartBlur(index, 'minute')}
+                    placeholder="00"
+                    className="w-12 bg-white border border-gray-200 text-gray-700 rounded-lg p-2 text-xs text-center font-mono focus:outline-none focus:border-[#198182]"
+                  />
+                  <span className="text-gray-400 font-bold">:</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={2}
+                    value={row.seed.second}
+                    onChange={(e) => handleSeedPartChange(index, 'second', e.target.value)}
+                    onBlur={() => handleSeedPartBlur(index, 'second')}
+                    placeholder="00"
+                    className="w-12 bg-white border border-gray-200 text-gray-700 rounded-lg p-2 text-xs text-center font-mono focus:outline-none focus:border-[#198182]"
+                  />
+                  <span className="text-gray-400 font-bold">:</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={2}
+                    value={row.seed.hundredth}
+                    onChange={(e) => handleSeedPartChange(index, 'hundredth', e.target.value)}
+                    onBlur={() => handleSeedPartBlur(index, 'hundredth')}
+                    placeholder="00"
+                    className="w-12 bg-white border border-gray-200 text-gray-700 rounded-lg p-2 text-xs text-center font-mono focus:outline-none focus:border-[#198182]"
+                  />
+                  <span className="text-[10px] text-gray-400 ml-1">M : D : R</span>
+                </div>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Tombol Aksi Bawah */}
-        <div className="flex items-center gap-x-3 mt-3 shrink-0 pt-2">
-          <button 
+        {/* Tombol Aksi Bawah — TETAP, tidak ikut scroll */}
+        <div className="flex items-center gap-x-3 mt-4 shrink-0 pt-3 border-t border-gray-100">
+          <button
             type="button"
             onClick={handleAddRow}
             className="flex-1 border border-[#198182] text-[#198182] font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-2 transition-all active:scale-98 cursor-pointer bg-white hover:bg-[#E6F3F3]/30"
           >
-            <span className="text-sm font-black">+</span> Tambah Nomor
+            <Icon icon="mdi:plus" className="text-sm font-black" /> Tambah Nomor
           </button>
-          
-          <button 
+
+          <button
             type="button"
             disabled={submitting}
             onClick={handleSubmit}
             className="flex-1 bg-[#198182] hover:bg-[#124747] disabled:bg-gray-300 text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-2 transition-all active:scale-98 shadow-sm cursor-pointer"
           >
-            📄 {submitting ? 'Menyimpan...' : 'Daftarkan Nomor'}
+            <Icon icon="mdi:content-save-outline" className="text-sm" />
+            {submitting ? 'Menyimpan...' : 'Daftarkan Nomor'}
           </button>
         </div>
 
       </div>
-      
+
       <style dangerouslySetInnerHTML={{ __html: `
         .custom-scrollbar::-webkit-scrollbar {
           width: 6px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
-          background: #f1f1f1; 
+          background: #f1f1f1;
           border-radius: 10px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #d1d5db; 
+          background: #d1d5db;
           border-radius: 10px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #9ca3af; 
+          background: #9ca3af;
         }
       `}} />
     </div>
