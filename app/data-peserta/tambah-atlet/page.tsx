@@ -14,7 +14,6 @@ export default function TambahAtletPage() {
   const [institutionData, setInstitutionData] = useState<any>(null)
 
   const handleNextStep = (data: any) => {
-    // Normalisasi field dari FormInstitusion ke format yang diharapkan API
     const normalized = {
       name: data.name,
       address: data.address,
@@ -27,10 +26,14 @@ export default function TambahAtletPage() {
     setStep(2)
   }
 
-  // Upload satu file ke /api/upload, return public URL
-  const uploadFile = async (file: File): Promise<string> => {
+  // Upload satu file ke /api/upload, sertakan nama atlet & jenis dokumen
+  // agar nama file di Supabase mengikuti format "NAMA ATLET_JENIS DOKUMEN"
+  // (penamaan final dilakukan di server, lihat app/api/upload/route.ts)
+  const uploadFile = async (file: File, fullName: string, docType: string): Promise<string> => {
     const formData = new FormData()
     formData.append('file', file)
+    formData.append('full_name', fullName)
+    formData.append('doc_type', docType)
 
     const res = await fetchWithAuth('/api/upload', {
       method: 'POST',
@@ -50,15 +53,13 @@ export default function TambahAtletPage() {
   const handleSubmitAll = async (athletesData: AthleteData[]) => {
     setLoading(true)
     try {
-      // Upload semua file dari semua atlet secara paralel
       const formattedAthletes = await Promise.all(
         athletesData.map(async (athlete) => {
-          // Upload setiap file slot yang terisi
           const uploadedDocs = await Promise.all(
             athlete.files
-              .filter(slot => slot.file !== null) // hanya yang ada filenya
+              .filter(slot => slot.file !== null)
               .map(async (slot) => {
-                const url = await uploadFile(slot.file!)
+                const url = await uploadFile(slot.file!, athlete.fullName, slot.doc_type)
                 return {
                   doc_type: slot.doc_type,
                   file_path: url,
@@ -67,7 +68,6 @@ export default function TambahAtletPage() {
               })
           )
 
-          // Hitung tahun lahir dari umur
           const currentYear = new Date().getFullYear()
           const birthYear = currentYear - parseInt(athlete.age || '16')
           const birth_date = new Date(`${birthYear}-01-01`).toISOString()
@@ -77,7 +77,7 @@ export default function TambahAtletPage() {
             gender: athlete.gender === 'Perempuan' ? 'FEMALE' : 'MALE',
             birth_date,
             student_id: athlete.student_id,
-            documents: uploadedDocs, // array dokumen hasil upload
+            documents: uploadedDocs,
           }
         })
       )
@@ -98,7 +98,7 @@ export default function TambahAtletPage() {
       if (!res.ok) throw new Error(result.message || 'Gagal menyimpan data')
 
       alert('Seluruh data atlet & dokumen berhasil disimpan!')
-      router.push('/manager/data-peserta')
+      router.push('/data-peserta')
     } catch (error: any) {
       alert(`Error: ${error.message}`)
     } finally {

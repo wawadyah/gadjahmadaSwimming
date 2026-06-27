@@ -4,7 +4,7 @@ import { Icon } from '@iconify/react'
 
 // Tipe dokumen yang bisa diupload per atlet
 export interface AthleteFileItem {
-  doc_type: 'IDENTITY_CARD' | 'STUDENT_CARD' | 'PHOTO' | 'HEALTH_CERT'
+  doc_type: 'STUDENT_CARD' | 'CERTIFICATE'
   label: string
   file: File | null
 }
@@ -19,11 +19,13 @@ export interface AthleteData {
   files: AthleteFileItem[]
 }
 
-// Daftar dokumen yang wajib diupload per atlet
+// Daftar dokumen yang wajib diupload per atlet.
+// STUDENT_CARD & CERTIFICATE dipakai sebagai mapping doc_type Prisma yang
+// paling mendekati makna "Surat Keterangan Mahasiswa Aktif" dan "Akta Kelahiran"
+// (enum Prisma tidak punya value khusus untuk kedua dokumen ini).
 const DEFAULT_FILE_SLOTS: Omit<AthleteFileItem, 'file'>[] = [
-  { doc_type: 'STUDENT_CARD', label: 'KTM / Kartu Pelajar' },
-  { doc_type: 'IDENTITY_CARD', label: 'KTP / Surat Keterangan Siswa Aktif' },
-  { doc_type: 'PHOTO', label: 'Foto 3x4' },
+  { doc_type: 'STUDENT_CARD', label: 'Surat Keterangan Mahasiswa Aktif' },
+  { doc_type: 'CERTIFICATE', label: 'Akta Kelahiran' },
 ]
 
 const createDefaultAthlete = (id: number): AthleteData => ({
@@ -58,6 +60,15 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
     const updated = [...athletes]
     updated[athleteIndex].files[fileIndex].file = file
     setAthletes(updated)
+  }
+
+  // PDF saja — Akta Kelahiran & Surat Keterangan Mahasiswa Aktif diwajibkan PDF
+  const validateAndSetFile = (athleteIndex: number, fileIndex: number, file: File | null) => {
+    if (file && file.type !== 'application/pdf') {
+      alert('Hanya file PDF yang diperbolehkan untuk dokumen ini.')
+      return
+    }
+    handleFileChange(athleteIndex, fileIndex, file)
   }
 
   const handleAddAthlete = () => {
@@ -172,7 +183,7 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
                   </button>
                 </div>
 
-                {/* Upload Section — Multiple Files */}
+                {/* Upload Section — 2 dokumen wajib, format PDF saja */}
                 <div>
                   <h3 className="text-[#124747] font-bold text-xs mb-3">Unggah Dokumen Berkas</h3>
                   <div className="flex flex-col gap-y-3">
@@ -182,9 +193,9 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
                         <label className="border-2 border-dashed border-gray-200 rounded-xl p-3 flex items-center gap-x-3 bg-white hover:bg-gray-50 transition-colors cursor-pointer">
                           <input
                             type="file"
-                            accept="image/*,.pdf"
+                            accept="application/pdf"
                             className="hidden"
-                            onChange={(e) => handleFileChange(index, fileIndex, e.target.files?.[0] ?? null)}
+                            onChange={(e) => validateAndSetFile(index, fileIndex, e.target.files?.[0] ?? null)}
                           />
                           <div className="w-8 h-8 rounded-lg bg-[#E6F3F3] flex items-center justify-center flex-shrink-0">
                             <Icon icon={fileSlot.file ? 'mdi:check-circle' : 'mdi:tray-arrow-up'}
@@ -198,7 +209,7 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
                             ) : (
                               <span className="text-[10px] font-bold text-gray-400">Klik untuk upload file</span>
                             )}
-                            <span className="text-[9px] text-gray-300">JPG, PNG, PDF — Maks 5MB</span>
+                            <span className="text-[9px] text-gray-300">PDF — Maks 5MB</span>
                           </div>
                           {fileSlot.file && (
                             <button type="button"
