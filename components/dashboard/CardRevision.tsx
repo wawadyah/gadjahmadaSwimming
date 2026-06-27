@@ -1,6 +1,7 @@
 'use client'
 import React from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 
 function CardRevision() {
   return (
@@ -27,7 +28,8 @@ function CardRevision() {
       <div className="flex flex-col gap-y-3">
         
         {/* Item 1: Dokumen Tertolak (Warna Kuning Pastel) */}
-        <button className="w-full bg-[#FFF8E6] hover:bg-[#FFF2CC] p-3 rounded-xl flex items-center justify-between transition-all group text-left cursor-pointer">
+        <Link href="/data-peserta"
+        className="w-full bg-[#FFF8E6] hover:bg-[#FFF2CC] p-3 rounded-xl flex items-center justify-between transition-all group text-left cursor-pointer">
           <div className="flex items-center gap-x-4">
             <div className="w-10 h-10 bg-[#FFEAA7]/40 rounded-full flex items-center justify-center flex-shrink-0">
               {/* Tempat ikon tipe file / dokumen akta */}
@@ -49,10 +51,11 @@ function CardRevision() {
               height={28}
               src='/images/dashboard/arrow_yellow.png'
               />
-        </button>
+        </Link>
 
         {/* Item 2: Bukti Pembayaran Tertolak (Warna Merah Pastel) */}
-        <button className="w-full bg-[#FCE8E6] hover:bg-[#FADBD8] p-3 rounded-xl flex items-center justify-between transition-all group text-left cursor-pointer">
+        <Link href="daftar-lomba" 
+        className="w-full bg-[#FCE8E6] hover:bg-[#FADBD8] p-3 rounded-xl flex items-center justify-between transition-all group text-left cursor-pointer">
           <div className="flex items-center gap-x-4">
             <div className="w-10 h-10 bg-[#F5B7B1]/40 rounded-full flex items-center justify-center flex-shrink-0">
               {/* Tempat ikon transaksi kartu / pembayaran */}
@@ -74,7 +77,7 @@ function CardRevision() {
               height={28}
               src='/images/dashboard/arrrow_red.png'
               />
-        </button>
+        </Link>
 
       </div>
 

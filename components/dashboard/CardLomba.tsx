@@ -31,7 +31,7 @@ function CardLomba() {
       </div>
 
       {/* Bawah: Tombol Detail */}
-      <Link href="/dashboard/atlet" className="w-full mt-4 bg-[#198182] hover:bg-[#14696a] text-white text-xs font-semibold py-2.5 px-2.5 rounded-lg flex items-center justify-between transition-all">
+      <Link href="/daftar-lomba" className="w-full mt-4 bg-[#198182] hover:bg-[#14696a] text-white text-xs font-semibold py-2.5 px-2.5 rounded-lg flex items-center justify-between transition-all">
         <span>Lihat Detail</span>
         <span className="text-sm">
             <Image 
