@@ -5,18 +5,20 @@ import { Icon } from '@iconify/react'
 
 interface DocumentItem {
   id: string
-  doc_type: string // e.g., 'SURAT_KETERANGAN' | 'AKTA_KELAHIRAN'
+  doc_type: 'STUDENT_CARD' | 'CERTIFICATE' | string
   file_name: string
   file_path: string
-  status: 'PENDING' | 'VERIFIED' | 'REJECTED'
-  rejection_reason?: string | null
+  status: 'PENDING' | 'VERIFIED' | 'APPROVED' | 'REJECTED'
+  rejection_reason?: string | null // 💡 Memastikan tipe data alasan penolakan ada di dokumen
 }
 
 interface AthleteData {
   id: string
+  manager_id: string
   full_name: string
-  age: number
   gender: 'MALE' | 'FEMALE'
+  status: string
+  rejection_reason?: string | null
   documents?: DocumentItem[]
 } 
 
@@ -24,44 +26,38 @@ interface ModalDetailAtletProps {
   isOpen: boolean
   onClose: () => void
   athlete: AthleteData | null
-  onRefreshData?: () => void // Callback untuk memuat ulang daftar peserta setelah upload sukses
+  onRefreshData?: () => void 
 }
 
 export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshData }: ModalDetailAtletProps) {
-  const [isUploading, setIsUploading] = useState<string | null>(null) // Menyimpan doc_type yang sedang diupload
+  const [isUploading, setIsUploading] = useState<string | null>(null)
 
   if (!isOpen || !athlete) return null
 
-  // Fungsi pembantu pemetaan nama dokumen yang rapi
   const getDocLabel = (type: string) => {
-    if (type === 'SURAT_KETERANGAN') return 'Dokumen Surat Keterangan'
-    if (type === 'AKTA_KELAHIRAN') return 'Dokumen Akta Kelahiran'
+    if (type === 'STUDENT_CARD') return 'Dokumen Kartu Pelajar / Surat Keterangan'
+    if (type === 'CERTIFICATE') return 'Dokumen Akta Kelahiran / Sertifikat'
     return `Dokumen ${type.replace('_', ' ')}`
   }
 
-  // Cari file dokumen berdasarkan tipe dari data atlet
   const getDocByType = (type: string): DocumentItem | undefined => {
     return athlete.documents?.find((d) => d.doc_type === type)
   }
 
-  // Simulasi / Implementasi Fungsi Re-upload Dokumen Tertolak
   const handleReupload = async (e: React.ChangeEvent<HTMLInputElement>, docType: string) => {
     const file = e.target.files?.[0]
     if (!file) return
 
     try {
       setIsUploading(docType)
-      
-      // 1. Integrasikan logic upload media storage Anda di sini untuk mendapatkan URL/Path tujuan
-      // Contoh mock path:
       const mockUploadedFilePath = `/uploads/${Date.now()}_${file.name}`
 
-      // 2. Kirim payload ke endpoint API target POST /api/athletes/[id]/documents yang Anda miliki
       const response = await fetch(`/api/athletes/${athlete.id}/documents`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-role': 'MANAGER', // Diperlukan oleh middleware API Anda
+          'x-user-role': 'MANAGER',
+          'x-user-id': athlete.manager_id || '',
         },
         body: JSON.stringify({
           doc_type: docType,
@@ -71,8 +67,11 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
       })
 
       if (response.ok) {
-        alert('Dokumen baru berhasil diunggah ulang dan berstatus PENDING!')
+        // 💡 1. Jalankan refresh data agar list di halaman utama terupdate
         if (onRefreshData) onRefreshData()
+        
+        // 💡 2. Langsung tutup modal secara otomatis tanpa alert banner
+        onClose() 
       } else {
         const err = await response.json()
         alert(`Gagal mengunggah: ${err.message}`)
@@ -85,8 +84,7 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
     }
   }
 
-  // List tipe dokumen utama yang wajib divalidasi
-  const requiredDocTypes = ['SURAT_KETERANGAN', 'AKTA_KELAHIRAN']
+  const requiredDocTypes = ['STUDENT_CARD', 'CERTIFICATE']
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-150">
@@ -114,15 +112,6 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
 
           <div className="grid grid-cols-2 gap-x-4">
             <div>
-              <label className="text-xs font-bold text-[#124747] block mb-1.5">Umur</label>
-              <input 
-                type="text" 
-                readOnly 
-                value={`${athlete.age} Tahun`} 
-                className="w-full bg-[#E2E8F0]/50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 outline-none"
-              />
-            </div>
-            <div>
               <label className="text-xs font-bold text-[#124747] block mb-1.5">Jenis Kelamin</label>
               <input 
                 type="text" 
@@ -138,22 +127,25 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
         <div className="space-y-4">
           {requiredDocTypes.map((type) => {
             const document = getDocByType(type)
+            
+            const isApproved = document?.status === 'APPROVED' || document?.status === 'VERIFIED'
             const isRejected = document?.status === 'REJECTED'
-            const isVerified = document?.status === 'VERIFIED'
+
+            let cardBgClass = 'bg-amber-50/60 border-amber-200' 
+            if (isApproved) cardBgClass = 'bg-[#F2FBF7] border-[#C6F6D5]'
+            if (isRejected) cardBgClass = 'bg-[#FFF5F5] border-[#FEB2B2]'
 
             return (
               <div 
                 key={type} 
-                className={`border rounded-2xl p-4 transition-colors ${
-                  isRejected ? 'bg-[#FFF5F5] border-[#FEB2B2]' : 'bg-[#F2FBF7] border-[#C6F6D5]'
-                }`}
+                className={`border rounded-2xl p-4 transition-colors ${cardBgClass}`}
               >
                 {/* Header Status Bar Dokumen */}
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-bold text-gray-800">{getDocLabel(type)}</span>
                   
                   {/* Badge Indikator Status */}
-                  {isVerified ? (
+                  {isApproved ? (
                     <span className="bg-[#E6F4EA] text-[#137333] text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-x-1">
                       <Icon icon="mdi:check-circle" /> Terverifikasi
                     </span>
@@ -162,7 +154,7 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
                       <Icon icon="mdi:close-circle" /> Ditolak
                     </span>
                   ) : (
-                    <span className="bg-amber-50 text-amber-600 border border-amber-200 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-x-1">
+                    <span className="bg-amber-100 text-amber-700 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-x-1">
                       <Icon icon="mdi:clock-outline" /> Pending
                     </span>
                   )}
@@ -199,7 +191,8 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
                   {isRejected && (
                     <div className="flex-1 bg-white border border-red-100 rounded-xl p-2.5 text-[11px] text-gray-600">
                       <span className="font-bold text-red-600 block mb-0.5">Catatan:</span>
-                      {document.rejection_reason || 'Berkas yang Anda unggah kurang jelas, mohon unggah ulang.'}
+                      {/* 💡 DIUBAH: Sekarang membaca rejection_reason langsung dari baris dokumen terkait */}
+                      {document?.rejection_reason || athlete.rejection_reason || 'Berkas yang Anda unggah kurang jelas, mohon unggah ulang.'}
                     </div>
                   )}
                 </div>

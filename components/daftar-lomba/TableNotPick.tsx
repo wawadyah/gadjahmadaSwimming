@@ -1,8 +1,8 @@
 'use client'
+
 import React, { useState, useEffect, useCallback } from 'react'
 import ModalPickCompetition from './ModalPickCompetition'
 import ModalRiviewRegistration from './ModalRiviewRegistration'
-import ModalPaymentPage from './ModalPaymentPage'
 import ModalSuccessPayment from './ModalSuccessPayment'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { Icon } from '@iconify/react'
@@ -47,6 +47,23 @@ function TableNotPick() {
 
   const getInitial = (name: string) =>
     name ? name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() : '??'
+
+  // ── Fungsi Helper Deteksi Kategori Institusi Atlet ─────────────────────────
+  const getInstitutionCategory = (institutionName: string): 'SMA' | 'PERGURUAN TINGGI' => {
+    const nameUpper = (institutionName || '').toUpperCase()
+    if (
+      nameUpper.includes('UNIVERSITAS') || 
+      nameUpper.includes('INSTITUT') || 
+      nameUpper.includes('POLITEKNIK') || 
+      nameUpper.includes('PERGURUAN TINGGI') ||
+      nameUpper.includes('STMIK') ||
+      nameUpper.includes('STIE')
+    ) {
+      return 'PERGURUAN TINGGI'
+    }
+    // Default fallback jika tidak mengandung kata kunci universitas adalah SMA
+    return 'SMA'
+  }
 
   // ── Pagination ─────────────────────────────────────────────────────────────
   const totalPages   = Math.max(1, Math.ceil(athletes.length / ROWS_PER_PAGE))
@@ -157,7 +174,6 @@ function TableNotPick() {
           </span>
 
           <div className="flex items-center gap-x-1">
-            {/* Prev */}
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
@@ -166,7 +182,6 @@ function TableNotPick() {
               <Icon icon="mdi:chevron-left" className="text-base" />
             </button>
 
-            {/* Page numbers */}
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
               <button
                 key={page}
@@ -180,7 +195,6 @@ function TableNotPick() {
               </button>
             ))}
 
-            {/* Next */}
             <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}

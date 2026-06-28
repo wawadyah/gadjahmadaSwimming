@@ -1,4 +1,5 @@
 'use client'
+
 import React, { useState, useEffect } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
@@ -6,7 +7,12 @@ import { fetchWithAuth } from '@/lib/fetchWithAuth'
 interface ModalPickCompetitionProps {
   isOpen: boolean
   onClose: () => void
-  athlete: { id: string; full_name: string; gender: 'MALE' | 'FEMALE' } | null
+  athlete: { 
+    id: string 
+    full_name: string 
+    gender: 'MALE' | 'FEMALE'
+    institution: string 
+  } | null
   onSuccess: () => void
 }
 
@@ -18,9 +24,6 @@ interface SwimmingCategory {
   registration_fee: number
 }
 
-// Seed time disimpan internal sebagai 3 segmen (Menit, Detik, Ratusan)
-// lalu digabung jadi string "00:00:00:00" (dengan Jam selalu "00") saat
-// dikirim ke API — backend tetap menerima format 4 segmen seperti sebelumnya.
 interface SeedTimeParts {
   minute: string
   second: string
@@ -39,8 +42,6 @@ function createEmptyRow(): RowState {
 }
 
 function seedPartsToString(seed: SeedTimeParts): string {
-  // Backend tetap menerima format lama (J:M:D:R) — Jam dikunci "00"
-  // karena lomba renang tidak ada yang berdurasi jam.
   return `00:${seed.minute}:${seed.second}:${seed.hundredth}`
 }
 
@@ -52,6 +53,14 @@ export default function ModalPickCompetition({
   const [categories, setCategories] = useState<SwimmingCategory[]>([])
   const [rows, setRows] = useState<RowState[]>([createEmptyRow()])
 
+  // Deteksi Institusi Atlet Berdasarkan Teks Nama Sekolah/Kampus
+  const atletCategory = athlete?.institution?.toUpperCase().includes('UNIVERSITAS') || 
+                        athlete?.institution?.toUpperCase().includes('INSTITUT') ||
+                        athlete?.institution?.toUpperCase().includes('POLITEKNIK') ||
+                        athlete?.institution?.toUpperCase().includes('PERGURUAN TINGGI')
+                        ? 'PERGURUAN TINGGI' 
+                        : 'SMA';
+
   useEffect(() => {
     if (isOpen && athlete) {
       const fetchCategories = async () => {
@@ -59,7 +68,18 @@ export default function ModalPickCompetition({
           const res = await fetchWithAuth(`/api/registrations?gender=${athlete.gender}`)
           if (res.ok) {
             const result = await res.json()
-            setCategories(result.data || [])
+            const rawData: SwimmingCategory[] = result.data || []
+            
+            // Memfilter Berdasarkan Kategori Institusi & Mengecualikan Gaya Estafet
+            const filtered = rawData.filter((cat) => {
+              const matchesInstitution = cat.name.toUpperCase().includes(atletCategory)
+              const isEstafet = cat.stroke.toUpperCase().includes('ESTAFET') || 
+                                cat.name.toUpperCase().includes('ESTAFET')
+
+              return matchesInstitution && !isEstafet
+            })
+
+            setCategories(filtered)
           }
         } catch (err) {
           console.error('Gagal memuat kategori:', err)
@@ -68,7 +88,7 @@ export default function ModalPickCompetition({
       fetchCategories()
       setRows([createEmptyRow()])
     }
-  }, [isOpen, athlete])
+  }, [isOpen, athlete, atletCategory])
 
   if (!isOpen || !athlete) return null
 
@@ -93,30 +113,40 @@ export default function ModalPickCompetition({
     setRows(updated)
   }
 
-  // Validasi tiap segmen seed time: hanya angka, maksimal 2 digit.
-  // Alert ditampilkan jika user mencoba mengetik huruf/karakter non-angka.
   const handleSeedPartChange = (index: number, part: keyof SeedTimeParts, raw: string) => {
     const numericOnly = raw.replace(/[^0-9]/g, '')
 
     if (raw !== numericOnly) {
       alert('Seed time hanya boleh diisi angka (0-9).')
+      return
     }
 
     if (numericOnly.length > 2) {
       alert('Setiap bagian seed time maksimal 2 digit (contoh: 02, 15).')
+      return
     }
 
-    const limited = numericOnly.slice(0, 2)
+    // ── 🛠️ Validasi Batas Maksimal Waktu (Menit, Detik < 60 | Ratusan < 100) ──
+    if (numericOnly !== '') {
+      const valueInt = parseInt(numericOnly, 10)
+      if ((part === 'minute' || part === 'second') && valueInt >= 60) {
+        alert('Format waktu tidak valid! Bagian menit atau detik tidak boleh lebih dari 59.')
+        return
+      }
+      if (part === 'hundredth' && valueInt >= 100) {
+        alert('Format waktu tidak valid! Bagian ratusan detik (milidetik) tidak boleh lebih dari 99.')
+        return
+      }
+    }
 
     const updated = [...rows]
     updated[index] = {
       ...updated[index],
-      seed: { ...updated[index].seed, [part]: limited },
+      seed: { ...updated[index].seed, [part]: numericOnly },
     }
     setRows(updated)
   }
 
-  // Saat input ditinggalkan (blur), normalisasi jadi 2 digit (mis. "2" -> "02")
   const handleSeedPartBlur = (index: number, part: keyof SeedTimeParts) => {
     const updated = [...rows]
     const current = updated[index].seed[part]
@@ -166,7 +196,6 @@ export default function ModalPickCompetition({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-
       <div className="bg-white w-full max-w-[480px] max-h-[90vh] flex flex-col rounded-3xl p-7 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
 
         {/* Header Modal */}
@@ -180,7 +209,7 @@ export default function ModalPickCompetition({
           </button>
         </div>
 
-        {/* Data Atlet (Read Only) — TETAP, tidak ikut scroll */}
+        {/* Data Atlet (Read Only) */}
         <div className="flex flex-col gap-y-3.5 shrink-0 mb-5">
           <div className="flex flex-col gap-y-1.5">
             <label className="text-[11px] font-bold text-[#124747]">Nama Lengkap</label>
@@ -193,17 +222,17 @@ export default function ModalPickCompetition({
           </div>
 
           <div className="flex flex-col gap-y-1.5">
-            <label className="text-[11px] font-bold text-[#124747]">Jenis Kelamin</label>
+            <label className="text-[11px] font-bold text-[#124747]">Institusi & Kategori</label>
             <input
               type="text"
-              value={athlete.gender === 'FEMALE' ? 'Putri' : 'Putra'}
+              value={`${athlete.institution} (${atletCategory})`}
               readOnly
               className="w-full bg-[#E6F3F3]/40 text-gray-500 text-xs font-medium px-4 py-3 rounded-xl border border-transparent outline-none cursor-not-allowed"
             />
           </div>
         </div>
 
-        {/* List Nomor Lomba — INI yang scroll, tinggi card luar tetap */}
+        {/* List Nomor Lomba (Scrollable) */}
         <div className="flex flex-col gap-y-3 overflow-y-auto pr-2 custom-scrollbar flex-1 min-h-0 max-h-[320px]">
           {rows.map((row, index) => (
             <div key={index} className="bg-[#E6F3F3]/40 border border-[#D1F2DF] rounded-2xl p-4 flex flex-col gap-y-3">
@@ -222,7 +251,7 @@ export default function ModalPickCompetition({
                 )}
               </div>
 
-              {/* Dropdown — restyle agar konsisten dengan card lain (border teal, rounded-xl) */}
+              {/* Dropdown Pilihan Lomba */}
               <div className="flex flex-col gap-y-1.5">
                 <span className="text-[10px] font-medium text-gray-500">Pilih Nomor Lomba</span>
                 <div className="relative">
@@ -234,7 +263,7 @@ export default function ModalPickCompetition({
                     <option value="">-- Pilihan Nomor Lomba --</option>
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
-                        {cat.distance_meters}m {cat.stroke} ({cat.name})
+                        {cat.distance_meters}m {cat.stroke}
                       </option>
                     ))}
                   </select>
@@ -242,7 +271,7 @@ export default function ModalPickCompetition({
                 </div>
               </div>
 
-              {/* Seed Time — 3 input terpisah Menit:Detik:Ratusan, validasi angka-only */}
+              {/* Seed Time Input */}
               <div className="flex flex-col gap-y-1.5">
                 <span className="text-[10px] font-medium text-gray-500">Seed Time (Menit:Detik:Ratusan)</span>
                 <div className="flex items-center gap-x-1.5">
@@ -285,7 +314,7 @@ export default function ModalPickCompetition({
           ))}
         </div>
 
-        {/* Tombol Aksi Bawah — TETAP, tidak ikut scroll */}
+        {/* Tombol Aksi Bawah */}
         <div className="flex items-center gap-x-3 mt-4 shrink-0 pt-3 border-t border-gray-100">
           <button
             type="button"
@@ -322,6 +351,7 @@ export default function ModalPickCompetition({
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
           background: #9ca3af;
+          border-radius: 10px;
         }
       `}} />
     </div>

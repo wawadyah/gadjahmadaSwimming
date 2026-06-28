@@ -1,166 +1,204 @@
 'use client'
+
 import TableNotPick from '@/components/daftar-lomba/TableNotPick'
 import TableWasPick from '@/components/daftar-lomba/TableWasPick'
-import CardAtlet from '@/components/dashboard/CardAtlet'
 import Sidebar from '@/components/Sidebar'
 import React, { useState, useEffect } from 'react'
+import Image from 'next/image'
 import ModalRingkasanPembayaranKolektif from '@/components/daftar-lomba/ModalRingkasanPembayaranKolektif'
 import ModalPaymentPage from '@/components/daftar-lomba/ModalPaymentPage'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
-const Page = () => {
+type Props = {}
+
+// 🛠️ KOMPONEN KARTU STATUS KHUSUS UNTUK DAFTAR LOMBA (Mencegah Type Mismatch / @ts-ignore)
+interface CardStatusLombaProps {
+  count: string | number
+  title: string
+  status: string
+  desc: string
+  icon: string
+  iconBgColor: string
+  countTextColor: string
+}
+
+function CardStatusLomba({ count, title, status, desc, icon, iconBgColor, countTextColor }: CardStatusLombaProps) {
+  return (
+    <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100 flex flex-col justify-between min-h-[160px]">
+      <div className="flex items-center justify-between w-full">
+        <div>
+          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider leading-none">{title}</p>
+          <p className="text-xs font-semibold text-[#198182] mt-1">{status}</p>
+          <h2 className={`text-2xl font-black mt-2 tabular-nums ${countTextColor}`}>
+            {count}
+          </h2>
+        </div>
+        <div className={`w-[45px] h-[45px] ${iconBgColor} rounded-full flex items-center justify-center flex-shrink-0`}>
+          <Image src={icon} alt={title} width={22} height={22} className="object-contain" />
+        </div>
+      </div>
+      <div className="border-t border-gray-50 pt-2.5 mt-3">
+        <p className="text-[10px] font-medium text-gray-400 leading-snug">{desc}</p>
+      </div>
+    </div>
+  )
+}
+
+const Page = (props: Props) => {
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false)
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
-
-  // FIX: tambah registrationIds di state paymentData
-  const [paymentData, setPaymentData] = useState({
-    grandTotal:      0,
-    totalAthletes:   0,
-    registrationIds: [] as string[],
-  })
-
+  
+  const [paymentData, setPaymentData] = useState({ grandTotal: 0, totalAthletes: 0 })
+  
   const [stats, setStats] = useState({
-    atletTelahMemilih:       0,
+    atletTelahMemilih: 0,
     pembayaranTerverifikasi: 0,
-    atletBelumMemilih:       0,
-    pembayaranMenunggu:      0,
-    totalNomorLombaDipilih:  0,
-    detailTerverifikasi:     '0 Nomor Lomba Terverifikasi',
-    detailMenunggu:          '0 Nomor Lomba Menunggu',
+    atletBelumMemilih: 0,
+    pembayaranMenunggu: 0,
+    totalNomorLombaDipilih: 0, 
+    detailTerverifikasi: '0 Nomor Lomba Terverifikasi',
+    detailMenunggu: '0 Nomor Lomba Menunggu'
   })
 
   const fetchDashboardStats = async () => {
     try {
-      const [resReg, resAthletes] = await Promise.all([
-        fetchWithAuth('/api/registrations'),
-        fetchWithAuth('/api/athletes'),
-      ])
+      const resReg = await fetchWithAuth('/api/registrations')
+      const resAthletes = await fetchWithAuth('/api/athletes') 
 
-      if (!resReg.ok) return
+      if (resReg.ok) {
+        const resultReg = await resReg.json()
+        const rawData = resultReg.data || []
 
-      const resultReg   = await resReg.json()
-      const rawData     = resultReg.data || []
+        const uniqueAthletesPicked = new Set<string>()
+        let terverifikasiAmount = 0
+        let menungguAmount = 0
+        let pendingCartCount = 0
+        
+        let countTerverifikasiNomor = 0
+        let countMenungguNomor = 0
 
-      const uniqueAthletesPicked    = new Set<string>()
-      let terverifikasiAmount        = 0
-      let menungguAmount             = 0
-      let pendingCartCount           = 0
-      let countTerverifikasiNomor    = 0
-      let countMenungguNomor         = 0
-
-      rawData.forEach((reg: any) => {
-        const fee = parseFloat(reg.fee_amount || 0)
-
-        if (reg.payment) {
-          if (reg.payment.status === 'SUCCESS') {
-            terverifikasiAmount += fee
-            countTerverifikasiNomor++
-          } else if (reg.payment.status === 'PENDING') {
-            menungguAmount += fee
-            countMenungguNomor++
+        rawData.forEach((reg: any) => {
+          const fee = parseFloat(reg.fee_amount || 0)
+          
+          if (reg.payment) {
+            if (reg.payment.status === 'VERIFIED') {
+              terverifikasiAmount += fee
+              countTerverifikasiNomor++
+            } else if (reg.payment.status === 'PENDING') {
+              menungguAmount += fee
+              countMenungguNomor++
+            }
+          } else {
+            pendingCartCount++
           }
-        } else {
-          pendingCartCount++ // belum punya payment = masih di keranjang
+
+          if (reg.athlete_id) {
+            uniqueAthletesPicked.add(reg.athlete_id)
+          }
+        })
+
+        let totalAtletsCount = 0
+        if (resAthletes && resAthletes.ok) {
+          const resultAthletes = await resAthletes.json()
+          const totalAthletesData = resultAthletes.data || []
+          totalAtletsCount = totalAthletesData.length
         }
 
-        if (reg.athlete_id) uniqueAthletesPicked.add(reg.athlete_id)
-      })
+        const belumMemilihCount = Math.max(0, totalAtletsCount - uniqueAthletesPicked.size)
 
-      let totalAtletsCount = 0
-      if (resAthletes?.ok) {
-        const resultAthletes  = await resAthletes.json()
-        totalAtletsCount      = (resultAthletes.data || []).length
+        setStats({
+          atletTelahMemilih: uniqueAthletesPicked.size,
+          pembayaranTerverifikasi: terverifikasiAmount,
+          atletBelumMemilih: belumMemilihCount, 
+          pembayaranMenunggu: menungguAmount,
+          totalNomorLombaDipilih: pendingCartCount,
+          detailTerverifikasi: `${countTerverifikasiNomor} Nomor Lomba Terverifikasi`,
+          detailMenunggu: `${countMenungguNomor} Nomor Lomba Menunggu`
+        })
       }
-
-      setStats({
-        atletTelahMemilih:       uniqueAthletesPicked.size,
-        pembayaranTerverifikasi: terverifikasiAmount,
-        atletBelumMemilih:       Math.max(0, totalAtletsCount - uniqueAthletesPicked.size),
-        pembayaranMenunggu:      menungguAmount,
-        totalNomorLombaDipilih:  pendingCartCount,
-        detailTerverifikasi:     `${countTerverifikasiNomor} Nomor Lomba Terverifikasi`,
-        detailMenunggu:          `${countMenungguNomor} Nomor Lomba Menunggu`,
-      })
     } catch (error) {
-      console.error('Gagal mengambil data statistik:', error)
+      console.error("Gagal mengambil data statistik dari server:", error)
     }
   }
 
-  useEffect(() => { fetchDashboardStats() }, [])
+  useEffect(() => {
+    fetchDashboardStats()
+  }, [])
 
-  // FIX: callback sekarang menerima registrationIds dari modal ringkasan
-  const handleOpenPaymentModal = (
-    grandTotal: number,
-    totalAthletes: number,
-    registrationIds: string[]
-  ) => {
-    setPaymentData({ grandTotal, totalAthletes, registrationIds })
+  const handleOpenPaymentModal = (grandTotal: number, totalAthletes: number) => {
+    setPaymentData({ grandTotal, totalAthletes })
     setIsPaymentModalOpen(true)
   }
 
   const cardData = [
     {
-      count:          stats.atletTelahMemilih,
-      title:          'Atlet telah memilih',
-      status:         'Nomor Lomba',
-      desc:           'Atlet harus memilih minimal 2 nomor lomba!',
+      count: stats.atletTelahMemilih,
+      title: 'Atlet telah memilih',
+      status: 'Nomor Lomba',
+      desc: 'Atlet harus memilih minimal 2 nomor lomba!',
       countTextColor: 'text-[#198182]',
-      iconBgColor:    'bg-[#E6F3F3]',
-      icon:           '/images/data-peserta/user_atlet.png',
+      iconBgColor: 'bg-[#E6F3F3]',
+      icon: '/images/data-peserta/user_atlet.png'
     },
     {
-      count:          stats.pembayaranTerverifikasi,
-      title:          'Pembayaran',
-      status:         'Telah Terverifikasi',
-      desc:           stats.detailTerverifikasi,
+      count: stats.pembayaranTerverifikasi, 
+      title: 'Pembayaran',
+      status: 'Telah Terverifikasi',
+      desc: stats.detailTerverifikasi,
       countTextColor: 'text-[#2ECC71]',
-      iconBgColor:    'bg-[#E8F8F0]',
-      icon:           '/images/data-peserta/user_atlet.png',
+      iconBgColor: 'bg-[#E8F8F0]',
+      icon: '/images/data-peserta/verification.png'
     },
     {
-      count:          stats.atletBelumMemilih,
-      title:          'Atlet belum memilih',
-      status:         'Nomor Lomba',
-      desc:           'Perhatikan tenggat pendaftaran nomor lomba atlet!',
+      count: stats.atletBelumMemilih,
+      title: 'Atlet belum memilih',
+      status: 'Nomor Lomba',
+      desc: 'Perhatikan tenggat pendaftaran nomor lomba atlet!',
       countTextColor: 'text-[#E63946]',
-      iconBgColor:    'bg-[#FCE8E6]',
-      icon:           '/images/daftar-lomba/atlet_not.png',
+      iconBgColor: 'bg-[#FCE8E6]',
+      icon: '/images/daftar-lomba/atlet_not.png'
     },
     {
-      count:          stats.pembayaranMenunggu,
-      title:          'Pembayaran',
-      status:         'Menunggu Verifikasi',
-      desc:           stats.detailMenunggu,
+      count: stats.pembayaranMenunggu, 
+      title: 'Pembayaran',
+      status: 'Menunggu Verifikasi',
+      desc: stats.detailMenunggu,
       countTextColor: 'text-[#F39C12]',
-      iconBgColor:    'bg-[#FFF3CD]',
-      icon:           '/images/data-peserta/danger.png',
-    },
+      iconBgColor: 'bg-[#FFF3CD]',
+      icon: '/images/data-peserta/danger.png'
+    }
   ]
 
-  const formatValue = (value: number, title: string) =>
-    title === 'Pembayaran' ? 'Rp ' + value.toLocaleString('id-ID') : value.toString()
+  const formatValue = (value: number, title: string) => {
+    if (title === 'Pembayaran') {
+      return 'Rp ' + value.toLocaleString('id-ID');
+    }
+    return value.toString();
+  }
 
   return (
-    <div className="flex min-h-screen bg-[#F4F9F9]">
+    <div className='flex min-h-screen bg-[#F4F9F9]'>
       <Sidebar />
-      <main className="pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6">
-
+      <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
+          
         {/* Header */}
-        <div className="flex items-start justify-between w-full">
+        <div className='flex items-start justify-between w-full'>
           <div>
-            <h1 className="text-3xl font-bold text-[#124747]">Daftar Lomba</h1>
-            <p className="text-xs text-gray-400 mt-1">
+            <h1 className='text-3xl font-bold text-[#124747]'>Daftar Lomba</h1>
+            <p className='text-xs text-gray-400 mt-1'>
               Informasi lengkap mengenai data peserta terdaftar, nomor lomba, dan aktivitas pembayaran.
             </p>
           </div>
 
-          <button
+          {/* Tombol Tinjau Pendaftaran */}
+          <button 
             onClick={() => setIsSummaryModalOpen(true)}
             className="bg-[#1A40C4] hover:bg-[#122FA3] text-white rounded-xl px-5 py-3 flex items-center gap-x-4 shadow-md transition-all cursor-pointer relative group active:scale-98"
           >
             {stats.totalNomorLombaDipilih > 0 && (
               <span className="absolute -top-1 -left-1 w-3.5 h-3.5 bg-red-500 rounded-full border-2 border-white animate-pulse" />
             )}
+            
             <div className="flex flex-col text-left">
               <span className="text-xs font-bold tracking-wide">Tinjau Pendaftaran</span>
               <span className="text-[10px] text-blue-200 font-medium">
@@ -173,14 +211,13 @@ const Page = () => {
           </button>
         </div>
 
-        {/* Kartu statistik */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-5 items-start">
+        {/* Grid Kartu Status Terpilih */}
+        <div className='grid grid-cols-1 md:grid-cols-4 gap-5 items-start'>
           {cardData.map((data, index) => (
-            // @ts-ignore
-            <CardAtlet
+            <CardStatusLomba 
               key={index}
-              count={formatValue(data.count, data.title) as any}
-              title={data.title}
+              count={formatValue(data.count, data.title)} 
+              title={data.title} 
               status={data.status}
               desc={data.desc}
               iconBgColor={data.iconBgColor || 'bg-white'}
@@ -200,29 +237,29 @@ const Page = () => {
         <TableNotPick />
         <TableWasPick />
 
-        {/* Modal ringkasan — kirim registrationIds via onOpenPaymentModal */}
-        <ModalRingkasanPembayaranKolektif
+        {/* MODAL RINGKASAN KOLEKTIF */}
+        <ModalRingkasanPembayaranKolektif 
           isOpen={isSummaryModalOpen}
           onClose={() => {
             setIsSummaryModalOpen(false)
-            fetchDashboardStats()
+            fetchDashboardStats() 
           }}
-          onRefresh={fetchDashboardStats}
+          onRefresh={fetchDashboardStats} 
           onOpenPaymentModal={handleOpenPaymentModal}
         />
 
-        {/* Modal payment — terima registrationIds */}
-        <ModalPaymentPage
+        {/* MODAL PAYMENT PAGE */}
+        <ModalPaymentPage 
           isOpen={isPaymentModalOpen}
           onClose={() => setIsPaymentModalOpen(false)}
           grandTotal={paymentData.grandTotal}
           totalAthletes={paymentData.totalAthletes}
-          registrationIds={paymentData.registrationIds}
           onVerifySuccess={() => {
             setIsPaymentModalOpen(false)
-            fetchDashboardStats()
+            fetchDashboardStats() 
           }}
         />
+
       </main>
     </div>
   )

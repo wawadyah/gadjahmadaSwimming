@@ -2,10 +2,23 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { Icon } from '@iconify/react'
 
 function SidebarAdmin() {
+    const router = useRouter()
+     const handleLogout = () => {
+    // 1. Bersihkan sisa token di client storage
+    localStorage.removeItem('token')
+    sessionStorage.removeItem('token')
+
+    // 2. Hapus cookie otentikasi auth_token
+    document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
+
+    // 3. Lempar kembali ke halaman login
+    router.push('/login')
+    router.refresh()
+  }
     const currentPath = usePathname()
     const menus = [
     { name: 'Dashboard', icon: 'mingcute:home-5-fill', path: '/admin/dashboard' },
@@ -64,6 +77,18 @@ function SidebarAdmin() {
               </Link>
             )
           })}
+
+          {/* button out */}
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-sm text-red-600 hover:bg-red-50 transition-all duration-200 text-left cursor-pointer mt-1"
+          >
+            <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
+              <Icon icon="lucide:log-out" className="w-5 h-5" />
+            </div>
+            <span>Keluar Sesi</span>
+          </button>
+
         </nav>
 
         {/* Butuh Bantuan Card */}

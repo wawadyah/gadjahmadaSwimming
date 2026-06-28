@@ -147,7 +147,6 @@ export default function ModalRingkasanPembayaranKolektif({
           </div>
         ) : groupedData.length === 0 ? (
           <div className="py-14 text-center flex flex-col items-center justify-center gap-y-2">
-            <span className="text-xl">🛒</span>
             <p className="text-xs font-semibold text-gray-400">Keranjang pendaftaran kosong.</p>
           </div>
         ) : (

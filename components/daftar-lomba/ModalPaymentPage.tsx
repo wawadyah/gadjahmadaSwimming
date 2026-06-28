@@ -1,4 +1,5 @@
 'use client'
+
 import React, { useRef, useState } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
@@ -9,7 +10,7 @@ interface ModalPaymentPageProps {
   onVerifySuccess: () => void
   grandTotal: number
   totalAthletes: number
-  registrationIds: string[]   // ← FIX: terima dari modal ringkasan
+  registrationIds?: string[]   // ← Diubah menjadi opsional agar aman saat inisialisasi awal
 }
 
 export default function ModalPaymentPage({
@@ -18,11 +19,11 @@ export default function ModalPaymentPage({
   onVerifySuccess,
   grandTotal,
   totalAthletes,
-  registrationIds,
+  registrationIds = [], // ← FIX: Berikan fallback array kosong jika bernilai undefined
 }: ModalPaymentPageProps) {
-  const fileInputRef               = useRef<HTMLInputElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [submitting, setSubmitting]     = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
   if (!isOpen) return null
 
@@ -49,7 +50,7 @@ export default function ModalPaymentPage({
 
   const handleVerifyPayment = async () => {
     if (!selectedFile || grandTotal === 0) return
-    if (registrationIds.length === 0) {
+    if (!registrationIds || registrationIds.length === 0) {
       alert('Tidak ada nomor lomba yang dipilih.')
       return
     }
@@ -57,7 +58,7 @@ export default function ModalPaymentPage({
     try {
       setSubmitting(true)
 
-      // ── LANGKAH A: Upload bukti transfer ──────────────────────────────────
+      // ── LANGKAH A: Upload bukti transfer ke server storage ─────────────────
       const formData = new FormData()
       formData.append('file', selectedFile)
       formData.append('full_name', 'Kolektif_Manager')
@@ -72,14 +73,12 @@ export default function ModalPaymentPage({
       const uploadResult = await uploadRes.json()
       const proofUrl: string = uploadResult.imageUrl
 
-      // ── LANGKAH B: Kirim ke POST /api/payments dengan registration_ids ────
-      // FIX: API mengharapkan { registration_ids[], receipt_url }
-      // bukan { is_collective, amount }
+      // ── LANGKAH B: Kirim ke POST /api/payments dengan array registration_ids ──
       const paymentRes = await fetchWithAuth('/api/payments', {
         method: 'POST',
         body: JSON.stringify({
           registration_ids: registrationIds,
-          receipt_url:      proofUrl,
+          receipt_url: proofUrl,
         }),
       })
 
@@ -135,7 +134,7 @@ export default function ModalPaymentPage({
           </div>
           <div className="flex justify-between items-center">
             <span className="text-gray-500 font-medium">Jumlah Nomor Lomba</span>
-            <span className="text-gray-900 font-bold">{registrationIds.length} Nomor</span>
+            <span className="text-gray-900 font-bold">{registrationIds?.length || 0} Nomor</span>
           </div>
         </div>
 
@@ -143,7 +142,7 @@ export default function ModalPaymentPage({
         <div className="flex justify-between items-center py-3 border-t border-b border-gray-100 mt-1">
           <span className="text-xs font-bold text-gray-800">Total Pembayaran</span>
           <span className="text-base font-black text-[#1A40C4] tracking-tight">
-            Rp{grandTotal.toLocaleString('id-ID')}
+            Rp{(grandTotal || 0).toLocaleString('id-ID')}
           </span>
         </div>
 
@@ -158,7 +157,7 @@ export default function ModalPaymentPage({
           <p className="text-xs font-bold text-gray-700 mt-0.5">a.n. Farrel Raditya BANK MANDIRI</p>
         </div>
 
-        {/* Upload bukti */}
+        {/* Upload Bukti */}
         <div className="flex flex-col gap-y-2">
           <input
             type="file"
@@ -187,7 +186,7 @@ export default function ModalPaymentPage({
           </div>
         </div>
 
-        {/* Tombol submit */}
+        {/* Tombol Action */}
         <div className="mt-2 flex justify-end">
           <button
             onClick={handleVerifyPayment}
