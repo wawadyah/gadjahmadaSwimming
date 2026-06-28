@@ -126,10 +126,10 @@ export async function PATCH(
         .join(', ')
 
       const notifTitle   = allVerified
-        ? `✅ Atlet ${athlete.full_name} Telah Diverifikasi`
+        ? `Atlet ${athlete.full_name} Telah Diverifikasi`
         : hasRejected
-          ? `❌ Dokumen Atlet ${athlete.full_name} Ditolak`
-          : `⏳ Dokumen Atlet ${athlete.full_name} Sedang Ditinjau`
+          ? `Dokumen Atlet ${athlete.full_name} Ditolak`
+          : `Dokumen Atlet ${athlete.full_name} Sedang Ditinjau`
 
       const notifMessage = allVerified
         ? `Seluruh dokumen atlet ${athlete.full_name} telah diverifikasi. Atlet kini dapat mendaftar nomor lomba.`

@@ -220,16 +220,27 @@ export default function ModalRingkasanPembayaranKolektif({
 
             {/* Tombol bayar — kirim juga registrationIds */}
             <div className="flex justify-end w-full mt-1">
-              <button
-                onClick={() => {
-                  onClose()
-                  onOpenPaymentModal(totals.grandTotal, totals.totalAthletes, allRegistrationIds)
-                }}
-                className="bg-[#128181] hover:bg-[#0E6565] text-white font-bold text-xs px-5 py-2.5 rounded-lg shadow-sm transition-all active:scale-98 cursor-pointer"
-              >
-                Bayar Pendaftaran
-              </button>
-            </div>
+          <button
+            onClick={() => {
+              // 💡 EVALUASI DI SINI: Ambil ID langsung dari state groupedData terbaru
+              const currentRegistrationIds = groupedData.flatMap((a) =>
+                a.categories.map((c) => c.registration_id)
+              )
+
+              if (currentRegistrationIds.length === 0) {
+                alert('Tidak ada nomor lomba yang tersedia untuk dibayar.')
+                return
+              }
+
+              onClose()
+              // Kirim ID riil yang baru saja dikumpulkan
+              onOpenPaymentModal(totals.grandTotal, totals.totalAthletes, currentRegistrationIds)
+            }}
+            className="bg-[#128181] hover:bg-[#0E6565] text-white font-bold text-xs px-5 py-2.5 rounded-lg shadow-sm transition-all active:scale-98 cursor-pointer"
+          >
+            Bayar Pendaftaran
+          </button>
+        </div>
           </>
         )}
       </div>

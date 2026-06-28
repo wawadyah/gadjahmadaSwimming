@@ -11,7 +11,6 @@ import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
 type Props = {}
 
-// 🛠️ KOMPONEN KARTU STATUS KHUSUS UNTUK DAFTAR LOMBA (Mencegah Type Mismatch / @ts-ignore)
 interface CardStatusLombaProps {
   count: string | number
   title: string
@@ -48,7 +47,11 @@ const Page = (props: Props) => {
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false)
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
   
-  const [paymentData, setPaymentData] = useState({ grandTotal: 0, totalAthletes: 0 })
+  const [paymentData, setPaymentData] = useState({ 
+    grandTotal: 0, 
+    totalAthletes: 0, 
+    registrationIds: [] as string[]
+  })
   
   const [stats, setStats] = useState({
     atletTelahMemilih: 0,
@@ -89,6 +92,7 @@ const Page = (props: Props) => {
               countMenungguNomor++
             }
           } else {
+            // 💡 Data inilah yang masuk hitungan sebagai isi keranjang pendaftaran
             pendingCartCount++
           }
 
@@ -96,7 +100,7 @@ const Page = (props: Props) => {
             uniqueAthletesPicked.add(reg.athlete_id)
           }
         })
-
+        
         let totalAtletsCount = 0
         if (resAthletes && resAthletes.ok) {
           const resultAthletes = await resAthletes.json()
@@ -106,12 +110,14 @@ const Page = (props: Props) => {
 
         const belumMemilihCount = Math.max(0, totalAtletsCount - uniqueAthletesPicked.size)
 
+        // 💡 UPDATE: useState ilegal di dalam fungsi ini sudah dihapus sepenuhnya
+
         setStats({
           atletTelahMemilih: uniqueAthletesPicked.size,
           pembayaranTerverifikasi: terverifikasiAmount,
           atletBelumMemilih: belumMemilihCount, 
           pembayaranMenunggu: menungguAmount,
-          totalNomorLombaDipilih: pendingCartCount,
+          totalNomorLombaDipilih: pendingCartCount, // 💡 Ini sekarang akan ter-set dengan aman
           detailTerverifikasi: `${countTerverifikasiNomor} Nomor Lomba Terverifikasi`,
           detailMenunggu: `${countMenungguNomor} Nomor Lomba Menunggu`
         })
@@ -125,8 +131,8 @@ const Page = (props: Props) => {
     fetchDashboardStats()
   }, [])
 
-  const handleOpenPaymentModal = (grandTotal: number, totalAthletes: number) => {
-    setPaymentData({ grandTotal, totalAthletes })
+  const handleOpenPaymentModal = (grandTotal: number, totalAthletes: number, registrationIds: string[]) => {
+    setPaymentData({ grandTotal, totalAthletes, registrationIds })
     setIsPaymentModalOpen(true)
   }
 
@@ -211,7 +217,7 @@ const Page = (props: Props) => {
           </button>
         </div>
 
-        {/* Grid Kartu Status Terpilih */}
+        {/* Grid Kartu Status */}
         <div className='grid grid-cols-1 md:grid-cols-4 gap-5 items-start'>
           {cardData.map((data, index) => (
             <CardStatusLomba 
@@ -258,6 +264,7 @@ const Page = (props: Props) => {
             setIsPaymentModalOpen(false)
             fetchDashboardStats() 
           }}
+          registrationIds={paymentData.registrationIds}
         />
 
       </main>
