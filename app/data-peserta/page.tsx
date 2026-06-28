@@ -1,6 +1,5 @@
 'use client'
 
-import AlertTable from '@/components/data-peserta/AlertTable'
 import CardAtlet from '@/components/data-peserta/CardAtlet'
 import TableAtlet from '@/components/data-peserta/TableAtlet'
 import Sidebar from '@/components/Sidebar'
@@ -126,11 +125,12 @@ const Page = (props: Props) => {
 
         {/* ACTION BAR ATAS TABEL */}
         <div className="flex items-stretch justify-between gap-x-5 my-4">
-          <AlertTable />
+          {/* Mengosongkan sisi kiri agar tombol Tambah Atlet tetap konsisten berada di sisi kanan */}
+          <div />
           
           <Link 
             href="/data-peserta/tambah-atlet" 
-            className="bg-[#198182] hover:bg-[#124747] text-white text-sm font-bold px-6 rounded-xl flex items-center justify-center gap-x-2 flex-shrink-0 shadow-sm transition-colors cursor-pointer"
+            className="bg-[#198182] hover:bg-[#124747] text-white text-sm font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-x-2 flex-shrink-0 shadow-sm transition-colors cursor-pointer"
           >
             <span className="text-base font-black leading-none">+</span> 
             <span className="leading-none">Tambah Atlet</span>

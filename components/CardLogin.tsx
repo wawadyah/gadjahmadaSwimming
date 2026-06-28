@@ -41,7 +41,7 @@ export default function CardLogin() {
       } else if (role === 'REFEREE') {
         router.push('/wasit')
       } else if (role === 'MANAGER') {
-        router.push('/dashboard/dashboard') // Manager dashboard route
+        router.push('/dashboard') // Manager dashboard route
       } else {
         router.push('/')
       }

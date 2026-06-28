@@ -2,7 +2,15 @@ import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 
-function CardLomba() {
+interface CardLombaProps {
+  count: number
+  isLoading: boolean,
+  notSelectedCount: number
+  hasSelectedCount: number
+
+}
+
+function CardLomba({ count, isLoading, notSelectedCount, hasSelectedCount }: CardLombaProps) {
   return (
     <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100  flex flex-col justify-between min-h-[220px]">
       <div>
@@ -12,7 +20,7 @@ function CardLomba() {
             <Image src="/images/sidebar/Icon.png" alt="Atlet" width={22} height={22} className="object-contain" />
           </div>
           <div>
-            <h2 className="text-[28px] font-bold text-[#198182] leading-none">51</h2>
+            <h2 className="text-[28px] font-bold text-[#198182] leading-none">{isLoading ? '...' : count}</h2>
             <p className="text-xs font-semibold text-[#198182]  mt-1">Nomor lomba Dipilih</p>
           </div>
         </div>
@@ -21,11 +29,11 @@ function CardLomba() {
         <div className="flex flex-col gap-2.5 my-2">
           <div className="flex items-center gap-2 text-xs font-medium text-gray-600">
             <Image src="/images/dashboard/verification.png" alt="Check" width={16} height={16} />
-            <p><span className="font-bold text-[#1EAA44]">21</span> Atlet telah memilih</p>
+            <p><span className="font-bold text-[#1EAA44]">{hasSelectedCount}</span> Atlet telah memilih</p>
           </div>
           <div className="flex items-center gap-2 text-xs font-medium text-gray-600">
             <Image src="/images/dashboard/alert.png" alt="Warning" width={16} height={16} />
-            <p><span className="font-bold text-[#EAA11E]">4</span> Atlet Belum Memilih</p>
+            <p><span className="font-bold text-[#EAA11E]">{notSelectedCount}</span> Atlet Belum Memilih</p>
           </div>
         </div>
       </div>
