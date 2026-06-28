@@ -58,6 +58,7 @@ export default function WasitInputDataPage() {
   const [errors, setErrors]             = useState<Record<string, boolean>>({})
   const [isLoading, setIsLoading]       = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isFinishing, setIsFinishing]   = useState(false)
 
   // ── Fetch daftar heat ──────────────────────────────────────────────────────
   const fetchHeats = useCallback(async () => {
@@ -70,7 +71,6 @@ export default function WasitInputDataPage() {
       const list: HeatItem[] = data.data ?? []
       setHeats(list)
 
-      // Auto-select heat ON_GOING pertama, fallback ke heat pertama
       const auto = list.find(h => h.status === 'ON_GOING') ?? list[0] ?? null
       if (auto) selectHeat(auto)
     } catch {
@@ -97,7 +97,7 @@ export default function WasitInputDataPage() {
     setErrors(prev => ({ ...prev, [regId]: false }))
   }
 
-  // ── Submit ─────────────────────────────────────────────────────────────────
+  // ── Submit hasil (tidak mengubah status heat) ──────────────────────────────
   async function handleSubmit() {
     if (!selectedHeat) return
 
@@ -131,6 +131,33 @@ export default function WasitInputDataPage() {
       alert('Terjadi kesalahan saat mengirim data.')
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  // ── Tandai heat selesai (aksi TERPISAH dari submit hasil) ──────────────────
+  async function handleFinishHeat() {
+    if (!selectedHeat) return
+
+    const confirmed = window.confirm(
+      'Tandai heat ini sebagai SELESAI? Setelah ditandai selesai, data tidak dapat diubah lagi.'
+    )
+    if (!confirmed) return
+
+    try {
+      setIsFinishing(true)
+      const res = await fetchWithAuth(`/api/referee/heats/${selectedHeat.id}/finish`, {
+        method: 'PATCH',
+      })
+      if (res.status === 401) { localStorage.removeItem('token'); router.push('/login'); return }
+      const result = await res.json()
+      if (!res.ok) { alert(result.message || 'Gagal menandai heat selesai'); return }
+
+      alert('Heat berhasil ditandai selesai.')
+      fetchHeats()
+    } catch {
+      alert('Terjadi kesalahan saat menandai heat selesai.')
+    } finally {
+      setIsFinishing(false)
     }
   }
 
@@ -294,7 +321,6 @@ export default function WasitInputDataPage() {
                                       <Icon
                                         icon="mdi:alert-circle"
                                         className="text-red-500 text-base ml-1.5 flex-shrink-0"
-                                        title="Format salah. Gunakan mm:ss.cc"
                                       />
                                     )}
                                   </div>
@@ -317,23 +343,32 @@ export default function WasitInputDataPage() {
                         <ul className="text-[10px] text-gray-600 list-disc list-inside space-y-0.5">
                           <li>Periksa kembali waktu di setiap lane</li>
                           <li>Pastikan tidak ada lane yang kosong</li>
-                          <li>Setelah dikirim, data akan menunggu kurasi admin</li>
+                          <li>"Kirim ke Admin" bisa dilakukan berkali-kali untuk perbaikan data</li>
+                          <li>Setelah ditandai "Selesai", data tidak dapat diubah lagi</li>
                         </ul>
-                        <p className="text-[9px] text-gray-400 mt-1">
-                          *Data yang sudah dikirim tidak dapat diubah. Jika ada kesalahan, hubungi admin.
-                        </p>
                       </div>
                     </div>
 
-                    <div className="flex justify-end">
+                    <div className="flex justify-end gap-x-3">
                       <button
                         onClick={handleSubmit}
-                        disabled={isSubmitting || selectedHeat.results.length === 0}
+                        disabled={isSubmitting || isFinishing || selectedHeat.results.length === 0}
                         className="bg-[#124747] hover:bg-[#198182] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-bold px-7 py-3 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer shadow-sm"
                       >
                         {isSubmitting
                           ? <><Icon icon="mdi:loading" className="animate-spin text-base" /> Mengirim...</>
                           : <><span>Kirim ke Admin</span><Icon icon="mdi:send" className="text-base" /></>
+                        }
+                      </button>
+
+                      <button
+                        onClick={handleFinishHeat}
+                        disabled={isSubmitting || isFinishing || selectedHeat.results.length === 0}
+                        className="bg-white border border-[#2ECC71] text-[#2ECC71] hover:bg-[#E8F8F0] disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold px-7 py-3 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer shadow-sm"
+                      >
+                        {isFinishing
+                          ? <><Icon icon="mdi:loading" className="animate-spin text-base" /> Menandai...</>
+                          : <><Icon icon="mdi:check-circle-outline" className="text-base" /><span>Tandai Heat Selesai</span></>
                         }
                       </button>
                     </div>
@@ -342,7 +377,8 @@ export default function WasitInputDataPage() {
 
                 {selectedHeat.status === 'FINISHED' && (
                   <div className="flex justify-end">
-                    <span className="bg-gray-100 text-gray-400 text-xs font-bold px-6 py-3 rounded-xl">
+                    <span className="bg-gray-100 text-gray-400 text-xs font-bold px-6 py-3 rounded-xl flex items-center gap-x-1.5">
+                      <Icon icon="mdi:check-circle" className="text-sm text-[#2ECC71]" />
                       Heat ini sudah selesai
                     </span>
                   </div>

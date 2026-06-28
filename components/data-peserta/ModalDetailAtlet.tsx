@@ -18,7 +18,7 @@ interface AthleteData {
   age: number
   gender: 'MALE' | 'FEMALE'
   documents?: DocumentItem[]
-}
+} 
 
 interface ModalDetailAtletProps {
   isOpen: boolean

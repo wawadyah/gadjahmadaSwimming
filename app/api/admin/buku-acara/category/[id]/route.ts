@@ -22,15 +22,17 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
 }
 
 // ==================== GET ====================
-// Detail heat (beserta lane/peserta) + seluruh registrasi untuk 1 kategori.
-// Dipakai oleh ModalApprovalBukuAcara (tab "Heat & Lintasan" dan "Semua Peserta")
+// Detail heat + results untuk satu kategori (dipakai di ModalApprovalBukuAcara)
+// Juga mengembalikan semua registrations (tab "Semua Peserta")
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const decoded = getDecoded(req)
-    if (!decoded) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    if (!decoded) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
     if (decoded.role !== 'ADMIN' && decoded.role !== 'SUPER_ADMIN') {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
@@ -44,50 +46,51 @@ export async function GET(
       return NextResponse.json({ message: 'Kategori tidak ditemukan' }, { status: 404 })
     }
 
-    // ---------- Heat & hasil/lane ----------
+    // ── Fetch heats + results ──────────────────────────────────────────────
     const heats = await prisma.raceHeat.findMany({
       where: { category_id: categoryId },
       orderBy: { heat_number: 'asc' },
       include: {
-        assigned_referee: {
-          select: { id: true, name: true },
-        },
+        assigned_referee: { select: { id: true, name: true } },
         results: {
           orderBy: { lane_number: 'asc' },
           include: {
             registration: {
-              include: {
+              select: {
+                bib_number: true,
+                seed_time: true,
                 athlete: {
                   select: {
                     id: true,
                     full_name: true,
-                    institution: true,
-                    gender: true,
-                    age: true,
                     student_id: true,
+                    institution: true,
+                    institution_type: true, // ← 'SMA' | 'Perguruan Tinggi'
+                    age: true,
+                    gender: true,
                   },
                 },
               },
             },
+            recorder: { select: { id: true, name: true } },
           },
         },
       },
     })
 
-    const formattedHeats = heats.map((heat) => ({
+    const mappedHeats = heats.map((heat) => ({
       id: heat.id,
       heat_number: heat.heat_number,
       status: heat.status,
       scheduled_at: heat.scheduled_at,
-      assigned_referee: heat.assigned_referee
-        ? { id: heat.assigned_referee.id, name: heat.assigned_referee.name }
-        : null,
+      assigned_referee: heat.assigned_referee,
       results: heat.results.map((r) => ({
         id: r.id,
         lane_number: r.lane_number,
         athlete_name: r.registration.athlete.full_name,
         athlete_id: r.registration.athlete.id,
         institution: r.registration.athlete.institution,
+        institution_type: r.registration.athlete.institution_type,
         gender: r.registration.athlete.gender,
         age: r.registration.athlete.age,
         student_id: r.registration.athlete.student_id,
@@ -96,36 +99,39 @@ export async function GET(
         finish_time: r.finish_time,
         finish_position: r.finish_position,
         is_disqualified: r.is_disqualified,
+        disqualification_reason: r.disqualification_reason,
       })),
     }))
 
-    // ---------- Semua peserta terdaftar di kategori ini ----------
+    // ── Fetch semua registrasi (tab "Semua Peserta") ───────────────────────
     const registrations = await prisma.registration.findMany({
       where: {
         category_id: categoryId,
-        status: { in: ['PENDING', 'APPROVED'] },
+        status: 'APPROVED',
       },
+      orderBy: { registered_at: 'asc' },
       include: {
         athlete: {
           select: {
             id: true,
             full_name: true,
-            institution: true,
-            gender: true,
-            age: true,
             student_id: true,
+            institution: true,
+            institution_type: true,
+            age: true,
+            gender: true,
           },
         },
       },
-      orderBy: { registered_at: 'asc' },
     })
 
-    const formattedRegistrations = registrations.map((reg) => ({
+    const mappedRegistrations = registrations.map((reg) => ({
       id: reg.id,
       bib_number: reg.bib_number,
       athlete_name: reg.athlete.full_name,
       athlete_id: reg.athlete.id,
       institution: reg.athlete.institution,
+      institution_type: reg.athlete.institution_type,
       gender: reg.athlete.gender,
       age: reg.athlete.age,
       student_id: reg.athlete.student_id,
@@ -133,9 +139,9 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      data: formattedHeats,
-      registrations: formattedRegistrations,
-      totalRegistrations: formattedRegistrations.length,
+      data: mappedHeats,
+      registrations: mappedRegistrations,
+      totalRegistrations: mappedRegistrations.length,
     })
   } catch (error: any) {
     console.error('❌ GET buku-acara category detail error:', error)

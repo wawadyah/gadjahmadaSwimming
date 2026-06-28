@@ -37,11 +37,11 @@ export default function CardLogin() {
       if (role === 'SUPER_ADMIN') {
         router.push('/superadmin/kelola-admin')
       } else if (role === 'ADMIN') {
-        router.push('/admin/buku-acara')
+        router.push('/admin/dashboard')
       } else if (role === 'REFEREE') {
-        router.push('/wasit/input-data')
+        router.push('/wasit')
       } else if (role === 'MANAGER') {
-        router.push('/dashboard') // Manager dashboard route
+        router.push('/dashboard/dashboard') // Manager dashboard route
       } else {
         router.push('/')
       }

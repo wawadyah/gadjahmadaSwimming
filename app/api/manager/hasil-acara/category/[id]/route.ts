@@ -1,0 +1,161 @@
+// app/api/manager/hasil-acara/category/[id]/route.ts
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import jwt from 'jsonwebtoken'
+
+const SECRET = process.env.JWT_SECRET || 'super-secret-key'
+
+function extractToken(req: NextRequest): string {
+  const authHeader = req.headers.get('authorization')
+  if (authHeader?.startsWith('Bearer ')) return authHeader.split(' ')[1]
+  return req.cookies.get('auth_token')?.value || ''
+}
+
+function getDecoded(req: NextRequest): { id: string; role: string } | null {
+  const token = extractToken(req)
+  if (!token) return null
+  try {
+    return jwt.verify(token, SECRET) as { id: string; role: string }
+  } catch {
+    return null
+  }
+}
+
+function compareTime(a: string | null, b: string | null): number {
+  if (!a && !b) return 0
+  if (!a) return 1
+  if (!b) return -1
+  return a.localeCompare(b)
+}
+
+// ==================== GET ====================
+// Mengembalikan DUA bentuk data sekaligus untuk 1 kategori:
+//
+// 1. `sementara`: flat list seluruh peserta (campur jenjang, urut by
+//    finish_time ASC) dengan nomor ranking — dipakai saat status masih
+//    Hasil Sementara (bisa direvisi admin).
+//
+// 2. `final`: dikelompokkan PER JENJANG institusi (SMA, PERGURUAN TINGGI,
+//    dan jenjang lain apa pun yang ada di data — grouping dinamis, tidak
+//    hardcode hanya 2 nilai), masing-masing grup punya ranking 1..N sendiri
+//    berdasarkan finish_time tercepat DALAM grup itu saja.
+//
+// Frontend memilih salah satu sesuai tab aktif (Sementara/Final) tanpa
+// perlu fetch ulang — kedua bentuk dihitung dari hasil query yang sama.
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const decoded = getDecoded(req)
+    if (!decoded) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+
+    const { id: categoryId } = await params
+
+    const category = await prisma.swimmingCategory.findUnique({
+      where: { id: categoryId },
+      include: {
+        event_books: {
+          where: { type: 'RESULT_BOOK' },
+          select: { is_curated: true, is_final: true },
+        },
+      },
+    })
+
+    if (!category) {
+      return NextResponse.json({ message: 'Kategori tidak ditemukan' }, { status: 404 })
+    }
+    if (!category.event_books[0]?.is_curated) {
+      return NextResponse.json(
+        { message: 'Hasil untuk kategori ini belum dikurasi oleh admin' },
+        { status: 403 }
+      )
+    }
+
+    const heats = await prisma.raceHeat.findMany({
+      where: { category_id: categoryId },
+      include: {
+        results: {
+          include: {
+            registration: {
+              include: {
+                athlete: {
+                  select: { full_name: true, institution: true, institution_type: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    })
+
+    // Flatten semua hasil dari seluruh heat dalam kategori ini
+    const allResults = heats.flatMap((heat) =>
+      heat.results.map((r) => ({
+        lane_number: r.lane_number,
+        finish_time: r.finish_time,
+        is_disqualified: r.is_disqualified,
+        athlete_name: r.registration.athlete.full_name,
+        institution: r.registration.athlete.institution,
+        institution_type: r.registration.athlete.institution_type, // "SMA" / "PERGURUAN TINGGI" / dll, apa adanya dari data
+      }))
+    )
+
+    // ---------- Bentuk 1: Hasil Sementara (flat, campur jenjang) ----------
+    const sementara = [...allResults]
+      .sort((a, b) => compareTime(a.finish_time, b.finish_time))
+      .map((r, idx) => ({
+        rank: idx + 1,
+        lintasan: r.lane_number,
+        nama: r.athlete_name,
+        kategori: r.institution_type,
+        institusi: r.institution,
+        waktu: r.finish_time,
+        is_disqualified: r.is_disqualified,
+      }))
+
+    // ---------- Bentuk 2: Hasil Final (dikelompokkan per jenjang) ----------
+    // Grouping dinamis berdasarkan nilai institution_type yang benar-benar
+    // ada di data — tidak hardcode ke "SMA"/"PERGURUAN TINGGI" saja, supaya
+    // tetap benar jika suatu saat ada jenjang lain.
+    const groupMap = new Map<string, typeof allResults>()
+    for (const r of allResults) {
+      const key = r.institution_type || 'Lainnya'
+      if (!groupMap.has(key)) groupMap.set(key, [])
+      groupMap.get(key)!.push(r)
+    }
+
+    const final = Array.from(groupMap.entries()).map(([jenjang, rows]) => ({
+      kategori: jenjang,
+      rows: [...rows]
+        .sort((a, b) => compareTime(a.finish_time, b.finish_time))
+        .map((r, idx) => ({
+          rank: idx + 1,
+          nama: r.athlete_name,
+          institusi: r.institution,
+          waktu: r.finish_time,
+          is_disqualified: r.is_disqualified,
+        })),
+    }))
+
+    return NextResponse.json({
+      success: true,
+      category: {
+        id: category.id,
+        name: category.name,
+        stroke: category.stroke,
+        distance_meters: category.distance_meters,
+        gender: category.gender,
+        is_final: category.event_books[0]?.is_final ?? false,
+      },
+      sementara,
+      final,
+    })
+  } catch (error: any) {
+    console.error('❌ GET manager/hasil-acara category detail error:', error)
+    return NextResponse.json(
+      { success: false, message: error.message || 'Internal server error' },
+      { status: 500 }
+    )
+  }
+}

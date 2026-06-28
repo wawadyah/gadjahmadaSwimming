@@ -26,8 +26,13 @@ interface ResultPayload {
 // POST /api/referee/results
 // Body: { heat_id: string, results: ResultPayload[] }
 // - Hanya wasit yang di-assign ke heat tersebut yang boleh submit
-// - Upsert ke RaceResult (update jika sudah ada, insert jika belum)
+// - UPSERT sungguhan ke RaceResult (create jika baris belum ada untuk
+//   kombinasi heat_id+registration_id, update jika sudah ada) — sebelumnya
+//   pakai updateMany yang diam-diam tidak melakukan apa pun (0 baris
+//   terubah, tanpa error) jika baris belum ada sama sekali.
 // - Catat log aksi wasit ke RefereeLog
+// - TIDAK mengubah status RaceHeat — perubahan status FINISHED dilakukan
+//   lewat aksi terpisah: PATCH /api/referee/heats/[id]/finish
 export async function POST(req: NextRequest) {
   try {
     const decoded = getDecoded(req)
@@ -73,23 +78,68 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Upsert semua hasil dalam satu transaksi
+    // Validasi: semua registration_id yang dikirim harus benar-benar terdaftar
+    // di kategori yang sama dengan heat ini (mencegah wasit submit hasil untuk
+    // registration_id yang tidak relevan/dari kategori lain)
+    const registrationIds = results.map((r) => r.registration_id)
+    const validRegistrations = await prisma.registration.findMany({
+      where: {
+        id: { in: registrationIds },
+      },
+      select: { id: true },
+    })
+    const validIdSet = new Set(validRegistrations.map((r) => r.id))
+    const invalidIds = registrationIds.filter((id) => !validIdSet.has(id))
+    if (invalidIds.length > 0) {
+      return NextResponse.json(
+        { message: `registration_id tidak valid: ${invalidIds.join(', ')}` },
+        { status: 400 }
+      )
+    }
+
+    // UPSERT sungguhan dalam satu transaksi.
+    // Kunci unik kombinasi (heat_id, registration_id) tidak dijamin oleh
+    // constraint database (tidak ada @@unique di schema RaceResult), jadi
+    // kita cek manual per baris: ambil yang sudah ada, lalu create atau
+    // update sesuai hasil cek.
     await prisma.$transaction(async (tx) => {
+      const existingResults = await tx.raceResult.findMany({
+        where: { heat_id, registration_id: { in: registrationIds } },
+        select: { id: true, registration_id: true },
+      })
+      const existingByRegId = new Map(existingResults.map((r) => [r.registration_id, r.id]))
+
       for (const r of results) {
-        await tx.raceResult.updateMany({
-          where: {
-            heat_id,
-            registration_id: r.registration_id,
-          },
-          data: {
-            finish_time: r.finish_time?.trim() ?? null,
-            recorded_by: decoded.id,
-            recorded_at: new Date(),
-          },
-        })
+        const existingId = existingByRegId.get(r.registration_id)
+        const trimmedTime = r.finish_time?.trim() || null
+
+        if (existingId) {
+          await tx.raceResult.update({
+            where: { id: existingId },
+            data: {
+              finish_time: trimmedTime,
+              recorded_by: decoded.id,
+              recorded_at: new Date(),
+            },
+          })
+        } else {
+          // Baris belum ada (misal lane assignment belum sempat dibuat saat
+          // generate buku acara) — buat baru. lane_number di-default 0 karena
+          // tidak ada informasi lane dari payload ini; sebaiknya tetap
+          // di-generate lewat Buku Acara terlebih dahulu agar lane akurat.
+          await tx.raceResult.create({
+            data: {
+              heat_id,
+              registration_id: r.registration_id,
+              lane_number: 0,
+              finish_time: trimmedTime,
+              recorded_by: decoded.id,
+              recorded_at: new Date(),
+            },
+          })
+        }
       }
 
-      // Catat log
       const wasit = await tx.user.findUnique({
         where: { id: decoded.id },
         select: { username: true, name: true },

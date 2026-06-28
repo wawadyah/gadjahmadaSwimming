@@ -7,10 +7,12 @@ import { fetchWithAuth } from '@/lib/fetchWithAuth'
 interface ModalApprovalBukuAcaraProps {
   isOpen: boolean
   onClose: () => void
+  onApproved?: () => void // callback untuk refresh tabel setelah approve
   lombaData: {
     id: string
     nomor: string
     kategoriGender: string
+    isCurated?: boolean // status apakah sudah di-approve
   } | null
 }
 
@@ -20,6 +22,7 @@ interface AthleteResult {
   athlete_name: string
   athlete_id: string
   institution: string
+  institution_type: string // 'SMA' | 'Perguruan Tinggi' / etc
   gender: string
   age: number
   student_id: string
@@ -45,6 +48,7 @@ interface RegistrationItem {
   athlete_name: string
   athlete_id: string
   institution: string
+  institution_type: string
   gender: string
   age: number
   student_id: string
@@ -53,15 +57,18 @@ interface RegistrationItem {
 export default function ModalApprovalBukuAcara({
   isOpen,
   onClose,
+  onApproved,
   lombaData,
 }: ModalApprovalBukuAcaraProps) {
   const [heats, setHeats] = useState<HeatDetail[]>([])
   const [registrations, setRegistrations] = useState<RegistrationItem[]>([])
   const [currentHeatIndex, setCurrentHeatIndex] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
+  const [isApproving, setIsApproving] = useState(false)
   const [totalRegistrations, setTotalRegistrations] = useState(0)
-  // Tab: 'heat' = tampilkan heat, 'peserta' = tampilkan semua peserta terdaftar
   const [activeTab, setActiveTab] = useState<'heat' | 'peserta'>('heat')
+  // Track apakah sudah di-approve di session ini (atau dari props)
+  const [isApproved, setIsApproved] = useState(false)
 
   const fetchDetails = useCallback(async () => {
     if (!lombaData?.id) return
@@ -88,18 +95,50 @@ export default function ModalApprovalBukuAcara({
     if (isOpen) {
       fetchDetails()
       setActiveTab('heat')
+      // Sync status is_curated dari props
+      setIsApproved(lombaData?.isCurated ?? false)
     }
-  }, [isOpen, fetchDetails])
+  }, [isOpen, fetchDetails, lombaData?.isCurated])
+
+  const handleApprove = async () => {
+    if (!lombaData?.id || isApproved) return
+    try {
+      setIsApproving(true)
+      const res = await fetchWithAuth(
+        `/api/admin/buku-acara/category/${lombaData.id}/approve`,
+        { method: 'POST' }
+      )
+      if (res.ok) {
+        setIsApproved(true)
+        onApproved?.() // trigger refresh tabel di halaman parent
+        // Tutup modal setelah jeda singkat supaya user lihat perubahan
+        setTimeout(() => onClose(), 800)
+      } else {
+        const err = await res.json()
+        alert(err.message || 'Gagal menyetujui buku acara.')
+      }
+    } catch (error) {
+      console.error('Error approve:', error)
+      alert('Terjadi kesalahan saat menyetujui.')
+    } finally {
+      setIsApproving(false)
+    }
+  }
 
   if (!isOpen) return null
 
   const currentHeat = heats[currentHeatIndex]
+
+  /**
+   * Urutan lintasan: atlet dengan seed time TERBAIK (tercepat) ditempatkan
+   * di tengah. Untuk 8 lintasan: urutan dari tengah keluar adalah 4,5,3,6,2,7,1,8.
+   * Data sudah diurutkan dari API berdasarkan lane_number.
+   */
   const sortedResults = currentHeat?.results
     ? [...currentHeat.results].sort((a, b) => a.lane_number - b.lane_number)
     : []
 
   const getHeatStatusBadge = (status: string) => {
-    // Disesuaikan dengan enum Prisma HeatStatus: SCHEDULED | ON_GOING | FINISHED
     const map: Record<string, string> = {
       SCHEDULED: 'bg-gray-100 text-gray-600',
       ON_GOING: 'bg-[#FFF9E6] text-[#F39C12]',
@@ -108,9 +147,17 @@ export default function ModalApprovalBukuAcara({
     return map[status] || 'bg-gray-100 text-gray-600'
   }
 
+  /**
+   * Highlight lintasan tengah (lane 4 untuk 8 peserta) sebagai posisi terkuat
+   */
+  const isCenterLane = (laneNumber: number, totalLanes: number) => {
+    const center = Math.ceil(totalLanes / 2)
+    return laneNumber === center
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="bg-white w-full max-w-[820px] rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div className="bg-white w-full max-w-[860px] rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
 
         {/* Header */}
         <div className="bg-[#124747] px-6 py-4 flex items-center justify-between flex-shrink-0">
@@ -123,6 +170,12 @@ export default function ModalApprovalBukuAcara({
             </span>
           </div>
           <div className="flex items-center gap-x-3">
+            {isApproved && (
+              <span className="bg-[#2ECC71]/20 text-[#2ECC71] text-[10px] font-bold px-3 py-1 rounded-full flex items-center gap-x-1">
+                <Icon icon="mdi:check-circle" className="text-sm" />
+                Sudah Diverifikasi
+              </span>
+            )}
             <span className="text-white/60 text-xs">
               {totalRegistrations} peserta terdaftar
             </span>
@@ -174,7 +227,6 @@ export default function ModalApprovalBukuAcara({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto">
-
           {isLoading ? (
             <div className="py-16 text-center text-xs text-gray-400">
               Memuat data lintasan...
@@ -196,6 +248,7 @@ export default function ModalApprovalBukuAcara({
                     <th className="py-3 px-4 text-left">Nama Atlet</th>
                     <th className="py-3 px-4">BIB</th>
                     <th className="py-3 px-4">Institusi</th>
+                    <th className="py-3 px-4">Jenjang</th>
                     <th className="py-3 px-4">Umur</th>
                     <th className="py-3 px-4">Seed Time</th>
                   </tr>
@@ -203,38 +256,59 @@ export default function ModalApprovalBukuAcara({
                 <tbody className="divide-y divide-gray-50">
                   {sortedResults.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-xs text-gray-400">
+                      <td colSpan={7} className="py-8 text-center text-xs text-gray-400">
                         Belum ada atlet yang di-assign ke heat ini.
                       </td>
                     </tr>
                   ) : (
-                    sortedResults.map((row, idx) => (
-                      <tr key={idx} className="hover:bg-gray-50/70 transition-colors">
-                        <td className="py-4 px-4">
-                          <div className="w-7 h-7 rounded-full flex items-center justify-center mx-auto text-[11px] font-extrabold bg-[#E6F3F3] text-[#198182]">
-                            {row.lane_number}
-                          </div>
-                        </td>
-                        <td className="py-4 px-4 text-left">
-                          <p className="text-xs font-bold text-gray-800">{row.athlete_name}</p>
-                          <p className="text-[9px] text-gray-400">{row.student_id}</p>
-                        </td>
-                        <td className="py-4 px-4">
-                          <span className="text-[10px] font-bold text-[#198182] bg-[#E6F3F3] px-2 py-0.5 rounded-md">
-                            {row.bib_number || '—'}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4 text-[11px] font-medium text-gray-500 max-w-[140px]">
-                          <span className="block truncate">{row.institution}</span>
-                        </td>
-                        <td className="py-4 px-4 text-[11px] font-medium text-gray-600">
-                          {row.age ? `${row.age} th` : '—'}
-                        </td>
-                        <td className="py-4 px-4 text-[11px] font-extrabold text-gray-800 font-mono">
-                          {row.seed_time || '—'}
-                        </td>
-                      </tr>
-                    ))
+                    sortedResults.map((row, idx) => {
+                      const isCenter = isCenterLane(row.lane_number, sortedResults.length)
+                      return (
+                        <tr key={idx}
+                          className={`transition-colors ${
+                            isCenter
+                              ? 'bg-[#FFF9E6]/60 hover:bg-[#FFF9E6]'
+                              : 'hover:bg-gray-50/70'
+                          }`}>
+                          <td className="py-4 px-4">
+                            <div className={`w-7 h-7 rounded-full flex items-center justify-center mx-auto text-[11px] font-extrabold ${
+                              isCenter
+                                ? 'bg-[#F39C12]/20 text-[#F39C12]'
+                                : 'bg-[#E6F3F3] text-[#198182]'
+                            }`}>
+                              {row.lane_number}
+                            </div>
+                          </td>
+                          <td className="py-4 px-4 text-left">
+                            <p className="text-xs font-bold text-gray-800">{row.athlete_name}</p>
+                            <p className="text-[9px] text-gray-400">{row.student_id}</p>
+                          </td>
+                          <td className="py-4 px-4">
+                            <span className="text-[10px] font-bold text-[#198182] bg-[#E6F3F3] px-2 py-0.5 rounded-md">
+                              {row.bib_number || '—'}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4 text-[11px] font-medium text-gray-500 max-w-[140px]">
+                            <span className="block truncate">{row.institution}</span>
+                          </td>
+                          <td className="py-4 px-4">
+                            <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                              row.institution_type === 'SMA'
+                                ? 'bg-purple-50 text-purple-600'
+                                : 'bg-blue-50 text-blue-600'
+                            }`}>
+                              {row.institution_type || '—'}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4 text-[11px] font-medium text-gray-600">
+                            {row.age ? `${row.age} th` : '—'}
+                          </td>
+                          <td className="py-4 px-4 text-[11px] font-extrabold text-gray-800 font-mono">
+                            {row.seed_time || '—'}
+                          </td>
+                        </tr>
+                      )
+                    })
                   )}
                 </tbody>
               </table>
@@ -256,6 +330,7 @@ export default function ModalApprovalBukuAcara({
                     <th className="py-3 px-4 text-left">Nama Atlet</th>
                     <th className="py-3 px-4">BIB</th>
                     <th className="py-3 px-4">Institusi</th>
+                    <th className="py-3 px-4">Jenjang</th>
                     <th className="py-3 px-4">Umur</th>
                     <th className="py-3 px-4">Kategori</th>
                   </tr>
@@ -283,6 +358,15 @@ export default function ModalApprovalBukuAcara({
                       <td className="py-4 px-4 text-[11px] text-gray-500 max-w-[140px]">
                         <span className="block truncate">{reg.institution}</span>
                       </td>
+                      <td className="py-4 px-4">
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                          reg.institution_type === 'SMA'
+                            ? 'bg-purple-50 text-purple-600'
+                            : 'bg-blue-50 text-blue-600'
+                        }`}>
+                          {reg.institution_type || '—'}
+                        </span>
+                      </td>
                       <td className="py-4 px-4 text-[11px] text-gray-600">
                         {reg.age ? `${reg.age} th` : '—'}
                       </td>
@@ -303,7 +387,7 @@ export default function ModalApprovalBukuAcara({
           )}
         </div>
 
-        {/* Footer */}
+        {/* Footer — hanya Tutup + Verifikasi Lintasan (tanpa "Masih Ada Kesalahan") */}
         <div className="bg-white border-t border-gray-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
 
           {/* Nav heat prev */}
@@ -325,13 +409,36 @@ export default function ModalApprovalBukuAcara({
               className="border border-gray-300 text-gray-600 hover:bg-gray-50 text-xs font-bold px-5 py-2.5 rounded-xl transition-colors cursor-pointer">
               Tutup
             </button>
+
+            {/* Tombol Verifikasi — disable setelah di-approve */}
             <button
-              onClick={() => {
-                alert(`Buku Acara untuk ${lombaData?.nomor} disetujui untuk dipublikasi!`)
-                onClose()
-              }}
-              className="border border-[#2ECC71] text-[#2ECC71] hover:bg-[#E8F8F0] text-xs font-bold px-5 py-2.5 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer">
-              Verifikasi Lintasan <Icon icon="mdi:check" className="text-base" />
+              onClick={handleApprove}
+              disabled={isApproved || isApproving || heats.length === 0}
+              className={`text-xs font-bold px-5 py-2.5 rounded-xl flex items-center gap-x-2 transition-all ${
+                isApproved
+                  ? 'border border-[#2ECC71]/40 text-[#2ECC71]/50 bg-[#E8F8F0]/40 cursor-not-allowed'
+                  : isApproving
+                    ? 'border border-[#2ECC71] text-[#2ECC71] bg-[#E8F8F0] cursor-wait opacity-70'
+                    : heats.length === 0
+                      ? 'border border-gray-200 text-gray-400 cursor-not-allowed'
+                      : 'border border-[#2ECC71] text-[#2ECC71] hover:bg-[#E8F8F0] cursor-pointer'
+              }`}>
+              {isApproved ? (
+                <>
+                  <Icon icon="mdi:check-circle" className="text-base" />
+                  Sudah Diverifikasi
+                </>
+              ) : isApproving ? (
+                <>
+                  <Icon icon="mdi:loading" className="text-base animate-spin" />
+                  Menyimpan...
+                </>
+              ) : (
+                <>
+                  Verifikasi Lintasan
+                  <Icon icon="mdi:check" className="text-base" />
+                </>
+              )}
             </button>
           </div>
 

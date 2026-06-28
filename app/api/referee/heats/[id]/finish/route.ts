@@ -1,0 +1,86 @@
+// app/api/referee/heats/[id]/finish/route.ts
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import jwt from 'jsonwebtoken'
+
+const SECRET = process.env.JWT_SECRET || 'super-secret-key'
+
+function getDecoded(req: NextRequest): { id: string; role: string } | null {
+  const authHeader = req.headers.get('authorization')
+  const token = authHeader?.startsWith('Bearer ')
+    ? authHeader.split(' ')[1]
+    : req.cookies.get('auth_token')?.value || ''
+  if (!token) return null
+  try {
+    return jwt.verify(token, SECRET) as { id: string; role: string }
+  } catch {
+    return null
+  }
+}
+
+// ==================== PATCH ====================
+// Tandai 1 RaceHeat sebagai FINISHED — aksi terpisah dan sengaja (eksplisit),
+// dilakukan oleh wasit setelah ia yakin seluruh hasil di heat tersebut
+// sudah benar. TIDAK otomatis terjadi saat submit hasil (POST /results).
+//
+// Validasi: semua RaceResult di heat ini harus sudah punya finish_time
+// terisi (tidak ada lane yang masih kosong) sebelum heat bisa ditandai
+// selesai — mencegah heat "selesai" padahal datanya belum lengkap.
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const decoded = getDecoded(req)
+    if (!decoded) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    if (decoded.role !== 'REFEREE') {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
+    }
+
+    const { id: heatId } = await params
+
+    const heat = await prisma.raceHeat.findUnique({
+      where: { id: heatId },
+      include: { results: { select: { finish_time: true, is_disqualified: true } } },
+    })
+
+    if (!heat) {
+      return NextResponse.json({ message: 'Heat tidak ditemukan' }, { status: 404 })
+    }
+    if (heat.assigned_referee_id !== decoded.id) {
+      return NextResponse.json({ message: 'Anda tidak ditugaskan pada heat ini' }, { status: 403 })
+    }
+    if (heat.status === 'FINISHED') {
+      return NextResponse.json({ message: 'Heat ini sudah ditandai selesai sebelumnya' }, { status: 400 })
+    }
+    if (heat.results.length === 0) {
+      return NextResponse.json({ message: 'Heat ini belum memiliki data atlet/lane' }, { status: 400 })
+    }
+
+    // Lane yang didiskualifikasi boleh tidak punya finish_time;
+    // lane yang TIDAK didiskualifikasi wajib punya finish_time.
+    const incompleteLanes = heat.results.filter((r) => !r.is_disqualified && !r.finish_time)
+    if (incompleteLanes.length > 0) {
+      return NextResponse.json(
+        { message: `Masih ada ${incompleteLanes.length} lane yang belum diisi waktunya. Lengkapi atau tandai diskualifikasi terlebih dahulu.` },
+        { status: 400 }
+      )
+    }
+
+    await prisma.raceHeat.update({
+      where: { id: heatId },
+      data: { status: 'FINISHED', finished_at: new Date() },
+    })
+
+    return NextResponse.json({
+      success: true,
+      message: 'Heat berhasil ditandai selesai',
+    })
+  } catch (error: any) {
+    console.error('❌ PATCH finish heat error:', error)
+    return NextResponse.json(
+      { success: false, message: error.message || 'Internal server error' },
+      { status: 500 }
+    )
+  }
+}

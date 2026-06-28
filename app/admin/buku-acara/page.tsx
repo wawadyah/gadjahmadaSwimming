@@ -6,6 +6,8 @@ import { Icon } from '@iconify/react'
 import Image from 'next/image'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import ModalApprovalBukuAcara from '@/components/admin/ModalApprovalBukuAcara'
+import jsPDF from 'jspdf' // Menggunakan huruf kecil 'jspdf' agar tidak error module ts(2306)
+import autoTable from 'jspdf-autotable'
 
 type PageState = 'dibuka' | 'ditutup' | 'generated'
 
@@ -15,6 +17,7 @@ interface CategoryBukuAcara {
   stroke: string
   distance_meters: number
   gender: string
+  is_curated: boolean   // Status verifikasi
   _count: {
     registrations: number
     race_heats: number
@@ -34,8 +37,8 @@ export default function AdminBukuAcaraPage() {
   const [selectedLomba, setSelectedLomba] = useState<any>(null)
   const [categories, setCategories] = useState<CategoryBukuAcara[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isExporting, setIsExporting] = useState(false) 
 
-  // Pagination state
   const [currentPage, setCurrentPage] = useState(1)
   const [pagination, setPagination] = useState<Pagination>({
     page: 1, limit: 5, totalItems: 0, totalPages: 1,
@@ -92,8 +95,122 @@ export default function AdminBukuAcaraPage() {
       id: lomba.id,
       nomor: `${lomba.distance_meters}m ${lomba.stroke} - ${lomba.name}`,
       kategoriGender: lomba.gender === 'MALE' ? 'Putra' : lomba.gender === 'FEMALE' ? 'Putri' : 'Campuran',
+      isCurated: lomba.is_curated,
     })
     setIsModalOpen(true)
+  }
+
+  const handleAfterApproved = () => {
+    if (!selectedLomba) return
+    setCategories(prev =>
+      prev.map(cat =>
+        cat.id === selectedLomba.id ? { ...cat, is_curated: true } : cat
+      )
+    )
+  }
+
+  // ─── FUNGSI EKSPOR DATA PDF (HANYA YANG TERVERIFIKASI & AMAN DARI CRASH 404) ───
+  const downloadAllBukuAcaraPdf = async () => {
+    try {
+      setIsExporting(true)
+      
+      // Ambil seluruh data nomor lomba tanpa batasan pagination halaman agar terangkut semua
+      const resCat = await fetchWithAuth(`/api/admin/buku-acara?page=1&limit=100`, { method: 'GET' })
+      if (!resCat.ok) throw new Error("Gagal mengambil master data perlombaan")
+      const resCatJson = await resCat.json()
+      const allCategories: CategoryBukuAcara[] = resCatJson.data || []
+
+      // FILTER NYATA: Hanya proses data yang is_curated === true (Terverifikasi)
+      const verifiedCategories = allCategories.filter(cat => cat.is_curated === true)
+
+      if (verifiedCategories.length === 0) {
+        alert("Tidak ada nomor lomba yang telah terverifikasi untuk diekspor saat ini.")
+        return
+      }
+
+      const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' })
+      let currentY = 20
+
+      // Desain Header Dokumen PDF
+      doc.setFont("helvetica", "bold").setFontSize(18).setTextColor(25, 129, 130)
+      doc.text("BUKU ACARA OFFICIAL (TERVERIFIKASI)", 14, currentY)
+      doc.setFontSize(10).setFont("helvetica", "normal").setTextColor(100)
+      doc.text(`Tanggal Ekspor: ${new Date().toLocaleDateString('id-ID')}`, 14, currentY + 7)
+      
+      currentY = 35
+      let validTablesCount = 0
+
+      // Iterasi data kategori terverifikasi
+      for (const cat of verifiedCategories) {
+        try {
+          const resDetail = await fetchWithAuth(`/api/admin/buku-acara/${cat.id}`, { method: 'GET' })
+          
+          // Jika backend melempar 404 atau error lainnya, lewati item ini (mencegah aplikasi crash)
+          if (!resDetail.ok) {
+            console.warn(`Detail nomor lomba dengan ID ${cat.id} tidak ditemukan (404) atau error.`);
+            continue
+          }
+
+          const detailJson = await resDetail.json()
+          const rawHeats = detailJson.data || []
+          if (rawHeats.length === 0) continue
+
+          if (currentY > 230) { 
+            doc.addPage()
+            currentY = 20 
+          }
+
+          // Judul Sub-Bab Perlombaan
+          doc.setFont("helvetica", "bold").setFontSize(12).setTextColor(25, 129, 130)
+          const genderLabel = cat.gender === 'MALE' ? 'Putra' : cat.gender === 'FEMALE' ? 'Putri' : 'Campuran'
+          doc.text(`${cat.distance_meters}m ${cat.stroke} (${genderLabel})`, 14, currentY)
+          currentY += 5
+
+          const heats = rawHeats.map((heat: any) => ({
+            num: heat.heat_number,
+            results: [...(heat.results || [])].sort((a, b) => a.lane_number - b.lane_number)
+          }))
+
+          heats.forEach((h: any) => {
+            autoTable(doc, {
+              startY: currentY,
+              head: [[`Heat ${h.num}`, 'Nama Atlet / ID', 'Institusi', 'Seed Time']],
+              body: h.results.map((r: any) => [
+                r.lane_number.toString(), 
+                `${r.athlete_name}\n(${r.student_id || '-'})`, 
+                r.institution || '-', 
+                r.seed_time || '-'
+              ]),
+              theme: 'striped',
+              headStyles: { fillColor: [25, 129, 130] },
+              styles: { fontSize: 8, cellPadding: 2 },
+              columnStyles: { 
+                0: { halign: 'center', cellWidth: 18 }, // Menggunakan cellWidth yang aman bagi ts(2353)
+                3: { font: 'courier', fontStyle: 'bold', cellWidth: 25 } 
+              }
+            })
+            currentY = (doc as any).lastAutoTable.finalY + 8
+          })
+          
+          currentY += 4
+          validTablesCount++
+        } catch (innerErr) {
+          console.error(`Gagal memproses kategori ID ${cat.id}:`, innerErr)
+        }
+      }
+
+      if (validTablesCount === 0) {
+        alert("Gagal mengekspor: Data detail lintasan dari nomor lomba terkait belum siap/kosong di server.")
+        return
+      }
+
+      doc.save(`Buku_Acara_Terverifikasi_${new Date().toISOString().split('T')[0]}.pdf`)
+    } catch (err) {
+      console.error(err)
+      alert("Terjadi kesalahan sistem saat mengekspor PDF.")
+    } finally {
+      setIsExporting(false)
+    }
   }
 
   return (
@@ -108,8 +225,12 @@ export default function AdminBukuAcaraPage() {
             <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Buku Acara</h1>
             <p className='text-xs text-gray-500 font-medium'>Informasi urutan heat dan lane sebelum pertandingan dimulai</p>
           </div>
-          <div className='w-16 h-12 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0'>
-            <Image src="/images/login/logo_gsc.png" alt="Logo" width={64} height={48} className="object-cover w-full h-full" />
+          
+          <div className="flex items-center gap-x-4 flex-shrink-0">
+            {/* Tombol ekspor di sini sudah dihapus karena dipindahkan ke card kuning */}
+            <div className='w-16 h-12 bg-gray-200 rounded-lg overflow-hidden'>
+              <Image src="/images/login/logo_gsc.png" alt="Logo" width={64} height={48} className="object-cover w-full h-full" />
+            </div>
           </div>
         </div>
 
@@ -130,87 +251,97 @@ export default function AdminBukuAcaraPage() {
 
         {/* Status Cards */}
         {pageState !== 'generated' ? (
-          <div className='grid grid-cols-3 gap-4'>
-            <div className='col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-6'>
-              <div className='flex items-center justify-between border-b border-gray-100 pb-4'>
-                <h2 className='text-base font-bold text-gray-900'>Status Pendaftaran</h2>
-                <span className={`text-[10px] font-bold px-3 py-1 rounded-md ${
-                  pageState === 'dibuka'
-                    ? 'bg-[#E8F8F0] text-[#2ECC71]'
-                    : 'bg-[#FCE8E6] text-[#E63946]'
-                }`}>
-                  Pendaftaran {pageState === 'dibuka' ? 'Dibuka' : 'Ditutup'}
-                </span>
-              </div>
-              <div className='flex items-center gap-x-12'>
-                <div>
-                  <span className='text-xs font-medium text-gray-500'>Deadline Pendaftaran</span>
-                  <p className='text-lg font-extrabold text-gray-900'>30 Juli 2026, 23:59</p>
-                </div>
-                <div className='w-px h-10 bg-gray-200' />
-                <div>
-                  <span className='text-xs font-medium text-gray-500'>Sisa Waktu</span>
-                  <p className='text-lg font-extrabold text-[#198182]'>
-                    {pageState === 'dibuka' ? '3 Hari 12 Jam 25 Menit' : '0 Hari 0 Jam 0 Menit'}
-                  </p>
-                </div>
-              </div>
-            </div>
+  <div className='grid grid-cols-3 gap-4'>
+    <div className='col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-6'>
+      <div className='flex items-center justify-between border-b border-gray-100 pb-4'>
+        <h2 className='text-base font-bold text-gray-900'>Status Pendaftaran</h2>
+        <span className={`text-[10px] font-bold px-3 py-1 rounded-md ${
+          pageState === 'dibuka' ? 'bg-[#E8F8F0] text-[#2ECC71]' : 'bg-[#FCE8E6] text-[#E63946]'
+        }`}>
+          Pendaftaran {pageState === 'dibuka' ? 'Dibuka' : 'Ditutup'}
+        </span>
+      </div>
+      <div className='flex items-center gap-x-12'>
+        <div>
+          <span className='text-xs font-medium text-gray-500'>Deadline Pendaftaran</span>
+          <p className='text-lg font-extrabold text-gray-900'>30 Juli 2026, 23:59</p>
+        </div>
+        <div className='w-px h-10 bg-gray-200' />
+        <div>
+          <span className='text-xs font-medium text-gray-500'>Sisa Waktu</span>
+          <p className='text-lg font-extrabold text-[#198182]'>
+            {pageState === 'dibuka' ? '3 Hari 12 Jam 25 Menit' : '0 Hari 0 Jam 0 Menit'}
+          </p>
+        </div>
+      </div>
+    </div>
 
-            <div className='col-span-1 bg-[#E8F8F0]/40 rounded-2xl p-6 border border-[#D1F2DF] shadow-sm flex flex-col justify-between'>
-              <div>
-                <div className='flex items-center gap-x-2 text-[#124747] mb-2'>
-                  <Icon icon="mdi:alert-circle" className='text-xl' />
-                  <h2 className='text-sm font-bold'>Tentang Buku Acara</h2>
-                </div>
-                <p className='text-[10px] font-medium text-gray-600 leading-relaxed text-justify'>
-                  Buku acara berisi urutan pertandingan (heat & lane) berdasarkan seed time. Setelah pendaftaran ditutup, Anda dapat membuat buku acara.
-                </p>
-              </div>
-              <button
-                disabled={pageState === 'dibuka' || isLoading}
-                onClick={handleGenerateBukuAcara}
-                className={`mt-4 text-[10px] font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-x-2 transition-all w-fit self-end cursor-pointer ${
-                  pageState === 'dibuka'
-                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                    : 'bg-[#124747] text-white hover:bg-[#198182] shadow-md'
-                }`}>
-                Generate Buku Acara <Icon icon="mdi:arrow-right" />
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className='grid grid-cols-3 gap-4'>
-            <div className='col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-4'>
-              <div className='flex items-center justify-between border-b border-gray-100 pb-4'>
-                <h2 className='text-base font-bold text-gray-900'>Status Buku Acara</h2>
-                <span className='bg-[#FFF9E6] text-[#F39C12] text-[10px] font-bold px-3 py-1 rounded-md'>
-                  Draft — Menunggu Review
-                </span>
-              </div>
-              <div className='flex items-center gap-x-3'>
-                <div className='w-10 h-10 rounded-full bg-[#E8F8F0] text-[#2ECC71] flex items-center justify-center text-xl flex-shrink-0'>
-                  <Icon icon="ep:success-filled" />
-                </div>
-                <div>
-                  <p className='text-sm font-bold text-gray-900'>Generate Selesai</p>
-                  <p className='text-[10px] text-gray-400'>Silakan review setiap nomor lomba sebelum dipublikasi</p>
-                </div>
-              </div>
-            </div>
-            <div className='col-span-1 bg-[#FFF9E6]/60 rounded-2xl p-6 border border-[#FDEBD0] shadow-sm flex flex-col justify-between'>
-              <div>
-                <div className='flex items-center gap-x-2 text-[#D35400] mb-2'>
-                  <Icon icon="mdi:alert-circle" className='text-xl' />
-                  <h2 className='text-sm font-bold'>Perhatian</h2>
-                </div>
-                <p className='text-[10px] font-medium text-gray-700 leading-relaxed'>
-                  Buku acara masih dalam tahap draft. Silakan review lintasan sebelum ditampilkan ke manajer dan peserta.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
+    <div className='col-span-1 bg-[#E8F8F0]/40 rounded-2xl p-6 border border-[#D1F2DF] shadow-sm flex flex-col justify-between'>
+      <div>
+        <div className='flex items-center gap-x-2 text-[#124747] mb-2'>
+          <Icon icon="mdi:alert-circle" className='text-xl' />
+          <h2 className='text-sm font-bold'>Tentang Buku Acara</h2>
+        </div>
+        <p className='text-[10px] font-medium text-gray-600 leading-relaxed text-justify'>
+          Buku acara berisi urutan pertandingan (heat & lane) berdasarkan seed time. Setelah pendaftaran ditutup, Anda dapat membuat buku acara.
+        </p>
+      </div>
+      <button
+        disabled={pageState === 'dibuka' || isLoading}
+        onClick={handleGenerateBukuAcara}
+        className={`mt-4 text-[10px] font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-x-2 transition-all w-fit self-end cursor-pointer ${
+          pageState === 'dibuka' ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-[#124747] text-white hover:bg-[#198182] shadow-md'
+        }`}>
+        Generate Buku Acara <Icon icon="mdi:arrow-right" />
+      </button>
+    </div>
+  </div>
+) : (
+  <div className='grid grid-cols-3 gap-4'>
+    <div className='col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-4'>
+      <div className='flex items-center justify-between border-b border-gray-100 pb-4'>
+        <h2 className='text-base font-bold text-gray-900'>Status Buku Acara</h2>
+        <span className='bg-[#FFF9E6] text-[#F39C12] text-[10px] font-bold px-3 py-1 rounded-md'>
+          Draft — Menunggu Review
+        </span>
+      </div>
+      <div className='flex items-center gap-x-3'>
+        <div className='w-10 h-10 rounded-full bg-[#E8F8F0] text-[#2ECC71] flex items-center justify-center text-xl flex-shrink-0'>
+          <Icon icon="ep:success-filled" />
+        </div>
+        <div>
+          <p className='text-sm font-bold text-gray-900'>Generate Selesai</p>
+          <p className='text-[10px] text-gray-400'>Silakan review setiap nomor lomba sebelum dipublikasi ke manajer</p>
+        </div>
+      </div>
+    </div>
+
+    {/* POSISI BARU BUTTON EKSPOR DI DALAM CARD KUNING */}
+    <div className='col-span-1 bg-[#FFF9E6]/60 rounded-2xl p-6 border border-[#FDEBD0] shadow-sm flex flex-col justify-between'>
+      <div>
+        <div className='flex items-center gap-x-2 text-[#D35400] mb-2'>
+          <Icon icon="mdi:alert-circle" className='text-xl' />
+          <h2 className='text-sm font-bold'>Perhatian</h2>
+        </div>
+        <p className='text-[10px] font-medium text-gray-700 leading-relaxed'>
+          Buku acara masih dalam tahap draft. Setelah setiap nomor lomba diverifikasi, hasilnya akan tampil otomatis di halaman manajer.
+        </p>
+      </div>
+
+      {/* Button Ekspor diletakkan di bagian bawah card kuning */}
+      <button 
+        onClick={downloadAllBukuAcaraPdf}
+        disabled={isExporting}
+        className={`mt-4 bg-[#F39C12] hover:bg-[#D35400] text-white px-4 py-2.5 rounded-xl text-[10px] font-bold flex items-center justify-center gap-x-2 transition-all shadow-sm w-fit self-end cursor-pointer ${
+          isExporting ? 'opacity-50 cursor-not-allowed' : ''
+        }`}
+      >
+        <span>{isExporting ? 'Memproses PDF...' : 'Ekspor Data'}</span>
+        <Icon icon="mdi:file-document-edit-outline" className='text-base text-white' />
+      </button>
+    </div>
+  </div>
+)}
 
         {/* Tabel Daftar Kategori */}
         <div className='bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col'>
@@ -235,19 +366,20 @@ export default function AdminBukuAcaraPage() {
                 <th className='py-4 px-6'>Kategori</th>
                 <th className='py-4 px-6 text-center'>Total Peserta</th>
                 <th className='py-4 px-6 text-center'>Total Heat</th>
+                <th className='py-4 px-6 text-center'>Status</th>
                 <th className='py-4 px-6 text-center'>Aksi</th>
               </tr>
             </thead>
             <tbody className='divide-y divide-gray-50 text-gray-700 font-medium'>
               {isLoading ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-gray-400 text-xs">
+                  <td colSpan={6} className="py-8 text-center text-gray-400 text-xs">
                     Memuat data...
                   </td>
                 </tr>
               ) : categories.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-gray-400 text-xs">
+                  <td colSpan={6} className="py-8 text-center text-gray-400 text-xs">
                     Belum ada kategori lomba terdaftar.
                   </td>
                 </tr>
@@ -272,12 +404,34 @@ export default function AdminBukuAcaraPage() {
                         <span className='text-gray-400 text-[11px]'>Belum di-generate</span>
                       )}
                     </td>
+
                     <td className='py-4 px-6 text-center'>
-                      <button
-                        onClick={() => handleApproveClick(lomba)}
-                        className='bg-[#198182] hover:bg-[#124747] text-white text-[10px] font-bold py-1.5 px-4 rounded-lg flex items-center gap-x-1.5 mx-auto transition-all cursor-pointer shadow-sm'>
-                        <Icon icon="mdi:eye" className='text-sm' /> Review Lintasan
-                      </button>
+                      {lomba.is_curated ? (
+                        <span className='bg-[#E8F8F0] text-[#2ECC71] text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-x-1 w-fit mx-auto'>
+                          <Icon icon="mdi:check-circle" className='text-sm' />
+                          Terverifikasi
+                        </span>
+                      ) : (
+                        <span className='bg-[#FFF9E6] text-[#F39C12] text-[10px] font-bold px-2.5 py-1 rounded-full w-fit mx-auto block'>
+                          Belum Review
+                        </span>
+                      )}
+                    </td>
+
+                    <td className='py-4 px-6 text-center'>
+                      {lomba.is_curated ? (
+                        <button
+                          disabled
+                          className='bg-gray-100 text-gray-400 text-[10px] font-bold py-1.5 px-4 rounded-lg flex items-center gap-x-1.5 mx-auto cursor-not-allowed'>
+                          <Icon icon="mdi:check" className='text-sm' /> Sudah Diverifikasi
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleApproveClick(lomba)}
+                          className='bg-[#198182] hover:bg-[#124747] text-white text-[10px] font-bold py-1.5 px-4 rounded-lg flex items-center gap-x-1.5 mx-auto transition-all cursor-pointer shadow-sm'>
+                          <Icon icon="mdi:eye" className='text-sm' /> Review Lintasan
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -336,6 +490,7 @@ export default function AdminBukuAcaraPage() {
         <ModalApprovalBukuAcara
           isOpen={isModalOpen}
           onClose={() => { setIsModalOpen(false); setSelectedLomba(null) }}
+          onApproved={handleAfterApproved}
           lombaData={selectedLomba}
         />
       )}

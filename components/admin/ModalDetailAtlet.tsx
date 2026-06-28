@@ -32,24 +32,24 @@ interface DocState {
 
 interface ModalDetailAtletProps {
   isOpen: boolean
-  athlete: AthleteData | null   // ✅ Terima full object
+  athlete: AthleteData | null
   onClose: () => void
   onSuccess: () => void
 }
 
 export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }: ModalDetailAtletProps) {
-  const [loading, setLoading] = useState(false)
-  const [docStates, setDocStates] = useState<Record<string, DocState>>({})
+  const [loading, setLoading]       = useState(false)
+  const [docStates, setDocStates]   = useState<Record<string, DocState>>({})
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
-  // Inisialisasi state dokumen saat modal dibuka
+  // Init state dokumen saat modal dibuka
   useEffect(() => {
     if (isOpen && athlete?.documents) {
       const initial: Record<string, DocState> = {}
       athlete.documents.forEach((doc) => {
         initial[doc.id] = {
           status: doc.status || 'PENDING',
-          notes: doc.rejection_reason || '',
+          notes:  doc.rejection_reason || '',
         }
       })
       setDocStates(initial)
@@ -58,40 +58,38 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
   }, [isOpen, athlete])
 
   const handleStatusChange = (docId: string, status: 'VERIFIED' | 'REJECTED') => {
-    setDocStates(prev => ({
-      ...prev,
-      [docId]: { ...prev[docId], status },
-    }))
+    setDocStates(prev => ({ ...prev, [docId]: { ...prev[docId], status } }))
   }
 
   const handleNotesChange = (docId: string, notes: string) => {
-    setDocStates(prev => ({
-      ...prev,
-      [docId]: { ...prev[docId], notes },
-    }))
+    setDocStates(prev => ({ ...prev, [docId]: { ...prev[docId], notes } }))
   }
 
+  // ── Submit verifikasi ────────────────────────────────────────────────────────
   const handleSave = async () => {
-    // Validasi: dokumen REJECTED wajib ada catatan
+    // Validasi: REJECTED wajib ada catatan
     for (const [docId, state] of Object.entries(docStates)) {
       if (state.status === 'REJECTED' && !state.notes.trim()) {
         const doc = athlete?.documents.find(d => d.id === docId)
-        alert(`Harap isi catatan penolakan untuk dokumen "${doc?.file_name}"`)
+        alert(`Harap isi catatan penolakan untuk dokumen "${doc?.file_name || doc?.doc_type}"`)
         return
       }
     }
 
     try {
       setLoading(true)
-      const res = await fetchWithAuth('/api/athletes', {
+
+      // FIX: endpoint yang benar + format body yang sesuai route baru
+      const res = await fetchWithAuth(`/api/athletes/${athlete!.id}/documents/verify`, {
         method: 'PATCH',
-        body: JSON.stringify({ verifications: docStates }),
+        body:   JSON.stringify({ verifications: docStates }),
       })
 
       const result = await res.json()
-      if (!res.ok) throw new Error(result.message || 'Gagal menyimpan')
+      if (!res.ok) throw new Error(result.message || 'Gagal menyimpan verifikasi')
 
       onSuccess()
+      onClose()
     } catch (error: any) {
       alert(`Error: ${error.message}`)
     } finally {
@@ -99,9 +97,21 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
     }
   }
 
-  // Cek apakah file adalah gambar
-  const isImage = (fileName: string) => /\.(jpg|jpeg|png|gif|webp)$/i.test(fileName)
-  const isPdf = (fileName: string) => /\.pdf$/i.test(fileName)
+  const isImage = (name: string) => /\.(jpg|jpeg|png|gif|webp)$/i.test(name)
+  const isPdf   = (name: string) => /\.pdf$/i.test(name)
+
+  // Hitung summary status
+  const docValues      = Object.values(docStates)
+  const allVerified    = docValues.length > 0 && docValues.every(d => d.status === 'VERIFIED')
+  const hasRejected    = docValues.some(d => d.status === 'REJECTED')
+  const hasPending     = docValues.some(d => d.status === 'PENDING')
+
+  const summaryColor   = allVerified ? 'bg-[#E8F8F0] text-[#2ECC71]'
+    : hasRejected ? 'bg-[#FCE8E6] text-[#E63946]'
+    : 'bg-[#FFF3CD] text-[#F39C12]'
+  const summaryText    = allVerified ? 'Semua dokumen akan diverifikasi'
+    : hasRejected ? `${docValues.filter(d => d.status === 'REJECTED').length} dokumen akan ditolak`
+    : 'Menunggu keputusan'
 
   if (!isOpen || !athlete) return null
 
@@ -115,55 +125,47 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
             <h3 className="text-base font-black text-[#124747]">Detail Verifikasi Atlet</h3>
             <p className="text-[10px] text-gray-400 mt-0.5">Tinjau dan verifikasi dokumen yang diunggah</p>
           </div>
-          <button onClick={onClose}
-            className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer p-1">
+          <button onClick={onClose} className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer p-1">
             <Icon icon="mdi:close" className="text-xl" />
           </button>
         </div>
 
-        {/* Body — scrollable */}
+        {/* Body */}
         <div className="flex-1 overflow-y-auto px-7 py-5 flex flex-col gap-y-5">
 
           {/* Info Atlet */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-y-1">
-              <label className="text-[10px] font-bold text-[#198182]">Nama Lengkap</label>
-              <div className="bg-[#E6F3F3]/50 rounded-xl px-4 py-2.5 text-xs font-semibold text-gray-700">
-                {athlete.full_name || '-'}
+            {[
+              { label: 'Nama Lengkap',   value: athlete.full_name || '-',                            span: false },
+              { label: 'NIS / NIM',      value: athlete.student_id || '-',                           span: false },
+              { label: 'Umur',           value: athlete.age ? `${athlete.age} Tahun` : '-',          span: false },
+              { label: 'Jenis Kelamin',  value: athlete.gender === 'MALE' ? 'Laki-laki' : 'Perempuan', span: false },
+              { label: 'Institusi',      value: athlete.institution || '-',                           span: true  },
+              { label: 'Nama Manager',   value: athlete.manager?.name || '-',                         span: true  },
+            ].map((field) => (
+              <div key={field.label} className={`flex flex-col gap-y-1 ${field.span ? 'col-span-2' : ''}`}>
+                <label className="text-[10px] font-bold text-[#198182]">{field.label}</label>
+                <div className="bg-[#E6F3F3]/50 rounded-xl px-4 py-2.5 text-xs font-semibold text-gray-700">
+                  {field.value}
+                </div>
               </div>
-            </div>
-            <div className="flex flex-col gap-y-1">
-              <label className="text-[10px] font-bold text-[#198182]">NIS / NIM</label>
-              <div className="bg-[#E6F3F3]/50 rounded-xl px-4 py-2.5 text-xs font-semibold text-gray-700">
-                {athlete.student_id || '-'}
-              </div>
-            </div>
-            <div className="flex flex-col gap-y-1">
-              <label className="text-[10px] font-bold text-[#198182]">Umur</label>
-              <div className="bg-[#E6F3F3]/50 rounded-xl px-4 py-2.5 text-xs font-semibold text-gray-700">
-                {athlete.age ? `${athlete.age} Tahun` : '-'}
-              </div>
-            </div>
-            <div className="flex flex-col gap-y-1">
-              <label className="text-[10px] font-bold text-[#198182]">Jenis Kelamin</label>
-              <div className="bg-[#E6F3F3]/50 rounded-xl px-4 py-2.5 text-xs font-semibold text-gray-700">
-                {athlete.gender === 'MALE' ? 'Laki-laki' : 'Perempuan'}
-              </div>
-            </div>
-            <div className="col-span-2 flex flex-col gap-y-1">
-              <label className="text-[10px] font-bold text-[#198182]">Institusi</label>
-              <div className="bg-[#E6F3F3]/50 rounded-xl px-4 py-2.5 text-xs font-semibold text-gray-700">
-                {athlete.institution || '-'}
-              </div>
-            </div>
+            ))}
           </div>
 
           {/* Dokumen */}
           <div>
-            <h4 className="text-xs font-black text-[#124747] mb-3">
-              Dokumen Terlampir
-              <span className="text-gray-400 font-medium ml-1">({athlete.documents.length} file)</span>
-            </h4>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-xs font-black text-[#124747]">
+                Dokumen Terlampir
+                <span className="text-gray-400 font-medium ml-1">({athlete.documents.length} file)</span>
+              </h4>
+              {/* Summary badge */}
+              {docValues.length > 0 && (
+                <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${summaryColor}`}>
+                  {summaryText}
+                </span>
+              )}
+            </div>
 
             {athlete.documents.length === 0 ? (
               <div className="text-center py-6 text-xs text-gray-400 border-2 border-dashed border-gray-200 rounded-xl">
@@ -172,8 +174,8 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
             ) : (
               <div className="flex flex-col gap-y-4">
                 {athlete.documents.map((doc) => {
-                  const state = docStates[doc.id] || { status: doc.status, notes: '' }
-                  const boxColor =
+                  const state     = docStates[doc.id] || { status: doc.status, notes: '' }
+                  const boxColor  =
                     state.status === 'VERIFIED' ? 'bg-[#E8F8F0]/50 border-[#D1F2DF]' :
                     state.status === 'REJECTED' ? 'bg-[#FCE8E6]/50 border-[#FADBD8]' :
                     'bg-gray-50 border-gray-200'
@@ -191,39 +193,41 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-bold text-gray-800 truncate">{doc.file_name}</p>
-                          <p className="text-[9px] text-gray-400">{doc.doc_type}</p>
+                          <p className="text-[9px] text-gray-400 font-medium">{doc.doc_type}</p>
                         </div>
-                        {/* Badge status saat ini */}
                         <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
                           state.status === 'VERIFIED' ? 'bg-[#2ECC71] text-white' :
                           state.status === 'REJECTED' ? 'bg-red-500 text-white' :
                           'bg-amber-100 text-amber-600'
                         }`}>
-                          {state.status === 'VERIFIED' ? 'Terverifikasi' :
-                           state.status === 'REJECTED' ? 'Ditolak' : 'Menunggu'}
+                          {state.status === 'VERIFIED' ? '✓ Terverifikasi' :
+                           state.status === 'REJECTED' ? '✕ Ditolak' : '⏳ Menunggu'}
                         </span>
                       </div>
 
-                      {/* Preview & Actions */}
+                      {/* Preview + Aksi */}
                       <div className="flex items-start gap-x-3">
 
-                        {/* Tombol Lihat Dokumen */}
+                        {/* Tombol lihat */}
                         <button
                           type="button"
                           onClick={() => setPreviewUrl(previewUrl === doc.file_path ? null : doc.file_path)}
-                          className="flex flex-col items-center justify-center bg-[#5F7F7A] hover:bg-[#4E6C68] text-white rounded-xl w-28 py-3 flex-shrink-0 transition-colors cursor-pointer gap-y-1">
+                          className="flex flex-col items-center justify-center bg-[#5F7F7A] hover:bg-[#4E6C68] text-white rounded-xl w-28 py-3 flex-shrink-0 transition-colors cursor-pointer gap-y-1"
+                        >
                           <Icon icon={previewUrl === doc.file_path ? 'mdi:eye-off' : 'mdi:eye'} className="text-xl" />
                           <span className="text-[9px] font-bold">
                             {previewUrl === doc.file_path ? 'Tutup' : 'Lihat Bukti'}
                           </span>
                         </button>
 
-                        {/* Catatan & tombol aksi */}
+                        {/* Catatan + tombol terima/tolak */}
                         <div className="flex-1 flex flex-col gap-y-2">
                           <div className="bg-white border border-gray-200 rounded-xl p-2.5">
                             <label className="text-[9px] font-bold text-gray-500 block mb-1">
                               Catatan Penolakan
-                              {state.status === 'REJECTED' && <span className="text-red-400 ml-1">*wajib</span>}
+                              {state.status === 'REJECTED' && (
+                                <span className="text-red-400 ml-1">*wajib</span>
+                              )}
                             </label>
                             <textarea
                               value={state.notes}
@@ -233,24 +237,23 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
                             />
                           </div>
 
-                          {/* Tombol Terima / Tolak */}
                           <div className="flex gap-x-2">
                             <button type="button"
                               onClick={() => handleStatusChange(doc.id, 'VERIFIED')}
-                              className={`flex-1 border text-[10px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-x-1 transition-all cursor-pointer ${
-                                state.status === 'VERIFIED'
+                              className={`flex-1 border text-[10px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-x-1 transition-all cursor-pointer
+                                ${state.status === 'VERIFIED'
                                   ? 'bg-[#2ECC71] text-white border-[#2ECC71]'
-                                  : 'border-[#2ECC71] text-[#2ECC71] hover:bg-[#2ECC71] hover:text-white'
-                              }`}>
+                                  : 'border-[#2ECC71] text-[#2ECC71] hover:bg-[#2ECC71] hover:text-white'}`}
+                            >
                               <Icon icon="mdi:check" /> Terima
                             </button>
                             <button type="button"
                               onClick={() => handleStatusChange(doc.id, 'REJECTED')}
-                              className={`flex-1 border text-[10px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-x-1 transition-all cursor-pointer ${
-                                state.status === 'REJECTED'
+                              className={`flex-1 border text-[10px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-x-1 transition-all cursor-pointer
+                                ${state.status === 'REJECTED'
                                   ? 'bg-[#E63946] text-white border-[#E63946]'
-                                  : 'border-[#E63946] text-[#E63946] hover:bg-[#E63946] hover:text-white'
-                              }`}>
+                                  : 'border-[#E63946] text-[#E63946] hover:bg-[#E63946] hover:text-white'}`}
+                            >
                               <Icon icon="mdi:close" /> Tolak
                             </button>
                           </div>
@@ -265,9 +268,6 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
                               src={doc.file_path}
                               alt={doc.file_name}
                               className="w-full max-h-64 object-contain"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = ''
-                              }}
                             />
                           ) : isPdf(doc.file_name) ? (
                             <iframe
@@ -294,11 +294,29 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
         </div>
 
         {/* Footer */}
-        <div className="px-7 py-4 border-t border-gray-100 flex-shrink-0">
-          <button type="button" onClick={handleSave} disabled={loading}
-            className="w-full border-2 border-[#198182] bg-white text-[#198182] font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-2 hover:bg-[#198182] hover:text-white transition-all cursor-pointer disabled:opacity-50">
+        <div className="px-7 py-4 border-t border-gray-100 flex-shrink-0 flex flex-col gap-y-2">
+          {/* Peringatan jika ada yang ditolak */}
+          {hasRejected && (
+            <div className="flex items-start gap-x-2 bg-[#FFF3CD] border border-[#FDE68A] rounded-xl px-3 py-2.5">
+              <Icon icon="mdi:alert-outline" className="text-[#F59E0B] text-sm mt-0.5 flex-shrink-0" />
+              <p className="text-[10px] text-gray-700 font-medium">
+                Notifikasi penolakan akan dikirim otomatis ke manager setelah disimpan.
+              </p>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={loading || hasPending}
+            className="w-full border-2 border-[#198182] bg-white text-[#198182] font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-2 hover:bg-[#198182] hover:text-white transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
             <Icon icon="fluent:save-24-filled" className="text-lg" />
-            {loading ? 'Menyimpan...' : 'Simpan Perubahan Verifikasi'}
+            {loading
+              ? 'Menyimpan & Mengirim Notifikasi...'
+              : hasPending
+                ? 'Tentukan status semua dokumen terlebih dahulu'
+                : 'Simpan Perubahan & Kirim Notifikasi'}
           </button>
         </div>
       </div>

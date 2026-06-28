@@ -1,43 +1,238 @@
 'use client'
-import React from 'react'
+
+import React, { useState } from 'react'
 import { Icon } from '@iconify/react'
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
+
+interface SementaraRow {
+  rank: number
+  lintasan: number
+  nama: string
+  kategori: string
+  institusi: string
+  waktu: string | null
+  is_disqualified: boolean
+}
+
+interface FinalRow {
+  rank: number
+  nama: string
+  institusi: string
+  waktu: string | null
+  is_disqualified: boolean
+}
+
+interface FinalGroup {
+  kategori: string
+  rows: FinalRow[]
+}
+
+interface DetailData {
+  category: {
+    id: string
+    name: string
+    stroke: string
+    distance_meters: number
+    gender: string
+    is_final: boolean
+  }
+  sementara: SementaraRow[]
+  final: FinalGroup[]
+}
 
 interface ModalUnduhHasilProps {
-  isOpen: boolean;
-  onClose: () => void;
-  fileName?: string;
-  fileSize?: string;
+  isOpen: boolean
+  onClose: () => void
+  activeTab: 'sementara' | 'final'
+  detailData: DetailData | null
 }
 
 export default function ModalUnduhHasil({ 
   isOpen, 
   onClose, 
-  fileName = "Hasil Perlombaan Final 50m Gaya Bebas.pdf",
-  fileSize = "25MB"
+  activeTab,
+  detailData
 }: ModalUnduhHasilProps) {
-  if (!isOpen) return null;
+  const [isDownloading, setIsDownloading] = useState(false)
+
+  if (!isOpen) return null
+
+  // Tentukan nama file dinamis berdasarkan nomor lomba yang sedang aktif
+  const genderLabel = detailData?.category.gender === 'MALE' ? 'Putra' : detailData?.category.gender === 'FEMALE' ? 'Putri' : 'Mix'
+  const fileName = detailData 
+    ? `Hasil_${activeTab === 'final' ? 'Final' : 'Sementara'}_${detailData.category.distance_meters}m_${detailData.category.stroke}_${genderLabel}.pdf`
+    : 'Hasil_Perlombaan.pdf'
+
+  const handleDownloadPdf = () => {
+    if (!detailData) return
+    setIsDownloading(true)
+
+    try {
+      const doc = new jsPDF()
+      const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'numeric', year: 'numeric' })
+
+      // Header Judul Dokumen
+      doc.setFont('Helvetica', 'bold')
+      doc.setFontSize(20)
+      doc.setTextColor(25, 129, 130) // Warna Teal Brand #198182
+      doc.text('BUKU ACARA PERLOMBAAN', 14, 20)
+
+      doc.setFont('Helvetica', 'normal')
+      doc.setFontSize(10)
+      doc.setTextColor(100, 100, 100)
+      doc.text(`Dicetak pada: ${today}`, 14, 26)
+
+      // Garis Pembatas Header
+      doc.setDrawColor(0, 0, 0)
+      doc.setLineWidth(0.5)
+      doc.line(14, 30, 196, 30)
+
+      // Sub-Header Informasi Kategori Lomba
+      doc.setFont('Helvetica', 'bold')
+      doc.setFontSize(14)
+      doc.setTextColor(25, 129, 130)
+      doc.text(`${detailData.category.distance_meters}m ${detailData.category.stroke} (${genderLabel})`, 14, 38)
+
+      // Tag Status (Sementara / Final)
+      doc.setFontSize(10)
+      doc.setFont('Helvetica', 'bold')
+      if (activeTab === 'final') {
+        doc.setTextColor(243, 156, 18) // Orange untuk Final
+        doc.text('• HASIL FINAL', 14, 44)
+      } else {
+        doc.setTextColor(46, 204, 113) // Hijau untuk Sementara
+        doc.text('• HASIL SEMENTARA', 14, 44)
+      }
+
+      let currentY = 48
+
+      // KONDISI 1: JIKA YANG DIUNDUH ADALAH TAB HASIL FINAL
+      if (activeTab === 'final') {
+        if (detailData.final.length === 0) {
+          doc.setFont('Helvetica', 'italic')
+          doc.setTextColor(150, 150, 150)
+          doc.text('Belum ada data hasil final.', 14, currentY + 10)
+        } else {
+          detailData.final.forEach((group) => {
+            // Label Sub-Grup / Sub-Kategori (Misal: Heat 1, Heat 2)
+            doc.setFont('Helvetica', 'bold')
+            doc.setFontSize(11)
+            doc.setTextColor(50, 50, 50)
+            doc.text(`• ${group.kategori}`, 14, currentY + 6)
+            currentY += 10
+
+            const tableRows = group.rows.map(row => [
+              row.rank.toString(),
+              row.nama,
+              row.institusi,
+              row.is_disqualified ? 'DSQ' : (row.waktu ?? '—')
+            ])
+
+            autoTable(doc, {
+              startY: currentY,
+              head: [['Rank', 'Nama Atlet / ID', 'Institusi', 'Waktu']],
+              body: tableRows,
+              theme: 'striped',
+              headStyles: { fillColor: [138, 43, 226], fontStyle: 'bold', halign: 'left' }, // Warna ungu sesuai gambar cetak
+              columnStyles: {
+                0: { halign: 'center', cellWidth: 20 },
+                1: { cellWidth: 65 },
+                2: { cellWidth: 60 },
+                3: { halign: 'left', cellWidth: 35 }
+              },
+              styles: { font: 'Helvetica', fontSize: 10, cellPadding: 3 },
+              didDrawPage: (data) => {
+                currentY = data.cursor ? data.cursor.y : currentY
+              }
+            })
+            currentY += 8
+          })
+        }
+      } 
+      // KONDISI 2: JIKA YANG DIUNDUH ADALAH TAB HASIL SEMENTARA
+      else {
+        if (detailData.sementara.length === 0) {
+          doc.setFont('Helvetica', 'italic')
+          doc.setTextColor(150, 150, 150)
+          doc.text('Belum ada data hasil sementara.', 14, currentY + 10)
+        } else {
+          doc.setFont('Helvetica', 'bold')
+          doc.setFontSize(11)
+          doc.setTextColor(50, 50, 50)
+          doc.text('• Seluruh Lintasan', 14, currentY + 6)
+          currentY += 10
+
+          const tableRows = detailData.sementara.map(row => [
+            row.rank.toString(),
+            row.lintasan.toString(),
+            row.nama,
+            row.kategori,
+            row.institusi,
+            row.is_disqualified ? 'DSQ' : (row.waktu ?? '—')
+          ])
+
+          autoTable(doc, {
+            startY: currentY,
+            head: [['Rank', 'Lintasan', 'Nama Atlet', 'Kategori', 'Institusi', 'Waktu']],
+            body: tableRows,
+            theme: 'striped',
+            headStyles: { fillColor: [25, 129, 130], fontStyle: 'bold' }, // Teal untuk hasil sementara
+            columnStyles: {
+              0: { halign: 'center', cellWidth: 15 },
+              1: { halign: 'center', cellWidth: 18 },
+              2: { cellWidth: 50 },
+              3: { cellWidth: 25 },
+              4: { cellWidth: 45 },
+              5: { halign: 'left', cellWidth: 29 }
+            },
+            styles: { font: 'Helvetica', fontSize: 9, cellPadding: 3 },
+            didDrawPage: (data) => {
+              currentY = data.cursor ? data.cursor.y : currentY
+            }
+          })
+        }
+      }
+
+      // Jalankan download file ke browser user
+      doc.save(fileName)
+    } catch (error) {
+      console.error('Gagal membuat PDF:', error)
+    } finally {
+      setIsDownloading(false)
+      onClose()
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
       <div className="bg-white w-full max-w-[420px] rounded-3xl p-8 shadow-2xl relative flex flex-col items-center text-center gap-y-6 animate-in fade-in zoom-in-95 duration-200">
         
+        <div className="w-14 h-14 bg-[#E8F8F0] rounded-full flex items-center justify-center text-[#198182] text-3xl">
+          <Icon icon="material-symbols:picture-as-pdf-outline-rounded" />
+        </div>
+
         <h3 className="text-[15px] font-bold text-gray-900 leading-relaxed px-2">
-          Anda yakin ingin mengunduh <span className="text-[#198182]">"{fileName}"</span> sebesar {fileSize}?
+          Anda yakin ingin mengunduh berkas <br />
+          <span className="text-[#198182] block mt-1 break-all">"{fileName}"</span>?
         </h3>
 
         <div className="flex items-center justify-center gap-x-4 w-full mt-2">
           <button 
             onClick={onClose}
-            className="flex-1 border border-[#E63946] text-[#E63946] hover:bg-[#FCE8E6]/50 font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-1.5 transition-colors cursor-pointer"
+            disabled={isDownloading}
+            className="flex-1 border border-[#E63946] text-[#E63946] hover:bg-[#FCE8E6]/50 font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-1.5 transition-colors cursor-pointer disabled:opacity-50"
           >
             Tidak, Batalkan <Icon icon="material-symbols:cancel-outline-rounded" className="text-sm" />
           </button>
           
           <button 
-            onClick={onClose}
-            className="flex-1 bg-[#198182] hover:bg-[#124747] text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+            onClick={handleDownloadPdf}
+            disabled={isDownloading || !detailData}
+            className="flex-1 bg-[#198182] hover:bg-[#124747] text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center transition-colors shadow-sm cursor-pointer disabled:opacity-50 gap-x-1.5"
           >
-            Ya, Download
+            {isDownloading ? 'Menyusun...' : 'Ya, Download'}
+            {!isDownloading && <Icon icon="material-symbols:download-rounded" className="text-sm" />}
           </button>
         </div>
 
