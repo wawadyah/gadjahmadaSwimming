@@ -1,6 +1,7 @@
 'use client'
 import React, { useState, useEffect, useCallback } from 'react'
 import ModalPickEstafet from './ModalPickEstafet'
+import ModalPickCompetition from './ModalPickCompetition' // 💡 Impor modal kompetisi individu
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { Icon } from '@iconify/react'
 
@@ -8,7 +9,7 @@ import { Icon } from '@iconify/react'
 
 interface RegistrationItem {
   id: string
-  category: { name: string; stroke: string }
+  category: { id: string; name: string; stroke: string } // 💡 Pastikan id kategori masuk ke type
   seed_time: string
   status: string
   payment: { status: string } | null
@@ -17,16 +18,12 @@ interface RegistrationItem {
 interface AthleteRow {
   id: string
   full_name: string
-  gender: string
+  gender: 'MALE' | 'FEMALE' // 💡 Sesuaikan type agar cocok dengan ekspektasi modal
   institution: string
   registrations: RegistrationItem[]
 }
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
 const ROWS_PER_PAGE = 5
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function getInitial(name: string) {
   return (name || 'NA')
@@ -38,7 +35,6 @@ function getInitial(name: string) {
     .toUpperCase()
 }
 
-/** Badge warna per status pembayaran */
 function paymentBadge(status: string | undefined) {
   switch (status) {
     case 'SUCCESS':  return 'bg-[#E8F8F0] text-[#2ECC71]'
@@ -57,20 +53,20 @@ function paymentLabel(status: string | undefined) {
   }
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 export default function TableWasPick() {
   const [atletList, setAtletList]       = useState<AthleteRow[]>([])
   const [loading, setLoading]           = useState(true)
   const [searchQuery, setSearchQuery]   = useState('')
   const [currentPage, setCurrentPage]   = useState(1)
 
-  // Modal estafet
+  // State Modal Estafet
   const [isEstafetOpen, setIsEstafetOpen]   = useState(false)
   const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(null)
 
-  // ── Fetch: atlet yang sudah punya registrasi (ada payment atau belum) ───────
-  // Kita pakai /api/registrations lalu group per atlet di sisi client
+  // 💡 State Baru untuk Modal Individu (+ Tambah Nomor)
+  const [isIndividuOpen, setIsIndividuOpen] = useState(false)
+  const [selectedAthlete, setSelectedAthlete] = useState<AthleteRow | null>(null)
+
   const fetchRegisteredAthletes = useCallback(async () => {
     try {
       setLoading(true)
@@ -80,7 +76,6 @@ export default function TableWasPick() {
       const result = await res.json()
       const rawRegs: any[] = result.data || []
 
-      // Group registrasi per atlet
       const map: Record<string, AthleteRow> = {}
       rawRegs.forEach((reg) => {
         if (!reg.athlete) return
@@ -89,14 +84,14 @@ export default function TableWasPick() {
           map[aid] = {
             id:            aid,
             full_name:     reg.athlete.full_name,
-            gender:        reg.athlete.gender,
+            gender:        reg.athlete.gender, // 'MALE' atau 'FEMALE'
             institution:   reg.athlete.institution,
             registrations: [],
           }
         }
         map[aid].registrations.push({
           id:        reg.id,
-          category:  reg.category,
+          category:  reg.category, // Membawa id, name, stroke
           seed_time: reg.seed_time,
           status:    reg.status,
           payment:   reg.payment,
@@ -114,7 +109,6 @@ export default function TableWasPick() {
 
   useEffect(() => { fetchRegisteredAthletes() }, [fetchRegisteredAthletes])
 
-  // ── Filter pencarian ────────────────────────────────────────────────────────
   const filtered = atletList.filter(atlet => {
     const q = searchQuery.toLowerCase()
     const matchName = atlet.full_name?.toLowerCase().includes(q)
@@ -124,23 +118,31 @@ export default function TableWasPick() {
     return matchName || matchTrack
   })
 
-  // ── Pagination ──────────────────────────────────────────────────────────────
   const totalPages    = Math.max(1, Math.ceil(filtered.length / ROWS_PER_PAGE))
   const startIdx      = (currentPage - 1) * ROWS_PER_PAGE
   const paginated     = filtered.slice(startIdx, startIdx + ROWS_PER_PAGE)
 
-  // Jika filter berubah, reset ke halaman 1
   useEffect(() => { setCurrentPage(1) }, [searchQuery])
 
-  // ── Handler tambah nomor estafet ────────────────────────────────────────────
-  // Nomor lomba estafet masuk ke keranjang kolektif (payment belum dibuat),
-  // sehingga akan muncul di ModalRingkasanPembayaranKolektif di page induk.
   const handleTambahEstafet = (athleteId: string) => {
     setSelectedAthleteId(athleteId)
     setIsEstafetOpen(true)
   }
 
-  // ─── Render ────────────────────────────────────────────────────────────────
+  // 💡 Handler pemicu modal individu baru
+  const handleTambahIndividu = (atlet: AthleteRow) => {
+    setSelectedAthlete(atlet)
+    setIsIndividuOpen(true)
+  }
+
+  // 💡 Mengumpulkan ID kompetisi yang sudah terdaftar untuk atlet aktif
+  const currentRegisteredIds = React.useMemo(() => {
+  if (!selectedAthlete) return []
+  return selectedAthlete.registrations
+    .map(r => r.category?.id)
+    .filter(Boolean) as string[]
+}, [selectedAthlete])
+
   return (
     <div className="w-full bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4">
 
@@ -151,12 +153,8 @@ export default function TableWasPick() {
         </h3>
 
         <div className="flex items-center gap-x-3">
-          {/* Search */}
           <div className="relative">
-            <Icon
-              icon="mdi:magnify"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-base"
-            />
+            <Icon icon="mdi:magnify" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-base" />
             <input
               type="text"
               placeholder="Cari atlet atau nomor lomba..."
@@ -166,7 +164,6 @@ export default function TableWasPick() {
             />
           </div>
 
-          {/* Daftar Estafet (global — tanpa pilih atlet dulu) */}
           <button
             onClick={() => { setSelectedAthleteId(null); setIsEstafetOpen(true) }}
             className="bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
@@ -182,12 +179,12 @@ export default function TableWasPick() {
           <thead>
             <tr className="bg-[#E6F3F3]/50 text-[#198182] text-xs font-bold border-b border-gray-100">
               <th className="py-3 px-4 rounded-l-xl w-12 text-center">No.</th>
-              <th className="py-3 px-4 w-[28%]">Nama Atlet</th>
+              <th className="py-3 px-4 w-[25%]">Nama Atlet</th>
               <th className="py-3 px-4 w-20">Kategori</th>
               <th className="py-3 px-4">Nomor Lomba</th>
               <th className="py-3 px-4 w-28">Seed Time</th>
               <th className="py-3 px-4 w-36 text-center">Status Bayar</th>
-              <th className="py-3 px-4 rounded-r-xl text-center w-40">Aksi</th>
+              <th className="py-3 px-4 rounded-r-xl text-center w-48">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100/70">
@@ -200,29 +197,17 @@ export default function TableWasPick() {
             ) : paginated.length === 0 ? (
               <tr>
                 <td colSpan={7} className="py-8 text-center text-xs font-medium text-gray-400">
-                  {searchQuery
-                    ? 'Tidak ada atlet yang cocok dengan pencarian.'
-                    : 'Belum ada atlet yang memilih nomor lomba.'}
+                  {searchQuery ? 'Tidak ada atlet yang cocok dengan pencarian.' : 'Belum ada atlet yang memilih nomor lomba.'}
                 </td>
               </tr>
             ) : (
               paginated.map((atlet, index) => {
-                // Status pembayaran: ambil dari payment registrasi pertama (individual)
                 const payStatus = atlet.registrations[0]?.payment?.status
-
-                // Cek apakah sudah ada yang SUCCESS — boleh tambah estafet
-                const hasVerified = atlet.registrations.some(r => r.payment?.status === 'SUCCESS')
-
-                // Cek apakah sudah punya registrasi estafet
-                const hasEstafet = atlet.registrations.some(r =>
-                  r.category?.stroke?.toLowerCase().includes('estafet')
-                )
+                const hasEstafet = atlet.registrations.some(r => r.category?.stroke?.toLowerCase().includes('estafet'))
 
                 return (
                   <tr key={atlet.id} className="hover:bg-gray-50/50 transition-colors align-top">
-                    <td className="py-4 px-4 text-sm font-bold text-gray-900 text-center">
-                      {startIdx + index + 1}
-                    </td>
+                    <td className="py-4 px-4 text-sm font-bold text-gray-900 text-center">{startIdx + index + 1}</td>
 
                     {/* Nama */}
                     <td className="py-4 px-4">
@@ -237,21 +222,20 @@ export default function TableWasPick() {
                       </div>
                     </td>
 
-                    {/* Kategori gender */}
+                    {/* Gender */}
                     <td className="py-4 px-4 text-xs font-medium text-gray-600">
                       {atlet.gender === 'MALE' ? 'Putra' : 'Putri'}
                     </td>
 
-                    {/* Nomor lomba — satu baris per registrasi */}
+                    {/* Nomor Lomba */}
                     <td className="py-4 px-4">
                       <div className="flex flex-col gap-y-1.5">
                         {atlet.registrations.map(reg => (
                           <span
                             key={reg.id}
-                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-md w-fit
-                              ${reg.category?.stroke?.toLowerCase().includes('estafet')
-                                ? 'bg-blue-50 text-blue-600'
-                                : 'bg-[#E8F8F0] text-[#198182]'}`}
+                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-md w-fit ${
+                              reg.category?.stroke?.toLowerCase().includes('estafet') ? 'bg-blue-50 text-blue-600' : 'bg-[#E8F8F0] text-[#198182]'
+                            }`}
                           >
                             {reg.category?.name || '—'}
                           </span>
@@ -259,7 +243,7 @@ export default function TableWasPick() {
                       </div>
                     </td>
 
-                    {/* Seed time */}
+                    {/* Seed Time */}
                     <td className="py-4 px-4 text-xs font-bold text-gray-700">
                       <div className="flex flex-col gap-y-1.5">
                         {atlet.registrations.map(reg => (
@@ -270,30 +254,25 @@ export default function TableWasPick() {
                       </div>
                     </td>
 
-                    {/* Status bayar */}
+                    {/* Status Bayar */}
                     <td className="py-4 px-4 text-center">
                       <span className={`text-[10px] font-bold px-2.5 py-1 rounded-md ${paymentBadge(payStatus)}`}>
                         {paymentLabel(payStatus)}
                       </span>
                     </td>
 
-                    {/* Aksi */}
-                    <td className="py-4 px-4 text-center">
-                    {hasEstafet ? (
-                      <span className="text-[10px] font-bold text-blue-500 bg-blue-50 px-3 py-1.5 rounded-lg block text-center">
-                        Sudah Estafet ✓
-                      </span>
-                    ) : (
-                      // Tombol tambah estafet diaktifkan untuk semua atlet yang belum mengambil estafet,
-                      // tanpa mempedulikan status verifikasi pembayaran individu.
-                      <button
-                        onClick={() => handleTambahEstafet(atlet.id)}
-                        className="border border-[#198182] text-[#198182] hover:bg-[#198182] hover:text-white transition-all text-[11px] font-bold px-4 py-2 rounded-lg flex items-center justify-center gap-x-1 mx-auto cursor-pointer w-full max-w-[160px]"
-                      >
-                        + Daftar Estafet
-                      </button>
-                    )}
-                  </td>
+                    {/* Aksi Berdampingan */}
+                    <td className="py-4 px-4">
+                      <div className="flex flex-col gap-y-2 max-w-[160px] mx-auto">
+                        {/* 💡 Hanya menyisakan tombol Tambah Nomor Individu */}
+                        <button
+                          onClick={() => handleTambahIndividu(atlet)}
+                          className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all text-[11px] font-bold px-3 py-2 rounded-lg flex items-center justify-center gap-x-1 cursor-pointer w-full"
+                        >
+                          <Icon icon="mdi:plus" /> No. Individu
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 )
               })
@@ -302,7 +281,7 @@ export default function TableWasPick() {
         </table>
       </div>
 
-      {/* ── Footer: info + pagination ──────────────────────────────────────── */}
+      {/* Pagination Footer */}
       {!loading && filtered.length > 0 && (
         <div className="flex items-center justify-between pt-1">
           <span className="text-[10px] text-gray-400 font-medium">
@@ -310,34 +289,30 @@ export default function TableWasPick() {
           </span>
 
           <div className="flex items-center gap-x-1">
-            {/* Prev */}
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-[#E6F3F3] disabled:opacity-30 cursor-pointer"
             >
               <Icon icon="mdi:chevron-left" className="text-base" />
             </button>
 
-            {/* Page numbers */}
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
               <button
                 key={page}
                 onClick={() => setCurrentPage(page)}
-                className={`w-7 h-7 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer
-                  ${page === currentPage
-                    ? 'bg-[#198182] border-[#198182] text-white'
-                    : 'border-gray-200 text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182]'}`}
+                className={`w-7 h-7 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                  page === currentPage ? 'bg-[#198182] border-[#198182] text-white' : 'border-gray-200 text-gray-500 hover:bg-[#E6F3F3]'
+                }`}
               >
                 {page}
               </button>
             ))}
 
-            {/* Next */}
             <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-[#E6F3F3] disabled:opacity-30 cursor-pointer"
             >
               <Icon icon="mdi:chevron-right" className="text-base" />
             </button>
@@ -345,20 +320,29 @@ export default function TableWasPick() {
         </div>
       )}
 
-      {/* Modal estafet */}
+      {/* Modal Estafet */}
       <ModalPickEstafet
         isOpen={isEstafetOpen}
         athleteId={selectedAthleteId}
-        onClose={() => {
-          setIsEstafetOpen(false)
-          setSelectedAthleteId(null)
-        }}
-        onSubmit={() => {
-          setIsEstafetOpen(false)
-          setSelectedAthleteId(null)
-          fetchRegisteredAthletes() // refresh tabel setelah estafet masuk keranjang
-        }}
+        onClose={() => { setIsEstafetOpen(false); setSelectedAthleteId(null); }}
+        onSubmit={() => { setIsEstafetOpen(false); setSelectedAthleteId(null); fetchRegisteredAthletes(); }}
       />
+
+      {/* 💡 Reuse Modal Pilihan Individu Dengan Melempar parameter registeredCategoryIds */}
+      {selectedAthlete && (
+        <ModalPickCompetition
+          isOpen={isIndividuOpen}
+          athlete={{
+            id: selectedAthlete.id,
+            full_name: selectedAthlete.full_name,
+            gender: selectedAthlete.gender,
+            institution: selectedAthlete.institution
+          }}
+          registeredCategoryIds={currentRegisteredIds} // 💡 Oper ID yang sudah diambil ke sini
+          onClose={() => { setIsIndividuOpen(false); setSelectedAthlete(null); }}
+          onSuccess={() => { fetchRegisteredAthletes(); }} // Refresh data tabel setelah sukses mendaftar nomor baru
+        />
+      )}
     </div>
   )
 }

@@ -98,10 +98,12 @@ const Page = (props: Props) => {
         let countMenungguNomor = 0
 
         rawData.forEach((reg: any) => {
-          const fee = parseFloat(reg.fee_amount || 0)
+          // 💡 Ambil harga dari nominal pendaftaran, fallback ke harga kategori lomba jika fee_amount bernilai 0
+          const fee = parseFloat(reg.fee_amount) || parseFloat(reg.category?.price) || 0
           
           if (reg.payment) {
-            if (reg.payment.status === 'VERIFIED') {
+            // Menyesuaikan dengan status dari backend (Mendukung format 'VERIFIED' atau 'SUCCESS')
+            if (reg.payment.status === 'VERIFIED' || reg.payment.status === 'SUCCESS') {
               terverifikasiAmount += fee
               countTerverifikasiNomor++
             } else if (reg.payment.status === 'PENDING') {
@@ -109,6 +111,7 @@ const Page = (props: Props) => {
               countMenungguNomor++
             }
           } else {
+            // Jika belum ada record payment, masuk ke hitungan keranjang (Tinjau Pendaftaran)
             pendingCartCount++
           }
 

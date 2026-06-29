@@ -14,6 +14,7 @@ interface ModalPickCompetitionProps {
     institution: string 
   } | null
   onSuccess: () => void
+  registeredCategoryIds?: string[] // 💡 Properti baru untuk menampung nomor yang sudah dipilih
 }
 
 interface SwimmingCategory {
@@ -46,7 +47,7 @@ function seedPartsToString(seed: SeedTimeParts): string {
 }
 
 export default function ModalPickCompetition({
-  isOpen, onClose, athlete, onSuccess
+  isOpen, onClose, athlete, onSuccess, registeredCategoryIds = []
 }: ModalPickCompetitionProps) {
 
   const [submitting, setSubmitting] = useState(false)
@@ -62,33 +63,38 @@ export default function ModalPickCompetition({
                         : 'SMA';
 
   useEffect(() => {
-    if (isOpen && athlete) {
-      const fetchCategories = async () => {
-        try {
-          const res = await fetchWithAuth(`/api/registrations?gender=${athlete.gender}`)
-          if (res.ok) {
-            const result = await res.json()
-            const rawData: SwimmingCategory[] = result.data || []
+  if (isOpen && athlete) {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetchWithAuth(`/api/registrations?gender=${athlete.gender}`)
+        if (res.ok) {
+          const result = await res.json()
+          const rawData: SwimmingCategory[] = result.data || []
+          
+          // ── Prosedur Filter dilakukan di sini ──
+          const filtered = rawData.filter((cat) => {
+            const matchesInstitution = cat.name.toUpperCase().includes(atletCategory)
             
-            // Memfilter Berdasarkan Kategori Institusi & Mengecualikan Gaya Estafet
-            const filtered = rawData.filter((cat) => {
-              const matchesInstitution = cat.name.toUpperCase().includes(atletCategory)
-              const isEstafet = cat.stroke.toUpperCase().includes('ESTAFET') || 
-                                cat.name.toUpperCase().includes('ESTAFET')
+            const isEstafet = cat.stroke.toUpperCase().includes('ESTAFET') || 
+                              cat.name.toUpperCase().includes('ESTAFET')
 
-              return matchesInstitution && !isEstafet
-            })
+            // Cek apakah ID sudah terdaftar
+            const isAlreadyRegistered = registeredCategoryIds?.includes(cat.id) || false
 
-            setCategories(filtered)
-          }
-        } catch (err) {
-          console.error('Gagal memuat kategori:', err)
+            return matchesInstitution && !isEstafet && !isAlreadyRegistered
+          })
+
+          setCategories(filtered)
         }
+      } catch (err) {
+        console.error('Gagal memuat kategori:', err)
       }
-      fetchCategories()
-      setRows([createEmptyRow()])
     }
-  }, [isOpen, athlete, atletCategory])
+    fetchCategories()
+    setRows([createEmptyRow()])
+  }
+  // 💡 HAPUS 'registeredCategoryIds' dari dependensi di bawah ini agar tidak memicu fetch loop!
+}, [isOpen, athlete, atletCategory])
 
   if (!isOpen || !athlete) return null
 
@@ -118,31 +124,18 @@ export default function ModalPickCompetition({
 
     if (raw !== numericOnly) {
       alert('Seed time hanya boleh diisi angka (0-9).')
-      return
     }
 
     if (numericOnly.length > 2) {
       alert('Setiap bagian seed time maksimal 2 digit (contoh: 02, 15).')
-      return
     }
 
-    // ── 🛠️ Validasi Batas Maksimal Waktu (Menit, Detik < 60 | Ratusan < 100) ──
-    if (numericOnly !== '') {
-      const valueInt = parseInt(numericOnly, 10)
-      if ((part === 'minute' || part === 'second') && valueInt >= 60) {
-        alert('Format waktu tidak valid! Bagian menit atau detik tidak boleh lebih dari 59.')
-        return
-      }
-      if (part === 'hundredth' && valueInt >= 100) {
-        alert('Format waktu tidak valid! Bagian ratusan detik (milidetik) tidak boleh lebih dari 99.')
-        return
-      }
-    }
+    const limited = numericOnly.slice(0, 2)
 
     const updated = [...rows]
     updated[index] = {
       ...updated[index],
-      seed: { ...updated[index].seed, [part]: numericOnly },
+      seed: { ...updated[index].seed, [part]: limited },
     }
     setRows(updated)
   }
