@@ -10,7 +10,7 @@ interface ModalPaymentPageProps {
   onVerifySuccess: () => void
   grandTotal: number
   totalAthletes: number
-  registrationIds?: string[]   // ← Diubah menjadi opsional agar aman saat inisialisasi awal
+  registrationIds?: string[]
 }
 
 export default function ModalPaymentPage({
@@ -19,7 +19,7 @@ export default function ModalPaymentPage({
   onVerifySuccess,
   grandTotal,
   totalAthletes,
-  registrationIds = [], // ← FIX: Berikan fallback array kosong jika bernilai undefined
+  registrationIds = [],
 }: ModalPaymentPageProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -29,25 +29,15 @@ export default function ModalPaymentPage({
 
   const handleBoxClick = () => fileInputRef.current?.click()
 
+  // Hanya mencatat file yang dipilih ke state UI, belum diupload ke server
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) return
-
-    const validTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/jpg']
-    if (!validTypes.includes(file.type)) {
-      alert('Format berkas tidak valid! Hanya diperbolehkan berkas PDF, PNG, atau JPG.')
-      if (fileInputRef.current) fileInputRef.current.value = ''
-      return
+    if (file) {
+      setSelectedFile(file)
     }
-    if (file.size > 10 * 1024 * 1024) {
-      alert('Ukuran berkas terlalu besar! Maksimal 10MB.')
-      if (fileInputRef.current) fileInputRef.current.value = ''
-      return
-    }
-
-    setSelectedFile(file)
   }
 
+  // Dipanggil saat user menekan tombol "Verifikasi Pendaftaran"
   const handleVerifyPayment = async () => {
     if (!selectedFile || grandTotal === 0) return
     if (!registrationIds || registrationIds.length === 0) {
@@ -58,40 +48,51 @@ export default function ModalPaymentPage({
     try {
       setSubmitting(true)
 
-      // ── LANGKAH A: Upload bukti transfer ke server storage ─────────────────
+      // ── LANGKAH A: Upload file bukti transfer ke Supabase ─────────────────
       const formData = new FormData()
       formData.append('file', selectedFile)
-      formData.append('full_name', 'Kolektif_Manager')
-      formData.append('doc_type', 'OTHER')
+      formData.append('doc_type', 'PAYMENT_PROOF') // Sesuai dengan route target folder backend kita
 
       const uploadRes = await fetchWithAuth('/api/upload', {
         method: 'POST',
-        body: formData,
+        body: formData, // Browser otomatis set Multipart/Form-Data Boundary
       })
-      if (!uploadRes.ok) throw new Error('Gagal mengunggah bukti transfer ke server storage')
+
+      if (!uploadRes.ok) {
+        const errData = await uploadRes.json()
+        throw new Error(errData.message || 'Gagal mengunggah file bukti transfer.')
+      }
 
       const uploadResult = await uploadRes.json()
-      const proofUrl: string = uploadResult.imageUrl
+      const secureUrlBukti = uploadResult.imageUrl
 
-      // ── LANGKAH B: Kirim ke POST /api/payments dengan array registration_ids ──
+      // ── LANGKAH B: Simpan data transaksi ke database (Prisma API) ──────────
       const paymentRes = await fetchWithAuth('/api/payments', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           registration_ids: registrationIds,
-          receipt_url: proofUrl,
+          screenshot_path: secureUrlBukti, // COCOK: Menerima data screenshot_path dengan aman
+          amount: grandTotal,
         }),
       })
 
-      if (!paymentRes.ok) {
-        const errData = await paymentRes.json()
-        throw new Error(errData.message || 'Gagal menyimpan status pembayaran')
-      }
+      const paymentResult = await paymentRes.json()
 
-      alert('Bukti transfer berhasil dikirim. Menunggu verifikasi admin!')
-      setSelectedFile(null)
-      onVerifySuccess()
+      if (paymentRes.ok) {
+        alert('Pembayaran berhasil diajukan! Silakan tunggu konfirmasi admin.')
+        setSelectedFile(null)
+        if (fileInputRef.current) fileInputRef.current.value = '' // Reset input file html
+        onVerifySuccess()
+        onClose()
+      } else {
+        throw new Error(paymentResult.message || 'Gagal menyimpan data ke database.')
+      }
     } catch (error: any) {
-      alert(error.message || 'Terjadi kesalahan sistem')
+      alert(error.message || 'Terjadi kesalahan sistem.')
+      console.error('❌ Error Proses Pembayaran:', error)
     } finally {
       setSubmitting(false)
     }
@@ -99,6 +100,7 @@ export default function ModalPaymentPage({
 
   const handleClose = () => {
     setSelectedFile(null)
+    if (fileInputRef.current) fileInputRef.current.value = ''
     onClose()
   }
 
@@ -134,7 +136,7 @@ export default function ModalPaymentPage({
           </div>
           <div className="flex justify-between items-center">
             <span className="text-gray-500 font-medium">Jumlah Nomor Lomba</span>
-            <span className="text-gray-900 font-bold">{registrationIds?.length || 0} Nomor</span>
+            <span className="text-gray-900 font-bold">{registrationIds.length} Nomor</span>
           </div>
         </div>
 
@@ -170,7 +172,7 @@ export default function ModalPaymentPage({
           <div
             onClick={!submitting ? handleBoxClick : undefined}
             className={`border border-dashed rounded-xl p-5 flex flex-row items-center justify-center gap-x-3 bg-white transition-colors cursor-pointer group
-              ${selectedFile ? 'border-[#128181] bg-teal-50/10' : 'border-gray-300 hover:border-[#128181]'}
+              ${selectedFile ? 'border-[#128181] bg-teal-50/5' : 'border-gray-300 hover:border-[#128181]'}
               ${submitting ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <span className={`transition-colors text-lg ${selectedFile ? 'text-[#128181]' : 'text-gray-400 group-hover:text-[#128181]'}`}>
@@ -196,7 +198,7 @@ export default function ModalPaymentPage({
                 ? 'bg-[#128181] hover:bg-[#0E6565] text-white active:scale-98 cursor-pointer'
                 : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`}
           >
-            {submitting ? 'Memproses Berkas...' : 'Verifikasi Pendaftaran'}
+            {submitting ? 'Memproses Berkas & Pendaftaran...' : 'Verifikasi Pendaftaran'}
           </button>
         </div>
       </div>

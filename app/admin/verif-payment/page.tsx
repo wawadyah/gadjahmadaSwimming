@@ -25,11 +25,12 @@ interface PaymentItem {
 
 interface InvoiceData {
   invoice_key: string
-  invoice_number: string
+  invoice_number: string | null
   manager: { id: string; name: string; institution: string | null } | null
   screenshot_path: string
   submitted_at: string
-  status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REJECTED' | 'MIXED'
+  status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REJECTED'
+  status_breakdown: string[]
   total_amount: number
   total_athletes: number
   total_categories: number
@@ -40,12 +41,13 @@ interface InvoiceData {
 
 type TabKey = 'PENDING' | 'REVISI' | 'SUCCESS' | 'ALL'
 
-// ⚠️ Penting: map tab ke query param status yang diterima API
-// API mendukung: PENDING | SUCCESS | FAILED | REJECTED (satu status per request)
-// Tab "Perlu Revisi" = dua request terpisah yang digabung di client
+// Tab "Perlu Revisi" sekarang tetap butuh 2 fetch (REJECTED + FAILED) karena
+// itu 2 status berbeda secara semantik, tapi server-side sudah benar
+// memfilter "invoice memiliki >=1 payment dengan status ini" — jadi tidak
+// ada lagi invoice yang hilang akibat status invoice di-collapse.
 const TAB_STATUS_MAP: Record<TabKey, string> = {
   PENDING: 'PENDING',
-  REVISI:  'REJECTED',   // fetch REJECTED, lalu merge dengan FAILED di bawah
+  REVISI:  'REJECTED', // digabung dengan FAILED di fetchPayments
   SUCCESS: 'SUCCESS',
   ALL:     '',
 }
@@ -55,7 +57,6 @@ const STATUS_LABEL: Record<string, string> = {
   SUCCESS:  'Terverifikasi',
   REJECTED: 'Ditolak',
   FAILED:   'Gagal',
-  MIXED:    'Sebagian',
 }
 
 const STATUS_BADGE: Record<string, string> = {
@@ -63,7 +64,6 @@ const STATUS_BADGE: Record<string, string> = {
   SUCCESS:  'text-[#2ECC71] bg-[#E8F8F0]',
   REJECTED: 'text-[#E63946] bg-[#FCE8E6]',
   FAILED:   'text-[#E63946] bg-[#FCE8E6]',
-  MIXED:    'text-gray-600 bg-gray-100',
 }
 
 const STATUS_ICON: Record<string, string> = {
@@ -71,11 +71,22 @@ const STATUS_ICON: Record<string, string> = {
   SUCCESS:  'ep:success-filled',
   REJECTED: 'mdi:close-circle',
   FAILED:   'mdi:alert-circle',
-  MIXED:    'mdi:minus-circle',
+}
+
+// Label ringkas untuk breakdown status campuran, mis. "Sebagian Pending, Sebagian Ditolak"
+const SHORT_LABEL: Record<string, string> = {
+  PENDING: 'Pending',
+  SUCCESS: 'Terverifikasi',
+  REJECTED: 'Ditolak',
+  FAILED: 'Gagal',
 }
 
 function formatCurrency(amount: number) {
   return `Rp${Number(amount).toLocaleString('id-ID')}`
+}
+
+function mixedBreakdownLabel(breakdown: string[]) {
+  return breakdown.map((s) => `Sebagian ${SHORT_LABEL[s] ?? s}`).join(', ')
 }
 
 // ==================== Component ====================
@@ -83,6 +94,14 @@ export default function VerifPaymentPage() {
   const router = useRouter()
 
   const [invoices, setInvoices] = useState<InvoiceData[]>([])
+  const [summary, setSummary] = useState({
+    pending_count: 0,
+    revisi_count: 0,
+    verified_count: 0,
+    pending_total_amount: 0,
+    pending_individual_count: 0,
+    pending_relay_count: 0,
+  })
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
 
@@ -95,7 +114,6 @@ export default function VerifPaymentPage() {
 
   const [processingKey, setProcessingKey] = useState<string | null>(null)
 
-  // Reject modal state
   const [rejectTarget, setRejectTarget] = useState<InvoiceData | null>(null)
   const [rejectReason, setRejectReason] = useState('')
 
@@ -105,10 +123,9 @@ export default function VerifPaymentPage() {
       setLoading(true)
       setErrorMsg('')
 
-      let allInvoices: InvoiceData[] = []
+      let allInvoicesResult: InvoiceData[] = []
 
       if (activeTab === 'REVISI') {
-        // Tab "Perlu Revisi" menggabungkan REJECTED + FAILED
         const [resR, resF] = await Promise.all([
           fetchWithAuth('/api/payments?limit=100&status=REJECTED', { method: 'GET' }),
           fetchWithAuth('/api/payments?limit=100&status=FAILED',   { method: 'GET' }),
@@ -122,12 +139,15 @@ export default function VerifPaymentPage() {
 
         const [dataR, dataF] = await Promise.all([resR.json(), resF.json()])
 
-        // Gabungkan, deduplikasi berdasarkan invoice_key
         const merged = new Map<string, InvoiceData>()
         for (const inv of [...(dataR.data || []), ...(dataF.data || [])]) {
           merged.set(inv.invoice_key, inv)
         }
-        allInvoices = Array.from(merged.values())
+        allInvoicesResult = Array.from(merged.values())
+
+        // Summary identik di kedua response (server menghitungnya dari
+        // SELURUH data, independen dari statusFilter query) — ambil salah satu.
+        if (dataR.summary) setSummary(dataR.summary)
       } else {
         const statusQuery = TAB_STATUS_MAP[activeTab]
         const url = `/api/payments?limit=100${statusQuery ? `&status=${statusQuery}` : ''}`
@@ -141,14 +161,14 @@ export default function VerifPaymentPage() {
         if (!res.ok) throw new Error('Gagal memuat data pembayaran')
 
         const result = await res.json()
-        allInvoices = result.data || []
+        allInvoicesResult = result.data || []
+        if (result.summary) setSummary(result.summary)
       }
 
-      // Urutkan terbaru dulu
-      allInvoices.sort(
+      allInvoicesResult.sort(
         (a, b) => new Date(b.submitted_at).getTime() - new Date(a.submitted_at).getTime()
       )
-      setInvoices(allInvoices)
+      setInvoices(allInvoicesResult)
     } catch (error: any) {
       console.error('Gagal memuat data pembayaran:', error)
       setErrorMsg('Gagal memuat data. Silakan coba lagi.')
@@ -161,21 +181,24 @@ export default function VerifPaymentPage() {
     fetchPayments()
   }, [fetchPayments])
 
-  // ── Verifikasi ──────────────────────────────────────────────────────────────
-  const handleVerifikasi = async (
-    invoice: InvoiceData,
+  // ── Verifikasi (per payment, BUKAN per invoice) ─────────────────────────────
+  // PENTING: karena 1 invoice bisa berisi payment dengan status campuran,
+  // verifikasi sebaiknya dilakukan per-payment, bukan menimpa status seluruh
+  // invoice. Endpoint PATCH di bawah ini perlu menerima registration_id atau
+  // payment_id spesifik, bukan manager_id+screenshot_path seperti versi lama
+  // (yang akan keliru menimpa SEMUA payment milik manager itu).
+  const handleVerifikasiPayment = async (
+    paymentId: string,
     status: 'SUCCESS' | 'REJECTED',
     rejectionReason?: string
   ) => {
-    if (!invoice.manager) return
     try {
-      setProcessingKey(invoice.invoice_key)
+      setProcessingKey(paymentId)
 
       const res = await fetchWithAuth('/api/payments', {
         method: 'PATCH',
         body: JSON.stringify({
-          manager_id:       invoice.manager.id,
-          screenshot_path:  invoice.screenshot_path,
+          payment_id: paymentId,
           status,
           rejection_reason: rejectionReason || null,
         }),
@@ -198,9 +221,23 @@ export default function VerifPaymentPage() {
     }
   }
 
+  // Verifikasi SEMUA payment PENDING dalam 1 invoice sekaligus (tombol cepat di card)
+  const handleVerifikasiInvoice = async (invoice: InvoiceData, status: 'SUCCESS' | 'REJECTED', rejectionReason?: string) => {
+    const targets = invoice.payments.filter((p) => p.status === 'PENDING')
+    if (targets.length === 0) return
+    try {
+      setProcessingKey(invoice.invoice_key)
+      for (const p of targets) {
+        await handleVerifikasiPayment(p.id, status, rejectionReason)
+      }
+    } finally {
+      setProcessingKey(null)
+    }
+  }
+
   const handleTolakConfirm = async () => {
     if (!rejectTarget || !rejectReason.trim()) return
-    await handleVerifikasi(rejectTarget, 'REJECTED', rejectReason)
+    await handleVerifikasiInvoice(rejectTarget, 'REJECTED', rejectReason)
     setRejectTarget(null)
     setRejectReason('')
   }
@@ -210,27 +247,17 @@ export default function VerifPaymentPage() {
     const q = searchQuery.toLowerCase()
     if (!q) return true
     return (
-      inv.invoice_number.toLowerCase().includes(q) ||
+      inv.invoice_number?.toLowerCase().includes(q) ||
       inv.manager?.name?.toLowerCase().includes(q) ||
       inv.payments.some((p) => p.athlete_name.toLowerCase().includes(q))
     )
   })
 
   // ── Summary cards ───────────────────────────────────────────────────────────
-  // Ambil dari semua tab (tidak terpengaruh tab aktif)
-  // agar angka card atas selalu akurat
-  const countPending  = invoices.filter((i) => i.status === 'PENDING').length
-  const countRevisi   = invoices.filter((i) => ['REJECTED', 'FAILED'].includes(i.status)).length
-  const countVerified = invoices.filter((i) => i.status === 'SUCCESS').length
-  const totalTagihanPending = invoices
-    .filter((i) => i.status === 'PENDING')
-    .reduce((sum, i) => sum + Number(i.total_amount), 0)
-  const totalIndividuPending = invoices
-    .filter((i) => i.status === 'PENDING')
-    .reduce((sum, i) => sum + i.total_individual, 0)
-  const totalRelayPending = invoices
-    .filter((i) => i.status === 'PENDING')
-    .reduce((sum, i) => sum + i.total_relay, 0)
+  // PENTING: summary TIDAK dihitung dari `invoices` (yang isinya berubah
+  // sesuai tab aktif) — diambil langsung dari field `summary` response server,
+  // yang dihitung dari SELURUH data sebelum difilter status. Ini mencegah
+  // angka di 4 card berubah-ubah setiap kali pindah tab.
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
@@ -251,46 +278,43 @@ export default function VerifPaymentPage() {
 
         {/* Top Cards */}
         <div className='grid grid-cols-4 gap-4'>
-          {/* Card 1 */}
           <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-10 h-10 rounded-full bg-[#FFF9E6] text-[#F39C12] flex items-center justify-center text-xl'>
                 <Icon icon="mdi:alert" />
               </div>
               <div>
-                <span className='text-2xl font-extrabold text-[#198182]'>{loading ? '—' : countPending}</span>
+                <span className='text-2xl font-extrabold text-[#198182]'>{loading ? '—' : summary.pending_count}</span>
                 <p className='text-[11px] font-bold text-gray-500 leading-tight'>Menunggu Verif</p>
               </div>
             </div>
             <div className='bg-gray-50 rounded-lg px-3 py-2'>
-              <span className='text-[9px] font-bold text-gray-700'>• {countPending} invoice menunggu ditinjau</span>
+              <span className='text-[9px] font-bold text-gray-700'>• {summary.pending_count} invoice menunggu ditinjau</span>
             </div>
           </div>
 
-          {/* Card 2 */}
           <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col gap-y-3 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-10 h-10 rounded-full bg-[#FCE8E6] text-[#E63946] flex items-center justify-center text-xl'>
                 <Icon icon="mdi:clock-outline" />
               </div>
               <div>
-                <span className='text-2xl font-extrabold text-[#198182]'>{loading ? '—' : countRevisi}</span>
+                <span className='text-2xl font-extrabold text-[#198182]'>{loading ? '—' : summary.revisi_count}</span>
                 <p className='text-[11px] font-bold text-gray-500 leading-tight'>Perlu Revisi</p>
               </div>
             </div>
             <div className='bg-[#FFF9E6]/50 rounded-lg px-3 py-2'>
-              <span className='text-[9px] font-bold text-[#124747]'>• {countRevisi} invoice ditolak/gagal</span>
+              <span className='text-[9px] font-bold text-[#124747]'>• {summary.revisi_count} invoice ditolak/gagal</span>
             </div>
           </div>
 
-          {/* Card 3 */}
           <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-10 h-10 rounded-full bg-[#E8F8F0] text-[#2ECC71] flex items-center justify-center text-xl'>
                 <Icon icon="ep:success-filled" />
               </div>
               <div>
-                <span className='text-2xl font-extrabold text-[#198182]'>{loading ? '—' : countVerified}</span>
+                <span className='text-2xl font-extrabold text-[#198182]'>{loading ? '—' : summary.verified_count}</span>
                 <p className='text-[11px] font-bold text-gray-500 leading-tight'>Terverifikasi</p>
               </div>
             </div>
@@ -299,7 +323,6 @@ export default function VerifPaymentPage() {
             </div>
           </div>
 
-          {/* Card 4 */}
           <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col justify-between gap-y-2'>
             <div className='flex items-center gap-x-3'>
               <div className='w-10 h-10 rounded-full bg-[#FCE8E6] text-[#E63946] flex items-center justify-center text-xl flex-shrink-0'>
@@ -307,14 +330,14 @@ export default function VerifPaymentPage() {
               </div>
               <div>
                 <span className='text-lg font-extrabold text-[#C20003]'>
-                  {loading ? '—' : formatCurrency(totalTagihanPending)}
+                  {loading ? '—' : formatCurrency(summary.pending_total_amount)}
                 </span>
                 <p className='text-[9px] font-bold text-[#198182] leading-tight'>Menunggu Verifikasi</p>
               </div>
             </div>
             <div className='bg-[#FCE8E6]/50 border border-[#FADBD8] rounded-lg px-3 py-2'>
-              <span className='text-[9px] font-bold text-gray-700 block'>{totalIndividuPending} Nomor Individu</span>
-              <span className='text-[9px] font-bold text-gray-700 block'>{totalRelayPending} Nomor Estafet</span>
+              <span className='text-[9px] font-bold text-gray-700 block'>{summary.pending_individual_count} Nomor Individu</span>
+              <span className='text-[9px] font-bold text-gray-700 block'>{summary.pending_relay_count} Nomor Estafet</span>
             </div>
           </div>
         </div>
@@ -325,7 +348,7 @@ export default function VerifPaymentPage() {
           {/* Tabs & Search */}
           <div className='flex items-center justify-between border-b border-gray-100'>
             <div className='flex items-center gap-x-6'>
-              {([ 
+              {([
                 { key: 'PENDING',  label: 'Menunggu Verifikasi' },
                 { key: 'REVISI',   label: 'Perlu Revisi' },
                 { key: 'SUCCESS',  label: 'Terverifikasi' },
@@ -358,14 +381,12 @@ export default function VerifPaymentPage() {
             </div>
           </div>
 
-          {/* Error */}
           {errorMsg && (
             <div className='bg-[#FCE8E6] text-[#E63946] text-xs font-bold px-4 py-3 rounded-xl flex items-center gap-x-2'>
               <Icon icon="mdi:alert-circle" /> {errorMsg}
             </div>
           )}
 
-          {/* Loading */}
           {loading ? (
             <div className='flex items-center justify-center py-16 text-gray-400 text-xs gap-x-2'>
               <Icon icon="mdi:loading" className='text-xl animate-spin text-[#198182]' />
@@ -380,6 +401,7 @@ export default function VerifPaymentPage() {
             <div className='grid grid-cols-3 gap-5'>
               {filteredInvoices.map((invoice) => {
                 const isProcessing = processingKey === invoice.invoice_key
+                const pendingCount = invoice.payments.filter((p) => p.status === 'PENDING').length
 
                 return (
                   <div key={invoice.invoice_key}
@@ -388,16 +410,15 @@ export default function VerifPaymentPage() {
                     {/* Invoice header */}
                     <div className='flex items-center justify-between border-b border-gray-100 pb-2'>
                       <span className='text-xs font-extrabold text-gray-900 truncate max-w-[160px]'>
-                        {invoice.invoice_number}
+                        {invoice.invoice_number ?? 'Invoice Lama'}
                       </span>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-x-1 flex-shrink-0 ${STATUS_BADGE[invoice.status]}`}>
                         <Icon icon={STATUS_ICON[invoice.status]} />
-                        {STATUS_LABEL[invoice.status]}
+                        {invoice.status === 'MIXED' ? mixedBreakdownLabel(invoice.status_breakdown) : STATUS_LABEL[invoice.status]}
                       </span>
                     </div>
 
                     <div className='flex items-start gap-x-3'>
-                      {/* Info */}
                       <div className='flex-1 flex flex-col gap-y-2'>
                         <div>
                           <span className='text-[9px] font-medium text-gray-500'>Manager</span>
@@ -433,7 +454,6 @@ export default function VerifPaymentPage() {
                         </div>
                       </div>
 
-                      {/* Lihat Bukti */}
                       <button
                         onClick={() => { setSelectedInvoice(invoice); setIsBuktiOpen(true) }}
                         disabled={!invoice.screenshot_path}
@@ -443,17 +463,15 @@ export default function VerifPaymentPage() {
                       </button>
                     </div>
 
-                    {/* Rejection reason */}
                     {['REJECTED', 'FAILED', 'MIXED'].includes(invoice.status) && (
                       <div className='bg-[#FCE8E6] rounded-lg px-3 py-2'>
                         <p className='text-[9px] font-bold text-[#E63946]'>
                           {invoice.payments.find(p => p.rejection_reason)?.rejection_reason
-                            || 'Pembayaran ditolak'}
+                            || 'Sebagian pembayaran ditolak'}
                         </p>
                       </div>
                     )}
 
-                    {/* Action buttons */}
                     <div className='flex items-center gap-x-2 pt-3 border-t border-gray-100'>
                       <button
                         onClick={() => { setSelectedInvoice(invoice); setIsRingkasanOpen(true) }}
@@ -461,7 +479,8 @@ export default function VerifPaymentPage() {
                         Lihat Detail <Icon icon="mdi:arrow-right" />
                       </button>
 
-                      {invoice.status === 'PENDING' && (
+                      {/* Tombol cepat hanya muncul jika MASIH ADA payment PENDING di invoice ini */}
+                      {pendingCount > 0 && (
                         <>
                           <button
                             disabled={isProcessing}
@@ -471,11 +490,11 @@ export default function VerifPaymentPage() {
                           </button>
                           <button
                             disabled={isProcessing}
-                            onClick={() => handleVerifikasi(invoice, 'SUCCESS')}
+                            onClick={() => handleVerifikasiInvoice(invoice, 'SUCCESS')}
                             className='border border-[#2ECC71] text-[#2ECC71] hover:bg-[#E8F8F0] disabled:opacity-50 text-[10px] font-bold py-2 px-3 rounded-lg flex items-center gap-x-1 transition-colors cursor-pointer'>
                             {isProcessing
                               ? <Icon icon="mdi:loading" className="animate-spin" />
-                              : <><Icon icon="mdi:check" /> Terima</>}
+                              : <><Icon icon="mdi:check" /> Terima ({pendingCount})</>}
                           </button>
                         </>
                       )}
@@ -488,31 +507,29 @@ export default function VerifPaymentPage() {
         </div>
       </main>
 
-      {/* Modal Ringkasan */}
       <ModalRingkasanPembayaran
         isOpen={isRingkasanOpen}
         onClose={() => { setIsRingkasanOpen(false); setSelectedInvoice(null) }}
         invoice={selectedInvoice}
+        onVerifyPayment={handleVerifikasiPayment}
       />
 
-      {/* Modal Bukti */}
       <ModalBuktiPembayaran
         isOpen={isBuktiOpen}
         onClose={() => { setIsBuktiOpen(false); setSelectedInvoice(null) }}
-        invoiceNumber={selectedInvoice?.invoice_number ?? ''}
+        invoiceNumber={selectedInvoice?.invoice_number ?? 'Invoice Lama'}
         screenshotUrl={selectedInvoice?.screenshot_path ?? ''}
         manager={selectedInvoice?.manager?.name}
         total={selectedInvoice ? formatCurrency(Number(selectedInvoice.total_amount)) : ''}
       />
 
-      {/* Modal Tolak */}
       {rejectTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-[400px] p-6 flex flex-col gap-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-black text-[#124747]">Alasan Penolakan</h3>
-                <p className="text-[10px] text-gray-400 mt-0.5">{rejectTarget.invoice_number}</p>
+                <p className="text-[10px] text-gray-400 mt-0.5">{rejectTarget.invoice_number ?? 'Invoice Lama'}</p>
               </div>
               <button onClick={() => setRejectTarget(null)}
                 className="text-gray-400 hover:text-red-400 cursor-pointer">

@@ -279,26 +279,21 @@ export default function TableWasPick() {
 
                     {/* Aksi */}
                     <td className="py-4 px-4 text-center">
-                      {hasVerified && !hasEstafet ? (
-                        // Tombol tambah estafet — hanya muncul jika individu sudah SUCCESS
-                        // dan belum punya registrasi estafet
-                        <button
-                          onClick={() => handleTambahEstafet(atlet.id)}
-                          className="border border-[#198182] text-[#198182] hover:bg-[#198182] hover:text-white transition-all text-[11px] font-bold px-4 py-2 rounded-lg flex items-center justify-center gap-x-1 mx-auto cursor-pointer w-full max-w-[160px]"
-                        >
-                          + Daftar Estafet
-                        </button>
-                      ) : hasEstafet ? (
-                        <span className="text-[10px] font-bold text-blue-500 bg-blue-50 px-3 py-1.5 rounded-lg">
-                          Sudah Estafet ✓
-                        </span>
-                      ) : (
-                        // Individu belum SUCCESS — tunggu verifikasi dulu
-                        <span className="text-[10px] text-gray-300 font-medium">
-                          Menunggu verifikasi
-                        </span>
-                      )}
-                    </td>
+                    {hasEstafet ? (
+                      <span className="text-[10px] font-bold text-blue-500 bg-blue-50 px-3 py-1.5 rounded-lg block text-center">
+                        Sudah Estafet ✓
+                      </span>
+                    ) : (
+                      // Tombol tambah estafet diaktifkan untuk semua atlet yang belum mengambil estafet,
+                      // tanpa mempedulikan status verifikasi pembayaran individu.
+                      <button
+                        onClick={() => handleTambahEstafet(atlet.id)}
+                        className="border border-[#198182] text-[#198182] hover:bg-[#198182] hover:text-white transition-all text-[11px] font-bold px-4 py-2 rounded-lg flex items-center justify-center gap-x-1 mx-auto cursor-pointer w-full max-w-[160px]"
+                      >
+                        + Daftar Estafet
+                      </button>
+                    )}
+                  </td>
                   </tr>
                 )
               })

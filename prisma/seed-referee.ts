@@ -44,9 +44,9 @@ async function main() {
   const [katGayaBebas50Putra, katGayaDada100Putra, katGayaKupu50Putri, katGayaPunggung100Putri] =
     await Promise.all([
       prisma.swimmingCategory.findFirst({ where: { stroke: 'Gaya Bebas',      distance_meters: 50,  gender: Gender.MALE   } }),
-      prisma.swimmingCategory.findFirst({ where: { stroke: 'Gaya Dada',       distance_meters: 100, gender: Gender.MALE   } }),
+      prisma.swimmingCategory.findFirst({ where: { stroke: 'Gaya Dada',       distance_meters: 50, gender: Gender.MALE   } }),
       prisma.swimmingCategory.findFirst({ where: { stroke: 'Gaya Kupu-Kupu', distance_meters: 50,  gender: Gender.FEMALE } }),
-      prisma.swimmingCategory.findFirst({ where: { stroke: 'Gaya Punggung',   distance_meters: 100, gender: Gender.FEMALE } }),
+      prisma.swimmingCategory.findFirst({ where: { stroke: 'Gaya Punggung',   distance_meters: 50, gender: Gender.FEMALE } }),
     ])
 
   if (!katGayaBebas50Putra || !katGayaDada100Putra || !katGayaKupu50Putri || !katGayaPunggung100Putri) {

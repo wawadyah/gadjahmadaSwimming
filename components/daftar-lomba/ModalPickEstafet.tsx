@@ -9,6 +9,8 @@ interface AthleteOption {
   id: string
   full_name: string
   gender: 'MALE' | 'FEMALE'
+  institution: string
+  registrations: any[]
 }
 
 interface EstafetEntry {
@@ -63,17 +65,30 @@ export default function ModalPickEstafet({
       setLoadingData(true)
       const [resAthletes, resCategories] = await Promise.all([
         fetchWithAuth('/api/athletes?status=VERIFIED', { method: 'GET' }),
-        fetchWithAuth('/api/registrations?gender=MIXED', { method: 'GET' }),
+        // ✅ DIUBAH: Panggil endpoint master kategori tanpa filter gender yang mengikat
+        fetchWithAuth('/api/categories', { method: 'GET' }), 
       ])
+
+      let atletCategory = 'SMA'
 
       if (resAthletes.ok) {
         const data = await resAthletes.json()
-        const list: AthleteOption[] = (data.data || []).map((a: any) => ({
+        const rawAthletes = data.data || []
+        const list: AthleteOption[] = rawAthletes.map((a: any) => ({
           id:        a.id,
           full_name: a.full_name,
           gender:    a.gender,
+          institution: a.institution,
+          registrations: a.registrations || [],
         }))
         setAthletes(list)
+
+        if (rawAthletes.length > 0) {
+          const inst = (rawAthletes[0].institution || '').toUpperCase()
+          if (inst.includes('UNIVERSITAS') || inst.includes('INSTITUT') || inst.includes('POLITEKNIK') || inst.includes('PERGURUAN TINGGI') || inst.includes('STMIK') || inst.includes('STIE')) {
+            atletCategory = 'PERGURUAN TINGGI'
+          }
+        }
 
         // Pre-check atlet pemicu jika ada
         if (athleteId) {
@@ -87,9 +102,14 @@ export default function ModalPickEstafet({
 
       if (resCategories.ok) {
         const data = await resCategories.json()
-        // Filter hanya kategori estafet
+
+        // Filter hanya kategori yang nama atau stroke-nya mengandung kata 'estafet' dan sesuai jenjang
         const estafetCats: SwimmingCategory[] = (data.data || []).filter(
-          (c: any) => c.stroke?.toLowerCase().includes('estafet')
+          (c: any) => {
+            const isEstafet = c.stroke?.toLowerCase().includes('estafet') || c.name?.toLowerCase().includes('estafet')
+            const isMatchInst = c.name?.toUpperCase().includes(atletCategory)
+            return isEstafet && isMatchInst
+          }
         )
         setCategories(estafetCats)
 
@@ -269,9 +289,10 @@ export default function ModalPickEstafet({
                       >
                         <option value="" disabled>Pilih nomor estafet...</option>
                         {categories.map(cat => (
-                          <option key={cat.id} value={cat.id}>{cat.name}</option>
-                        ))}
-                      </select>
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name} ({cat.gender === 'MALE' ? 'Putra' : cat.gender === 'FEMALE' ? 'Putri' : 'Campuran'})
+                          </option>
+                        ))}                      </select>
                       <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
                         <Icon icon="mdi:chevron-down" className="text-base" />
                       </div>
@@ -319,12 +340,16 @@ export default function ModalPickEstafet({
 
                       {entry.isDropdownOpen && (
                         <div className="w-full bg-white border border-gray-100 rounded-b-xl shadow-sm flex flex-col p-2 gap-y-0.5 max-h-[160px] overflow-y-auto">
-                          {athletes.length === 0 ? (
-                            <p className="text-[10px] text-gray-400 text-center py-3">
-                              Tidak ada atlet tersedia.
-                            </p>
-                          ) : (
-                            athletes.map(athlete => {
+                          {(() => {
+                            const availableAthletes = athletes.filter(a => !a.registrations.some(r => r.category?.id === entry.category_id))
+                            if (availableAthletes.length === 0) {
+                              return (
+                                <p className="text-[10px] text-gray-400 text-center py-3">
+                                  Tidak ada atlet tersedia.
+                                </p>
+                              )
+                            }
+                            return availableAthletes.map(athlete => {
                               const isChecked  = entry.selectedAthleteIds.includes(athlete.id)
                               const isDisabled = !isChecked && isFull // sudah 4, tidak bisa tambah lagi
 
@@ -356,7 +381,7 @@ export default function ModalPickEstafet({
                                 </label>
                               )
                             })
-                          )}
+                          })()}
                         </div>
                       )}
                     </div>

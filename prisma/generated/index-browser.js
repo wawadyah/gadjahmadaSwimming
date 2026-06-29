@@ -205,6 +205,7 @@ exports.Prisma.PaymentScalarFieldEnum = {
   amount: 'amount',
   screenshot_path: 'screenshot_path',
   status: 'status',
+  invoice_number: 'invoice_number',
   rejection_reason: 'rejection_reason',
   verified_by: 'verified_by',
   verified_at: 'verified_at',

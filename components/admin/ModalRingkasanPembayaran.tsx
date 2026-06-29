@@ -4,7 +4,7 @@ import { Icon } from '@iconify/react'
 
 interface PaymentItem {
   id: string
-  registration_id: string
+registration_id: string
   amount: number
   status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REJECTED'
   rejection_reason: string | null
@@ -21,7 +21,7 @@ interface InvoiceData {
   manager: { id: string; name: string; institution: string | null } | null
   screenshot_path: string
   submitted_at: string
-  status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REJECTED' | 'MIXED'
+  status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REJECTED'
   total_amount: number
   total_athletes: number
   total_categories: number

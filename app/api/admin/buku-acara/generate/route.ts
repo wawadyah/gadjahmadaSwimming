@@ -28,21 +28,16 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
  * tercepat ke yang paling lambat dalam 1 heat adalah:
  * lane 4, 5, 3, 6, 2, 7, 1, 8
  */
-const LANE_ORDER_BY_SPEED: Record<number, number[]> = {
-  8: [4, 5, 3, 6, 2, 7, 1, 8],
-  6: [3, 4, 2, 5, 1, 6],
-  // fallback dibuat dinamis di bawah jika maxLane bukan salah satu dari ini
-}
-
 function getLaneOrder(maxLane: number): number[] {
-  if (LANE_ORDER_BY_SPEED[maxLane]) return LANE_ORDER_BY_SPEED[maxLane]
-  // Fallback umum: bangun urutan tengah-keluar untuk N lane berapa pun
   const order: number[] = []
-  let left = Math.ceil(maxLane / 2)
-  let right = left + 1
+  const center = Math.ceil(maxLane / 2)
+  let left = center - 1
+  let right = center + 1
+  
+  order.push(center)
   while (order.length < maxLane) {
     if (left >= 1) order.push(left--)
-    if (right <= maxLane) order.push(right++)
+    if (right <= maxLane && order.length < maxLane) order.push(right++)
   }
   return order
 }

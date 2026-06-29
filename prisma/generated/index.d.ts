@@ -9849,6 +9849,7 @@ export namespace Prisma {
     amount: Decimal | null
     screenshot_path: string | null
     status: $Enums.PaymentStatus | null
+    invoice_number: string | null
     rejection_reason: string | null
     verified_by: string | null
     verified_at: Date | null
@@ -9862,6 +9863,7 @@ export namespace Prisma {
     amount: Decimal | null
     screenshot_path: string | null
     status: $Enums.PaymentStatus | null
+    invoice_number: string | null
     rejection_reason: string | null
     verified_by: string | null
     verified_at: Date | null
@@ -9875,6 +9877,7 @@ export namespace Prisma {
     amount: number
     screenshot_path: number
     status: number
+    invoice_number: number
     rejection_reason: number
     verified_by: number
     verified_at: number
@@ -9898,6 +9901,7 @@ export namespace Prisma {
     amount?: true
     screenshot_path?: true
     status?: true
+    invoice_number?: true
     rejection_reason?: true
     verified_by?: true
     verified_at?: true
@@ -9911,6 +9915,7 @@ export namespace Prisma {
     amount?: true
     screenshot_path?: true
     status?: true
+    invoice_number?: true
     rejection_reason?: true
     verified_by?: true
     verified_at?: true
@@ -9924,6 +9929,7 @@ export namespace Prisma {
     amount?: true
     screenshot_path?: true
     status?: true
+    invoice_number?: true
     rejection_reason?: true
     verified_by?: true
     verified_at?: true
@@ -10024,6 +10030,7 @@ export namespace Prisma {
     amount: Decimal
     screenshot_path: string
     status: $Enums.PaymentStatus
+    invoice_number: string | null
     rejection_reason: string | null
     verified_by: string | null
     verified_at: Date | null
@@ -10056,6 +10063,7 @@ export namespace Prisma {
     amount?: boolean
     screenshot_path?: boolean
     status?: boolean
+    invoice_number?: boolean
     rejection_reason?: boolean
     verified_by?: boolean
     verified_at?: boolean
@@ -10072,6 +10080,7 @@ export namespace Prisma {
     amount?: boolean
     screenshot_path?: boolean
     status?: boolean
+    invoice_number?: boolean
     rejection_reason?: boolean
     verified_by?: boolean
     verified_at?: boolean
@@ -10088,6 +10097,7 @@ export namespace Prisma {
     amount?: boolean
     screenshot_path?: boolean
     status?: boolean
+    invoice_number?: boolean
     rejection_reason?: boolean
     verified_by?: boolean
     verified_at?: boolean
@@ -10104,13 +10114,14 @@ export namespace Prisma {
     amount?: boolean
     screenshot_path?: boolean
     status?: boolean
+    invoice_number?: boolean
     rejection_reason?: boolean
     verified_by?: boolean
     verified_at?: boolean
     submitted_at?: boolean
   }
 
-  export type PaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "registration_id" | "manager_id" | "amount" | "screenshot_path" | "status" | "rejection_reason" | "verified_by" | "verified_at" | "submitted_at", ExtArgs["result"]["payment"]>
+  export type PaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "registration_id" | "manager_id" | "amount" | "screenshot_path" | "status" | "invoice_number" | "rejection_reason" | "verified_by" | "verified_at" | "submitted_at", ExtArgs["result"]["payment"]>
   export type PaymentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     registration?: boolean | RegistrationDefaultArgs<ExtArgs>
     manager?: boolean | UserDefaultArgs<ExtArgs>
@@ -10141,6 +10152,7 @@ export namespace Prisma {
       amount: Prisma.Decimal
       screenshot_path: string
       status: $Enums.PaymentStatus
+      invoice_number: string | null
       rejection_reason: string | null
       verified_by: string | null
       verified_at: Date | null
@@ -10577,6 +10589,7 @@ export namespace Prisma {
     readonly amount: FieldRef<"Payment", 'Decimal'>
     readonly screenshot_path: FieldRef<"Payment", 'String'>
     readonly status: FieldRef<"Payment", 'PaymentStatus'>
+    readonly invoice_number: FieldRef<"Payment", 'String'>
     readonly rejection_reason: FieldRef<"Payment", 'String'>
     readonly verified_by: FieldRef<"Payment", 'String'>
     readonly verified_at: FieldRef<"Payment", 'DateTime'>
@@ -16879,6 +16892,7 @@ export namespace Prisma {
     amount: 'amount',
     screenshot_path: 'screenshot_path',
     status: 'status',
+    invoice_number: 'invoice_number',
     rejection_reason: 'rejection_reason',
     verified_by: 'verified_by',
     verified_at: 'verified_at',
@@ -17778,6 +17792,7 @@ export namespace Prisma {
     amount?: DecimalFilter<"Payment"> | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFilter<"Payment"> | string
     status?: EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
+    invoice_number?: StringNullableFilter<"Payment"> | string | null
     rejection_reason?: StringNullableFilter<"Payment"> | string | null
     verified_by?: UuidNullableFilter<"Payment"> | string | null
     verified_at?: DateTimeNullableFilter<"Payment"> | Date | string | null
@@ -17794,6 +17809,7 @@ export namespace Prisma {
     amount?: SortOrder
     screenshot_path?: SortOrder
     status?: SortOrder
+    invoice_number?: SortOrderInput | SortOrder
     rejection_reason?: SortOrderInput | SortOrder
     verified_by?: SortOrderInput | SortOrder
     verified_at?: SortOrderInput | SortOrder
@@ -17813,6 +17829,7 @@ export namespace Prisma {
     amount?: DecimalFilter<"Payment"> | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFilter<"Payment"> | string
     status?: EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
+    invoice_number?: StringNullableFilter<"Payment"> | string | null
     rejection_reason?: StringNullableFilter<"Payment"> | string | null
     verified_by?: UuidNullableFilter<"Payment"> | string | null
     verified_at?: DateTimeNullableFilter<"Payment"> | Date | string | null
@@ -17829,6 +17846,7 @@ export namespace Prisma {
     amount?: SortOrder
     screenshot_path?: SortOrder
     status?: SortOrder
+    invoice_number?: SortOrderInput | SortOrder
     rejection_reason?: SortOrderInput | SortOrder
     verified_by?: SortOrderInput | SortOrder
     verified_at?: SortOrderInput | SortOrder
@@ -17850,6 +17868,7 @@ export namespace Prisma {
     amount?: DecimalWithAggregatesFilter<"Payment"> | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringWithAggregatesFilter<"Payment"> | string
     status?: EnumPaymentStatusWithAggregatesFilter<"Payment"> | $Enums.PaymentStatus
+    invoice_number?: StringNullableWithAggregatesFilter<"Payment"> | string | null
     rejection_reason?: StringNullableWithAggregatesFilter<"Payment"> | string | null
     verified_by?: UuidNullableWithAggregatesFilter<"Payment"> | string | null
     verified_at?: DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
@@ -18878,6 +18897,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     screenshot_path: string
     status?: $Enums.PaymentStatus
+    invoice_number?: string | null
     rejection_reason?: string | null
     verified_at?: Date | string | null
     submitted_at?: Date | string
@@ -18893,6 +18913,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     screenshot_path: string
     status?: $Enums.PaymentStatus
+    invoice_number?: string | null
     rejection_reason?: string | null
     verified_by?: string | null
     verified_at?: Date | string | null
@@ -18904,6 +18925,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     submitted_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18919,6 +18941,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_by?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -18932,6 +18955,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     screenshot_path: string
     status?: $Enums.PaymentStatus
+    invoice_number?: string | null
     rejection_reason?: string | null
     verified_by?: string | null
     verified_at?: Date | string | null
@@ -18943,6 +18967,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     submitted_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -18955,6 +18980,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_by?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20160,6 +20186,7 @@ export namespace Prisma {
     amount?: SortOrder
     screenshot_path?: SortOrder
     status?: SortOrder
+    invoice_number?: SortOrder
     rejection_reason?: SortOrder
     verified_by?: SortOrder
     verified_at?: SortOrder
@@ -20177,6 +20204,7 @@ export namespace Prisma {
     amount?: SortOrder
     screenshot_path?: SortOrder
     status?: SortOrder
+    invoice_number?: SortOrder
     rejection_reason?: SortOrder
     verified_by?: SortOrder
     verified_at?: SortOrder
@@ -20190,6 +20218,7 @@ export namespace Prisma {
     amount?: SortOrder
     screenshot_path?: SortOrder
     status?: SortOrder
+    invoice_number?: SortOrder
     rejection_reason?: SortOrder
     verified_by?: SortOrder
     verified_at?: SortOrder
@@ -22420,6 +22449,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     screenshot_path: string
     status?: $Enums.PaymentStatus
+    invoice_number?: string | null
     rejection_reason?: string | null
     verified_at?: Date | string | null
     submitted_at?: Date | string
@@ -22433,6 +22463,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     screenshot_path: string
     status?: $Enums.PaymentStatus
+    invoice_number?: string | null
     rejection_reason?: string | null
     verified_by?: string | null
     verified_at?: Date | string | null
@@ -22670,6 +22701,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     screenshot_path: string
     status?: $Enums.PaymentStatus
+    invoice_number?: string | null
     rejection_reason?: string | null
     verified_at?: Date | string | null
     submitted_at?: Date | string
@@ -22684,6 +22716,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     screenshot_path: string
     status?: $Enums.PaymentStatus
+    invoice_number?: string | null
     rejection_reason?: string | null
     verified_at?: Date | string | null
     submitted_at?: Date | string
@@ -22951,6 +22984,7 @@ export namespace Prisma {
     amount?: DecimalFilter<"Payment"> | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFilter<"Payment"> | string
     status?: EnumPaymentStatusFilter<"Payment"> | $Enums.PaymentStatus
+    invoice_number?: StringNullableFilter<"Payment"> | string | null
     rejection_reason?: StringNullableFilter<"Payment"> | string | null
     verified_by?: UuidNullableFilter<"Payment"> | string | null
     verified_at?: DateTimeNullableFilter<"Payment"> | Date | string | null
@@ -24136,6 +24170,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     screenshot_path: string
     status?: $Enums.PaymentStatus
+    invoice_number?: string | null
     rejection_reason?: string | null
     verified_at?: Date | string | null
     submitted_at?: Date | string
@@ -24149,6 +24184,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     screenshot_path: string
     status?: $Enums.PaymentStatus
+    invoice_number?: string | null
     rejection_reason?: string | null
     verified_by?: string | null
     verified_at?: Date | string | null
@@ -24365,6 +24401,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     submitted_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24378,6 +24415,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_by?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -25685,6 +25723,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     screenshot_path: string
     status?: $Enums.PaymentStatus
+    invoice_number?: string | null
     rejection_reason?: string | null
     verified_by?: string | null
     verified_at?: Date | string | null
@@ -25773,6 +25812,7 @@ export namespace Prisma {
     amount: Decimal | DecimalJsLike | number | string
     screenshot_path: string
     status?: $Enums.PaymentStatus
+    invoice_number?: string | null
     rejection_reason?: string | null
     verified_at?: Date | string | null
     submitted_at?: Date | string
@@ -25976,6 +26016,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     submitted_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25989,6 +26030,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_by?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -26001,6 +26043,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_by?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -26243,6 +26286,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     submitted_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26257,6 +26301,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     submitted_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26269,6 +26314,7 @@ export namespace Prisma {
     amount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     screenshot_path?: StringFieldUpdateOperationsInput | string
     status?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    invoice_number?: NullableStringFieldUpdateOperationsInput | string | null
     rejection_reason?: NullableStringFieldUpdateOperationsInput | string | null
     verified_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     submitted_at?: DateTimeFieldUpdateOperationsInput | Date | string

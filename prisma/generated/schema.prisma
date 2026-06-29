@@ -210,6 +210,7 @@ model Payment {
   amount           Decimal       @db.Decimal(10, 2)
   screenshot_path  String        @db.VarChar
   status           PaymentStatus @default(PENDING)
+  invoice_number   String?       @db.VarChar
   rejection_reason String?       @db.VarChar
   verified_by      String?       @db.Uuid
   verified_at      DateTime?
