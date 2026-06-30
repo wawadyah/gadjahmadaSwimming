@@ -18,12 +18,11 @@ function Sidebar() {
   }, [])
 
   const menus = [
-    { name: 'Dashboard', icon: '/images/sidebar/home.png', path: '/dashboard' },
-    { name: 'Data Peserta', icon: '/images/sidebar/user.png', path: '/data-peserta' },
-    { name: 'Daftar Lomba', icon: '/images/sidebar/swim.png', path: '/daftar-lomba' },
-    { name: 'Hasil Acara', icon: '/images/sidebar/trophy.png', path: '/hasil-acara' },
-    { name: 'Buku Acara', icon: '/images/sidebar/document.png', path: '/buku-acara' },
-    { name: 'Pengaturan', icon: '/images/sidebar/settings.png', path: '/pengaturan' },
+    { name: 'Dashboard', icon: 'mingcute:home-5-fill', path: '/dashboard' },
+    { name: 'Data Peserta', icon: 'mdi:users', path: '/data-peserta' },
+    { name: 'Daftar Lomba', icon: 'fa-solid:swimmer', path: '/daftar-lomba' },
+    { name: 'Hasil Acara', icon: 'mdi:trophy-outline', path: '/hasil-acara' },
+    { name: 'Buku Acara', icon: 'ion:document', path: '/buku-acara' },
   ]
 
   const handleLogout = () => {
@@ -80,12 +79,10 @@ function Sidebar() {
                   }
                 `}
               >
-                <div className="w-5 h-5 relative flex-shrink-0">
-                  <Image 
-                    src={menu.icon} 
-                    alt={menu.name}
-                    fill
-                    className={`object-contain ${isActive ? 'invert brightness-0' : ''}`} 
+                <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
+                  <Icon 
+                    icon={menu.icon} 
+                    className={`text-xl ${isActive ? 'text-white' : 'text-[#198182]'}`} 
                   />
                 </div>
                 <span>{menu.name}</span>
@@ -110,7 +107,7 @@ function Sidebar() {
       <div className="absolute bottom-8 left-7 right-7 border border-[#198182]/20 rounded-xl p-4 bg-white">
         <h4 className="text-xs font-bold text-[#198182] mb-1">Butuh Bantuan?</h4>
         <p className="text-[10px] text-gray-500 mb-3 leading-tight">Hubungi panitia jika terdapat kendala</p>
-        <button className="w-full bg-[#198182] text-white text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-2 cursor-pointer">
+        <button onClick={() => window.open('https://wa.me/6289665874949', '_blank')} className="w-full bg-[#198182] hover:bg-[#124747] transition-colors text-white text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-2">
           <Icon icon="mdi:chat" /> Hubungi Panitia
         </button>
       </div>

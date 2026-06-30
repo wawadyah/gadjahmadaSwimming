@@ -1,6 +1,5 @@
 'use client'
 
-import Sidebar from '@/components/Sidebar'
 import React, { useState, useEffect, useCallback } from 'react'
 import CardAtlet from '@/components/dashboard/CardAtlet'
 import CardLomba from '@/components/dashboard/CardLomba'
@@ -60,8 +59,6 @@ export default function DashboardPage() {
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <Sidebar />
-
       <main className="pl-[265px] pr-8 py-8 w-full min-h-screen">
         <div className='mb-6 flex items-center justify-between'>
           <div>
@@ -106,3 +103,4 @@ export default function DashboardPage() {
     </div>
   )
 }
+

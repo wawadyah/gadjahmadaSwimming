@@ -97,7 +97,6 @@ export default function TambahAtletPage() {
       const result = await res.json()
       if (!res.ok) throw new Error(result.message || 'Gagal menyimpan data')
 
-      alert('Seluruh data atlet & dokumen berhasil disimpan!')
       router.push('/data-peserta')
     } catch (error: any) {
       alert(`Error: ${error.message}`)
@@ -108,7 +107,7 @@ export default function TambahAtletPage() {
 
   return (
     <div className="flex min-h-screen w-full bg-[#F4F9F9]">
-      <main className="flex-1 w-full min-h-screen px-12 py-10">
+      <main className="flex-1 w-full min-h-screen px-12 py-10 relative">
 
         <div className="mb-8">
           <div className="flex items-center gap-x-3 mb-2">

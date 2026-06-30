@@ -1,6 +1,5 @@
 'use client'
 
-import SidebarAdmin from '@/components/SidebarAdmin'
 import React, { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Icon } from '@iconify/react'
@@ -253,9 +252,7 @@ export default function VerifPaymentPage() {
   // angka di 4 card berubah-ubah setiap kali pindah tab.
 
   return (
-    <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <SidebarAdmin />
-
+    <>
       <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header */}
@@ -559,6 +556,8 @@ export default function VerifPaymentPage() {
           </div>
         </div>
       )}
-    </div>
+    
+  
+    </>
   )
 }

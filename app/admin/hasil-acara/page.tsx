@@ -1,10 +1,11 @@
 'use client'
-import Sidebar from '@/components/Sidebar'
 import React, { useState, useEffect, useCallback } from 'react'
 import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import Image from 'next/image'
 
+// --- Interfaces ---
 interface CategoryItem {
   id: string
   name: string
@@ -16,21 +17,48 @@ interface CategoryItem {
   is_final: boolean
 }
 
+interface MenungguKurasiItem {
+  id: string
+  category_id: string
+  category_name: string
+  stroke: string
+  distance_meters: number
+  gender: 'MALE' | 'FEMALE' | 'MIXED'
+  heat_number: number
+  total_heats: number
+  finished_at: string
+  wasit: string
+}
+
+interface HeatResultItem {
+  id: string
+  lane_number: number
+  finish_time: string | null
+  is_disqualified: boolean
+  athlete_name: string
+  institution: string
+  institution_type: string
+}
+
 interface SementaraRow {
+  id: string
   rank: number
   lintasan: number
   nama: string
   kategori: string
   institusi: string
   waktu: string | null
+  original_waktu: string | null
   is_disqualified: boolean
 }
 
 interface FinalRow {
+  id: string
   rank: number
   nama: string
   institusi: string
   waktu: string | null
+  original_waktu: string | null
   is_disqualified: boolean
 }
 
@@ -40,14 +68,7 @@ interface FinalGroup {
 }
 
 interface DetailData {
-  category: {
-    id: string
-    name: string
-    stroke: string
-    distance_meters: number
-    gender: string
-    is_final: boolean
-  }
+  category: CategoryItem
   sementara: SementaraRow[]
   final: FinalGroup[]
 }
@@ -55,300 +76,601 @@ interface DetailData {
 const GENDER_LABEL: Record<string, string> = { MALE: 'Putra', FEMALE: 'Putri', MIXED: 'Mix' }
 
 export default function HasilAcaraPage() {
-  const [isUnduhOpen, setIsUnduhOpen] = useState(false)
-  const [categories, setCategories] = useState<CategoryItem[]>([])
+  const [activeTab, setActiveTab] = useState<'menunggu' | 'sementara' | 'final'>('menunggu')
+  const [stats, setStats] = useState({ menunggu: 0, sementara: 0, final: 0 })
+  const [menungguList, setMenungguList] = useState<MenungguKurasiItem[]>([])
+  const [terkurasiList, setTerkurasiList] = useState<CategoryItem[]>([])
+  
+  const [selectedMenungguId, setSelectedMenungguId] = useState<string | null>(null)
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<'sementara' | 'final'>('sementara')
-  const [detail, setDetail] = useState<DetailData | null>(null)
-  const [isLoadingList, setIsLoadingList] = useState(true)
-  const [isLoadingDetail, setIsLoadingDetail] = useState(false)
 
-  const fetchCategories = useCallback(async () => {
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 4
+  
+  const [heatResults, setHeatResults] = useState<HeatResultItem[]>([])
+  const [detailData, setDetailData] = useState<DetailData | null>(null)
+  
+  const [isLoadingMain, setIsLoadingMain] = useState(true)
+  const [isLoadingDetail, setIsLoadingDetail] = useState(false)
+  const [isApproving, setIsApproving] = useState(false)
+  const [isUnduhOpen, setIsUnduhOpen] = useState(false)
+
+  // Edit Mode state
+  const [isEditing, setIsEditing] = useState(false)
+  const [editTimes, setEditTimes] = useState<Record<string, string>>({})
+  const [isSavingEdit, setIsSavingEdit] = useState(false)
+
+  // Modal Final state
+  const [isModalFinalOpen, setIsModalFinalOpen] = useState(false)
+
+  // --- Fetches ---
+  const fetchMainData = useCallback(async () => {
     try {
-      setIsLoadingList(true)
+      setIsLoadingMain(true)
       const res = await fetchWithAuth('/api/admin/hasil-acara', { method: 'GET' })
-      if (!res.ok) throw new Error('Gagal memuat daftar hasil lomba')
+      if (!res.ok) throw new Error('Gagal memuat data')
       const result = await res.json()
-      const list: CategoryItem[] = result.data || []
-      setCategories(list)
-      if (list.length > 0) {
-        setSelectedCategoryId(list[0].id)
-        setActiveTab(list[0].is_final ? 'final' : 'sementara')
+      
+      setStats({
+        menunggu: result.stats.menunggu_kurasi_count,
+        sementara: result.stats.telah_terkurasi_count,
+        final: result.stats.telah_selesai_count
+      })
+      setMenungguList(result.menungguKurasi)
+      setTerkurasiList(result.terkurasi)
+
+      if (activeTab === 'menunggu' && result.menungguKurasi.length > 0 && !selectedMenungguId) {
+        setSelectedMenungguId(result.menungguKurasi[0].id)
+      } else if (activeTab !== 'menunggu' && result.terkurasi.length > 0 && !selectedCategoryId) {
+        const cat = result.terkurasi[0]
+        setSelectedCategoryId(cat.id)
       }
     } catch (error) {
-      console.error('Gagal memuat hasil acara manager:', error)
+      console.error(error)
     } finally {
-      setIsLoadingList(false)
+      setIsLoadingMain(false)
     }
-  }, [])
+  }, [activeTab, selectedMenungguId, selectedCategoryId])
 
-  useEffect(() => { fetchCategories() }, [fetchCategories])
+  useEffect(() => { fetchMainData() }, [fetchMainData])
 
-  const fetchDetail = useCallback(async (categoryId: string) => {
-    try {
-      setIsLoadingDetail(true)
-      const res = await fetchWithAuth(`/api/admin/hasil-acara/category/${categoryId}`, { method: 'GET' })
-      if (!res.ok) throw new Error('Gagal memuat detail hasil')
-      const result = await res.json()
-      setDetail(result)
-    } catch (error) {
-      console.error('Gagal memuat detail hasil acara:', error)
-      setDetail(null)
-    } finally {
-      setIsLoadingDetail(false)
-    }
-  }, [])
-
+  // Fetch heat details for Menunggu Kurasi
   useEffect(() => {
-    if (selectedCategoryId) fetchDetail(selectedCategoryId)
-  }, [selectedCategoryId, fetchDetail])
+    async function fetchHeatResults() {
+      if (!selectedMenungguId || activeTab !== 'menunggu') return
+      try {
+        setIsLoadingDetail(true)
+        // Use the new admin API endpoint to fetch heat details
+        const res = await fetchWithAuth(`/api/admin/hasil-acara/heat/${selectedMenungguId}`, { method: 'GET' })
+        const result = await res.json()
+        if (result.success) {
+          setHeatResults(result.data)
+        }
+      } catch (error) {
+        console.error(error)
+      } finally {
+        setIsLoadingDetail(false)
+      }
+    }
+    fetchHeatResults()
+  }, [selectedMenungguId, activeTab])
 
-  const handleSelectCategory = (cat: CategoryItem, tab: 'sementara' | 'final') => {
-    setSelectedCategoryId(cat.id)
-    setActiveTab(tab)
+  // Fetch Category Details for Sementara & Final
+  useEffect(() => {
+    async function fetchCategoryDetail() {
+      if (!selectedCategoryId || activeTab === 'menunggu') return
+      try {
+        setIsLoadingDetail(true)
+        const res = await fetchWithAuth(`/api/admin/hasil-acara/category/${selectedCategoryId}`, { method: 'GET' })
+        if (!res.ok) throw new Error('Gagal memuat detail hasil')
+        const result = await res.json()
+        setDetailData(result)
+      } catch (error) {
+        console.error(error)
+      } finally {
+        setIsLoadingDetail(false)
+      }
+    }
+    fetchCategoryDetail()
+  }, [selectedCategoryId, activeTab])
+
+  // --- Actions ---
+  const handleApproveHeat = async () => {
+    if (!selectedMenungguId) return
+    try {
+      setIsApproving(true)
+      const res = await fetchWithAuth(`/api/admin/hasil-acara/heat/${selectedMenungguId}/approve`, { method: 'POST' })
+      if (!res.ok) throw new Error('Gagal menyetujui heat')
+      await fetchMainData()
+      setSelectedMenungguId(null)
+    } catch (e) {
+      alert('Gagal menyetujui heat')
+    } finally {
+      setIsApproving(false)
+    }
   }
 
-  const selectedCategoryMeta = categories.find((c) => c.id === selectedCategoryId)
+  const handleEditTimeChange = (id: string, val: string) => {
+    let digits = val.replace(/\D/g, '').slice(0, 6)
+    if (digits.length >= 1 && parseInt(digits[0], 10) >= 6) digits = '5' + digits.slice(1)
+    if (digits.length >= 3 && parseInt(digits[2], 10) >= 6) digits = digits.slice(0, 2) + '5' + digits.slice(3)
+    let formatted = ''
+    if (digits.length > 0) formatted += digits.slice(0, 2)
+    if (digits.length > 2) formatted += ':' + digits.slice(2, 4)
+    if (digits.length > 4) formatted += '.' + digits.slice(4, 6)
+    setEditTimes(prev => ({ ...prev, [id]: formatted }))
+  }
+
+  const handleSaveEdits = async () => {
+    setIsSavingEdit(true)
+    try {
+      const promises = Object.entries(editTimes).map(([id, time]) => 
+        fetchWithAuth(`/api/admin/hasil-acara/result/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ finish_time: time })
+        })
+      )
+      await Promise.all(promises)
+      
+      // Refresh detail
+      if (selectedCategoryId) {
+        const res = await fetchWithAuth(`/api/admin/hasil-acara/category/${selectedCategoryId}`, { method: 'GET' })
+        const result = await res.json()
+        setDetailData(result)
+      }
+      setIsEditing(false)
+      setEditTimes({})
+    } catch (error) {
+      alert('Gagal menyimpan revisi')
+    } finally {
+      setIsSavingEdit(false)
+    }
+  }
+
+  // --- UI Parts ---
+  const selectedMenunggu = menungguList.find(m => m.id === selectedMenungguId)
+  const selectedCategoryMeta = terkurasiList.find(c => c.id === selectedCategoryId)
+
+  const renderMedal = (rank: number, inModal: boolean = false) => {
+    if (rank === 1) {
+      // Gold: Text #C98C07 (from earlier prompt image)
+      return <div className="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-[11px] font-black shadow-sm bg-gradient-to-b from-[#FDE68A] to-[#F59E0B] text-[#C98C07]">1</div>
+    } else if (rank === 2) {
+      // Silver: Gradient #C5C5C7 -> #7B7B88, Text #535353
+      return <div className="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-[11px] font-black shadow-sm bg-gradient-to-b from-[#C5C5C7] to-[#7B7B88] text-[#535353]">2</div>
+    } else if (rank === 3) {
+      // Bronze: Text #592B00, Gradient approx #E5974B -> #994F0C
+      return <div className="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-[11px] font-black shadow-sm bg-gradient-to-b from-[#E5974B] to-[#994F0C] text-[#592B00]">3</div>
+    }
+    
+    if (inModal) {
+      return <div className="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-[11px] font-black bg-[#E8F8F0] text-[#198182]">3</div> // Mockup dummy rank '3' for all
+    }
+    return <span className='text-xs font-bold text-gray-600'>{rank}</span>
+  }
+
+  const sortedHeatResults = [...heatResults].sort((a, b) => {
+    if (a.is_disqualified && !b.is_disqualified) return 1
+    if (!a.is_disqualified && b.is_disqualified) return -1
+    if (!a.finish_time) return 1
+    if (!b.finish_time) return -1
+    return a.finish_time.localeCompare(b.finish_time)
+  })
+
+  const currentList = activeTab === 'menunggu' 
+    ? menungguList 
+    : terkurasiList.filter(c => activeTab === 'sementara' ? true : c.is_final)
+  const totalItems = currentList.length
+  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1
+  const startIndex = (currentPage - 1) * itemsPerPage
+  const endIndex = Math.min(startIndex + itemsPerPage, totalItems)
+  const paginatedList = currentList.slice(startIndex, startIndex + itemsPerPage)
 
   return (
-    <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <Sidebar />
-      <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
+    <>
+      <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
-        {/* Header Title */}
-        <div className='flex flex-col gap-y-1.5'>
-          <h1 className='text-[26px] font-bold text-[#198182] tracking-tight'>Hasil Acara</h1>
-          <p className='text-xs text-gray-500 font-medium'>Informasi lengkap mengenai data peserta terdaftar, nomor lomba, dan aktivitas pembayaran.</p>
+        {/* Title */}
+        <div className='flex items-center justify-between'>
+          <div className='flex flex-col gap-y-1.5'>
+            <h1 className='text-[26px] font-bold text-[#198182] tracking-tight'>Hasil Acara</h1>
+            <p className='text-xs text-gray-500 font-medium'>Informasi mengenai hasil perlombaan dan publikasi juara kompetisi.</p>
+          </div>
+          <div className="w-14 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+             <Image src="/images/login/logo_gsc.png" alt="Logo" width={56} height={40} className="object-cover w-full h-full" />
+          </div>
         </div>
 
-        {/* Content Two Columns */}
-        <div className='flex gap-x-6 items-start'>
-
-          {/* Left Column: Daftar Hasil Lomba */}
-          <div className='w-[300px] flex-shrink-0 bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col'>
-            <div className='flex items-center justify-between mb-5'>
-              <h3 className='text-[13px] font-bold text-gray-900'>Daftar Hasil Lomba</h3>
-              <button
-                onClick={() => setIsUnduhOpen(true)}
-                className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer'
-              >
-                <Icon icon="material-symbols:upload-rounded" className='text-xl' />
-              </button>
+        {/* Stats Cards */}
+        <div className='grid grid-cols-1 md:grid-cols-3 gap-5 items-start'>
+          <div className='w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100 flex flex-col justify-between min-h-[160px]'>
+            <div className='flex items-center gap-4 mb-4'>
+              <div className='w-[45px] h-[45px] bg-[#FFF9E6] rounded-full flex items-center justify-center text-[#F39C12] text-2xl'>
+                <Icon icon="mdi:alert" />
+              </div>
+              <div>
+                <h2 className='text-[28px] font-bold text-[#198182] leading-none'>{stats.menunggu}</h2>
+                <p className='text-xs font-semibold text-[#198182] mt-1'>Heat Menunggu Kurasi</p>
+              </div>
             </div>
+            <div className='bg-[#FFF9E6]/50 rounded-lg px-3 py-2'>
+              <span className='text-[10px] font-medium text-gray-600 leading-tight block'>Belum diverifikasi admin, perlu segera ditinjau!</span>
+            </div>
+          </div>
+          
+          <div className='w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100 flex flex-col justify-between min-h-[160px]'>
+            <div className='flex items-center gap-4 mb-4'>
+              <div className='w-[45px] h-[45px] bg-[#E0FFFF] rounded-full flex items-center justify-center text-[#198182] text-2xl'>
+                <Icon icon="mdi:swim" />
+              </div>
+              <div>
+                <h2 className='text-[28px] font-bold text-[#198182] leading-none'>{stats.sementara}</h2>
+                <p className='text-xs font-semibold text-[#198182] mt-1'>Heat Telah Terkurasi</p>
+              </div>
+            </div>
+            <div className='bg-[#E6F3F3] rounded-lg px-3 py-2'>
+              <span className='text-[10px] font-medium text-gray-600 leading-tight block'>Hasil heat siap masuk ke hasil sementara</span>
+            </div>
+          </div>
+          
+          <div className='w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100 flex flex-col justify-between min-h-[160px]'>
+            <div className='flex items-center gap-4 mb-4'>
+              <div className='w-[45px] h-[45px] bg-[#E8F8F0] rounded-full flex items-center justify-center text-[#2ECC71] text-2xl'>
+                <Icon icon="mdi:trophy" />
+              </div>
+              <div>
+                <h2 className='text-[28px] font-bold text-[#198182] leading-none'>{stats.final}</h2>
+                <p className='text-xs font-semibold text-[#198182] mt-1'>Nomor Lomba Selesai</p>
+              </div>
+            </div>
+            <div className='bg-[#E8F8F0]/50 rounded-lg px-3 py-2'>
+              <span className='text-[10px] font-medium text-gray-600 leading-tight block'>Hasil final telah dipublikasikan</span>
+            </div>
+          </div>
+        </div>
 
-            <div className='flex flex-col gap-y-3 overflow-y-auto max-h-[600px] pr-1 custom-scrollbar'>
-              {isLoadingList ? (
-                <div className='text-center text-xs text-gray-400 py-8'>Memuat daftar hasil lomba...</div>
-              ) : categories.length === 0 ? (
-                <div className='text-center text-xs text-gray-400 py-8'>
-                  Belum ada hasil yang dikurasi admin.
-                </div>
-              ) : (
-                categories.map((item) => {
-                  const isActiveMenu = selectedCategoryId === item.id
-                  return (
-                    <div
-                      key={item.id}
-                      className={`w-full flex flex-col p-4 rounded-xl border transition-all ${isActiveMenu && activeTab === 'final' ? 'bg-white border-[#F39C12] shadow-sm' : isActiveMenu && activeTab === 'sementara' ? 'bg-[#E8F8F0]/40 border-[#2ECC71]' : 'bg-white border-gray-100'}`}
-                    >
-                      <div className='flex items-center justify-between'>
-                        <div className='flex flex-col gap-y-1 text-left'>
-                          <span className={`text-[11px] font-bold ${isActiveMenu ? 'text-[#124747]' : 'text-gray-800'}`}>
-                            {item.distance_meters}m {item.stroke} {GENDER_LABEL[item.gender]}
-                          </span>
-                          <span className='text-[10px] font-semibold text-[#198182]'>
-                            {item.finished_heats}/{item.total_heats} Heat
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className='flex flex-col gap-y-2 mt-3'>
-                        {/* Hasil Sementara — selalu enabled (prasyaratnya cuma is_curated, yang sudah pasti true karena kategori ini muncul di list) */}
-                        <button
-                          onClick={() => handleSelectCategory(item, 'sementara')}
-                          className={`flex justify-between items-center px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${isActiveMenu && activeTab === 'sementara' ? 'bg-[#2ECC71] text-white' : 'bg-[#E8F8F0] text-[#2ECC71] hover:bg-[#D1F2DF]'}`}
-                        >
-                          Hasil Sementara <Icon icon="mdi:chevron-right" className="text-sm" />
-                        </button>
-
-                        {/* Hasil Final — disabled kalau belum is_final */}
-                        <button
-                          onClick={() => item.is_final && handleSelectCategory(item, 'final')}
-                          disabled={!item.is_final}
-                          className={`flex justify-between items-center px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
-                            !item.is_final
-                              ? 'bg-gray-100 text-gray-400 border-none cursor-not-allowed'
-                              : isActiveMenu && activeTab === 'final'
-                              ? 'bg-transparent border border-[#2ECC71] text-[#2ECC71]'
-                              : 'bg-transparent border border-[#2ECC71] text-[#2ECC71] hover:bg-[#E8F8F0]'
-                          }`}
-                        >
-                          {item.is_final ? 'Hasil Final' : 'Belum Final'} <Icon icon="mdi:chevron-right" className="text-sm" />
-                        </button>
-                      </div>
-                    </div>
-                  )
-                })
-              )}
+        {/* Content Section */}
+        <div className='bg-white rounded-2xl drop-shadow-gsc border border-gray-100 p-6 flex flex-col gap-y-4 flex-1'>
+          {/* Tabs */}
+          <div className='flex items-center gap-x-6 border-b border-gray-100 pb-2'>
+            <button onClick={() => { setActiveTab('menunggu'); setCurrentPage(1); }} className={`text-sm font-bold pb-2 ${activeTab === 'menunggu' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400 hover:text-gray-600'}`}>Menunggu Kurasi</button>
+            <button onClick={() => { setActiveTab('sementara'); setCurrentPage(1); }} className={`text-sm font-bold pb-2 ${activeTab === 'sementara' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400 hover:text-gray-600'}`}>Hasil Sementara</button>
+            <button onClick={() => { setActiveTab('final'); setCurrentPage(1); }} className={`text-sm font-bold pb-2 ${activeTab === 'final' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400 hover:text-gray-600'}`}>Hasil Final</button>
+            <div className='ml-auto flex items-center gap-x-3'>
+              {/* Other Actions if needed */}
             </div>
           </div>
 
-          {/* Right Column: Detail Table */}
-          <div className='flex-1 bg-white rounded-2xl border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] overflow-hidden flex flex-col'>
-            {/* Header Right Column */}
-            <div className='bg-[#198182] px-6 py-4 flex items-center justify-between'>
-              <div className='flex items-center gap-x-4'>
-                <h2 className='text-sm font-bold text-white'>
-                  {selectedCategoryMeta
-                    ? `${selectedCategoryMeta.distance_meters}m ${selectedCategoryMeta.stroke}`
-                    : 'Pilih nomor lomba'}
-                </h2>
-                {selectedCategoryMeta && (
-                  <span className='text-xs font-medium text-white/80'>{GENDER_LABEL[selectedCategoryMeta.gender]}</span>
-                )}
+          <div className='flex gap-x-6 items-start h-full'>
+            {/* Left Column: List */}
+            <div className='w-[300px] flex-shrink-0 flex flex-col h-full'>
+              <h3 className='text-sm font-bold text-gray-800 mb-4'>
+                {activeTab === 'menunggu' ? 'Daftar Nomor Lomba' : 'Daftar Nomor Lomba'}
+              </h3>
+              <div className='flex flex-col gap-y-3 overflow-y-auto max-h-[600px] pr-1 custom-scrollbar'>
+                {paginatedList.length === 0 ? <p className='text-xs text-gray-400'>Kosong</p> :
+                  paginatedList.map(item => {
+                    const isMenunggu = activeTab === 'menunggu';
+                    const id = item.id;
+                    const isSelected = isMenunggu ? selectedMenungguId === id : selectedCategoryId === id;
+                    const it = item as any; // Cast for generic access
+                    return (
+                      <button key={id} onClick={() => isMenunggu ? setSelectedMenungguId(id as string) : setSelectedCategoryId(id as string)} className={`w-full text-left p-3 rounded-xl border transition-all ${isSelected ? 'bg-[#E8F8F0]/40 border-[#2ECC71]' : 'bg-white border-gray-100 hover:border-gray-200'}`}>
+                         <div className='flex flex-col gap-y-1'>
+                           <span className={`text-[11px] font-bold ${isSelected ? 'text-[#198182]' : 'text-gray-800'}`}>
+                             {it.distance_meters}m {it.stroke} {GENDER_LABEL[it.gender]}
+                           </span>
+                           <span className='text-[10px] text-gray-500'>
+                             {isMenunggu ? `Heat ${it.heat_number} dari ${it.total_heats} | Wasit ${it.wasit}` : `Heat ${it.finished_heats} dari ${it.total_heats} selesai`}
+                           </span>
+                         </div>
+                      </button>
+                    )
+                  })
+                }
               </div>
-              {selectedCategoryMeta && (
-                <span className={`text-[11px] font-bold ${activeTab === 'final' ? 'text-[#F1C40F]' : 'text-white'}`}>
-                  {activeTab === 'final' ? 'Hasil Final' : 'Hasil Sementara'}
-                </span>
+              
+              {/* Pagination Controls */}
+              {totalItems > 0 && (
+                <div className='mt-auto pt-4 pb-2 flex items-center justify-between border-t border-gray-100'>
+                  <span className='text-[10px] text-gray-500 font-medium'>Menampilkan {startIndex + 1}-{endIndex} dari {totalItems} data</span>
+                  <div className='flex items-center gap-x-2'>
+                    <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} className='text-gray-400 hover:text-teal-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors'><Icon icon="mdi:chevron-left" className="text-xl" /></button>
+                    <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} className='text-gray-400 hover:text-teal-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors'><Icon icon="mdi:chevron-right" className="text-xl" /></button>
+                  </div>
+                </div>
               )}
             </div>
 
-            {/* Content Table (Scrollable) */}
-            <div className='flex flex-col flex-1 overflow-y-auto max-h-[660px] custom-scrollbar'>
+            {/* Right Column: Detail */}
+            <div className='flex-1 border border-gray-100 rounded-xl bg-white shadow-sm flex flex-col p-6 min-h-[400px]'>
+              {/* Menunggu Kurasi Detail */}
+              {activeTab === 'menunggu' && selectedMenunggu && (
+                <>
+                  <div className='flex items-center justify-between mb-6'>
+                     <div className='flex items-center gap-x-3'>
+                       <div className='w-10 h-10 bg-teal-50 rounded-full flex items-center justify-center text-teal-500'><Icon icon="mdi:swim" className="text-xl"/></div>
+                       <div>
+                         <h2 className='text-lg font-bold text-gray-900'>{selectedMenunggu.distance_meters}m {selectedMenunggu.stroke} {GENDER_LABEL[selectedMenunggu.gender]}</h2>
+                         <p className='text-xs text-gray-500'>Wasit {selectedMenunggu.wasit} | Heat {selectedMenunggu.heat_number} dari {selectedMenunggu.total_heats}</p>
+                       </div>
+                     </div>
+                     <span className='px-3 py-1 bg-yellow-50 text-yellow-600 text-[10px] font-bold rounded-lg border border-yellow-200 flex items-center gap-x-1'><Icon icon="mdi:clock-outline" /> Menunggu Kurasi</span>
+                  </div>
 
-              {isLoadingDetail ? (
-                <div className='py-16 text-center text-xs text-gray-400'>Memuat data hasil...</div>
-              ) : !selectedCategoryId ? (
-                <div className='py-16 text-center text-xs text-gray-400'>Pilih nomor lomba dari daftar di sebelah kiri.</div>
-              ) : !detail ? (
-                <div className='py-16 text-center text-xs text-gray-400'>Gagal memuat data hasil.</div>
-              ) : activeTab === 'final' ? (
+                  <div className='border border-gray-200 rounded-lg overflow-hidden'>
+                    <table className='w-full text-left border-collapse'>
+                      <thead>
+                        <tr className='text-xs font-bold text-gray-800 bg-gray-100 border-b border-gray-200'>
+                          <th className='py-3 px-4 w-16 text-center'>Rank</th>
+                          <th className='py-3 px-4'>Atlet</th>
+                          <th className='py-3 px-4 border-r border-gray-200'>Asal Institusi</th>
+                          <th className='py-3 px-4 border-r border-gray-200'>Jenjang</th>
+                          <th className='py-3 px-4 text-center border-r border-gray-200'>Posisi</th>
+                          <th className='py-3 px-4 text-center'>Waktu</th>
+                        </tr>
+                      </thead>
+                      <tbody className='divide-y divide-gray-200'>
+                        {heatResults.length === 0 ? (
+                          <tr><td colSpan={6} className='py-8 text-center text-xs text-gray-400'>Tidak ada hasil</td></tr>
+                        ) : (
+                          sortedHeatResults.map((r, i) => (
+                            <tr key={r.id} className='bg-white'>
+                              <td className='py-3 px-4 text-center'>
+                                {renderMedal(i + 1, false)}
+                              </td>
+                              <td className='py-3 px-4 text-xs font-bold text-gray-800'>{r.athlete_name}</td>
+                              <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.institution}</td>
+                              <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.institution_type}</td>
+                              <td className='py-3 px-4 text-center text-xs font-bold text-gray-800 border-r border-gray-200'>{r.lane_number}</td>
+                              <td className='py-3 px-4 text-center text-xs font-bold text-teal-600 font-mono'>{r.is_disqualified ? 'DSQ' : r.finish_time}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
 
-                detail.final.length === 0 ? (
-                  <div className='py-16 text-center text-xs text-gray-400'>Belum ada data hasil final.</div>
-                ) : (
-                  detail.final.map((group, idx) => (
-                    <div key={idx} className='flex flex-col w-full'>
-                      <div className='bg-[#E8F8F0] px-6 py-2.5 border-y border-[#D1F2DF]'>
-                        <h4 className='text-[11px] font-bold text-[#198182]'>{group.kategori}</h4>
+                  <div className='mt-auto pt-6 flex justify-between items-center'>
+                    <p className='text-[10px] text-gray-400 flex items-center gap-x-1'><Icon icon="mdi:information-outline" className="text-teal-500"/> Pastikan waktu yang diinput sudah benar</p>
+                    <div className='flex gap-x-3'>
+                      <button className='text-red-500 text-xs font-bold border border-red-500 px-4 py-2 rounded-lg hover:bg-red-50'>Ajukan Perbaikan Heat</button>
+                      <button onClick={handleApproveHeat} disabled={isApproving} className='bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-x-1'>Setujui Hasil Heat <Icon icon="mdi:check" /></button>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Hasil Sementara Detail */}
+              {activeTab === 'sementara' && selectedCategoryMeta && detailData && (
+                <>
+                  <div className='bg-white rounded-2xl drop-shadow-gsc border border-gray-100 p-6 flex flex-col flex-1'>
+                    <div className='flex items-center justify-between mb-6'>
+                      <div className='flex items-center gap-x-3'>
+                        <div className='w-12 h-12 bg-teal-50 rounded-full flex items-center justify-center text-teal-600 text-2xl'>
+                          <Icon icon="mdi:swim" />
+                        </div>
+                        <div>
+                          <h2 className='text-lg font-bold text-gray-800'>{selectedCategoryMeta.stroke} {selectedCategoryMeta.distance_meters}m {GENDER_LABEL[selectedCategoryMeta.gender]}</h2>
+                          <p className='text-xs font-semibold text-teal-600 mt-0.5'>{detailData.sementara.length} Atlet Terdaftar</p>
+                        </div>
                       </div>
+                      <div className='bg-red-50 text-red-600 px-3 py-1 rounded-full text-[10px] font-bold flex items-center gap-x-1 border border-red-100'>
+                        <Icon icon="mdi:alert-circle" />
+                        Hasil Sementara
+                      </div>
+                    </div>
+                    
+                    <div className='bg-teal-50/50 rounded-lg p-3 flex items-start gap-x-2 mb-6 border border-teal-100/50'>
+                      <div className='mt-0.5 text-teal-600'>
+                         <Icon icon="mdi:information" className='text-[14px]' />
+                      </div>
+                      <p className='text-[10px] text-teal-800 font-medium leading-relaxed'>
+                        Waktu untuk revisi hanya berlaku 15 menit sejak data ditampilkan ke manajer
+                      </p>
+                    </div>
 
+                    <div className='border border-gray-200 rounded-lg overflow-hidden'>
                       <table className='w-full text-left border-collapse'>
                         <thead>
-                          <tr className='text-[10px] font-bold text-gray-400 border-b border-gray-100'>
-                            <th className='py-3 px-6 w-20 text-center'>Rank</th>
-                            <th className='py-3 px-4 w-[35%]'>Nama Atlet</th>
-                            <th className='py-3 px-4'>Institusi</th>
-                            <th className='py-3 px-6 w-32'>Waktu</th>
+                          <tr className='text-xs font-bold text-gray-800 bg-gray-100 border-b border-gray-200'>
+                            <th className='py-3 px-4 w-16 text-center'>Rank</th>
+                            <th className='py-3 px-4'>Atlet</th>
+                            <th className='py-3 px-4 border-r border-gray-200'>Asal Institusi</th>
+                            <th className='py-3 px-4 border-r border-gray-200'>Jenjang</th>
+                            <th className='py-3 px-4 text-center border-r border-gray-200'>Posisi</th>
+                            <th className='py-3 px-4 text-center'>Waktu</th>
                           </tr>
                         </thead>
-                        <tbody className='divide-y divide-gray-100/50'>
-                          {group.rows.map((row, rIdx) => {
-                            const isTop3 = row.rank <= 3
-                            return (
-                              <tr key={rIdx} className={`transition-colors ${isTop3 ? 'bg-[#FEF5ED]' : 'hover:bg-gray-50/50'}`}>
-                                <td className='py-3 px-6 text-center'>
-                                  {isTop3 ? (
-                                    <div className='w-7 h-7 bg-[#FAD7A1] text-[#D35400] rounded-full flex items-center justify-center text-xs font-black mx-auto'>
-                                      {row.rank}
-                                    </div>
+                        <tbody className='divide-y divide-gray-200'>
+                          {detailData.sementara.map((r, i) => (
+                            <tr key={r.id} className='bg-white'>
+                              <td className='py-3 px-4 text-center'>
+                                 {renderMedal(r.rank, false)}
+                              </td>
+                              <td className='py-3 px-4 text-xs font-bold text-gray-800'>{r.nama}</td>
+                              <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.institusi}</td>
+                              <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.kategori}</td>
+                              <td className='py-3 px-4 text-center text-xs font-bold text-gray-800 border-r border-gray-200'>{r.lintasan}</td>
+                              <td className='py-3 px-4 text-center'>
+                                <div className='flex items-center justify-center gap-x-2 relative group'>
+                                  {isEditing ? (
+                                    <input 
+                                      value={editTimes[r.id] ?? (r.waktu || '')}
+                                      onChange={e => handleEditTimeChange(r.id, e.target.value)}
+                                      className='w-20 px-2 py-1 text-xs border rounded font-mono text-center focus:outline-none focus:border-teal-500'
+                                    />
                                   ) : (
-                                    <span className='text-xs font-bold text-[#2ECC71]'>{row.rank}</span>
+                                    <span className='text-xs font-bold text-teal-600 font-mono'>{r.is_disqualified ? 'DSQ' : r.waktu}</span>
                                   )}
-                                </td>
-                                <td className='py-3 px-4 text-xs font-bold text-gray-800'>{row.nama}</td>
-                                <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>{row.institusi}</td>
-                                <td className='py-3 px-6 text-[11px] font-bold text-gray-700 tabular-nums'>
-                                  {row.is_disqualified ? <span className='text-red-500'>DSQ</span> : (row.waktu ?? '—')}
-                                </td>
-                              </tr>
-                            )
-                          })}
+                                  
+                                  {!isEditing && <Icon icon="mdi:pencil" className='text-gray-400 text-xs' />}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
                         </tbody>
                       </table>
                     </div>
-                  ))
-                )
-
-              ) : (
-
-                <div className='flex flex-col w-full'>
-                  <div className='bg-[#E8F8F0] px-6 py-2.5 border-y border-[#D1F2DF] flex items-center justify-between'>
-                    <h4 className='text-[11px] font-bold text-[#198182]'>Seluruh Lintasan</h4>
-                    <span className='text-[9px] font-bold text-[#F39C12] bg-[#FFF9E6] px-2 py-0.5 rounded-md'>
-                      Hasil sementara, dapat direvisi admin
-                    </span>
+                    
+                    <div className='flex justify-end gap-x-3 mt-6'>
+                      <button 
+                        onClick={handleSaveEdits} 
+                        disabled={!isEditing || isSavingEdit} 
+                        className={`flex items-center gap-x-2 border border-gray-200 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${isEditing ? 'bg-gray-100 hover:bg-gray-200 text-gray-800' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
+                      >
+                        {isSavingEdit ? 'Menyimpan...' : 'Simpan Hasil Perubahan'}
+                        <Icon icon="mdi:content-save-outline" />
+                      </button>
+                      <button 
+                        onClick={() => {
+                          if (!isEditing) {
+                            const initTimes: Record<string, string> = {}
+                            detailData.sementara.forEach(x => { if(x.waktu) initTimes[x.id] = x.waktu })
+                            setEditTimes(initTimes)
+                          }
+                          setIsEditing(!isEditing)
+                        }} 
+                        className='flex items-center gap-x-2 bg-[#198182] hover:bg-[#14696a] text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors'
+                      >
+                        {isEditing ? 'Batal Revisi' : 'Revisi Hasil Waktu'}
+                        <Icon icon={isEditing ? "mdi:close" : "mdi:arrow-right"} />
+                      </button>
+                    </div>
                   </div>
-                  {detail.sementara.length === 0 ? (
-                    <div className='py-16 text-center text-xs text-gray-400'>Belum ada data hasil.</div>
+                </>
+              )}
+
+              {/* Hasil Final Detail */}
+              {activeTab === 'final' && selectedCategoryMeta && detailData && (
+                <>
+                  <div className='flex items-center justify-between mb-6'>
+                     <div className='flex items-center gap-x-3'>
+                       <div className='w-10 h-10 bg-teal-50 rounded-full flex items-center justify-center text-teal-500'><Icon icon="mdi:swim" className="text-xl"/></div>
+                       <div>
+                         <h2 className='text-lg font-bold text-gray-900'>{selectedCategoryMeta.distance_meters}m {selectedCategoryMeta.stroke} {GENDER_LABEL[selectedCategoryMeta.gender]}</h2>
+                         <p className='text-xs text-gray-500'>Hasil akhir perlombaan</p>
+                       </div>
+                     </div>
+                     <span className='px-3 py-1 bg-green-50 text-green-600 text-[10px] font-bold rounded-lg border border-green-200 flex items-center gap-x-1'><Icon icon="mdi:check-circle" /> Hasil Final</span>
+                  </div>
+
+                  {detailData.final.length === 0 ? (
+                    <p className='text-center text-xs text-gray-400 py-8'>Belum ada data final</p>
                   ) : (
-                    <table className='w-full text-left border-collapse'>
-                      <thead>
-                        <tr className='text-[10px] font-bold text-gray-500 border-b border-gray-100'>
-                          <th className='py-3 px-6 w-16 text-center'>Rank</th>
-                          <th className='py-3 px-4 w-16 text-center'>Lintasan</th>
-                          <th className='py-3 px-4'>Nama Atlet</th>
-                          <th className='py-3 px-4'>Kategori</th>
-                          <th className='py-3 px-4'>Institusi</th>
-                          <th className='py-3 px-6 w-32'>Waktu</th>
-                        </tr>
-                      </thead>
-                      <tbody className='divide-y divide-gray-100/50'>
-                        {detail.sementara.map((row, idx) => (
-                          <tr key={idx} className='hover:bg-gray-50/50 transition-colors'>
-                            <td className='py-3 px-6 text-center text-xs font-bold text-gray-700'>{row.rank}</td>
-                            <td className='py-3 px-4 text-center'>
-                              <span className='text-xs font-bold text-[#2ECC71]'>{row.lintasan}</span>
-                            </td>
-                            <td className='py-3 px-4 text-xs font-bold text-gray-800'>{row.nama}</td>
-                            <td className='py-3 px-4'>
-                              <span className='text-[10px] font-bold text-[#2ECC71] bg-[#E8F8F0] px-2 py-1 rounded-md'>
-                                {row.kategori}
-                              </span>
-                            </td>
-                            <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>{row.institusi}</td>
-                            <td className='py-3 px-6 text-[11px] font-bold text-gray-700 tabular-nums'>
-                              {row.is_disqualified ? <span className='text-red-500'>DSQ</span> : (row.waktu ?? '—')}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    detailData.final.map(group => (
+                      <div key={group.kategori} className='mb-8'>
+                        <h3 className='text-sm font-bold text-gray-800 mb-3 bg-gray-50 px-4 py-2 rounded-lg inline-block border border-gray-100'>Kategori: {group.kategori}</h3>
+                        <table className='w-full text-left border-collapse'>
+                          <thead>
+                            <tr className='text-[10px] font-bold text-gray-400 border-b border-gray-100'>
+                              <th className='py-3 px-4 w-16 text-center'>Rank</th>
+                              <th className='py-3 px-4'>Atlet</th>
+                              <th className='py-3 px-4'>Asal Institusi</th>
+                              <th className='py-3 px-4 text-center'>Waktu</th>
+                            </tr>
+                          </thead>
+                          <tbody className='divide-y divide-gray-100'>
+                            {group.rows.slice(0, 3).map(r => (
+                              <tr key={r.id}>
+                                <td className='py-3 px-4 text-center'>
+                                   {renderMedal(r.rank, false)}
+                                </td>
+                                <td className='py-3 px-4 text-xs font-bold text-gray-800'>{r.nama}</td>
+                                <td className='py-3 px-4 text-[11px] text-gray-500'>{r.institusi}</td>
+                                <td className='py-3 px-4 text-center text-xs font-bold text-teal-600 font-mono'>{r.is_disqualified ? 'DSQ' : r.waktu}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        {group.rows.length > 3 && (
+                          <div className='flex justify-center mt-3'>
+                            <button onClick={() => setIsModalFinalOpen(true)} className='text-[10px] font-bold text-[#198182] hover:text-teal-700 bg-teal-50 px-4 py-1.5 rounded-full border border-teal-100 transition-colors'>
+                              Selengkapnya
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))
                   )}
-                </div>
+                </>
               )}
 
             </div>
-
           </div>
-
         </div>
-
       </main>
 
-      <ModalUnduhHasil
-          isOpen={isUnduhOpen}
-          onClose={() => setIsUnduhOpen(false)}
-          activeTab={activeTab}
-          detailData={detail}
-        />
+      {/* MODAL HASIL FINAL */}
+      {isModalFinalOpen && detailData && selectedCategoryMeta && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="relative w-full max-w-3xl flex flex-col max-h-[85vh]">
+            
+            {/* Close Button Outside */}
+            <button onClick={() => setIsModalFinalOpen(false)} className="absolute -top-10 -right-6 text-white hover:text-gray-300 transition-colors">
+              <Icon icon="mdi:close-thick" className="text-4xl" />
+            </button>
+
+            <div className="bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col w-full h-full">
+              {/* Modal Header */}
+              <div className="bg-[#198182] px-6 py-4 flex items-center justify-between">
+                <div className="flex items-center gap-x-2">
+                  <h2 className="text-white font-bold text-base">{selectedCategoryMeta.stroke} {selectedCategoryMeta.distance_meters}m</h2>
+                  <span className="text-white/90 text-sm font-medium">{GENDER_LABEL[selectedCategoryMeta.gender]}</span>
+                </div>
+                <div className="flex items-center">
+                  <span className="text-[#F39C12] font-bold text-sm">Hasil Final</span>
+                </div>
+              </div>
+
+              {/* Modal Body */}
+              <div className="flex-1 overflow-y-auto bg-white custom-scrollbar flex flex-col">
+                {detailData.final.map(group => (
+                  <div key={group.kategori} className="flex flex-col">
+                    {/* Header Jenjang */}
+                    <div className="bg-[#E8F8F0] px-6 py-3 border-b border-[#D1E8DD]">
+                      <h3 className="text-xs font-bold text-[#198182]">{group.kategori}</h3>
+                    </div>
+                    
+                    <table className='w-full text-left border-collapse'>
+                      <thead>
+                        <tr className='text-[10px] font-bold text-[#198182] border-b border-gray-100 bg-white'>
+                          <th className='py-3 px-6 w-20 text-center'>Rank</th>
+                          <th className='py-3 px-6'>Nama Atlet</th>
+                          <th className='py-3 px-6 text-center'>Institusi</th>
+                          <th className='py-3 px-6 text-center'>Waktu</th>
+                        </tr>
+                      </thead>
+                      <tbody className='divide-y divide-gray-100'>
+                        {group.rows.map(r => {
+                          const isTop3 = r.rank <= 3;
+                          return (
+                            <tr key={r.id} className={isTop3 ? 'bg-[#FEF6E8]' : 'bg-white'}>
+                              <td className='py-3 px-6 text-center'>
+                                 {renderMedal(r.rank, true)}
+                              </td>
+                              <td className={`py-3 px-6 text-[11px] font-bold ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.nama}</td>
+                              <td className={`py-3 px-6 text-[11px] text-center font-medium ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.institusi}</td>
+                              <td className={`py-3 px-6 text-center text-[11px] font-bold font-mono ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.is_disqualified ? 'DSQ' : r.waktu}</td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <style dangerouslySetInnerHTML={{ __html: `
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 5px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #e5e7eb;
-          border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: #d1d5db;
-        }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
       `}} />
-    </div>
+    </>
   )
 }

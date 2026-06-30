@@ -11149,6 +11149,7 @@ export namespace Prisma {
     heat_number: number | null
     assigned_referee_id: string | null
     status: $Enums.HeatStatus | null
+    is_curated: boolean | null
     scheduled_at: Date | null
     started_at: Date | null
     finished_at: Date | null
@@ -11160,6 +11161,7 @@ export namespace Prisma {
     heat_number: number | null
     assigned_referee_id: string | null
     status: $Enums.HeatStatus | null
+    is_curated: boolean | null
     scheduled_at: Date | null
     started_at: Date | null
     finished_at: Date | null
@@ -11171,6 +11173,7 @@ export namespace Prisma {
     heat_number: number
     assigned_referee_id: number
     status: number
+    is_curated: number
     scheduled_at: number
     started_at: number
     finished_at: number
@@ -11192,6 +11195,7 @@ export namespace Prisma {
     heat_number?: true
     assigned_referee_id?: true
     status?: true
+    is_curated?: true
     scheduled_at?: true
     started_at?: true
     finished_at?: true
@@ -11203,6 +11207,7 @@ export namespace Prisma {
     heat_number?: true
     assigned_referee_id?: true
     status?: true
+    is_curated?: true
     scheduled_at?: true
     started_at?: true
     finished_at?: true
@@ -11214,6 +11219,7 @@ export namespace Prisma {
     heat_number?: true
     assigned_referee_id?: true
     status?: true
+    is_curated?: true
     scheduled_at?: true
     started_at?: true
     finished_at?: true
@@ -11312,6 +11318,7 @@ export namespace Prisma {
     heat_number: number
     assigned_referee_id: string | null
     status: $Enums.HeatStatus
+    is_curated: boolean
     scheduled_at: Date | null
     started_at: Date | null
     finished_at: Date | null
@@ -11342,6 +11349,7 @@ export namespace Prisma {
     heat_number?: boolean
     assigned_referee_id?: boolean
     status?: boolean
+    is_curated?: boolean
     scheduled_at?: boolean
     started_at?: boolean
     finished_at?: boolean
@@ -11357,6 +11365,7 @@ export namespace Prisma {
     heat_number?: boolean
     assigned_referee_id?: boolean
     status?: boolean
+    is_curated?: boolean
     scheduled_at?: boolean
     started_at?: boolean
     finished_at?: boolean
@@ -11370,6 +11379,7 @@ export namespace Prisma {
     heat_number?: boolean
     assigned_referee_id?: boolean
     status?: boolean
+    is_curated?: boolean
     scheduled_at?: boolean
     started_at?: boolean
     finished_at?: boolean
@@ -11383,12 +11393,13 @@ export namespace Prisma {
     heat_number?: boolean
     assigned_referee_id?: boolean
     status?: boolean
+    is_curated?: boolean
     scheduled_at?: boolean
     started_at?: boolean
     finished_at?: boolean
   }
 
-  export type RaceHeatOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "category_id" | "heat_number" | "assigned_referee_id" | "status" | "scheduled_at" | "started_at" | "finished_at", ExtArgs["result"]["raceHeat"]>
+  export type RaceHeatOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "category_id" | "heat_number" | "assigned_referee_id" | "status" | "is_curated" | "scheduled_at" | "started_at" | "finished_at", ExtArgs["result"]["raceHeat"]>
   export type RaceHeatInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     category?: boolean | SwimmingCategoryDefaultArgs<ExtArgs>
     assigned_referee?: boolean | RaceHeat$assigned_refereeArgs<ExtArgs>
@@ -11417,6 +11428,7 @@ export namespace Prisma {
       heat_number: number
       assigned_referee_id: string | null
       status: $Enums.HeatStatus
+      is_curated: boolean
       scheduled_at: Date | null
       started_at: Date | null
       finished_at: Date | null
@@ -11851,6 +11863,7 @@ export namespace Prisma {
     readonly heat_number: FieldRef<"RaceHeat", 'Int'>
     readonly assigned_referee_id: FieldRef<"RaceHeat", 'String'>
     readonly status: FieldRef<"RaceHeat", 'HeatStatus'>
+    readonly is_curated: FieldRef<"RaceHeat", 'Boolean'>
     readonly scheduled_at: FieldRef<"RaceHeat", 'DateTime'>
     readonly started_at: FieldRef<"RaceHeat", 'DateTime'>
     readonly finished_at: FieldRef<"RaceHeat", 'DateTime'>
@@ -12345,6 +12358,7 @@ export namespace Prisma {
     lane_number: number | null
     finish_position: number | null
     finish_time: string | null
+    original_time: string | null
     is_disqualified: boolean | null
     disqualification_reason: string | null
     recorded_by: string | null
@@ -12358,6 +12372,7 @@ export namespace Prisma {
     lane_number: number | null
     finish_position: number | null
     finish_time: string | null
+    original_time: string | null
     is_disqualified: boolean | null
     disqualification_reason: string | null
     recorded_by: string | null
@@ -12371,6 +12386,7 @@ export namespace Prisma {
     lane_number: number
     finish_position: number
     finish_time: number
+    original_time: number
     is_disqualified: number
     disqualification_reason: number
     recorded_by: number
@@ -12396,6 +12412,7 @@ export namespace Prisma {
     lane_number?: true
     finish_position?: true
     finish_time?: true
+    original_time?: true
     is_disqualified?: true
     disqualification_reason?: true
     recorded_by?: true
@@ -12409,6 +12426,7 @@ export namespace Prisma {
     lane_number?: true
     finish_position?: true
     finish_time?: true
+    original_time?: true
     is_disqualified?: true
     disqualification_reason?: true
     recorded_by?: true
@@ -12422,6 +12440,7 @@ export namespace Prisma {
     lane_number?: true
     finish_position?: true
     finish_time?: true
+    original_time?: true
     is_disqualified?: true
     disqualification_reason?: true
     recorded_by?: true
@@ -12522,6 +12541,7 @@ export namespace Prisma {
     lane_number: number
     finish_position: number | null
     finish_time: string | null
+    original_time: string | null
     is_disqualified: boolean
     disqualification_reason: string | null
     recorded_by: string | null
@@ -12554,6 +12574,7 @@ export namespace Prisma {
     lane_number?: boolean
     finish_position?: boolean
     finish_time?: boolean
+    original_time?: boolean
     is_disqualified?: boolean
     disqualification_reason?: boolean
     recorded_by?: boolean
@@ -12570,6 +12591,7 @@ export namespace Prisma {
     lane_number?: boolean
     finish_position?: boolean
     finish_time?: boolean
+    original_time?: boolean
     is_disqualified?: boolean
     disqualification_reason?: boolean
     recorded_by?: boolean
@@ -12586,6 +12608,7 @@ export namespace Prisma {
     lane_number?: boolean
     finish_position?: boolean
     finish_time?: boolean
+    original_time?: boolean
     is_disqualified?: boolean
     disqualification_reason?: boolean
     recorded_by?: boolean
@@ -12602,13 +12625,14 @@ export namespace Prisma {
     lane_number?: boolean
     finish_position?: boolean
     finish_time?: boolean
+    original_time?: boolean
     is_disqualified?: boolean
     disqualification_reason?: boolean
     recorded_by?: boolean
     recorded_at?: boolean
   }
 
-  export type RaceResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "heat_id" | "registration_id" | "lane_number" | "finish_position" | "finish_time" | "is_disqualified" | "disqualification_reason" | "recorded_by" | "recorded_at", ExtArgs["result"]["raceResult"]>
+  export type RaceResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "heat_id" | "registration_id" | "lane_number" | "finish_position" | "finish_time" | "original_time" | "is_disqualified" | "disqualification_reason" | "recorded_by" | "recorded_at", ExtArgs["result"]["raceResult"]>
   export type RaceResultInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     heat?: boolean | RaceHeatDefaultArgs<ExtArgs>
     registration?: boolean | RegistrationDefaultArgs<ExtArgs>
@@ -12639,6 +12663,7 @@ export namespace Prisma {
       lane_number: number
       finish_position: number | null
       finish_time: string | null
+      original_time: string | null
       is_disqualified: boolean
       disqualification_reason: string | null
       recorded_by: string | null
@@ -13075,6 +13100,7 @@ export namespace Prisma {
     readonly lane_number: FieldRef<"RaceResult", 'Int'>
     readonly finish_position: FieldRef<"RaceResult", 'Int'>
     readonly finish_time: FieldRef<"RaceResult", 'String'>
+    readonly original_time: FieldRef<"RaceResult", 'String'>
     readonly is_disqualified: FieldRef<"RaceResult", 'Boolean'>
     readonly disqualification_reason: FieldRef<"RaceResult", 'String'>
     readonly recorded_by: FieldRef<"RaceResult", 'String'>
@@ -17999,6 +18025,7 @@ export namespace Prisma {
     heat_number: 'heat_number',
     assigned_referee_id: 'assigned_referee_id',
     status: 'status',
+    is_curated: 'is_curated',
     scheduled_at: 'scheduled_at',
     started_at: 'started_at',
     finished_at: 'finished_at'
@@ -18014,6 +18041,7 @@ export namespace Prisma {
     lane_number: 'lane_number',
     finish_position: 'finish_position',
     finish_time: 'finish_time',
+    original_time: 'original_time',
     is_disqualified: 'is_disqualified',
     disqualification_reason: 'disqualification_reason',
     recorded_by: 'recorded_by',
@@ -18986,6 +19014,7 @@ export namespace Prisma {
     heat_number?: IntFilter<"RaceHeat"> | number
     assigned_referee_id?: UuidNullableFilter<"RaceHeat"> | string | null
     status?: EnumHeatStatusFilter<"RaceHeat"> | $Enums.HeatStatus
+    is_curated?: BoolFilter<"RaceHeat"> | boolean
     scheduled_at?: DateTimeNullableFilter<"RaceHeat"> | Date | string | null
     started_at?: DateTimeNullableFilter<"RaceHeat"> | Date | string | null
     finished_at?: DateTimeNullableFilter<"RaceHeat"> | Date | string | null
@@ -19000,6 +19029,7 @@ export namespace Prisma {
     heat_number?: SortOrder
     assigned_referee_id?: SortOrderInput | SortOrder
     status?: SortOrder
+    is_curated?: SortOrder
     scheduled_at?: SortOrderInput | SortOrder
     started_at?: SortOrderInput | SortOrder
     finished_at?: SortOrderInput | SortOrder
@@ -19017,6 +19047,7 @@ export namespace Prisma {
     heat_number?: IntFilter<"RaceHeat"> | number
     assigned_referee_id?: UuidNullableFilter<"RaceHeat"> | string | null
     status?: EnumHeatStatusFilter<"RaceHeat"> | $Enums.HeatStatus
+    is_curated?: BoolFilter<"RaceHeat"> | boolean
     scheduled_at?: DateTimeNullableFilter<"RaceHeat"> | Date | string | null
     started_at?: DateTimeNullableFilter<"RaceHeat"> | Date | string | null
     finished_at?: DateTimeNullableFilter<"RaceHeat"> | Date | string | null
@@ -19031,6 +19062,7 @@ export namespace Prisma {
     heat_number?: SortOrder
     assigned_referee_id?: SortOrderInput | SortOrder
     status?: SortOrder
+    is_curated?: SortOrder
     scheduled_at?: SortOrderInput | SortOrder
     started_at?: SortOrderInput | SortOrder
     finished_at?: SortOrderInput | SortOrder
@@ -19050,6 +19082,7 @@ export namespace Prisma {
     heat_number?: IntWithAggregatesFilter<"RaceHeat"> | number
     assigned_referee_id?: UuidNullableWithAggregatesFilter<"RaceHeat"> | string | null
     status?: EnumHeatStatusWithAggregatesFilter<"RaceHeat"> | $Enums.HeatStatus
+    is_curated?: BoolWithAggregatesFilter<"RaceHeat"> | boolean
     scheduled_at?: DateTimeNullableWithAggregatesFilter<"RaceHeat"> | Date | string | null
     started_at?: DateTimeNullableWithAggregatesFilter<"RaceHeat"> | Date | string | null
     finished_at?: DateTimeNullableWithAggregatesFilter<"RaceHeat"> | Date | string | null
@@ -19065,6 +19098,7 @@ export namespace Prisma {
     lane_number?: IntFilter<"RaceResult"> | number
     finish_position?: IntNullableFilter<"RaceResult"> | number | null
     finish_time?: StringNullableFilter<"RaceResult"> | string | null
+    original_time?: StringNullableFilter<"RaceResult"> | string | null
     is_disqualified?: BoolFilter<"RaceResult"> | boolean
     disqualification_reason?: StringNullableFilter<"RaceResult"> | string | null
     recorded_by?: UuidNullableFilter<"RaceResult"> | string | null
@@ -19081,6 +19115,7 @@ export namespace Prisma {
     lane_number?: SortOrder
     finish_position?: SortOrderInput | SortOrder
     finish_time?: SortOrderInput | SortOrder
+    original_time?: SortOrderInput | SortOrder
     is_disqualified?: SortOrder
     disqualification_reason?: SortOrderInput | SortOrder
     recorded_by?: SortOrderInput | SortOrder
@@ -19100,6 +19135,7 @@ export namespace Prisma {
     lane_number?: IntFilter<"RaceResult"> | number
     finish_position?: IntNullableFilter<"RaceResult"> | number | null
     finish_time?: StringNullableFilter<"RaceResult"> | string | null
+    original_time?: StringNullableFilter<"RaceResult"> | string | null
     is_disqualified?: BoolFilter<"RaceResult"> | boolean
     disqualification_reason?: StringNullableFilter<"RaceResult"> | string | null
     recorded_by?: UuidNullableFilter<"RaceResult"> | string | null
@@ -19116,6 +19152,7 @@ export namespace Prisma {
     lane_number?: SortOrder
     finish_position?: SortOrderInput | SortOrder
     finish_time?: SortOrderInput | SortOrder
+    original_time?: SortOrderInput | SortOrder
     is_disqualified?: SortOrder
     disqualification_reason?: SortOrderInput | SortOrder
     recorded_by?: SortOrderInput | SortOrder
@@ -19137,6 +19174,7 @@ export namespace Prisma {
     lane_number?: IntWithAggregatesFilter<"RaceResult"> | number
     finish_position?: IntNullableWithAggregatesFilter<"RaceResult"> | number | null
     finish_time?: StringNullableWithAggregatesFilter<"RaceResult"> | string | null
+    original_time?: StringNullableWithAggregatesFilter<"RaceResult"> | string | null
     is_disqualified?: BoolWithAggregatesFilter<"RaceResult"> | boolean
     disqualification_reason?: StringNullableWithAggregatesFilter<"RaceResult"> | string | null
     recorded_by?: UuidNullableWithAggregatesFilter<"RaceResult"> | string | null
@@ -20145,6 +20183,7 @@ export namespace Prisma {
     id?: string
     heat_number: number
     status?: $Enums.HeatStatus
+    is_curated?: boolean
     scheduled_at?: Date | string | null
     started_at?: Date | string | null
     finished_at?: Date | string | null
@@ -20159,6 +20198,7 @@ export namespace Prisma {
     heat_number: number
     assigned_referee_id?: string | null
     status?: $Enums.HeatStatus
+    is_curated?: boolean
     scheduled_at?: Date | string | null
     started_at?: Date | string | null
     finished_at?: Date | string | null
@@ -20169,6 +20209,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     heat_number?: IntFieldUpdateOperationsInput | number
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20183,6 +20224,7 @@ export namespace Prisma {
     heat_number?: IntFieldUpdateOperationsInput | number
     assigned_referee_id?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20195,6 +20237,7 @@ export namespace Prisma {
     heat_number: number
     assigned_referee_id?: string | null
     status?: $Enums.HeatStatus
+    is_curated?: boolean
     scheduled_at?: Date | string | null
     started_at?: Date | string | null
     finished_at?: Date | string | null
@@ -20204,6 +20247,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     heat_number?: IntFieldUpdateOperationsInput | number
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20215,6 +20259,7 @@ export namespace Prisma {
     heat_number?: IntFieldUpdateOperationsInput | number
     assigned_referee_id?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -20225,6 +20270,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
@@ -20240,6 +20286,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
@@ -20251,6 +20298,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20266,6 +20314,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20279,6 +20328,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
@@ -20290,6 +20340,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20302,6 +20353,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21462,6 +21514,7 @@ export namespace Prisma {
     heat_number?: SortOrder
     assigned_referee_id?: SortOrder
     status?: SortOrder
+    is_curated?: SortOrder
     scheduled_at?: SortOrder
     started_at?: SortOrder
     finished_at?: SortOrder
@@ -21477,6 +21530,7 @@ export namespace Prisma {
     heat_number?: SortOrder
     assigned_referee_id?: SortOrder
     status?: SortOrder
+    is_curated?: SortOrder
     scheduled_at?: SortOrder
     started_at?: SortOrder
     finished_at?: SortOrder
@@ -21488,6 +21542,7 @@ export namespace Prisma {
     heat_number?: SortOrder
     assigned_referee_id?: SortOrder
     status?: SortOrder
+    is_curated?: SortOrder
     scheduled_at?: SortOrder
     started_at?: SortOrder
     finished_at?: SortOrder
@@ -21519,6 +21574,7 @@ export namespace Prisma {
     lane_number?: SortOrder
     finish_position?: SortOrder
     finish_time?: SortOrder
+    original_time?: SortOrder
     is_disqualified?: SortOrder
     disqualification_reason?: SortOrder
     recorded_by?: SortOrder
@@ -21537,6 +21593,7 @@ export namespace Prisma {
     lane_number?: SortOrder
     finish_position?: SortOrder
     finish_time?: SortOrder
+    original_time?: SortOrder
     is_disqualified?: SortOrder
     disqualification_reason?: SortOrder
     recorded_by?: SortOrder
@@ -21550,6 +21607,7 @@ export namespace Prisma {
     lane_number?: SortOrder
     finish_position?: SortOrder
     finish_time?: SortOrder
+    original_time?: SortOrder
     is_disqualified?: SortOrder
     disqualification_reason?: SortOrder
     recorded_by?: SortOrder
@@ -23718,6 +23776,7 @@ export namespace Prisma {
     id?: string
     heat_number: number
     status?: $Enums.HeatStatus
+    is_curated?: boolean
     scheduled_at?: Date | string | null
     started_at?: Date | string | null
     finished_at?: Date | string | null
@@ -23730,6 +23789,7 @@ export namespace Prisma {
     category_id: string
     heat_number: number
     status?: $Enums.HeatStatus
+    is_curated?: boolean
     scheduled_at?: Date | string | null
     started_at?: Date | string | null
     finished_at?: Date | string | null
@@ -23751,6 +23811,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
@@ -23765,6 +23826,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
@@ -24250,6 +24312,7 @@ export namespace Prisma {
     heat_number?: IntFilter<"RaceHeat"> | number
     assigned_referee_id?: UuidNullableFilter<"RaceHeat"> | string | null
     status?: EnumHeatStatusFilter<"RaceHeat"> | $Enums.HeatStatus
+    is_curated?: BoolFilter<"RaceHeat"> | boolean
     scheduled_at?: DateTimeNullableFilter<"RaceHeat"> | Date | string | null
     started_at?: DateTimeNullableFilter<"RaceHeat"> | Date | string | null
     finished_at?: DateTimeNullableFilter<"RaceHeat"> | Date | string | null
@@ -24281,6 +24344,7 @@ export namespace Prisma {
     lane_number?: IntFilter<"RaceResult"> | number
     finish_position?: IntNullableFilter<"RaceResult"> | number | null
     finish_time?: StringNullableFilter<"RaceResult"> | string | null
+    original_time?: StringNullableFilter<"RaceResult"> | string | null
     is_disqualified?: BoolFilter<"RaceResult"> | boolean
     disqualification_reason?: StringNullableFilter<"RaceResult"> | string | null
     recorded_by?: UuidNullableFilter<"RaceResult"> | string | null
@@ -24810,6 +24874,7 @@ export namespace Prisma {
     id?: string
     heat_number: number
     status?: $Enums.HeatStatus
+    is_curated?: boolean
     scheduled_at?: Date | string | null
     started_at?: Date | string | null
     finished_at?: Date | string | null
@@ -24822,6 +24887,7 @@ export namespace Prisma {
     heat_number: number
     assigned_referee_id?: string | null
     status?: $Enums.HeatStatus
+    is_curated?: boolean
     scheduled_at?: Date | string | null
     started_at?: Date | string | null
     finished_at?: Date | string | null
@@ -25435,6 +25501,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
@@ -25448,6 +25515,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
@@ -26075,6 +26143,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
@@ -26088,6 +26157,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
@@ -26226,6 +26296,7 @@ export namespace Prisma {
     id?: string
     heat_number: number
     status?: $Enums.HeatStatus
+    is_curated?: boolean
     scheduled_at?: Date | string | null
     started_at?: Date | string | null
     finished_at?: Date | string | null
@@ -26239,6 +26310,7 @@ export namespace Prisma {
     heat_number: number
     assigned_referee_id?: string | null
     status?: $Enums.HeatStatus
+    is_curated?: boolean
     scheduled_at?: Date | string | null
     started_at?: Date | string | null
     finished_at?: Date | string | null
@@ -26352,6 +26424,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     heat_number?: IntFieldUpdateOperationsInput | number
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -26365,6 +26438,7 @@ export namespace Prisma {
     heat_number?: IntFieldUpdateOperationsInput | number
     assigned_referee_id?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -26969,6 +27043,7 @@ export namespace Prisma {
     category_id: string
     heat_number: number
     status?: $Enums.HeatStatus
+    is_curated?: boolean
     scheduled_at?: Date | string | null
     started_at?: Date | string | null
     finished_at?: Date | string | null
@@ -26981,6 +27056,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
@@ -27288,6 +27364,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     heat_number?: IntFieldUpdateOperationsInput | number
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -27300,6 +27377,7 @@ export namespace Prisma {
     category_id?: StringFieldUpdateOperationsInput | string
     heat_number?: IntFieldUpdateOperationsInput | number
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -27311,6 +27389,7 @@ export namespace Prisma {
     category_id?: StringFieldUpdateOperationsInput | string
     heat_number?: IntFieldUpdateOperationsInput | number
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -27321,6 +27400,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -27335,6 +27415,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -27347,6 +27428,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -27606,6 +27688,7 @@ export namespace Prisma {
     heat_number: number
     assigned_referee_id?: string | null
     status?: $Enums.HeatStatus
+    is_curated?: boolean
     scheduled_at?: Date | string | null
     started_at?: Date | string | null
     finished_at?: Date | string | null
@@ -27664,6 +27747,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     heat_number?: IntFieldUpdateOperationsInput | number
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -27676,6 +27760,7 @@ export namespace Prisma {
     heat_number?: IntFieldUpdateOperationsInput | number
     assigned_referee_id?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -27687,6 +27772,7 @@ export namespace Prisma {
     heat_number?: IntFieldUpdateOperationsInput | number
     assigned_referee_id?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumHeatStatusFieldUpdateOperationsInput | $Enums.HeatStatus
+    is_curated?: BoolFieldUpdateOperationsInput | boolean
     scheduled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     started_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finished_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -27830,6 +27916,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
@@ -27841,6 +27928,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -27854,6 +27942,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -27866,6 +27955,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -27878,6 +27968,7 @@ export namespace Prisma {
     lane_number: number
     finish_position?: number | null
     finish_time?: string | null
+    original_time?: string | null
     is_disqualified?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
@@ -27889,6 +27980,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -27902,6 +27994,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -27914,6 +28007,7 @@ export namespace Prisma {
     lane_number?: IntFieldUpdateOperationsInput | number
     finish_position?: NullableIntFieldUpdateOperationsInput | number | null
     finish_time?: NullableStringFieldUpdateOperationsInput | string | null
+    original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null

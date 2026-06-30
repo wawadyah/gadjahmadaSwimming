@@ -2,7 +2,6 @@
 
 import CardAtlet from '@/components/data-peserta/CardAtlet'
 import TableAtlet from '@/components/data-peserta/TableAtlet'
-import Sidebar from '@/components/Sidebar'
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import ModalDetailAtlet from '@/components/data-peserta/ModalDetailAtlet'
@@ -94,8 +93,6 @@ const Page = (props: Props) => {
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
       {/* SIDEBAR FIXED */}
-      <Sidebar />
-
       {/* PANEL CONTENT UTAMA */}
       <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col'>
         <div>

@@ -46,9 +46,22 @@ export async function GET(
       return NextResponse.json({ message: 'Kategori tidak ditemukan' }, { status: 404 })
     }
 
+    // Cari SEMUA category ID yang memiliki distance, stroke, dan gender yang sama
+    const relatedCategories = await prisma.swimmingCategory.findMany({
+      where: {
+        distance_meters: category.distance_meters,
+        stroke: category.stroke,
+        gender: category.gender,
+      },
+      select: { id: true }
+    })
+    const relatedCategoryIds = relatedCategories.map(c => c.id)
+
     // ── Fetch heats + results ──────────────────────────────────────────────
+    // Heats terikat pada primaryCategoryId (karena logika generate terbaru)
+    // Untuk amannya, kita fetch heat dari semua relatedCategoryIds jika sewaktu-waktu logic berubah
     const heats = await prisma.raceHeat.findMany({
-      where: { category_id: categoryId },
+      where: { category_id: { in: relatedCategoryIds } },
       orderBy: { heat_number: 'asc' },
       include: {
         assigned_referee: { select: { id: true, name: true } },
@@ -106,7 +119,7 @@ export async function GET(
     // ── Fetch semua registrasi (tab "Semua Peserta") ───────────────────────
     const registrations = await prisma.registration.findMany({
       where: {
-        category_id: categoryId,
+        category_id: { in: relatedCategoryIds },
         status: 'APPROVED',
       },
       orderBy: { registered_at: 'asc' },

@@ -228,6 +228,7 @@ model RaceHeat {
   heat_number         Int
   assigned_referee_id String?    @db.Uuid
   status              HeatStatus @default(SCHEDULED)
+  is_curated          Boolean    @default(false)
   scheduled_at        DateTime?
   started_at          DateTime?
   finished_at         DateTime?
@@ -244,6 +245,7 @@ model RaceResult {
   lane_number             Int
   finish_position         Int?
   finish_time             String?  @db.VarChar
+  original_time           String?  @db.VarChar
   is_disqualified         Boolean  @default(false)
   disqualification_reason String?  @db.VarChar
   recorded_by             String?  @db.Uuid

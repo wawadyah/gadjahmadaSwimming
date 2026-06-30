@@ -122,16 +122,40 @@ export async function POST(req: NextRequest) {
     let totalHeatsCreated = 0
     let categoriesSkipped = 0
 
+    // Group categories by "distance-stroke-gender"
+    const groupedMap = new Map<string, {
+      primaryCategoryId: string,
+      allCategoryIds: string[],
+      registrations: any[]
+    }>()
+
+    for (const cat of categories) {
+      const key = `${cat.distance_meters}-${cat.stroke}-${cat.gender}`
+      if (!groupedMap.has(key)) {
+        groupedMap.set(key, {
+          primaryCategoryId: cat.id,
+          allCategoryIds: [cat.id],
+          registrations: [...cat.registrations]
+        })
+      } else {
+        const existing = groupedMap.get(key)!
+        existing.allCategoryIds.push(cat.id)
+        existing.registrations.push(...cat.registrations)
+      }
+    }
+
+    const groups = Array.from(groupedMap.values())
+
     await prisma.$transaction(async (tx) => {
-      for (const category of categories) {
-        if (category.registrations.length === 0) {
-          categoriesSkipped++
+      for (const group of groups) {
+        if (group.registrations.length === 0) {
+          categoriesSkipped += group.allCategoryIds.length
           continue
         }
 
-        // Hapus heat + hasil lama untuk kategori ini (generate ulang/timpa)
+        // Hapus heat + hasil lama untuk semua kategori dalam grup ini
         const oldHeats = await tx.raceHeat.findMany({
-          where: { category_id: category.id },
+          where: { category_id: { in: group.allCategoryIds } },
           select: { id: true },
         })
         const oldHeatIds = oldHeats.map((h) => h.id)
@@ -140,22 +164,20 @@ export async function POST(req: NextRequest) {
           await tx.raceHeat.deleteMany({ where: { id: { in: oldHeatIds } } })
         }
 
-        // Urutkan peserta berdasarkan seed_time ASC (tercepat dulu).
-        // seed_time bertipe string format "00:00:00:00" — diasumsikan
-        // urut secara leksikografis sudah benar karena format tetap (zero-padded).
-        const sorted = [...category.registrations].sort((a, b) =>
+        // Urutkan semua peserta gabungan berdasarkan seed_time ASC
+        const sorted = [...group.registrations].sort((a, b) =>
           a.seed_time.localeCompare(b.seed_time)
         )
 
         const assignments = assignHeatsAndLanes(sorted, MAX_LANE_PER_HEAT)
-        const totalHeatsForCategory = Math.max(...assignments.map((a) => a.heatNumber))
+        const totalHeatsForGroup = Math.max(...assignments.map((a) => a.heatNumber))
 
-        // Buat RaceHeat satu per satu (perlu id sebelum insert RaceResult)
+        // Buat RaceHeat dan assign ke primaryCategoryId
         const heatIdByNumber = new Map<number, string>()
-        for (let heatNumber = 1; heatNumber <= totalHeatsForCategory; heatNumber++) {
+        for (let heatNumber = 1; heatNumber <= totalHeatsForGroup; heatNumber++) {
           const heat = await tx.raceHeat.create({
             data: {
-              category_id: category.id,
+              category_id: group.primaryCategoryId, // Assigned to primary
               heat_number: heatNumber,
               status: 'SCHEDULED',
             },

@@ -1,6 +1,5 @@
 'use client'
 
-import Sidebar from '@/components/Sidebar'
 import { Icon } from '@iconify/react'
 import Link from 'next/link'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
@@ -143,7 +142,6 @@ export default function RingkasanPembayaranPage() {
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <Sidebar />
       <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
         
         <input 
@@ -322,3 +320,4 @@ export default function RingkasanPembayaranPage() {
     </div>
   )
 }
+

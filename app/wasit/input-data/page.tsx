@@ -33,229 +33,264 @@ interface LaneResult {
   institution: string
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+  // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function isValidTime(val: string): boolean {
-  return /^\d{2}:\d{2}[\.:]\d{2}$/.test(val.trim())
-}
-
-function statusLabel(status: HeatItem['status']) {
-  switch (status) {
-    case 'ON_GOING': return { text: 'Sedang Dikerjakan', color: 'bg-[#E8F8F0] text-[#198182]' }
-    case 'FINISHED': return { text: 'Selesai',           color: 'bg-gray-100 text-gray-400' }
-    default:         return { text: 'Belum Dimulai',     color: 'bg-gray-100 text-gray-500' }
+  const genderLabel = (g: string) => {
+    if (g === 'MALE') return 'Putra'
+    if (g === 'FEMALE') return 'Putri'
+    return 'Campuran'
   }
-}
 
-// ─── Component ────────────────────────────────────────────────────────────────
+  function isValidTime(val: string): boolean {
+    const match = val.trim().match(/^(\d{2}):(\d{2})[\.:](\d{2})$/)
+    if (!match) return false
+    const minutes = parseInt(match[1], 10)
+    const seconds = parseInt(match[2], 10)
+    return minutes < 60 && seconds < 60
+  }
 
-export default function WasitInputDataPage() {
-  const router = useRouter()
-
-  const [heats, setHeats]               = useState<HeatItem[]>([])
-  const [selectedHeat, setSelectedHeat] = useState<HeatItem | null>(null)
-  const [times, setTimes]               = useState<Record<string, string>>({})
-  const [errors, setErrors]             = useState<Record<string, boolean>>({})
-  const [isLoading, setIsLoading]       = useState(true)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isFinishing, setIsFinishing]   = useState(false)
-
-  // ── Fetch daftar heat ──────────────────────────────────────────────────────
-  const fetchHeats = useCallback(async () => {
-    try {
-      setIsLoading(true)
-      const res = await fetchWithAuth('/api/referee/heats', { method: 'GET' })
-      if (res.status === 401) { localStorage.removeItem('token'); router.push('/login'); return }
-
-      const data = await res.json()
-      const list: HeatItem[] = data.data ?? []
-      setHeats(list)
-
-      const auto = list.find(h => h.status === 'ON_GOING') ?? list[0] ?? null
-      if (auto) selectHeat(auto)
-    } catch {
-      /* silent */
-    } finally {
-      setIsLoading(false)
+  function statusLabel(status: HeatItem['status']) {
+    switch (status) {
+      case 'ON_GOING': return { text: 'Sedang Dikerjakan', color: 'bg-[#E8F8F0] text-[#198182]' }
+      case 'FINISHED': return { text: 'Selesai',           color: 'bg-gray-100 text-gray-400' }
+      default:         return { text: 'Belum Dimulai',     color: 'bg-gray-100 text-gray-500' }
     }
-  }, [router]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => { fetchHeats() }, [fetchHeats])
-
-  // ── Pilih heat ─────────────────────────────────────────────────────────────
-  function selectHeat(heat: HeatItem) {
-    setSelectedHeat(heat)
-    const init: Record<string, string> = {}
-    heat.results.forEach(r => { init[r.registration_id] = r.finish_time ?? '' })
-    setTimes(init)
-    setErrors({})
   }
 
-  // ── Input waktu per lane ───────────────────────────────────────────────────
-  function handleTimeChange(regId: string, val: string) {
-    setTimes(prev => ({ ...prev, [regId]: val }))
-    setErrors(prev => ({ ...prev, [regId]: false }))
-  }
+  // ─── Component ────────────────────────────────────────────────────────────────
 
-  // ── Submit hasil (tidak mengubah status heat) ──────────────────────────────
-  async function handleSubmit() {
-    if (!selectedHeat) return
+  export default function WasitInputDataPage() {
+    const router = useRouter()
 
-    const newErrors: Record<string, boolean> = {}
-    let hasError = false
-    selectedHeat.results.forEach(r => {
-      const val = times[r.registration_id] ?? ''
-      if (val && !isValidTime(val)) { newErrors[r.registration_id] = true; hasError = true }
-    })
-    if (hasError) { setErrors(newErrors); return }
+    const [heats, setHeats]               = useState<HeatItem[]>([])
+    const [selectedHeat, setSelectedHeat] = useState<HeatItem | null>(null)
+    const [times, setTimes]               = useState<Record<string, string>>({})
+    const [errors, setErrors]             = useState<Record<string, boolean>>({})
+    const [isLoading, setIsLoading]       = useState(true)
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isFinishing, setIsFinishing]   = useState(false)
 
-    try {
-      setIsSubmitting(true)
-      const res = await fetchWithAuth('/api/referee/results', {
-        method: 'POST',
-        body: JSON.stringify({
-          heat_id: selectedHeat.id,
-          results: selectedHeat.results.map(r => ({
-            registration_id: r.registration_id,
-            finish_time: times[r.registration_id]?.trim().replace(/:(\d{2})$/, '.$1') || null,
-          })),
-        }),
+    // ── Fetch daftar heat ──────────────────────────────────────────────────────
+    const fetchHeats = useCallback(async () => {
+      try {
+        setIsLoading(true)
+        const res = await fetchWithAuth('/api/referee/heats', { method: 'GET' })
+        if (res.status === 401) { localStorage.removeItem('token'); router.push('/login'); return }
+
+        const data = await res.json()
+        const list: HeatItem[] = data.data ?? []
+        setHeats(list)
+
+        const auto = list.find(h => h.status === 'ON_GOING') ?? list[0] ?? null
+        if (auto) selectHeat(auto)
+      } catch {
+        /* silent */
+      } finally {
+        setIsLoading(false)
+      }
+    }, [router]) // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(() => { fetchHeats() }, [fetchHeats])
+
+    // ── Pilih heat ─────────────────────────────────────────────────────────────
+    function selectHeat(heat: HeatItem) {
+      setSelectedHeat(heat)
+      const init: Record<string, string> = {}
+      heat.results.forEach(r => { init[r.registration_id] = r.finish_time ?? '' })
+      setTimes(init)
+      setErrors({})
+    }
+
+    // ── Input waktu per lane ───────────────────────────────────────────────────
+    function handleTimeChange(regId: string, val: string) {
+      // Auto-format ke mm:ss.cc
+      let digits = val.replace(/\D/g, '').slice(0, 6)
+      
+      // Cegah menit >= 60 (puluhan menit tidak boleh 6-9)
+      if (digits.length >= 1 && parseInt(digits[0], 10) >= 6) {
+        digits = '5' + digits.slice(1)
+      }
+
+      // Cegah detik >= 60 (puluhan detik tidak boleh 6-9)
+      if (digits.length >= 3 && parseInt(digits[2], 10) >= 6) {
+        digits = digits.slice(0, 2) + '5' + digits.slice(3)
+      }
+
+      let formatted = ''
+      
+      if (digits.length > 0) {
+        formatted += digits.slice(0, 2)
+      }
+      if (digits.length > 2) {
+        formatted += ':' + digits.slice(2, 4)
+      }
+      if (digits.length > 4) {
+        formatted += '.' + digits.slice(4, 6)
+      }
+
+      setTimes(prev => ({ ...prev, [regId]: formatted }))
+      setErrors(prev => ({ ...prev, [regId]: false }))
+    }
+
+    // ── Submit hasil (tidak mengubah status heat) ──────────────────────────────
+    async function handleSubmit() {
+      if (!selectedHeat) return
+
+      const newErrors: Record<string, boolean> = {}
+      let hasError = false
+      selectedHeat.results.forEach(r => {
+        const val = times[r.registration_id] ?? ''
+        if (val && !isValidTime(val)) { newErrors[r.registration_id] = true; hasError = true }
       })
-      if (res.status === 401) { localStorage.removeItem('token'); router.push('/login'); return }
-      const result = await res.json()
-      if (!res.ok) { alert(result.message || 'Gagal mengirim data'); return }
+      if (hasError) { setErrors(newErrors); return }
 
-      alert('Data berhasil dikirim ke Admin!')
-      fetchHeats()
-    } catch {
-      alert('Terjadi kesalahan saat mengirim data.')
-    } finally {
-      setIsSubmitting(false)
+      try {
+        setIsSubmitting(true)
+        const res = await fetchWithAuth('/api/referee/results', {
+          method: 'POST',
+          body: JSON.stringify({
+            heat_id: selectedHeat.id,
+            results: selectedHeat.results.map(r => ({
+              registration_id: r.registration_id,
+              finish_time: times[r.registration_id]?.trim().replace(/:(\d{2})$/, '.$1') || null,
+            })),
+          }),
+        })
+        if (res.status === 401) { localStorage.removeItem('token'); router.push('/login'); return }
+        const result = await res.json()
+        if (!res.ok) { alert(result.message || 'Gagal mengirim data'); return }
+
+        alert('Data berhasil dikirim ke Admin!')
+        fetchHeats()
+      } catch {
+        alert('Terjadi kesalahan saat mengirim data.')
+      } finally {
+        setIsSubmitting(false)
+      }
     }
-  }
 
-  // ── Tandai heat selesai (aksi TERPISAH dari submit hasil) ──────────────────
-  async function handleFinishHeat() {
-    if (!selectedHeat) return
+    // ── Tandai heat selesai (aksi TERPISAH dari submit hasil) ──────────────────
+    async function handleFinishHeat() {
+      if (!selectedHeat) return
 
-    const confirmed = window.confirm(
-      'Tandai heat ini sebagai SELESAI? Setelah ditandai selesai, data tidak dapat diubah lagi.'
-    )
-    if (!confirmed) return
+      const confirmed = window.confirm(
+        'Tandai heat ini sebagai SELESAI? Setelah ditandai selesai, data tidak dapat diubah lagi.'
+      )
+      if (!confirmed) return
 
-    try {
-      setIsFinishing(true)
-      const res = await fetchWithAuth(`/api/referee/heats/${selectedHeat.id}/finish`, {
-        method: 'PATCH',
-      })
-      if (res.status === 401) { localStorage.removeItem('token'); router.push('/login'); return }
-      const result = await res.json()
-      if (!res.ok) { alert(result.message || 'Gagal menandai heat selesai'); return }
+      try {
+        setIsFinishing(true)
+        const res = await fetchWithAuth(`/api/referee/heats/${selectedHeat.id}/finish`, {
+          method: 'PATCH',
+        })
+        if (res.status === 401) { localStorage.removeItem('token'); router.push('/login'); return }
+        const result = await res.json()
+        if (!res.ok) { alert(result.message || 'Gagal menandai heat selesai'); return }
 
-      alert('Heat berhasil ditandai selesai.')
-      fetchHeats()
-    } catch {
-      alert('Terjadi kesalahan saat menandai heat selesai.')
-    } finally {
-      setIsFinishing(false)
+        alert('Heat berhasil ditandai selesai.')
+        fetchHeats()
+      } catch {
+        alert('Terjadi kesalahan saat menandai heat selesai.')
+      } finally {
+        setIsFinishing(false)
+      }
     }
-  }
 
-  // ─── Render ───────────────────────────────────────────────────────────────
-  return (
-    <div className="flex min-h-screen bg-[#F4F9F9]">
-      <SidebarWasit />
+    // ─── Render ───────────────────────────────────────────────────────────────
+    return (
+      <div className="flex min-h-screen bg-[#F4F9F9]">
+        <SidebarWasit />
 
-      <main className="pl-[260px] w-full min-h-screen flex flex-col">
+        <main className="pl-[260px] w-full min-h-screen flex flex-col">
 
-        {/* Header */}
-        <header className="px-8 pt-7 pb-3 flex items-start justify-between">
-          <div>
-            <h1 className="text-2xl font-extrabold text-[#198182] tracking-tight">
-              Halo, Wasit!
-            </h1>
-            <p className="text-[11px] text-gray-400 font-medium mt-0.5">
-              Inputkan data dengan sepenuh hati untuk hasil yang mungkin!
-            </p>
-          </div>
-          <div className="w-14 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
-            <Image src="/images/login/logo_gsc.png" alt="Logo" width={56} height={40} className="object-cover w-full h-full" />
-          </div>
-        </header>
+          {/* Header */}
+          <header className="px-8 pt-7 pb-3 flex items-start justify-between">
+            <div>
+              <h1 className="text-2xl font-extrabold text-[#198182] tracking-tight">
+                Halo, Wasit!
+              </h1>
+              <p className="text-[11px] text-gray-400 font-medium mt-0.5">
+                Inputkan data dengan sepenuh hati untuk hasil yang mungkin!
+              </p>
+            </div>
+            <div className="w-14 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+              <Image src="/images/login/logo_gsc.png" alt="Logo" width={56} height={40} className="object-cover w-full h-full" />
+            </div>
+          </header>
 
-        {/* Body 2-col */}
-        <div className="flex flex-1 gap-x-5 px-8 pb-8 pt-2">
+          {/* Body 2-col */}
+          <div className="flex flex-1 gap-x-5 px-8 pb-8 pt-2">
 
-          {/* ── Left: Daftar Heat ──────────────────────────────────────────── */}
-          <div className="w-[240px] flex-shrink-0 flex flex-col gap-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-extrabold text-gray-700">Daftar Heat Hari Ini</h2>
-              <button
-                onClick={fetchHeats}
-                title="Refresh"
-                className="text-gray-400 hover:text-[#198182] transition-colors cursor-pointer"
-              >
-                <Icon icon="mdi:refresh" className="text-base" />
-              </button>
+            {/* ── Left: Daftar Heat ──────────────────────────────────────────── */}
+            <div className="w-[240px] flex-shrink-0 flex flex-col gap-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-extrabold text-gray-700">Daftar Heat Hari Ini</h2>
+                <button
+                  onClick={fetchHeats}
+                  title="Refresh"
+                  className="text-gray-400 hover:text-[#198182] transition-colors cursor-pointer"
+                >
+                  <Icon icon="mdi:refresh" className="text-base" />
+                </button>
+              </div>
+
+              {isLoading ? (
+                <p className="text-[10px] text-gray-400 text-center py-6">Memuat heat...</p>
+              ) : heats.length === 0 ? (
+                <p className="text-[10px] text-gray-400 text-center py-6">Belum ada heat yang ditugaskan.</p>
+              ) : (
+                <div className="flex flex-col gap-y-2">
+                  {heats.map((heat) => {
+                    const sl     = statusLabel(heat.status)
+                    const active = selectedHeat?.id === heat.id
+                    return (
+                      <button
+                        key={heat.id}
+                        onClick={() => selectHeat(heat)}
+                        className={`w-full text-left bg-white rounded-xl border px-3 py-3 flex items-center justify-between gap-x-2 transition-all cursor-pointer
+                          ${active
+                            ? 'border-[#198182] shadow-sm ring-1 ring-[#198182]/20'
+                            : 'border-gray-100 hover:border-[#198182]/40 hover:shadow-sm'}`}
+                      >
+                        <div className="flex flex-col gap-y-1 min-w-0">
+                          <span className="text-[11px] font-bold text-gray-800 leading-tight truncate">
+                            {heat.category.distance_meters}m {heat.category.stroke} ({genderLabel(heat.category.gender)})
+                          </span>
+                          <span className="text-[9px] text-gray-400 font-medium">
+                            Heat {heat.heat_number} dari {heat.total_heats_in_category}
+                          </span>
+                          <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md w-fit mt-0.5 ${sl.color}`}>
+                            {sl.text}
+                            {heat.status === 'ON_GOING' && (
+                              <Icon icon="mdi:clock-fast" className="inline ml-1 text-[10px]" />
+                            )}
+                          </span>
+                        </div>
+                        <Icon icon="mdi:chevron-right" className="text-gray-300 text-lg flex-shrink-0" />
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </div>
 
-            {isLoading ? (
-              <p className="text-[10px] text-gray-400 text-center py-6">Memuat heat...</p>
-            ) : heats.length === 0 ? (
-              <p className="text-[10px] text-gray-400 text-center py-6">Belum ada heat yang ditugaskan.</p>
-            ) : (
-              <div className="flex flex-col gap-y-2">
-                {heats.map((heat) => {
-                  const sl     = statusLabel(heat.status)
-                  const active = selectedHeat?.id === heat.id
-                  return (
-                    <button
-                      key={heat.id}
-                      onClick={() => selectHeat(heat)}
-                      className={`w-full text-left bg-white rounded-xl border px-3 py-3 flex items-center justify-between gap-x-2 transition-all cursor-pointer
-                        ${active
-                          ? 'border-[#198182] shadow-sm ring-1 ring-[#198182]/20'
-                          : 'border-gray-100 hover:border-[#198182]/40 hover:shadow-sm'}`}
-                    >
-                      <div className="flex flex-col gap-y-1 min-w-0">
-                        <span className="text-[11px] font-bold text-gray-800 leading-tight truncate">
-                          {heat.category.distance_meters}m {heat.category.name}
-                        </span>
-                        <span className="text-[9px] text-gray-400 font-medium">
-                          Heat {heat.heat_number} dari {heat.total_heats_in_category}
-                        </span>
-                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md w-fit mt-0.5 ${sl.color}`}>
-                          {sl.text}
-                          {heat.status === 'ON_GOING' && (
-                            <Icon icon="mdi:clock-fast" className="inline ml-1 text-[10px]" />
-                          )}
-                        </span>
-                      </div>
-                      <Icon icon="mdi:chevron-right" className="text-gray-300 text-lg flex-shrink-0" />
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* ── Right: Detail Heat & Form ──────────────────────────────────── */}
-          <div className="flex-1 flex flex-col gap-y-4">
-            {!selectedHeat ? (
-              <div className="flex-1 flex items-center justify-center bg-white rounded-2xl border border-gray-100 text-xs text-gray-400">
-                Pilih heat dari daftar di sebelah kiri.
-              </div>
-            ) : (
-              <>
-                {/* Title bar */}
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-extrabold text-gray-900">
-                    {selectedHeat.category.distance_meters}m {selectedHeat.category.name}
-                  </h2>
-                  <span className="bg-[#E8F8F0] text-[#198182] text-[11px] font-extrabold px-4 py-1.5 rounded-full">
-                    Heat {selectedHeat.heat_number} dari {selectedHeat.total_heats_in_category}
-                  </span>
+            {/* ── Right: Detail Heat & Form ──────────────────────────────────── */}
+            <div className="flex-1 flex flex-col gap-y-4">
+              {!selectedHeat ? (
+                <div className="flex-1 flex items-center justify-center bg-white rounded-2xl border border-gray-100 text-xs text-gray-400">
+                  Pilih heat dari daftar di sebelah kiri.
                 </div>
+              ) : (
+                <>
+                  {/* Title bar */}
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-lg font-extrabold text-gray-900">
+                      {selectedHeat.category.distance_meters}m {selectedHeat.category.stroke} ({genderLabel(selectedHeat.category.gender)})
+                    </h2>
+                    <span className="bg-[#E8F8F0] text-[#198182] text-[11px] font-extrabold px-4 py-1.5 rounded-full">
+                      Heat {selectedHeat.heat_number} dari {selectedHeat.total_heats_in_category}
+                    </span>
+                  </div>
 
                 {/* Info banner */}
                 <div className="bg-[#E8F8F0] border border-[#B2DFDB] rounded-xl px-4 py-2.5 flex items-center gap-x-2.5">

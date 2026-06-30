@@ -23,6 +23,15 @@ export async function GET(req: NextRequest) {
     })
     const totalUangTerverifikasi = Number(aggregatePayment._sum.amount || 0)
 
+    // 📋 KELOMPOK 3: Perlu Tindakan
+    const dokumenPerluDitinjau = await prisma.athlete.count({
+      where: { status: 'PENDING' }
+    })
+    
+    const dokumenHarusDirevisi = await prisma.athlete.count({
+      where: { status: 'REJECTED' }
+    })
+
     // ⏱️ KELOMPOK 3: Mengambil 5 "Aktivitas Wasit" Terbaru
     const aktivitasWasit = await prisma.refereeLog.findMany({
       take: 5,
@@ -45,6 +54,10 @@ export async function GET(req: NextRequest) {
         laporanSingkat: {
           totalPendaftaran, // Hasil angka pendaftaran (Contoh: 276)
           totalUangTerverifikasi // Hasil akumulasi dana (Contoh: 50750000)
+        },
+        perluTindakan: {
+          dokumenPerluDitinjau,
+          dokumenHarusDirevisi
         },
         aktivitasWasit: aktivitasWasit.map(log => ({
           id: log.id,

@@ -1,9 +1,9 @@
 'use client'
 
-import SidebarAdmin from '@/components/SidebarAdmin'
 import React, { useState, useEffect } from 'react'
 import { Icon } from '@iconify/react'
 import Image from 'next/image'
+import Link from 'next/link'
 
 // Struktur interface TypeScript agar sesuai dengan data API
 interface LogWasit {
@@ -16,6 +16,10 @@ interface DashboardData {
   laporanSingkat: {
     totalPendaftaran: number
     totalUangTerverifikasi: number
+  }
+  perluTindakan: {
+    dokumenPerluDitinjau: number
+    dokumenHarusDirevisi: number
   }
   aktivitasWasit: LogWasit[]
 }
@@ -47,9 +51,7 @@ export default function AdminDashboard() {
   }, [])
 
   return (
-    <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <SidebarAdmin />
-      
+    <>
       <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
         
         {/* Header Title & Top Right Logo */}
@@ -66,7 +68,7 @@ export default function AdminDashboard() {
         {/* 4 Top Cards (Statistik Statis/Dinamis Lainnya) */}
         <div className='grid grid-cols-4 gap-4'>
           {/* Card 1 */}
-          <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4 justify-between'>
+          <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl'>
                 <Icon icon="mdi:users" />
@@ -82,7 +84,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Card 2 */}
-          <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4 justify-between'>
+          <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-12 h-12 rounded-full bg-[#E8F8F0] text-[#2ECC71] flex items-center justify-center text-2xl'>
                 <Icon icon="gridicons:user" />
@@ -99,7 +101,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Card 3 */}
-          <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4 justify-between'>
+          <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-12 h-12 rounded-full bg-[#FFF9E6] text-[#F39C12] flex items-center justify-center text-2xl'>
                 <Icon icon="fa-solid:swimmer" />
@@ -115,7 +117,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Card 4 */}
-          <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4 justify-between'>
+          <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl'>
                 <Icon icon="mdi:users" />
@@ -137,7 +139,7 @@ export default function AdminDashboard() {
           {/* Left Panel: Aktivitas Wasit (Dinamis) */}
           <div className='col-span-2 flex flex-col gap-y-4'>
             <h2 className='text-lg font-bold text-gray-900 ml-1'>Aktivitas Wasit</h2>
-            <div className='bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col'>
+            <div className='bg-white rounded-2xl p-6 border border-gray-100 drop-shadow-gsc flex flex-col'>
               
               <div className='flex flex-col gap-y-6'>
                 {loading ? (
@@ -187,7 +189,7 @@ export default function AdminDashboard() {
             {/* Laporan Singkat */}
             <div className='flex flex-col gap-y-3'>
               <h2 className='text-lg font-bold text-gray-900 ml-1'>Laporan Singkat</h2>
-              <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4'>
+              <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4'>
                 <div className='flex items-center gap-x-4'>
                   <div className='w-10 h-10 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-xl flex-shrink-0'>
                     <Icon icon="mdi:users" />
@@ -224,35 +226,39 @@ export default function AdminDashboard() {
             {/* Perlu Tindakan */}
             <div className='flex flex-col gap-y-3'>
               <h2 className='text-lg font-bold text-gray-900 ml-1'>Perlu Tindakan</h2>
-              <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-3'>
+              <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-3'>
                 
                 {/* Yellow Alert 1 */}
-                <div className='bg-[#FFF9E6] border border-[#FDEBD0] rounded-xl p-3.5 flex items-center justify-between cursor-pointer hover:shadow-sm transition-all'>
+                <Link href="/admin/verif-docs" className='bg-[#FFF9E6] border border-[#FDEBD0] rounded-xl p-3.5 flex items-center justify-between cursor-pointer hover:shadow-sm transition-all'>
                   <div className='flex items-center gap-x-3'>
                     <div className='w-8 h-8 rounded-full bg-[#FAD7A1] text-[#D35400] flex items-center justify-center text-lg flex-shrink-0'>
                       <Icon icon="ion:document" />
                     </div>
                     <div className='flex flex-col'>
-                      <span className='text-[11px] font-bold text-gray-900'>4 Dokumen Atlet Perlu Ditinjau</span>
-                      <span className='text-[9px] font-medium text-gray-600'>Segera verifikasi 4 dokumen atlet terbaru</span>
+                      <span className='text-[11px] font-bold text-gray-900'>
+                        {loading ? '...' : data?.perluTindakan.dokumenPerluDitinjau || 0} Dokumen Atlet Perlu Ditinjau
+                      </span>
+                      <span className='text-[9px] font-medium text-gray-600'>Segera verifikasi dokumen atlet terbaru</span>
                     </div>
                   </div>
                   <Icon icon="mdi:arrow-right" className='text-[#D35400]' />
-                </div>
+                </Link>
 
                 {/* Red Alert 1 */}
-                <div className='bg-[#FCE8E6] border border-[#FADBD8] rounded-xl p-3.5 flex items-center justify-between cursor-pointer hover:shadow-sm transition-all'>
+                <Link href="/admin/verif-docs" className='bg-[#FCE8E6] border border-[#FADBD8] rounded-xl p-3.5 flex items-center justify-between cursor-pointer hover:shadow-sm transition-all'>
                   <div className='flex items-center gap-x-3'>
                     <div className='w-8 h-8 rounded-full bg-[#F5B7B1] text-[#C20003] flex items-center justify-center text-lg flex-shrink-0'>
                       <Icon icon="ion:document" />
                     </div>
                     <div className='flex flex-col'>
-                      <span className='text-[11px] font-bold text-gray-900'>4 Dokumen Atlet Harus Direvisi</span>
-                      <span className='text-[9px] font-medium text-gray-600'>Pantau Atlet yang Sudah Merevisi Dokumen</span>
+                      <span className='text-[11px] font-bold text-gray-900'>
+                        {loading ? '...' : data?.perluTindakan.dokumenHarusDirevisi || 0} Dokumen Atlet Harus Direvisi
+                      </span>
+                      <span className='text-[9px] font-medium text-gray-600'>Pantau Atlet yang Harus Merevisi Dokumen</span>
                     </div>
                   </div>
                   <Icon icon="mdi:arrow-right" className='text-[#C20003]' />
-                </div>
+                </Link>
 
               </div>
             </div>
@@ -261,6 +267,8 @@ export default function AdminDashboard() {
         </div>
 
       </main>
-    </div>
+    
+  
+    </>
   )
 }

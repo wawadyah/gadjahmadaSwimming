@@ -1,9 +1,12 @@
 'use client'
 import React, { useState, useEffect, useCallback } from 'react'
 import ModalPickEstafet from './ModalPickEstafet'
-import ModalPickCompetition from './ModalPickCompetition' // 💡 Impor modal kompetisi individu
+import ModalPickCompetition from './ModalPickCompetition'
+import ModalConfirmDownload from './ModalConfirmDownload'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { Icon } from '@iconify/react'
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -66,6 +69,9 @@ export default function TableWasPick() {
   // 💡 State Baru untuk Modal Individu (+ Tambah Nomor)
   const [isIndividuOpen, setIsIndividuOpen] = useState(false)
   const [selectedAthlete, setSelectedAthlete] = useState<AthleteRow | null>(null)
+
+  // State untuk Modal Confirm Download
+  const [isDownloadOpen, setIsDownloadOpen] = useState(false)
 
   const fetchRegisteredAthletes = useCallback(async () => {
     try {
@@ -135,13 +141,75 @@ export default function TableWasPick() {
     setIsIndividuOpen(true)
   }
 
-  // 💡 Mengumpulkan ID kompetisi yang sudah terdaftar untuk atlet aktif
   const currentRegisteredIds = React.useMemo(() => {
     if (!selectedAthlete) return []
     return selectedAthlete.registrations
       .map(r => r.category?.id)
       .filter(Boolean) as string[]
   }, [selectedAthlete])
+
+  const handleGeneratePDF = () => {
+    const doc = new jsPDF()
+
+    // Title
+    doc.setFontSize(14)
+    doc.setFont('helvetica', 'bold')
+    doc.text('LAPORAN PENDAFTARAN LOMBA ATLET', 14, 20)
+
+    // Subtitle
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'normal')
+    doc.text(`Tanggal Ekspor: ${new Date().toLocaleDateString('id-ID')}`, 14, 26)
+    doc.text('Kategori Status: Semua', 14, 31)
+
+    // Format data for autotable
+    const tableData = filtered.map((atlet, index) => {
+      let nomorLombaStr = ''
+      let seedTimeStr = ''
+      atlet.registrations.forEach(r => {
+        let displayName = r.category?.name || '—'
+        if (displayName.includes('(')) displayName = displayName.split('(')[0].trim()
+        nomorLombaStr += displayName + '\n'
+        seedTimeStr += (r.seed_time || '—') + '\n'
+      })
+      
+      return [
+        (index + 1).toString(),
+        atlet.id.substring(0, 8).toUpperCase(),
+        atlet.full_name,
+        nomorLombaStr.trim(),
+        seedTimeStr.trim()
+      ]
+    })
+
+    autoTable(doc, {
+      startY: 38,
+      head: [['No', 'ID', 'Nama Atlet', 'Nomor Lomba', 'Seed Time']],
+      body: tableData,
+      theme: 'plain',
+      styles: {
+        fontSize: 9,
+        cellPadding: 3,
+      },
+      headStyles: {
+        fontStyle: 'bold',
+        lineWidth: { top: 0.5, bottom: 0.5 },
+        lineColor: [0, 0, 0]
+      },
+      bodyStyles: {
+        valign: 'middle'
+      },
+      columnStyles: {
+        0: { cellWidth: 10, halign: 'center' },
+        1: { cellWidth: 25 },
+        2: { cellWidth: 45 },
+        3: { cellWidth: 'auto' },
+        4: { cellWidth: 25, halign: 'center' }
+      }
+    })
+
+    doc.save('Laporan_Pendaftaran_Lomba.pdf')
+  }
 
   return (
     <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-6 border border-gray-100 flex flex-col gap-y-4">
@@ -153,9 +221,12 @@ export default function TableWasPick() {
         </h3>
 
         <div className="flex items-center gap-x-3">
-          {/* Upload Icon (Placeholder) */}
-          <button className="text-gray-600 hover:text-gray-900 transition-colors p-2 cursor-pointer">
-            <Icon icon="mdi:upload-outline" className="text-[22px] font-bold" />
+          {/* Upload/Download Icon */}
+          <button 
+            onClick={() => setIsDownloadOpen(true)}
+            className="text-gray-600 hover:text-gray-900 transition-colors p-2 cursor-pointer"
+          >
+            <Icon icon="material-symbols:upload-rounded" className="text-[22px]" />
           </button>
 
           {/* Search */}
@@ -169,11 +240,6 @@ export default function TableWasPick() {
               className="border border-gray-200 rounded-lg pl-9 pr-4 py-2.5 text-xs font-medium focus:outline-none focus:border-[#198182] w-64 placeholder:text-gray-400"
             />
           </div>
-
-          {/* Filter Icon (Placeholder) */}
-          <button className="border border-gray-200 text-[#198182] hover:bg-gray-50 transition-colors p-2.5 rounded-lg cursor-pointer">
-            <Icon icon="mdi:filter-variant" className="text-lg" />
-          </button>
 
           {/* Tombol Estafet */}
           <button
@@ -363,6 +429,12 @@ export default function TableWasPick() {
           onSuccess={() => { fetchRegisteredAthletes(); }} // Refresh data tabel setelah sukses mendaftar nomor baru
         />
       )}
+
+      <ModalConfirmDownload 
+        isOpen={isDownloadOpen}
+        onClose={() => setIsDownloadOpen(false)}
+        onConfirm={handleGeneratePDF}
+      />
     </div>
   )
 }

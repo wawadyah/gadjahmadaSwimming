@@ -91,8 +91,10 @@ export async function GET(
     // Flatten semua hasil dari seluruh heat dalam kategori ini
     const allResults = heats.flatMap((heat) =>
       heat.results.map((r) => ({
+        id: r.id,
         lane_number: r.lane_number,
         finish_time: r.finish_time,
+        original_time: r.original_time,
         is_disqualified: r.is_disqualified,
         athlete_name: r.registration.athlete.full_name,
         institution: r.registration.athlete.institution,
@@ -104,12 +106,14 @@ export async function GET(
     const sementara = [...allResults]
       .sort((a, b) => compareTime(a.finish_time, b.finish_time))
       .map((r, idx) => ({
+        id: r.id,
         rank: idx + 1,
         lintasan: r.lane_number,
         nama: r.athlete_name,
         kategori: r.institution_type,
         institusi: r.institution,
         waktu: r.finish_time,
+        original_waktu: r.original_time,
         is_disqualified: r.is_disqualified,
       }))
  
@@ -129,10 +133,12 @@ export async function GET(
       rows: [...rows]
         .sort((a, b) => compareTime(a.finish_time, b.finish_time))
         .map((r, idx) => ({
+          id: r.id,
           rank: idx + 1,
           nama: r.athlete_name,
           institusi: r.institution,
           waktu: r.finish_time,
+          original_waktu: r.original_time,
           is_disqualified: r.is_disqualified,
         })),
     }))

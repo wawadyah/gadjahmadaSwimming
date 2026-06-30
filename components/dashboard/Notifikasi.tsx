@@ -1,8 +1,8 @@
 'use client'
 
-import Image from 'next/image'
 import React, { useState, useEffect, useCallback } from 'react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { Icon } from '@iconify/react'
 
 // Definisikan Interface sesuai dengan schema tabel database Anda
 interface NotificationItem {
@@ -37,30 +37,39 @@ const Notifikasi = () => {
     fetchNotifications()
   }, [fetchNotifications])
 
-  // Helper fungsi untuk memformat waktu ISO dari DB menjadi format jam Anda (HH.MM)
+  // Helper fungsi untuk memformat waktu 
   const formatTime = (dateString: string) => {
-    try {
-      const date = new Date(dateString)
+    if (!dateString) return ''
+    const date = new Date(dateString)
+    if (isNaN(date.getTime())) return ''
+
+    const today = new Date()
+    const isToday = 
+      date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear()
+
+    if (isToday) {
       return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.')
-    } catch {
-      return '--.--'
+    } else {
+      return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
     }
   }
 
-  // Helper fungsi untuk memetakan type dari tabel database ke ikon image lokal Anda
-  const getIconPath = (type: string) => {
+  // Helper fungsi untuk memetakan type dari tabel database ke ikon Iconify
+  const getIconConfig = (type: string) => {
     switch (type) {
       case 'DOCUMENT_REJECTED':
-        return '/images/dashboard/alert.png'
-      case 'PAYMENT_LESS':
+        return { icon: 'ion:document', color: 'text-red-500' }
       case 'PAYMENT_REJECTED':
-        return '/images/dashboard/delay_yellow.png'
+      case 'PAYMENT_LESS':
+        return { icon: 'mingcute:card-pay-fill', color: 'text-orange-500' }
       case 'RACE_RESULT_OUT':
-        return '/images/dashboard/raport.png'
+        return { icon: 'fa6-solid:file-import', color: 'text-blue-500' }
       case 'ATHLETE_VERIFIED':
-        return '/images/dashboard/verification.png'
+        return { icon: 'material-symbols:verified-rounded', color: 'text-green-500' }
       default:
-        return '/images/dashboard/verification.png'
+        return { icon: 'mdi:bell', color: 'text-gray-500' }
     }
   }
 
@@ -84,6 +93,8 @@ const Notifikasi = () => {
           <p className="text-xs text-gray-400 text-center py-6">Tidak ada notifikasi dari tabel database.</p>
         ) : (
           notifications.map((notif) => {
+            const iconConfig = getIconConfig(notif.type)
+            
             return (
               <div 
                 key={notif.id} 
@@ -92,13 +103,7 @@ const Notifikasi = () => {
                 {/* Sisi Kiri: Ikon Dinamis dan Blok Teks */}
                 <div className="flex items-center gap-x-4">
                   <div className="w-12 h-12 flex-shrink-0 relative flex items-center justify-center">
-                    <Image 
-                      src={getIconPath(notif.type)}
-                      alt='Status Icon'
-                      width={44}
-                      height={44}
-                      className="object-contain"
-                    />
+                    <Icon icon={iconConfig.icon} className={`text-[40px] ${iconConfig.color}`} />
                   </div>
                   <div className="flex flex-col gap-y-0.5">
                     <p className="text-sm font-semibold text-gray-900 leading-snug">{notif.title}</p>

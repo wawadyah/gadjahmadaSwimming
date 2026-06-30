@@ -1,5 +1,4 @@
 'use client'
-import Sidebar from '@/components/Sidebar'
 import React, { useState, useEffect, useCallback } from 'react'
 import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
@@ -112,7 +111,6 @@ export default function HasilAcaraPage() {
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <Sidebar />
       <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header Title */}
@@ -352,3 +350,5 @@ export default function HasilAcaraPage() {
     </div>
   )
 }
+
+

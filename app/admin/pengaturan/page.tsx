@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
-import SidebarAdmin from '@/components/SidebarAdmin'
 import Image from 'next/image'
 
 export default function PengaturanEventPage() {
@@ -101,8 +100,7 @@ export default function PengaturanEventPage() {
   )
 
   return (
-    <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <SidebarAdmin />
+    <>
       <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         <div className='flex items-start justify-between'>
@@ -218,6 +216,8 @@ export default function PengaturanEventPage() {
         )}
 
       </main>
-    </div>
+    
+  
+    </>
   )
 }

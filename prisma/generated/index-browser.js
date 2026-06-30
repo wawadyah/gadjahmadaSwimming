@@ -218,6 +218,7 @@ exports.Prisma.RaceHeatScalarFieldEnum = {
   heat_number: 'heat_number',
   assigned_referee_id: 'assigned_referee_id',
   status: 'status',
+  is_curated: 'is_curated',
   scheduled_at: 'scheduled_at',
   started_at: 'started_at',
   finished_at: 'finished_at'
@@ -230,6 +231,7 @@ exports.Prisma.RaceResultScalarFieldEnum = {
   lane_number: 'lane_number',
   finish_position: 'finish_position',
   finish_time: 'finish_time',
+  original_time: 'original_time',
   is_disqualified: 'is_disqualified',
   disqualification_reason: 'disqualification_reason',
   recorded_by: 'recorded_by',

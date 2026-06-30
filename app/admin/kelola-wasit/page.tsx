@@ -1,6 +1,5 @@
 'use client'
 
-import SidebarAdmin from '@/components/SidebarAdmin'
 import React, { useState, useEffect, useMemo } from 'react'
 import { Icon } from '@iconify/react'
 import Image from 'next/image'
@@ -185,9 +184,7 @@ export default function AdminKelolaWasitPage() {
   const totalAktif = wasitList.filter((w) => w.is_active).length;
 
   return (
-    <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <SidebarAdmin />
-
+    <>
       <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header Title & Top Right Logo */}
@@ -338,6 +335,8 @@ export default function AdminKelolaWasitPage() {
         onDelete={handleDeleteWasit}
         isSubmitting={isSubmitting}
       />
-    </div>
+    
+  
+    </>
   )
 }

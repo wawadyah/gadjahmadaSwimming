@@ -2,7 +2,6 @@
 
 import TableNotPick from '@/components/daftar-lomba/TableNotPick'
 import TableWasPick from '@/components/daftar-lomba/TableWasPick'
-import Sidebar from '@/components/Sidebar'
 import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link' // ◄ Tambahkan Link Next.js
@@ -204,7 +203,6 @@ const Page = (props: Props) => {
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <Sidebar />
       <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
           
         {/* Header */}
@@ -294,3 +292,4 @@ const Page = (props: Props) => {
 }
 
 export default Page
+

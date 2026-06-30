@@ -94,7 +94,7 @@ function SidebarWasit() {
                         <span className='text-xs font-bold text-[#198182]'>Butuh Bantuan?</span>
                         <span className='text-[10px] text-gray-500 font-medium leading-relaxed'>Hubungi panitia jika terdapat kendala</span>
                     </div>
-                    <button className='w-full bg-[#198182] hover:bg-[#124747] text-white text-[10px] font-bold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-x-2'>
+                    <button onClick={() => window.open('https://wa.me/6289665874949', '_blank')} className='w-full bg-[#198182] hover:bg-[#124747] text-white text-[10px] font-bold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-x-2'>
                         <Icon icon="mdi:message-processing" className="text-sm" /> Hubungi Panitia
                     </button>
                 </div>

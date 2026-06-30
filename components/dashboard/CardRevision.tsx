@@ -115,7 +115,7 @@ export default function CardRevision() {
 
         {/* Item 2: Bukti Pembayaran Tertolak (Hanya muncul jika rejectedPaymentsCount > 0) */}
         {stats.rejectedPaymentsCount > 0 && (
-          <Link href="/daftar-lomba" 
+          <Link href="/ringkasan-pembayaran" 
             className="w-full bg-[#FCE8E6] hover:bg-[#FADBD8] p-3 rounded-xl flex items-center justify-between transition-all group text-left cursor-pointer">
             <div className="flex items-center gap-x-4">
               <div className="w-10 h-10 bg-[#F5B7B1]/40 rounded-full flex items-center justify-center flex-shrink-0">

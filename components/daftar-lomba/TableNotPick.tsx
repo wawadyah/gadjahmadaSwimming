@@ -112,11 +112,12 @@ function TableNotPick() {
             ) : (
               paginatedData.map((atlet, index) => {
                 const hasChosenLomba = atlet.registrations && atlet.registrations.length > 0
+                const hasPaid        = hasChosenLomba && atlet.registrations.some((r: any) => r.payment)
                 const statusText     = hasChosenLomba
-                  ? 'Pembayaran nomor lomba sedang diverifikasi'
+                  ? (hasPaid ? 'Pembayaran nomor lomba sedang diverifikasi' : 'Belum melakukan pembayaran')
                   : 'Belum memilih nomor lomba'
                 const statusColor    = hasChosenLomba
-                  ? 'bg-[#FFF3CD] text-[#F39C12]'
+                  ? (hasPaid ? 'bg-[#FFF3CD] text-[#F39C12]' : 'bg-[#FCE8E6] text-[#E63946]')
                   : 'bg-[#FCE8E6] text-[#E63946]'
 
                 return (
@@ -150,10 +151,13 @@ function TableNotPick() {
                       <button
                         onClick={() => {
                           setSelectedAthlete(atlet)
-                          hasChosenLomba ? setIsRiviewOpen(true) : setIsLombaOpen(true)
+                          if (hasChosenLomba) {
+                            hasPaid ? (window.location.href = '/ringkasan-pembayaran') : setIsRiviewOpen(true)
+                          } else {
+                            setIsLombaOpen(true)
+                          }
                         }}
-                        className={`text-[11px] font-bold px-4 py-2 rounded-lg text-white w-full max-w-[170px] flex items-center justify-center gap-x-1 transition-colors cursor-pointer
-                          ${!hasChosenLomba ? 'bg-[#198182] hover:bg-[#124747]' : 'bg-[#1E6B6C] hover:bg-[#124747]'}`}
+                        className="bg-[#124747] hover:bg-[#0a2e2e] text-white transition-all text-[11px] font-bold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-x-1 cursor-pointer w-full max-w-[170px]"
                       >
                         {!hasChosenLomba ? 'Pilih Nomor Lomba' : 'Tinjau Ulang Pmbyrn'} <span>→</span>
                       </button>

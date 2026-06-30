@@ -147,8 +147,8 @@ export default function ModalApprovalBukuAcara({
               {lombaData?.kategoriGender}
             </span>
           </div>
-          <div className="flex items-center gap-x-3">
-            <span className="text-white/60 text-xs">
+          <div className="flex items-center gap-x-3 flex-shrink-0">
+            <span className="text-white/60 text-xs whitespace-nowrap">
               {totalRegistrations} peserta terdaftar
             </span>
             <button onClick={onClose}

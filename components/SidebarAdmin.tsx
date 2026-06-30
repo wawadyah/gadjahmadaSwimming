@@ -104,7 +104,7 @@ function SidebarAdmin() {
         <div className="mt-8 border border-[#198182]/20 rounded-xl p-4 bg-white relative">
           <h4 className="text-xs font-bold text-[#198182] mb-1">Butuh Bantuan?</h4>
           <p className="text-[10px] text-gray-500 mb-3 leading-tight">Hubungi panitia jika terdapat kendala</p>
-          <button className="w-full bg-[#198182] hover:bg-[#124747] transition-colors text-white text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-2">
+          <button onClick={() => window.open('https://wa.me/6289665874949', '_blank')} className="w-full bg-[#198182] hover:bg-[#124747] transition-colors text-white text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-2">
             <Icon icon="mdi:chat" /> Hubungi Panitia
           </button>
         </div>

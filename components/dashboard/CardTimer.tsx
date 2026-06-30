@@ -108,7 +108,7 @@ function CardTimer() {
 
   return (
     <div className="w-full bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center min-h-[130px]">
-      <h3 className="text-sm font-bold text-[#198182] mb-4 text-center">
+      <h3 className="text-[17px] font-bold text-[#198182] mb-5 text-center">
         Pendaftaran Ditutup Dalam
       </h3>
 
@@ -118,47 +118,70 @@ function CardTimer() {
           <span className="text-xs">Memuat...</span>
         </div>
       ) : (
-        <div className="flex items-center gap-x-3">
+        <div className="flex items-center gap-x-2">
           {units.map((unit, index) => (
-            <div key={unit.label} className="flex items-center gap-x-3">
-              <div className="flex flex-col items-center gap-y-1">
-                <div className="flex gap-x-0.5">
+            <React.Fragment key={unit.label}>
+              <div className="flex flex-col items-center gap-y-2">
+                <div className="flex gap-x-1">
                   {unit.digits.map((digit, i) => (
                     <div
                       key={i}
-                      className="w-8 h-10 bg-[#198182] rounded-md flex items-center justify-center text-white font-bold text-xl relative overflow-hidden"
+                      className="w-11 h-14 bg-gradient-to-b from-[#1E5D5C] to-[#259489] rounded-lg flex items-center justify-center text-white font-black text-[28px] relative overflow-hidden shadow-sm"
+                      style={{ perspective: '200px' }}
                     >
-                      {/* Garis tengah khas flip-clock */}
-                      <div className="absolute left-0 right-0 h-[1px] bg-white/20 top-1/2 -translate-y-1/2" />
-                      <span className="relative z-10">{digit}</span>
+                      {/* Garis pemisah tengah dengan cutouts ditaruh di belakang angka (z-0) */}
+                      <div className="absolute left-0 right-0 h-[2px] bg-white/20 top-1/2 -translate-y-1/2 z-0 flex justify-between items-center">
+                        <div className="w-1.5 h-3 bg-white rounded-r-full -ml-[1px]" />
+                        <div className="w-1.5 h-3 bg-white rounded-l-full -mr-[1px]" />
+                      </div>
+                      
+                      {/* Teks angka dengan animasi flip, z-10 agar di atas garis */}
+                      <span 
+                        key={digit} 
+                        className="relative z-10 font-sans tracking-tight leading-none mt-1 animate-flip-down"
+                      >
+                        {digit}
+                      </span>
                     </div>
                   ))}
                 </div>
-                <span className="text-[10px] font-semibold text-gray-400 mt-1">
+                <span className="text-xs font-semibold text-[#198182]">
                   {unit.label}
                 </span>
               </div>
 
-              {/* Separator titik dua */}
+              {/* Separator Titik Dua Kotak */}
               {index < units.length - 1 && (
-                <div className="flex flex-col gap-y-1 mb-4 text-[#198182] font-bold text-base select-none leading-none">
-                  •<br />•
+                <div className="flex flex-col gap-y-1.5 mb-6 px-1 items-center justify-center">
+                  <div className="w-1.5 h-1.5 bg-[#198182]" />
+                  <div className="w-1.5 h-1.5 bg-[#198182]" />
                 </div>
               )}
-            </div>
+            </React.Fragment>
           ))}
         </div>
       )}
 
       {/* Deadline info */}
       {deadline && !isLoading && (
-        <p className="text-[9px] text-gray-300 mt-3">
+        <p className="text-[9px] text-gray-300 mt-4">
           Batas: {deadline.toLocaleDateString('id-ID', {
             day: 'numeric', month: 'long', year: 'numeric',
             hour: '2-digit', minute: '2-digit',
           })} WIB
         </p>
       )}
+
+      <style dangerouslySetInnerHTML={{ __html: `
+        @keyframes flipDown {
+          0% { transform: rotateX(-90deg); opacity: 0.5; }
+          100% { transform: rotateX(0deg); opacity: 1; }
+        }
+        .animate-flip-down {
+          animation: flipDown 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+          transform-origin: top;
+        }
+      `}} />
     </div>
   )
 }

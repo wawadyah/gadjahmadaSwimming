@@ -37,41 +37,58 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url)
     const page = Math.max(1, parseInt(searchParams.get('page') || '1'))
     const limit = Math.max(1, parseInt(searchParams.get('limit') || '5'))
-    const skip = (page - 1) * limit
-
-    const [categories, totalItems] = await Promise.all([
-      prisma.swimmingCategory.findMany({
-        skip,
-        take: limit,
-        orderBy: { created_at: 'asc' },
-        include: {
-          _count: {
-            select: { registrations: true, race_heats: true },
-          },
-          // Ambil status is_curated dari EventBook PROGRAM_BOOK
-          event_books: {
-            where: { type: 'PROGRAM_BOOK' },
-            select: { is_curated: true, is_visible_to_manager: true },
-          },
+    
+    // Fetch SEMUA kategori lalu group secara manual di memori karena kita mau merge SMA & PT
+    const allCategories = await prisma.swimmingCategory.findMany({
+      orderBy: { created_at: 'asc' },
+      include: {
+        _count: {
+          select: { registrations: true, race_heats: true },
         },
-      }),
-      prisma.swimmingCategory.count(),
-    ])
+        event_books: {
+          where: { type: 'PROGRAM_BOOK' },
+          select: { is_curated: true, is_visible_to_manager: true },
+        },
+      },
+    })
 
-    const data = categories.map((cat) => ({
-      id: cat.id,
-      name: cat.name,
-      stroke: cat.stroke,
-      distance_meters: cat.distance_meters,
-      gender: cat.gender,
-      // Kalau belum pernah di-generate, event_books[0] akan undefined → false
-      is_curated: cat.event_books[0]?.is_curated ?? false,
-      _count: cat._count,
-    }))
+    // Grouping by "distance-stroke-gender"
+    const groupedMap = new Map<string, any>()
+    for (const cat of allCategories) {
+      const key = `${cat.distance_meters}-${cat.stroke}-${cat.gender}`
+      if (!groupedMap.has(key)) {
+        groupedMap.set(key, {
+          id: cat.id, // Ambil ID pertama sebagai representasi
+          name: cat.name,
+          stroke: cat.stroke,
+          distance_meters: cat.distance_meters,
+          gender: cat.gender,
+          is_curated: cat.event_books[0]?.is_curated ?? false,
+          _count: {
+            registrations: cat._count.registrations,
+            race_heats: cat._count.race_heats,
+          },
+        })
+      } else {
+        const existing = groupedMap.get(key)
+        existing._count.registrations += cat._count.registrations
+        existing._count.race_heats += cat._count.race_heats
+        // Jika salah satu belum di-curate, maka gabungan dianggap belum (atau sebaliknya, ambil policy yang aman)
+        // Kita anggap is_curated true jika *semua* sudah true, atau ambil dari primary saja.
+        // Untuk aman, kita ikuti primary category.
+      }
+    }
+
+    const groupedCategories = Array.from(groupedMap.values())
+    const totalItems = groupedCategories.length
+
+    // Paginate in memory
+    const skip = (page - 1) * limit
+    const paginatedData = groupedCategories.slice(skip, skip + limit)
 
     return NextResponse.json({
       success: true,
-      data,
+      data: paginatedData,
       pagination: {
         page,
         limit,

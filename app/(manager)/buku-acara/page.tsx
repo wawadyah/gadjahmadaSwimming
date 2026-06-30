@@ -1,5 +1,4 @@
 'use client'
-import Sidebar from '@/components/Sidebar'
 import React, { useState, useEffect, useCallback } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
@@ -31,8 +30,7 @@ interface AthleteRow {
 
 interface HeatGroup {
   heat_number: number
-  sma: AthleteRow[]
-  perguruanTinggi: AthleteRow[]
+  results: AthleteRow[]
 }
 
 interface Pagination {
@@ -105,8 +103,7 @@ export default function BukuAcaraPage() {
         )
         return {
           heat_number: heat.heat_number,
-          sma: sorted.filter((r: AthleteRow) => r.institution_type === 'SMA'),
-          perguruanTinggi: sorted.filter((r: AthleteRow) => r.institution_type !== 'SMA'),
+          results: sorted,
         }
       })
       setHeatGroups(heats)
@@ -179,8 +176,7 @@ export default function BukuAcaraPage() {
           const sorted = [...(heat.results || [])].sort((a: any, b: any) => a.lane_number - b.lane_number);
           return {
             heat_number: heat.heat_number,
-            sma: sorted.filter((r: any) => r.institution_type === 'SMA'),
-            perguruanTinggi: sorted.filter((r: any) => r.institution_type !== 'SMA'),
+            results: sorted,
           };
         });
 
@@ -211,29 +207,14 @@ export default function BukuAcaraPage() {
           const mapRowsToPdfData = (rows: AthleteRow[]) => 
             rows.map(r => [r.lane_number.toString(), `${r.athlete_name}\n(${r.student_id})`, r.institution, r.seed_time || '—']);
 
-          // Sub Tabel SMA jika ada datanya
-          if (heat.sma.length > 0) {
+          // Sub Tabel Gabungan
+          if (heat.results.length > 0) {
             autoTable(doc, {
               startY: currentY,
-              head: [['Lintasan', 'Nama Atlet / ID', 'Institusi (SMA)', 'Seed Time']],
-              body: mapRowsToPdfData(heat.sma),
+              head: [['Lintasan', 'Nama Atlet / ID', 'Institusi', 'Seed Time']],
+              body: mapRowsToPdfData(heat.results),
               theme: 'striped',
-              headStyles: { fillColor: [126, 34, 206] }, // Warna Ungu khas SMA Anda
-              styles: { fontSize: 9, cellPadding: 2 },
-              columnStyles: { 0: { halign: 'center', cellWidth: 20 }, 3: { font: 'courier', fontStyle: 'bold', cellWidth: 30 } }
-            });
-            currentY = (doc as any).lastAutoTable.finalY + 6;
-          }
-
-          // Sub Tabel Perguruan Tinggi jika ada datanya
-          if (heat.perguruanTinggi.length > 0) {
-            if (currentY > 250) { doc.addPage(); currentY = 20; }
-            autoTable(doc, {
-              startY: currentY,
-              head: [['Lintasan', 'Nama Atlet / ID', 'Institusi (PT)', 'Seed Time']],
-              body: mapRowsToPdfData(heat.perguruanTinggi),
-              theme: 'striped',
-              headStyles: { fillColor: [29, 78, 216] }, // Warna Biru khas Perguruan Tinggi Anda
+              headStyles: { fillColor: [25, 129, 130] }, // Warna utama #198182
               styles: { fontSize: 9, cellPadding: 2 },
               columnStyles: { 0: { halign: 'center', cellWidth: 20 }, 3: { font: 'courier', fontStyle: 'bold', cellWidth: 30 } }
             });
@@ -255,19 +236,12 @@ export default function BukuAcaraPage() {
     }
   };
 
-  // ─── Tabel satu kelompok ──────────────────────────────────────────────────
-  const AthleteTable = ({ rows, label, colorClass }: {
+  const AthleteTable = ({ rows }: {
     rows: AthleteRow[]
-    label: string
-    colorClass: string
   }) => {
-    if (rows.length === 0) return null
+    if (!rows || rows.length === 0) return null
     return (
       <div>
-        <div className={`px-6 py-1.5 flex items-center gap-x-2 border-y ${colorClass}`}>
-          <Icon icon="mdi:school-outline" className='text-sm' />
-          <span className='text-[10px] font-bold'>{label}</span>
-        </div>
         <table className='w-full text-left border-collapse'>
           <thead>
             <tr className='text-[10px] font-bold text-gray-500 border-b border-gray-100 bg-gray-50/50'>
@@ -303,7 +277,6 @@ export default function BukuAcaraPage() {
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <Sidebar />
       <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header Title */}
@@ -444,18 +417,10 @@ export default function BukuAcaraPage() {
                     </div>
 
                     <AthleteTable
-                      rows={heat.sma}
-                      label="SMA"
-                      colorClass="bg-purple-50/60 border-purple-100 text-purple-700"
+                      rows={heat.results || []}
                     />
 
-                    <AthleteTable
-                      rows={heat.perguruanTinggi}
-                      label="Perguruan Tinggi"
-                      colorClass="bg-blue-50/60 border-blue-100 text-blue-700"
-                    />
-
-                    {heat.sma.length === 0 && heat.perguruanTinggi.length === 0 && (
+                    {(heat.results || []).length === 0 && (
                       <div className='py-6 text-center text-xs text-gray-400'>
                         Belum ada atlet di heat ini.
                       </div>
@@ -477,3 +442,4 @@ export default function BukuAcaraPage() {
     </div>
   )
 }
+

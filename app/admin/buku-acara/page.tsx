@@ -1,6 +1,5 @@
 'use client'
 
-import SidebarAdmin from '@/components/SidebarAdmin'
 import React, { useState, useEffect, useCallback } from 'react'
 import { Icon } from '@iconify/react'
 import Image from 'next/image'
@@ -32,12 +31,31 @@ interface Pagination {
 }
 
 export default function AdminBukuAcaraPage() {
-  const [pageState, setPageState] = useState<PageState>('generated')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedLomba, setSelectedLomba] = useState<any>(null)
   const [categories, setCategories] = useState<CategoryBukuAcara[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isExporting, setIsExporting] = useState(false) 
+
+  const [mounted, setMounted] = useState(false)
+  const [now, setNow] = useState(Date.now())
+
+  useEffect(() => {
+    setMounted(true)
+    const timer = setInterval(() => setNow(Date.now()), 60000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const deadlineTime = new Date("2026-07-30T23:59:59").getTime()
+  const diff = deadlineTime - now
+  const isClosed = diff <= 0
+  
+  const days = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)))
+  const hours = Math.max(0, Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)))
+  const minutes = Math.max(0, Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)))
+
+  const isGenerated = categories.some(cat => (cat._count?.race_heats || 0) > 0)
+  const derivedPageState: PageState = isGenerated ? 'generated' : (isClosed ? 'ditutup' : 'dibuka')
 
   const [currentPage, setCurrentPage] = useState(1)
   const [pagination, setPagination] = useState<Pagination>({
@@ -77,7 +95,6 @@ export default function AdminBukuAcaraPage() {
       const res = await fetchWithAuth('/api/admin/buku-acara/generate', { method: 'POST' })
       if (res.ok) {
         alert('Buku acara sukses di-generate!')
-        setPageState('generated')
         fetchBukuAcaraData(1)
       } else {
         const err = await res.json()
@@ -93,7 +110,7 @@ export default function AdminBukuAcaraPage() {
   const handleApproveClick = (lomba: CategoryBukuAcara) => {
     setSelectedLomba({
       id: lomba.id,
-      nomor: `${lomba.distance_meters}m ${lomba.stroke} - ${lomba.name}`,
+      nomor: `${lomba.distance_meters}m ${lomba.stroke}`,
       kategoriGender: lomba.gender === 'MALE' ? 'Putra' : lomba.gender === 'FEMALE' ? 'Putri' : 'Campuran',
       isCurated: lomba.is_curated,
     })
@@ -213,9 +230,7 @@ export default function AdminBukuAcaraPage() {
   }
 
   return (
-    <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <SidebarAdmin />
-
+    <>
       <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header */}
@@ -233,253 +248,271 @@ export default function AdminBukuAcaraPage() {
           </div>
         </div>
 
-        {/* Dev Controls */}
-        <div className="flex gap-x-2 bg-gray-100 p-2 rounded-xl border border-gray-200 w-fit">
-          <span className="text-xs font-bold text-gray-500 self-center mr-2">Simulasi:</span>
-          {(['dibuka', 'ditutup', 'generated'] as PageState[]).map(s => (
-            <button key={s} type="button" onClick={() => setPageState(s)}
-              className={`text-[10px] px-3 py-1 rounded-md font-bold transition-colors cursor-pointer ${
-                pageState === s ? 'bg-[#198182] text-white' : 'bg-white text-gray-600'
-              }`}>
-              {s === 'dibuka' ? 'Pendaftaran Dibuka'
-                : s === 'ditutup' ? 'Pendaftaran Ditutup'
-                : 'Sudah Generate'}
-            </button>
-          ))}
-        </div>
+        {/* Dynamic Content Based on State */}
+        {derivedPageState !== 'generated' ? (
+          <div className='flex flex-col gap-y-6'>
+            <div className='flex gap-x-4 h-[160px]'>
+              {/* Left Card: Status Pendaftaran */}
+              <div className='flex-[3] bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-center gap-y-6'>
+                <div className='flex items-center justify-between'>
+                  <h2 className='text-lg font-bold text-gray-900'>Status Pendaftaran</h2>
+                  <span className={`text-[10px] font-bold px-3 py-1 rounded-lg ${derivedPageState === 'dibuka' ? 'bg-[#E8F8F0] text-[#2ECC71]' : 'bg-[#FCE8E6] text-[#E63946]'}`}>
+                    Pendaftaran {derivedPageState === 'dibuka' ? 'Dibuka' : 'Ditutup'}
+                  </span>
+                </div>
+                <div className='flex items-center gap-x-8'>
+                  <div className='flex flex-col gap-y-2'>
+                    <span className='text-[13px] text-gray-500 font-medium'>Deadline Pendaftaran</span>
+                    <p className='text-[16px] font-bold text-gray-900'>30 Juli 2026, 23:59</p>
+                  </div>
+                  <div className='w-px h-12 bg-gray-200'></div>
+                  <div className='flex flex-col gap-y-2'>
+                    <span className='text-[13px] text-gray-500 font-medium'>Sisa Waktu</span>
+                    <p className={`text-[16px] font-bold ${derivedPageState === 'dibuka' ? 'text-[#198182]' : 'text-[#E63946]'}`}>
+                      {mounted ? `${days} Hari ${hours} Jam ${minutes} Menit` : 'Memuat...'}
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-        {/* Status Cards */}
-        {pageState !== 'generated' ? (
-  <div className='grid grid-cols-3 gap-4'>
-    <div className='col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-6'>
-      <div className='flex items-center justify-between border-b border-gray-100 pb-4'>
-        <h2 className='text-base font-bold text-gray-900'>Status Pendaftaran</h2>
-        <span className={`text-[10px] font-bold px-3 py-1 rounded-md ${
-          pageState === 'dibuka' ? 'bg-[#E8F8F0] text-[#2ECC71]' : 'bg-[#FCE8E6] text-[#E63946]'
-        }`}>
-          Pendaftaran {pageState === 'dibuka' ? 'Dibuka' : 'Ditutup'}
-        </span>
-      </div>
-      <div className='flex items-center gap-x-12'>
-        <div>
-          <span className='text-xs font-medium text-gray-500'>Deadline Pendaftaran</span>
-          <p className='text-lg font-extrabold text-gray-900'>30 Juli 2026, 23:59</p>
-        </div>
-        <div className='w-px h-10 bg-gray-200' />
-        <div>
-          <span className='text-xs font-medium text-gray-500'>Sisa Waktu</span>
-          <p className='text-lg font-extrabold text-[#198182]'>
-            {pageState === 'dibuka' ? '3 Hari 12 Jam 25 Menit' : '0 Hari 0 Jam 0 Menit'}
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div className='col-span-1 bg-[#E8F8F0]/40 rounded-2xl p-6 border border-[#D1F2DF] shadow-sm flex flex-col justify-between'>
-      <div>
-        <div className='flex items-center gap-x-2 text-[#124747] mb-2'>
-          <Icon icon="mdi:alert-circle" className='text-xl' />
-          <h2 className='text-sm font-bold'>Tentang Buku Acara</h2>
-        </div>
-        <p className='text-[10px] font-medium text-gray-600 leading-relaxed text-justify'>
-          Buku acara berisi urutan pertandingan (heat & lane) berdasarkan seed time. Setelah pendaftaran ditutup, Anda dapat membuat buku acara.
-        </p>
-      </div>
-      <button
-        type="button"
-        disabled={pageState === 'dibuka' || isLoading}
-        onClick={handleGenerateBukuAcara}
-        className={`mt-4 text-[10px] font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-x-2 transition-all w-fit self-end cursor-pointer ${
-          pageState === 'dibuka' ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-[#124747] text-white hover:bg-[#198182] shadow-md'
-        }`}>
-        Generate Buku Acara <Icon icon="mdi:arrow-right" />
-      </button>
-    </div>
-  </div>
-) : (
-  <div className='grid grid-cols-3 gap-4'>
-    <div className='col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-4'>
-      <div className='flex items-center justify-between border-b border-gray-100 pb-4'>
-        <h2 className='text-base font-bold text-gray-900'>Status Buku Acara</h2>
-        <span className='bg-[#FFF9E6] text-[#F39C12] text-[10px] font-bold px-3 py-1 rounded-md'>
-          Draft — Menunggu Review
-        </span>
-      </div>
-      <div className='flex items-center gap-x-3'>
-        <div className='w-10 h-10 rounded-full bg-[#E8F8F0] text-[#2ECC71] flex items-center justify-center text-xl flex-shrink-0'>
-          <Icon icon="ep:success-filled" />
-        </div>
-        <div>
-          <p className='text-sm font-bold text-gray-900'>Generate Selesai</p>
-          <p className='text-[10px] text-gray-400'>Silakan review setiap nomor lomba sebelum dipublikasi ke manajer</p>
-        </div>
-      </div>
-    </div>
-
-    {/* POSISI BARU BUTTON EKSPOR DI DALAM CARD KUNING */}
-    <div className='col-span-1 bg-[#FFF9E6]/60 rounded-2xl p-6 border border-[#FDEBD0] shadow-sm flex flex-col justify-between'>
-      <div>
-        <div className='flex items-center gap-x-2 text-[#D35400] mb-2'>
-          <Icon icon="mdi:alert-circle" className='text-xl' />
-          <h2 className='text-sm font-bold'>Perhatian</h2>
-        </div>
-        <p className='text-[10px] font-medium text-gray-700 leading-relaxed'>
-          Buku acara masih dalam tahap draft. Setelah setiap nomor lomba diverifikasi, hasilnya akan tampil otomatis di halaman manajer.
-        </p>
-      </div>
-
-      {/* Button Ekspor diletakkan di bagian bawah card kuning */}
-      <button 
-        type="button"
-        onClick={downloadAllBukuAcaraPdf}
-        disabled={isExporting}
-        className={`mt-4 bg-[#F39C12] hover:bg-[#D35400] text-white px-4 py-2.5 rounded-xl text-[10px] font-bold flex items-center justify-center gap-x-2 transition-all shadow-sm w-fit self-end cursor-pointer ${
-          isExporting ? 'opacity-50 cursor-not-allowed' : ''
-        }`}
-      >
-        <span>{isExporting ? 'Memproses PDF...' : 'Ekspor Data'}</span>
-        <Icon icon="mdi:file-document-edit-outline" className='text-base text-white' />
-      </button>
-    </div>
-  </div>
-)}
-
-        {/* Tabel Daftar Kategori */}
-        <div className='w-full drop-shadow-gsc bg-white rounded-2xl p-6 border border-gray-100 flex flex-col gap-y-4 relative'>
-          {isLoading && (
-            <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-2xl">
-              <span className="text-gray-500 font-bold text-sm">Memuat data...</span>
-            </div>
-          )}
-          <div className='flex items-center justify-between'>
-            <div>
-              <h3 className='text-sm font-bold text-gray-900'>Daftar Nomor Perlombaan</h3>
-              <p className='text-[10px] text-gray-400 mt-0.5'>
-                Halaman {pagination.page} dari {pagination.totalPages} •{' '}
-                {pagination.totalItems} nomor lomba total
-              </p>
-            </div>
-            <button type="button" onClick={() => fetchBukuAcaraData(currentPage)}
-              className="text-gray-400 hover:text-[#198182] transition-colors cursor-pointer p-2 bg-gray-50 rounded-lg hover:bg-[#E6F3F3]">
-              <Icon icon="mdi:refresh" className="text-lg" />
-            </button>
-          </div>
-
-          <div className="w-full overflow-x-auto">
-            <table className='w-full text-left text-xs border-collapse'>
-              <thead>
-                <tr className='bg-[#E6F3F3]/50 border-b border-gray-100 font-bold text-[#198182]'>
-                  <th className='py-3 px-4 rounded-l-xl'>Nomor Lomba</th>
-                  <th className='py-3 px-4'>Kategori</th>
-                  <th className='py-3 px-4 text-center'>Total Peserta</th>
-                  <th className='py-3 px-4 text-center'>Total Heat</th>
-                  <th className='py-3 px-4 text-center'>Status</th>
-                  <th className='py-3 px-4 rounded-r-xl text-center'>Aksi</th>
-                </tr>
-              </thead>
-              <tbody className='divide-y divide-gray-50 text-gray-700 font-medium'>
-                {categories.length === 0 && !isLoading ? (
-                <tr>
-                  <td colSpan={6} className="py-8 text-center text-gray-400 text-xs">
-                    Belum ada kategori lomba terdaftar.
-                  </td>
-                </tr>
-              ) : (
-                categories.map((lomba) => (
-                  <tr key={lomba.id} className='hover:bg-gray-50/60 transition-colors'>
-                    <td className='py-4 px-6 font-bold text-gray-900'>
-                      {lomba.distance_meters}m {lomba.stroke}
-                    </td>
-                    <td className='py-4 px-6 text-gray-500'>
-                      Individu — {lomba.gender === 'MALE' ? 'Putra' : lomba.gender === 'FEMALE' ? 'Putri' : 'Campuran'}
-                    </td>
-                    <td className='py-4 px-6 text-center font-bold text-gray-900'>
-                      {lomba._count?.registrations || 0} Atlet
-                    </td>
-                    <td className='py-4 px-6 text-center'>
-                      {lomba._count?.race_heats > 0 ? (
-                        <span className='bg-[#E6F3F3] text-[#198182] font-bold px-2.5 py-1 rounded-md text-[11px]'>
-                          {lomba._count.race_heats} Heat
-                        </span>
-                      ) : (
-                        <span className='text-gray-400 text-[11px]'>Belum di-generate</span>
-                      )}
-                    </td>
-
-                    <td className='py-4 px-6 text-center'>
-                      {lomba.is_curated ? (
-                        <span className='bg-[#E8F8F0] text-[#2ECC71] text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-x-1 w-fit mx-auto'>
-                          <Icon icon="mdi:check-circle" className='text-sm' />
-                          Terverifikasi
-                        </span>
-                      ) : (
-                        <span className='bg-[#FFF9E6] text-[#F39C12] text-[10px] font-bold px-2.5 py-1 rounded-full w-fit mx-auto block'>
-                          Belum Review
-                        </span>
-                      )}
-                    </td>
-
-                    <td className='py-4 px-6 text-center'>
-                      {lomba.is_curated ? (
-                        <button
-                          disabled
-                          className='bg-gray-100 text-gray-400 text-[10px] font-bold py-1.5 px-4 rounded-lg flex items-center gap-x-1.5 mx-auto cursor-not-allowed'>
-                          <Icon icon="mdi:check" className='text-sm' /> Sudah Diverifikasi
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleApproveClick(lomba)}
-                          className='bg-[#198182] hover:bg-[#124747] text-white text-[10px] font-bold py-1.5 px-4 rounded-lg flex items-center gap-x-1.5 mx-auto transition-all cursor-pointer shadow-sm'>
-                          <Icon icon="mdi:eye" className='text-sm' /> Review Lintasan
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination */}
-          {pagination.totalPages > 1 && (
-            <div className='pt-2 flex items-center justify-between'>
-              <span className='text-[10px] font-medium text-gray-400'>
-                Menampilkan {((currentPage - 1) * pagination.limit) + 1}–
-                {Math.min(currentPage * pagination.limit, pagination.totalItems)} dari{' '}
-                {pagination.totalItems} nomor lomba
-              </span>
-              <div className='flex items-center gap-x-1'>
+              {/* Right Card: Tentang Buku Acara */}
+              <div className='flex-[2] bg-[#E8F8F0]/40 rounded-xl p-5 border border-[#D1F2DF] shadow-sm flex flex-col justify-between h-full'>
+                <div>
+                  <div className='flex items-center gap-x-2 text-[#124747]'>
+                    <div className='w-5 h-5 rounded-full bg-[#124747] text-white flex items-center justify-center font-bold text-xs'>!</div>
+                    <h2 className='text-[14px] font-bold'>Tentang Buku Acara</h2>
+                  </div>
+                  <p className='text-[12px] font-medium text-gray-600 leading-relaxed mt-2'>
+                    Buku acara berisi informasi urutan pertandingan (heat & lane) yang disusun berdasarkan waktu terbaik (seed time). Setelah pendaftaran ditutup, sistem akan mengolah data dan Anda dapat membuat buku acara.
+                  </p>
+                </div>
                 <button
                   type="button"
-                  disabled={currentPage === 1}
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer">
-                  <Icon icon="mdi:chevron-left" className='text-base' />
-                </button>
-
-                {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map(p => (
-                  <button key={p} type="button" onClick={() => handlePageChange(p)}
-                    className={`w-7 h-7 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer
-                      ${p === currentPage
-                        ? 'bg-[#198182] border-[#198182] text-white'
-                        : 'border-gray-200 text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182]'}`}>
-                    {p}
-                  </button>
-                ))}
-
-                <button
-                  type="button"
-                  disabled={currentPage === pagination.totalPages}
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer">
-                  <Icon icon="mdi:chevron-right" className='text-base' />
+                  disabled={derivedPageState === 'dibuka' || isLoading}
+                  onClick={handleGenerateBukuAcara}
+                  className={`mt-3 text-[11px] font-bold py-2.5 px-6 rounded-xl flex items-center justify-center gap-x-2 transition-all w-fit self-end ${
+                    derivedPageState === 'dibuka' ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-[#124747] text-white hover:bg-[#198182] shadow-sm cursor-pointer'
+                  }`}>
+                  Generate Buku Acara <Icon icon="mdi:arrow-right" />
                 </button>
               </div>
             </div>
-          )}
-        </div>
+
+            {/* 3 Stats Cards */}
+            <div className='grid grid-cols-3 gap-4'>
+              <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-x-4'>
+                <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl flex-shrink-0'>
+                  <Icon icon="mdi:users" />
+                </div>
+                <div className='flex flex-col'>
+                  <span className='text-[11px] font-bold text-gray-900'>Total Atlet</span>
+                  <span className='text-3xl font-extrabold text-[#198182] leading-tight mt-1'>198</span>
+                  <span className='text-[10px] font-medium text-gray-500 mt-1'>Terdaftar</span>
+                </div>
+              </div>
+              <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-x-4'>
+                <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl flex-shrink-0'>
+                  <Icon icon="fa-solid:swimmer" />
+                </div>
+                <div className='flex flex-col'>
+                  <span className='text-[11px] font-bold text-gray-900'>Total Pertandingan</span>
+                  <span className='text-3xl font-extrabold text-[#198182] leading-tight mt-1'>257</span>
+                  <span className='text-[10px] font-medium text-gray-500 mt-1'>Heat</span>
+                </div>
+              </div>
+              <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-x-4'>
+                <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl flex-shrink-0'>
+                  <Icon icon="mdi:trophy" />
+                </div>
+                <div className='flex flex-col'>
+                  <span className='text-[11px] font-bold text-gray-900'>Total Nomor Lomba</span>
+                  <span className='text-3xl font-extrabold text-[#198182] leading-tight mt-1'>22</span>
+                  <span className='text-[10px] font-medium text-gray-500 mt-1'>Terdaftar</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Alert */}
+            {derivedPageState === 'dibuka' ? (
+              <div className='bg-[#FFF9E6] border border-[#FDEBD0] rounded-xl p-4 flex items-center gap-x-4'>
+                <Icon icon="mdi:alert" className='text-[#F39C12] text-2xl ml-2' />
+                <div className='flex flex-col'>
+                  <span className='text-xs font-bold text-gray-900'>Buku Acara Belum Tersedia</span>
+                  <span className='text-[11px] font-medium text-gray-600 mt-0.5'>Buku acara belum dapat dibuat setelah pendaftaran ditutup.</span>
+                </div>
+              </div>
+            ) : (
+              <div className='bg-[#E8F8F0] border border-[#D1F2DF] rounded-xl p-4 flex items-center gap-x-4'>
+                <Icon icon="mdi:alert" className='text-[#F39C12] text-2xl ml-2' />
+                <div className='flex flex-col'>
+                  <span className='text-xs font-bold text-gray-900'>Buku Acara Sudah Tersedia</span>
+                  <span className='text-[11px] font-medium text-gray-600 mt-0.5'>Buku acara akan dapat langsung di-generate setelah pendaftaran ditutup.</span>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className='flex flex-col gap-y-6'>
+            <div className='flex gap-x-4 h-[160px]'>
+              {/* Left Card: Status Buku Acara */}
+            <div className='flex-[3] bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-center gap-y-6'>
+              <div className='flex items-center justify-between'>
+                <h2 className='text-lg font-bold text-gray-900'>Status Buku Acara</h2>
+                <span className='bg-[#FFF9E6] text-[#F59E0B] text-[10px] font-bold px-3 py-1 rounded-lg'>
+                  Pendaftaran Ditutup
+                </span>
+              </div>
+              <div className='flex items-center gap-x-8'>
+                <div className='flex flex-col gap-y-2'>
+                  <span className='text-[13px] text-gray-500 font-medium'>Terakhir dilihat</span>
+                  <p className='text-[16px] font-bold text-gray-900'>30 Juli 2026, 23:59</p>
+                </div>
+                <div className='w-px h-12 bg-gray-200'></div>
+                <div className='flex flex-col gap-y-2'>
+                  <span className='text-[13px] text-gray-500 font-medium'>Dibuat oleh</span>
+                  <p className='text-[16px] font-bold text-gray-900'>Admin #001A</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Card: Tentang Buku Acara */}
+            <div className='flex-[2] flex flex-col justify-between h-full'>
+              <div className='bg-[#FFF9E6] rounded-xl p-5 border border-[#FDEBD0] flex flex-col gap-y-2'>
+                <div className='flex items-center gap-x-2 text-[#F39C12]'>
+                  <div className='w-5 h-5 rounded-full bg-[#F39C12] text-white flex items-center justify-center font-bold text-xs'>!</div>
+                  <h2 className='text-[14px] font-bold'>Tentang Buku Acara</h2>
+                </div>
+                <p className='text-[12px] font-medium text-gray-700 leading-relaxed mt-1'>
+                  Buku acara masih dalam tahap draft. Silahkan review sebelum ditampilkan ke publik!
+                </p>
+              </div>
+              <div className='flex items-center gap-x-3 mt-3'>
+                <button 
+                  className='flex-1 bg-[#124747] hover:bg-[#198182] text-white text-[12px] font-bold py-2.5 rounded-xl cursor-pointer transition-colors shadow-sm'>
+                  Tampilkan Data ke Publik
+                </button>
+                <button 
+                  type="button"
+                  onClick={downloadAllBukuAcaraPdf}
+                  disabled={isExporting}
+                  className={`flex-1 bg-white text-[#198182] border border-[#198182] text-[12px] font-bold py-2.5 rounded-xl flex items-center justify-center gap-x-2 transition-colors shadow-sm ${
+                    isExporting ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#E8F8F0] cursor-pointer'
+                  }`}
+                >
+                  <span>{isExporting ? 'Mengekspor...' : 'Ekspor Data'}</span>
+                  <Icon icon="mdi:export-variant" className='text-sm' />
+                </button>
+              </div>
+            </div>
+          </div>
+
+            {/* Tabel Daftar Kategori (Hanya Tampil Saat Generated) */}
+            <div className='w-full drop-shadow-gsc bg-white rounded-2xl p-6 border border-gray-100 flex flex-col gap-y-4 relative'>
+              {isLoading && (
+                <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-2xl">
+                  <span className="text-gray-500 font-bold text-sm">Memuat data...</span>
+                </div>
+              )}
+              <div className='flex items-center gap-x-3 mb-2'>
+                <div className="relative">
+                  <select className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
+                    <option>Semua Gaya</option>
+                  </select>
+                  <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                </div>
+                <div className="relative">
+                  <select className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
+                    <option>Semua Kategori Nomor</option>
+                  </select>
+                  <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                </div>
+                <div className="relative">
+                  <select className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
+                    <option>Semua Jenis Kelamin</option>
+                  </select>
+                  <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                </div>
+              </div>
+
+              <div className="w-full overflow-x-auto">
+                <table className='w-full text-left text-xs border-collapse'>
+                  <thead>
+                    <tr className='bg-[#E8F8F0] border-b border-[#D1F2DF] font-bold text-gray-900'>
+                      <th className='py-4 px-6 text-center w-48'>Nomor Lomba</th>
+                      <th className='py-4 px-6 text-center'>Kategori</th>
+                      <th className='py-4 px-6 text-center'>Peserta</th>
+                      <th className='py-4 px-6 text-center'>Total Heat</th>
+                      <th className='py-4 px-6 text-center w-56'>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className='divide-y divide-gray-100 text-gray-700 font-medium'>
+                    {categories.length === 0 && !isLoading ? (
+                    <tr>
+                      <td colSpan={5} className="py-8 text-center text-gray-400 text-xs">
+                        Belum ada kategori lomba terdaftar.
+                      </td>
+                    </tr>
+                  ) : (
+                    categories.map((lomba) => (
+                      <tr key={lomba.id} className='bg-white hover:bg-gray-50 transition-colors'>
+                        <td className='py-4 px-6 text-center font-bold text-gray-800 text-[11px]'>
+                          {lomba.distance_meters}m {lomba.stroke} {lomba.gender === 'MALE' ? 'Putra' : lomba.gender === 'FEMALE' ? 'Putri' : 'Campuran'}
+                        </td>
+                        <td className='py-4 px-6 text-center text-[11px] text-gray-800 font-bold'>
+                          Individu — {lomba.gender === 'MALE' ? 'Putra' : lomba.gender === 'FEMALE' ? 'Putri' : 'Campuran'}
+                        </td>
+                        <td className='py-4 px-6 text-center text-[11px] font-bold text-gray-800'>
+                          {lomba._count?.registrations || 0} Peserta
+                        </td>
+                        <td className='py-4 px-6 text-center text-[11px] font-bold text-gray-800'>
+                          {lomba._count?.race_heats || 0} Heat
+                        </td>
+                        <td className='py-4 px-6 text-center'>
+                          <button
+                            type="button"
+                            onClick={() => !lomba.is_curated && handleApproveClick(lomba)}
+                            disabled={lomba.is_curated}
+                            className={`text-[10px] font-bold py-2 px-5 rounded-lg flex items-center justify-center gap-x-2 mx-auto transition-all ${
+                              lomba.is_curated ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-[#198182] hover:bg-[#124747] text-white cursor-pointer shadow-sm'
+                            }`}>
+                            {lomba.is_curated ? 'Approved' : 'Approve Buku Acara'}
+                            {!lomba.is_curated && <Icon icon="mdi:arrow-right" className='text-sm' />}
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination */}
+              {pagination.totalPages >= 1 && (
+                <div className='pt-4 flex items-center justify-between'>
+                  <span className='text-[10px] font-bold text-[#198182]'>
+                    Menampilkan {((currentPage - 1) * pagination.limit) + 1} - {Math.min(currentPage * pagination.limit, pagination.totalItems)} dari {pagination.totalItems} data
+                  </span>
+                  <div className='flex items-center gap-x-3'>
+                    <button
+                      type="button"
+                      disabled={currentPage === 1}
+                      onClick={() => handlePageChange(currentPage - 1)}
+                      className="text-[#198182] hover:text-[#124747] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                      <Icon icon="mdi:chevron-left" className='text-xl' />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={currentPage === pagination.totalPages}
+                      onClick={() => handlePageChange(currentPage + 1)}
+                      className="text-[#198182] hover:text-[#124747] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                      <Icon icon="mdi:chevron-right" className='text-xl' />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </main>
 
       {selectedLomba && (
@@ -490,6 +523,8 @@ export default function AdminBukuAcaraPage() {
           lombaData={selectedLomba}
         />
       )}
-    </div>
+    
+  
+    </>
   )
 }
