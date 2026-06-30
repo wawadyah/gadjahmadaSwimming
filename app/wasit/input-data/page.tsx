@@ -36,7 +36,7 @@ interface LaneResult {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function isValidTime(val: string): boolean {
-  return /^\d{2}:\d{2}\.\d{2}$/.test(val.trim())
+  return /^\d{2}:\d{2}[\.:]\d{2}$/.test(val.trim())
 }
 
 function statusLabel(status: HeatItem['status']) {
@@ -117,7 +117,7 @@ export default function WasitInputDataPage() {
           heat_id: selectedHeat.id,
           results: selectedHeat.results.map(r => ({
             registration_id: r.registration_id,
-            finish_time: times[r.registration_id]?.trim() || null,
+            finish_time: times[r.registration_id]?.trim().replace(/:(\d{2})$/, '.$1') || null,
           })),
         }),
       })

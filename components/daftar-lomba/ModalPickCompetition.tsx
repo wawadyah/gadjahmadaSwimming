@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
@@ -23,6 +24,7 @@ interface SwimmingCategory {
   stroke: string
   distance_meters: number
   registration_fee: number
+  gender: 'MALE' | 'FEMALE'
 }
 
 interface SeedTimeParts {
@@ -34,12 +36,13 @@ interface SeedTimeParts {
 interface RowState {
   categoryId: string
   seed: SeedTimeParts
+  isDropdownOpen?: boolean
 }
 
 const EMPTY_SEED: SeedTimeParts = { minute: '00', second: '00', hundredth: '00' }
 
 function createEmptyRow(): RowState {
-  return { categoryId: '', seed: { ...EMPTY_SEED } }
+  return { categoryId: '', seed: { ...EMPTY_SEED }, isDropdownOpen: false }
 }
 
 function seedPartsToString(seed: SeedTimeParts): string {
@@ -53,6 +56,11 @@ export default function ModalPickCompetition({
   const [submitting, setSubmitting] = useState(false)
   const [categories, setCategories] = useState<SwimmingCategory[]>([])
   const [rows, setRows] = useState<RowState[]>([createEmptyRow()])
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   // Deteksi Institusi Atlet Berdasarkan Teks Nama Sekolah/Kampus
   const atletCategory = athlete?.institution?.toUpperCase().includes('UNIVERSITAS') || 
@@ -66,7 +74,7 @@ export default function ModalPickCompetition({
   if (isOpen && athlete) {
     const fetchCategories = async () => {
       try {
-        const res = await fetchWithAuth(`/api/registrations?gender=${athlete.gender}`)
+        const res = await fetchWithAuth(`/api/categories`)
         if (res.ok) {
           const result = await res.json()
           const rawData: SwimmingCategory[] = result.data || []
@@ -78,10 +86,12 @@ export default function ModalPickCompetition({
             const isEstafet = cat.stroke.toUpperCase().includes('ESTAFET') || 
                               cat.name.toUpperCase().includes('ESTAFET')
 
+            const isMatchingGender = cat.gender === athlete.gender
+
             // Cek apakah ID sudah terdaftar
             const isAlreadyRegistered = registeredCategoryIds?.includes(cat.id) || false
 
-            return matchesInstitution && !isEstafet && !isAlreadyRegistered
+            return matchesInstitution && !isEstafet && isMatchingGender && !isAlreadyRegistered
           })
 
           setCategories(filtered)
@@ -96,7 +106,7 @@ export default function ModalPickCompetition({
   // 💡 HAPUS 'registeredCategoryIds' dari dependensi di bawah ini agar tidak memicu fetch loop!
 }, [isOpen, athlete, atletCategory])
 
-  if (!isOpen || !athlete) return null
+  if (!isOpen || !athlete || !mounted) return null
 
   const MAX_ROWS = 10
 
@@ -115,7 +125,13 @@ export default function ModalPickCompetition({
 
   const handleCategoryChange = (index: number, value: string) => {
     const updated = [...rows]
-    updated[index] = { ...updated[index], categoryId: value }
+    updated[index] = { ...updated[index], categoryId: value, isDropdownOpen: false }
+    setRows(updated)
+  }
+
+  const toggleDropdown = (index: number) => {
+    const updated = [...rows]
+    updated[index].isDropdownOpen = !updated[index].isDropdownOpen
     setRows(updated)
   }
 
@@ -187,7 +203,7 @@ export default function ModalPickCompetition({
     }
   }
 
-  return (
+  const modalContent = (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
       <div className="bg-white w-full max-w-[480px] max-h-[90vh] flex flex-col rounded-3xl p-7 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
 
@@ -244,23 +260,35 @@ export default function ModalPickCompetition({
                 )}
               </div>
 
-              {/* Dropdown Pilihan Lomba */}
-              <div className="flex flex-col gap-y-1.5">
+              {/* Custom Dropdown Pilihan Lomba */}
+              <div className="flex flex-col gap-y-1.5 relative">
                 <span className="text-[10px] font-medium text-gray-500">Pilih Nomor Lomba</span>
-                <div className="relative">
-                  <select
-                    value={row.categoryId}
-                    onChange={(e) => handleCategoryChange(index, e.target.value)}
-                    className="w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3 py-2.5 text-xs font-medium focus:outline-none focus:border-[#198182] appearance-none pr-8 cursor-pointer"
+                <div className="relative w-full">
+                  <button
+                    onClick={() => toggleDropdown(index)}
+                    className={`w-full bg-white border border-gray-200 text-gray-700 px-3 py-2.5 text-[11px] font-bold focus:outline-none focus:border-[#198182] flex justify-between items-center cursor-pointer transition-colors ${row.isDropdownOpen ? 'rounded-t-xl border-b-0' : 'rounded-xl'}`}
                   >
-                    <option value="">-- Pilihan Nomor Lomba --</option>
-                    {categories.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.distance_meters}m {cat.stroke}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-[#198182] text-base pointer-events-none" />
+                    <span>
+                      {row.categoryId
+                        ? categories.find(c => c.id === row.categoryId)?.name || 'Pilih Nomor Lomba'
+                        : 'Pilih Nomor Lomba'}
+                    </span>
+                    <Icon icon={row.isDropdownOpen ? 'mdi:chevron-up' : 'mdi:chevron-down'} className="text-[#198182] text-base" />
+                  </button>
+
+                  {row.isDropdownOpen && (
+                    <div className="absolute top-full left-0 w-full bg-white border border-gray-200 rounded-b-xl shadow-lg z-10 max-h-48 overflow-y-auto flex flex-col p-1.5 gap-y-0.5">
+                      {categories.map((cat) => (
+                        <button
+                          key={cat.id}
+                          onClick={() => handleCategoryChange(index, cat.id)}
+                          className="w-full text-left px-3 py-2 text-[11px] font-bold text-gray-700 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
+                        >
+                          {cat.name} - Rp {cat.registration_fee.toLocaleString('id-ID')}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -349,4 +377,6 @@ export default function ModalPickCompetition({
       `}} />
     </div>
   )
+
+  return createPortal(modalContent, document.body)
 }

@@ -60,9 +60,6 @@ export async function POST(req: NextRequest) {
     if (!heat) {
       return NextResponse.json({ message: 'Heat tidak ditemukan' }, { status: 404 })
     }
-    if (heat.assigned_referee_id !== decoded.id) {
-      return NextResponse.json({ message: 'Anda tidak ditugaskan pada heat ini' }, { status: 403 })
-    }
     if (heat.status === 'FINISHED') {
       return NextResponse.json({ message: 'Heat sudah selesai, data tidak dapat diubah' }, { status: 400 })
     }

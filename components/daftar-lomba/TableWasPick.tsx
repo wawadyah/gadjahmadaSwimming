@@ -137,38 +137,50 @@ export default function TableWasPick() {
 
   // 💡 Mengumpulkan ID kompetisi yang sudah terdaftar untuk atlet aktif
   const currentRegisteredIds = React.useMemo(() => {
-  if (!selectedAthlete) return []
-  return selectedAthlete.registrations
-    .map(r => r.category?.id)
-    .filter(Boolean) as string[]
-}, [selectedAthlete])
+    if (!selectedAthlete) return []
+    return selectedAthlete.registrations
+      .map(r => r.category?.id)
+      .filter(Boolean) as string[]
+  }, [selectedAthlete])
 
   return (
-    <div className="w-full bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4">
+    <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-6 border border-gray-100 flex flex-col gap-y-4">
 
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold text-gray-900">
+        <h3 className="text-[15px] font-bold text-gray-900">
           Daftar Atlet <span className="text-[#2ECC71]">Telah</span> Memilih Nomor Lomba
         </h3>
 
         <div className="flex items-center gap-x-3">
+          {/* Upload Icon (Placeholder) */}
+          <button className="text-gray-600 hover:text-gray-900 transition-colors p-2 cursor-pointer">
+            <Icon icon="mdi:upload-outline" className="text-[22px] font-bold" />
+          </button>
+
+          {/* Search */}
           <div className="relative">
-            <Icon icon="mdi:magnify" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-base" />
+            <Icon icon="mdi:magnify" className="absolute left-3 top-1/2 -translate-y-1/2 text-[#198182] font-bold text-lg" />
             <input
               type="text"
               placeholder="Cari atlet atau nomor lomba..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="border border-gray-200 rounded-xl pl-8 pr-4 py-2 text-xs font-medium focus:outline-none focus:border-[#198182] w-56"
+              className="border border-gray-200 rounded-lg pl-9 pr-4 py-2.5 text-xs font-medium focus:outline-none focus:border-[#198182] w-64 placeholder:text-gray-400"
             />
           </div>
 
+          {/* Filter Icon (Placeholder) */}
+          <button className="border border-gray-200 text-[#198182] hover:bg-gray-50 transition-colors p-2.5 rounded-lg cursor-pointer">
+            <Icon icon="mdi:filter-variant" className="text-lg" />
+          </button>
+
+          {/* Tombol Estafet */}
           <button
             onClick={() => { setSelectedAthleteId(null); setIsEstafetOpen(true) }}
-            className="bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
+            className="bg-[#124747] hover:bg-[#0a2e2e] text-white text-xs font-bold px-5 py-2.5 rounded-lg transition-colors cursor-pointer flex items-center gap-x-2"
           >
-            Daftar Estafet +
+            Daftar Estafet Lomba <span>+</span>
           </button>
         </div>
       </div>
@@ -177,101 +189,94 @@ export default function TableWasPick() {
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#E6F3F3]/50 text-[#198182] text-xs font-bold border-b border-gray-100">
-              <th className="py-3 px-4 rounded-l-xl w-12 text-center">No.</th>
-              <th className="py-3 px-4 w-[25%]">Nama Atlet</th>
-              <th className="py-3 px-4 w-20">Kategori</th>
-              <th className="py-3 px-4">Nomor Lomba</th>
-              <th className="py-3 px-4 w-28">Seed Time</th>
-              <th className="py-3 px-4 w-36 text-center">Status Bayar</th>
-              <th className="py-3 px-4 rounded-r-xl text-center w-48">Aksi</th>
+            <tr className="bg-[#f0f9f4] text-[#124747] text-xs font-bold border-b border-gray-100">
+              <th className="py-4 px-4 w-12 text-center">No.</th>
+              <th className="py-4 px-4 w-[28%]">Nama Atlet</th>
+              <th className="py-4 px-4 w-[15%]">Kategori</th>
+              <th className="py-4 px-4 w-[20%]">Nomor Lomba</th>
+              <th className="py-4 px-4 w-[15%] text-center">Seed Time</th>
+              <th className="py-4 px-4 text-center">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100/70">
             {loading ? (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-xs font-medium text-gray-400">
+                <td colSpan={6} className="py-8 text-center text-xs font-medium text-gray-400">
                   Memuat data pendaftaran nomor lomba...
                 </td>
               </tr>
             ) : paginated.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-xs font-medium text-gray-400">
+                <td colSpan={6} className="py-8 text-center text-xs font-medium text-gray-400">
                   {searchQuery ? 'Tidak ada atlet yang cocok dengan pencarian.' : 'Belum ada atlet yang memilih nomor lomba.'}
                 </td>
               </tr>
             ) : (
               paginated.map((atlet, index) => {
-                const payStatus = atlet.registrations[0]?.payment?.status
-                const hasEstafet = atlet.registrations.some(r => r.category?.stroke?.toLowerCase().includes('estafet'))
-
                 return (
-                  <tr key={atlet.id} className="hover:bg-gray-50/50 transition-colors align-top">
-                    <td className="py-4 px-4 text-sm font-bold text-gray-900 text-center">{startIdx + index + 1}</td>
+                  <tr key={atlet.id} className="border-b border-gray-100 hover:bg-gray-50/50 transition-colors align-middle">
+                    <td className="py-5 px-4 text-sm font-bold text-gray-900 text-center">{startIdx + index + 1}</td>
 
                     {/* Nama */}
-                    <td className="py-4 px-4">
-                      <div className="flex items-center gap-x-3">
-                        <div className="w-9 h-9 bg-[#E6F3F3] text-[#198182] font-bold text-xs rounded-full flex items-center justify-center flex-shrink-0">
+                    <td className="py-5 px-4">
+                      <div className="flex items-center gap-x-4">
+                        <div className="w-10 h-10 bg-[#E8F8F0] text-[#198182] font-bold text-sm rounded-full flex items-center justify-center flex-shrink-0">
                           {getInitial(atlet.full_name)}
                         </div>
-                        <div className="flex flex-col">
-                          <span className="text-xs font-bold text-gray-900">{atlet.full_name}</span>
-                          <span className="text-[10px] font-medium text-gray-400 mt-0.5">{atlet.institution}</span>
+                        <div className="flex flex-col gap-y-0.5">
+                          <span className="text-xs font-semibold text-gray-900">{atlet.full_name}</span>
+                          <span className="text-[11px] font-medium text-gray-400">{atlet.institution}</span>
                         </div>
                       </div>
                     </td>
 
                     {/* Gender */}
-                    <td className="py-4 px-4 text-xs font-medium text-gray-600">
+                    <td className="py-5 px-4 text-xs font-bold text-gray-700">
                       {atlet.gender === 'MALE' ? 'Putra' : 'Putri'}
                     </td>
 
                     {/* Nomor Lomba */}
-                    <td className="py-4 px-4">
-                      <div className="flex flex-col gap-y-1.5">
-                        {atlet.registrations.map(reg => (
-                          <span
-                            key={reg.id}
-                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-md w-fit ${
-                              reg.category?.stroke?.toLowerCase().includes('estafet') ? 'bg-blue-50 text-blue-600' : 'bg-[#E8F8F0] text-[#198182]'
-                            }`}
-                          >
-                            {reg.category?.name || '—'}
-                          </span>
-                        ))}
+                    <td className="py-5 px-4">
+                      <div className="flex flex-col gap-y-2">
+                        {atlet.registrations.map(reg => {
+                          const isEstafet = reg.category?.stroke?.toLowerCase().includes('estafet')
+                          const badgeClass = isEstafet ? 'bg-blue-100 text-blue-700' : 'bg-[#e2f5eb] text-[#124747]'
+                          // Simplified name
+                          let displayName = reg.category?.name || '—'
+                          if (displayName.includes('(')) {
+                            displayName = displayName.split('(')[0].trim()
+                          }
+                          return (
+                            <span
+                              key={reg.id}
+                              className={`text-[10px] font-bold px-3 py-1.5 rounded-full w-fit ${badgeClass}`}
+                            >
+                              {displayName}
+                            </span>
+                          )
+                        })}
                       </div>
                     </td>
 
                     {/* Seed Time */}
-                    <td className="py-4 px-4 text-xs font-bold text-gray-700">
-                      <div className="flex flex-col gap-y-1.5">
+                    <td className="py-5 px-4 text-xs font-semibold text-gray-800 text-center">
+                      <div className="flex flex-col gap-y-2">
                         {atlet.registrations.map(reg => (
-                          <span key={reg.id} className="block tabular-nums leading-[22px]">
+                          <span key={reg.id} className="block tabular-nums leading-[24px]">
                             {reg.seed_time || '—'}
                           </span>
                         ))}
                       </div>
                     </td>
 
-                    {/* Status Bayar */}
-                    <td className="py-4 px-4 text-center">
-                      <span className={`text-[10px] font-bold px-2.5 py-1 rounded-md ${paymentBadge(payStatus)}`}>
-                        {paymentLabel(payStatus)}
-                      </span>
-                    </td>
-
                     {/* Aksi Berdampingan */}
-                    <td className="py-4 px-4">
-                      <div className="flex flex-col gap-y-2 max-w-[160px] mx-auto">
-                        {/* 💡 Hanya menyisakan tombol Tambah Nomor Individu */}
-                        <button
-                          onClick={() => handleTambahIndividu(atlet)}
-                          className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all text-[11px] font-bold px-3 py-2 rounded-lg flex items-center justify-center gap-x-1 cursor-pointer w-full"
-                        >
-                          <Icon icon="mdi:plus" /> No. Individu
-                        </button>
-                      </div>
+                    <td className="py-5 px-4 text-center">
+                      <button
+                        onClick={() => handleTambahIndividu(atlet)}
+                        className="bg-[#124747] hover:bg-[#0a2e2e] text-white transition-all text-[11px] font-bold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-x-2 cursor-pointer w-[180px]"
+                      >
+                        Tambah Nomor Lomba <span>→</span>
+                      </button>
                     </td>
                   </tr>
                 )
@@ -283,12 +288,12 @@ export default function TableWasPick() {
 
       {/* Pagination Footer */}
       {!loading && filtered.length > 0 && (
-        <div className="flex items-center justify-between pt-1">
-          <span className="text-[10px] text-gray-400 font-medium">
-            Menampilkan {startIdx + 1}–{Math.min(startIdx + ROWS_PER_PAGE, filtered.length)} dari {filtered.length} atlet
-          </span>
+        <div className="flex items-center justify-between pt-4 pb-1 px-1">
+          <button className="text-[11px] font-bold text-[#198182] hover:text-[#124747] transition-colors flex items-center gap-x-1 cursor-pointer">
+            Lihat semua {filtered.length} atlet <Icon icon="mdi:chevron-down" className="text-sm" />
+          </button>
 
-          <div className="flex items-center gap-x-1">
+          <div className="flex items-center gap-x-1.5">
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
@@ -297,17 +302,23 @@ export default function TableWasPick() {
               <Icon icon="mdi:chevron-left" className="text-base" />
             </button>
 
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-              <button
-                key={page}
-                onClick={() => setCurrentPage(page)}
-                className={`w-7 h-7 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
-                  page === currentPage ? 'bg-[#198182] border-[#198182] text-white' : 'border-gray-200 text-gray-500 hover:bg-[#E6F3F3]'
-                }`}
-              >
-                {page}
-              </button>
-            ))}
+            {Array.from({ length: Math.min(3, totalPages) }, (_, i) => {
+              // Simple pagination display just to mimic the old design for now
+              const page = i + 1;
+              return (
+                <button
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  className={`w-7 h-7 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                    page === currentPage ? 'bg-[#198182] border-[#198182] text-white' : 'border-gray-200 text-gray-500 hover:bg-[#E6F3F3]'
+                  }`}
+                >
+                  {page}
+                </button>
+              )
+            })}
+            
+            {totalPages > 3 && <span className="text-gray-400 text-xs px-1">...</span>}
 
             <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
@@ -317,6 +328,15 @@ export default function TableWasPick() {
               <Icon icon="mdi:chevron-right" className="text-base" />
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Teks "Lihat semua 18 atlet v" sesuai mockup */}
+      {!loading && filtered.length > 0 && (
+        <div className="pt-2 pb-2">
+          <button className="text-[#198182] text-[11px] font-bold flex items-center gap-x-1 hover:underline cursor-pointer">
+            Lihat semua {filtered.length} atlet <Icon icon="mdi:chevron-down" className="text-base" />
+          </button>
         </div>
       )}
 

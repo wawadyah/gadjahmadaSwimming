@@ -27,6 +27,8 @@ export default function CardLogin() {
       localStorage.setItem('token', data.token)
       localStorage.setItem('role', data.user.role)
       localStorage.setItem('userId', data.user.id)
+      localStorage.setItem('userName', data.user.name || '')
+      localStorage.setItem('userUsername', data.user.username || '')
 
       if (!res.ok) {
         throw new Error(data.error || 'Login gagal')
@@ -98,7 +100,7 @@ export default function CardLogin() {
             required
             className="w-full px-4 py-3 bg-white/60 border border-teal-900/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-600/40 text-teal-950 placeholder-teal-900/40"
           />
-          <a href="#" className="text-xs font-semibold text-teal-900 hover:underline self-start">Lupa password?</a>
+          <a href="/reset-password" className="text-xs font-semibold text-teal-900 hover:underline self-start">Lupa password?</a>
         </div>
 
         {/* FOOTER TEXT */}

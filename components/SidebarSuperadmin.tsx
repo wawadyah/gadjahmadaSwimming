@@ -1,12 +1,28 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { Icon } from '@iconify/react'
 
 function SidebarSuperadmin() {
     const currentPath = usePathname()
+    const router = useRouter()
+    const [userName, setUserName] = useState('Memuat...')
+    const [userRole, setUserRole] = useState('')
+
+    useEffect(() => {
+      setUserName(localStorage.getItem('userName') || 'Superadmin')
+      setUserRole(localStorage.getItem('userUsername') || 'Superadmin GSC')
+    }, [])
+
+    const handleLogout = () => {
+      localStorage.removeItem('token')
+      sessionStorage.removeItem('token')
+      document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
+      router.push('/login')
+      router.refresh()
+    }
     const menus = [
         { name: 'Dashboard', path: '/superadmin/dashboard', icon: 'mdi:home' },
         { name: 'Verif Docs', path: '/superadmin/verif-docs', icon: 'mdi:account-multiple' },
@@ -23,10 +39,12 @@ function SidebarSuperadmin() {
             
             {/* User Profile Section */}
             <div className='flex items-center gap-x-3 px-8 mb-8'>
-                <div className='w-10 h-10 rounded-full bg-[#124747] flex-shrink-0'></div>
-                <div className='flex flex-col'>
-                    <span className='text-sm font-extrabold text-gray-900 tracking-tight'>Farrel Raditya</span>
-                    <span className='text-[10px] font-medium text-gray-500'>Superadmin GSC 001</span>
+                <div className='w-10 h-10 rounded-full bg-[#124747] text-white flex items-center justify-center font-bold flex-shrink-0'>
+                    {userName.charAt(0).toUpperCase()}
+                </div>
+                <div className='flex flex-col overflow-hidden'>
+                    <span className='text-sm font-extrabold text-gray-900 tracking-tight truncate'>{userName}</span>
+                    <span className='text-[10px] font-medium text-gray-500 truncate'>{userRole}</span>
                 </div>
             </div>
 
@@ -56,6 +74,15 @@ function SidebarSuperadmin() {
                         </Link>
                     )
                 })}
+
+                {/* button out */}
+                <button
+                    onClick={handleLogout}
+                    className="flex items-center gap-x-3 px-5 py-3 rounded-2xl transition-all duration-200 text-red-600 hover:bg-red-50 text-left mt-2"
+                >
+                    <Icon icon="lucide:log-out" className="text-[18px]" />
+                    <span className="text-xs font-semibold">Keluar Sesi</span>
+                </button>
             </nav>
 
             {/* Help Button Footer */}

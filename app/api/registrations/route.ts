@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
     const registrations = await prisma.registration.findMany({
       where,
       include: {
-        athlete: { select: { id: true, full_name: true, institution: true } },
+        athlete: { select: { id: true, full_name: true, institution: true, gender: true } },
         category: { select: { id: true, name: true, stroke: true, distance_meters: true } },
         payment: { select: { id: true, status: true, amount: true } },
       },

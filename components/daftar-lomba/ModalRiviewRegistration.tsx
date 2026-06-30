@@ -1,5 +1,6 @@
 'use client'
 import React, { useState, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
@@ -60,9 +61,13 @@ export default function ModalRiviewRegistration({ isOpen, athleteId, onClose, on
     }
   }, [isOpen, athleteId, fetchSummary])
 
-  if (!isOpen) return null
+  const [mounted, setMounted] = useState(false)
 
-  return (
+  useEffect(() => setMounted(true), [])
+
+  if (!isOpen || !mounted) return null
+
+  const modalContent = (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
       <div className="bg-white w-full max-w-[460px] rounded-3xl p-7 shadow-2xl relative flex flex-col gap-y-4 animate-in fade-in zoom-in-95 duration-200">
 
@@ -156,4 +161,6 @@ export default function ModalRiviewRegistration({ isOpen, athleteId, onClose, on
       </div>
     </div>
   )
+
+  return createPortal(modalContent, document.body)
 }

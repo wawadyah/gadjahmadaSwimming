@@ -273,6 +273,14 @@ exports.Prisma.EventBookScalarFieldEnum = {
   updated_at: 'updated_at'
 };
 
+exports.Prisma.VerificationTokenScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  token: 'token',
+  expires_at: 'expires_at',
+  created_at: 'created_at'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -365,7 +373,8 @@ exports.Prisma.ModelName = {
   RaceResult: 'RaceResult',
   Notification: 'Notification',
   EventConfig: 'EventConfig',
-  EventBook: 'EventBook'
+  EventBook: 'EventBook',
+  VerificationToken: 'VerificationToken'
 };
 
 /**

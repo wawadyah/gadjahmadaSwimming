@@ -17,7 +17,7 @@ registration_id: string
 
 interface InvoiceData {
   invoice_key: string
-  invoice_number: string
+  invoice_number: string | null
   manager: { id: string; name: string; institution: string | null } | null
   screenshot_path: string
   submitted_at: string
@@ -34,6 +34,7 @@ interface ModalRingkasanPembayaranProps {
   isOpen: boolean
   onClose: () => void
   invoice: InvoiceData | null
+  onVerifyPayment: (paymentId: string, status: 'REJECTED' | 'SUCCESS', rejectionReason?: string) => Promise<void>
 }
 
 function formatCurrency(amount: number) {
@@ -66,7 +67,7 @@ function groupByAthlete(payments: PaymentItem[]) {
   }))
 }
 
-export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice }: ModalRingkasanPembayaranProps) {
+export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice, onVerifyPayment }: ModalRingkasanPembayaranProps) {
   if (!isOpen || !invoice) return null
 
   const athleteGroups = groupByAthlete(invoice.payments)

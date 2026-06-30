@@ -66,7 +66,7 @@ export default function HasilAcaraPage() {
   const fetchCategories = useCallback(async () => {
     try {
       setIsLoadingList(true)
-      const res = await fetchWithAuth('/api/manager/hasil-acara', { method: 'GET' })
+      const res = await fetchWithAuth('/api/admin/hasil-acara', { method: 'GET' })
       if (!res.ok) throw new Error('Gagal memuat daftar hasil lomba')
       const result = await res.json()
       const list: CategoryItem[] = result.data || []
@@ -87,7 +87,7 @@ export default function HasilAcaraPage() {
   const fetchDetail = useCallback(async (categoryId: string) => {
     try {
       setIsLoadingDetail(true)
-      const res = await fetchWithAuth(`/api/manager/hasil-acara/category/${categoryId}`, { method: 'GET' })
+      const res = await fetchWithAuth(`/api/admin/hasil-acara/category/${categoryId}`, { method: 'GET' })
       if (!res.ok) throw new Error('Gagal memuat detail hasil')
       const result = await res.json()
       setDetail(result)

@@ -224,7 +224,7 @@ export async function GET(req: NextRequest) {
     // computeGlobalSummary() — TIDAK dihitung ulang dari sini, supaya tidak
     // ikut terbatasi oleh `limit` query list ini.
     const allInvoices = Array.from(invoiceMap.values()).map((invoice) => {
-      const statuses = new Set(invoice.payments.map((p: any) => p.status))
+      const statuses = new Set<string>(invoice.payments.map((p: any) => p.status))
       let status = 'SUCCESS'
       if (statuses.has('PENDING')) {
         status = 'PENDING'
@@ -233,7 +233,7 @@ export async function GET(req: NextRequest) {
       } else if (statuses.has('SUCCESS')) {
         status = 'SUCCESS'
       } else {
-        status = [...statuses][0]
+        status = [...statuses][0] || 'SUCCESS'
       }
       invoice.status = status
       // Daftar status unik disertakan agar frontend bisa menampilkan breakdown bila perlu

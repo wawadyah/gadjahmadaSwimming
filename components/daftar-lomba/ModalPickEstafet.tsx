@@ -1,5 +1,6 @@
 'use client'
 import React, { useState, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
@@ -52,6 +53,9 @@ export default function ModalPickEstafet({
   const [categories, setCategories]   = useState<SwimmingCategory[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [loadingData, setLoadingData] = useState(true)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => setMounted(true), [])
 
   // Daftar nomor estafet yang sedang dikonfigurasi
   const [entries, setEntries] = useState<EstafetEntry[]>([
@@ -61,11 +65,10 @@ export default function ModalPickEstafet({
   // ── Fetch atlet & kategori estafet ────────────────────────────────────────
   const fetchData = useCallback(async () => {
     if (!isOpen) return
-    try {
+      try {
       setLoadingData(true)
       const [resAthletes, resCategories] = await Promise.all([
-        fetchWithAuth('/api/athletes?status=VERIFIED', { method: 'GET' }),
-        // ✅ DIUBAH: Panggil endpoint master kategori tanpa filter gender yang mengikat
+        fetchWithAuth('/api/athletes', { method: 'GET' }), // Fetch semua atlet agar PENDING bisa pilih estafet
         fetchWithAuth('/api/categories', { method: 'GET' }), 
       ])
 
@@ -107,8 +110,7 @@ export default function ModalPickEstafet({
         const estafetCats: SwimmingCategory[] = (data.data || []).filter(
           (c: any) => {
             const isEstafet = c.stroke?.toLowerCase().includes('estafet') || c.name?.toLowerCase().includes('estafet')
-            const isMatchInst = c.name?.toUpperCase().includes(atletCategory)
-            return isEstafet && isMatchInst
+            return isEstafet
           }
         )
         setCategories(estafetCats)
@@ -223,8 +225,9 @@ export default function ModalPickEstafet({
     }
   }
 
-  // ─── Render ───────────────────────────────────────────────────────────────
-  return (
+  if (!isOpen || !mounted) return null
+
+  const modalContent = (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
       <div className="bg-white w-full max-w-[580px] flex flex-col rounded-3xl p-7 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]">
 
@@ -252,53 +255,61 @@ export default function ModalPickEstafet({
         ) : (
           <>
             {/* Scrollable horizontal cards */}
-            <div className="flex gap-x-4 overflow-x-auto py-4 snap-x snap-mandatory items-start min-h-[340px] custom-scrollbar-horizontal">
+            <div className={`flex flex-row gap-x-4 overflow-x-auto py-4 px-2 snap-x snap-mandatory items-start custom-scrollbar-horizontal ${entries.length === 1 ? 'justify-center' : ''}`}>
               {entries.map((entry) => {
                 const count    = entry.selectedAthleteIds.length
                 const isFull   = count === TEAM_SIZE
                 const isEmpty  = count === 0
                 const progress = count / TEAM_SIZE
+                const isDuplicateCategory = entries.filter(e => e.category_id === entry.category_id).length > 1 && entry.category_id !== ''
 
                 return (
                   <div
                     key={entry.id}
-                    className="w-[280px] flex-shrink-0 bg-[#E6F3F3]/40 border border-[#E6F3F3] rounded-2xl p-4 flex flex-col gap-y-3 snap-center"
+                    className="w-[320px] flex-shrink-0 bg-[#E9F7EF] rounded-[20px] p-6 flex flex-col gap-y-4 snap-center relative"
                   >
                     {/* Card header */}
                     <div className="flex items-center justify-between">
                       <h4 className="text-[13px] font-bold text-[#124747]">
-                        Estafet Ke-{entry.id}
+                        Nomor Lomba Estafet Ke-{entry.id} <span className="text-red-500">*</span>
                       </h4>
                       {entries.length > 1 && (
                         <button
                           onClick={() => removeEntry(entry.id)}
-                          className="text-gray-300 hover:text-red-400 transition-colors cursor-pointer"
+                          className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
                           title="Hapus nomor ini"
                         >
-                          <Icon icon="mdi:close-circle" className="text-base" />
+                          <Icon icon="mdi:close" className="text-base font-bold" />
                         </button>
                       )}
                     </div>
 
                     {/* Dropdown kategori */}
-                    <div className="relative">
-                      <select
-                        value={entry.category_id}
-                        onChange={e => updateEntry(entry.id, { category_id: e.target.value })}
-                        className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-[11px] font-bold text-gray-700 focus:outline-none focus:border-[#198182] transition-colors appearance-none cursor-pointer"
-                      >
-                        <option value="" disabled>Pilih nomor estafet...</option>
-                        {categories.map(cat => (
-                          <option key={cat.id} value={cat.id}>
-                            {cat.name} ({cat.gender === 'MALE' ? 'Putra' : cat.gender === 'FEMALE' ? 'Putri' : 'Campuran'})
-                          </option>
-                        ))}                      </select>
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                        <Icon icon="mdi:chevron-down" className="text-base" />
+                    <div className="flex flex-col gap-y-1">
+                      <div className="relative">
+                        <select
+                          value={entry.category_id}
+                          onChange={e => updateEntry(entry.id, { category_id: e.target.value })}
+                          className={`w-full bg-white border ${isDuplicateCategory ? 'border-red-500' : 'border-gray-200'} rounded-lg px-4 py-3 text-[11px] font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors appearance-none cursor-pointer`}
+                        >
+                          <option value="" disabled>Pilih Nomor Lomba</option>
+                          {categories.map(cat => (
+                            <option key={cat.id} value={cat.id}>
+                              {cat.name} ({cat.gender === 'MALE' ? 'Putra' : cat.gender === 'FEMALE' ? 'Putri' : 'Campuran'})
+                            </option>
+                          ))}                      </select>
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                          <Icon icon="mdi:chevron-down" className="text-base" />
+                        </div>
                       </div>
+                      {isDuplicateCategory && (
+                        <p className="text-[10px] text-red-500 font-medium flex items-center gap-x-1">
+                          <Icon icon="mdi:alert-circle-outline" className="text-xs" /> Nomor lomba sudah dipilih!
+                        </p>
+                      )}
                     </div>
 
-                    {/* Progress bar atlet */}
+                    {/* Progress & Validation Indicator */}
                     <div className="flex flex-col gap-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-medium text-gray-500">Atlet dipilih</span>
@@ -325,23 +336,53 @@ export default function ModalPickEstafet({
                     </div>
 
                     {/* Daftar atlet checkbox */}
-                    <div className="flex flex-col">
+                    <div className="flex flex-col relative">
                       <button
                         onClick={() => updateEntry(entry.id, { isDropdownOpen: !entry.isDropdownOpen })}
-                        className={`w-full bg-white border border-[#198182] px-3 py-2.5 text-[11px] font-bold text-gray-700 flex justify-between items-center cursor-pointer
-                          ${entry.isDropdownOpen ? 'rounded-t-xl border-b-0' : 'rounded-xl'}`}
+                        className={`w-full bg-white border ${entry.isDropdownOpen ? 'border-[#198182]' : 'border-gray-200'} px-4 py-3 text-[11px] font-medium text-gray-700 flex justify-between items-center cursor-pointer transition-colors rounded-lg`}
                       >
-                        <span>Pilih Anggota Tim</span>
+                        <span>Daftar Atlet</span>
                         <Icon
                           icon={entry.isDropdownOpen ? 'mdi:chevron-up' : 'mdi:chevron-down'}
-                          className="text-[#198182] text-lg"
+                          className="text-[#198182] text-base"
                         />
                       </button>
 
                       {entry.isDropdownOpen && (
-                        <div className="w-full bg-white border border-gray-100 rounded-b-xl shadow-sm flex flex-col p-2 gap-y-0.5 max-h-[160px] overflow-y-auto">
+                        <div className="absolute top-full left-0 w-full bg-white border border-gray-100 rounded-lg shadow-lg flex flex-col p-2 gap-y-1 mt-1 max-h-[160px] overflow-y-auto z-10">
                           {(() => {
-                            const availableAthletes = athletes.filter(a => !a.registrations.some(r => r.category?.id === entry.category_id))
+                            const selectedCat = categories.find(c => c.id === entry.category_id)
+                            let requiredLevel = ''
+                            if (selectedCat) {
+                              const catName = selectedCat.name.toUpperCase()
+                              if (catName.includes('PERGURUAN TINGGI') || catName.includes('UNIVERSITAS') || catName.includes('INSTITUT') || catName.includes('POLITEKNIK')) {
+                                requiredLevel = 'PERGURUAN TINGGI'
+                              } else if (catName.includes('SMA')) {
+                                requiredLevel = 'SMA'
+                              }
+                            }
+
+                            const availableAthletes = athletes.filter(a => {
+                              // Sudah terdaftar di nomor ini?
+                              if (a.registrations.some(r => r.category?.id === entry.category_id)) return false
+                              
+                              // Filter level institusi (SMA vs PT)
+                              if (requiredLevel) {
+                                const aName = a.institution?.toUpperCase() || ''
+                                const aLevel = (aName.includes('UNIVERSITAS') || aName.includes('INSTITUT') || aName.includes('POLITEKNIK') || aName.includes('PERGURUAN TINGGI'))
+                                  ? 'PERGURUAN TINGGI' : 'SMA'
+                                if (aLevel !== requiredLevel) return false
+                              }
+
+                              // Filter gender (MIXED bisa putra/putri)
+                              if (selectedCat) {
+                                if (selectedCat.gender !== 'MIXED' && a.gender !== selectedCat.gender) {
+                                  return false
+                                }
+                              }
+
+                              return true
+                            })
                             if (availableAthletes.length === 0) {
                               return (
                                 <p className="text-[10px] text-gray-400 text-center py-3">
@@ -351,28 +392,31 @@ export default function ModalPickEstafet({
                             }
                             return availableAthletes.map(athlete => {
                               const isChecked  = entry.selectedAthleteIds.includes(athlete.id)
-                              const isDisabled = !isChecked && isFull // sudah 4, tidak bisa tambah lagi
+                              const isDisabled = !isChecked && isFull
 
                               return (
                                 <label
                                   key={athlete.id}
-                                  className={`flex items-center gap-x-2.5 px-2 py-2 rounded-lg transition-colors
-                                    ${isChecked ? 'bg-[#E8F8F0]' : 'hover:bg-gray-50'}
+                                  className={`flex items-center gap-x-3 px-3 py-2 rounded-lg transition-colors
+                                    ${isChecked ? 'bg-[#F4F9F9]' : 'hover:bg-gray-50'}
                                     ${isDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
                                 >
+                                  <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center flex-shrink-0 transition-colors
+                                    ${isChecked ? 'bg-[#124747] border-[#124747]' : 'bg-white border-gray-300'}
+                                    ${isDisabled ? 'opacity-50' : ''}`}
+                                  >
+                                    {isChecked && <Icon icon="mdi:check" className="text-white text-xs font-bold" />}
+                                  </div>
                                   <input
                                     type="checkbox"
                                     checked={isChecked}
                                     disabled={isDisabled}
                                     onChange={() => toggleAthlete(entry.id, athlete.id, entry.selectedAthleteIds)}
-                                    className="w-3.5 h-3.5 rounded border-gray-300 accent-[#198182] cursor-pointer disabled:cursor-not-allowed"
+                                    className="sr-only"
                                   />
                                   <div className="flex flex-col min-w-0">
-                                    <span className={`text-[11px] font-semibold truncate ${isChecked ? 'text-[#198182] font-bold' : 'text-gray-700'}`}>
+                                    <span className={`text-[11px] font-medium truncate ${isChecked ? 'text-[#124747]' : 'text-gray-700'}`}>
                                       {athlete.full_name}
-                                    </span>
-                                    <span className="text-[9px] text-gray-400 font-medium">
-                                      {athlete.gender === 'MALE' ? 'Putra' : 'Putri'}
                                     </span>
                                   </div>
                                   {isChecked && (
@@ -407,18 +451,18 @@ export default function ModalPickEstafet({
             </div>
 
             {/* Tombol aksi */}
-            <div className="flex items-center gap-x-3 shrink-0">
+            <div className="flex items-center gap-x-4 shrink-0 mt-4 px-2">
               <button
                 onClick={addEntry}
-                className="flex-1 border border-[#198182] text-[#198182] font-bold text-xs py-3.5 rounded-xl flex items-center justify-center gap-x-2 transition-all cursor-pointer bg-white hover:bg-[#E6F3F3]/30"
+                className="flex-1 bg-[#124747] text-white font-bold text-[11px] py-3 rounded-lg flex items-center justify-center gap-x-2 transition-all cursor-pointer hover:bg-[#0a2e2e]"
               >
                 <Icon icon="mdi:plus" className="text-base" /> Tambah Nomor
               </button>
 
               <button
                 onClick={handleSubmit}
-                disabled={isSubmitting || entries.some(e => e.selectedAthleteIds.length !== TEAM_SIZE)}
-                className="flex-1 bg-[#198182] hover:bg-[#124747] disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed text-white font-bold text-xs py-3.5 rounded-xl flex items-center justify-center gap-x-2 transition-all shadow-sm cursor-pointer"
+                disabled={isSubmitting || entries.some(e => e.selectedAthleteIds.length !== TEAM_SIZE || !e.category_id) || new Set(entries.map(e => e.category_id)).size !== entries.length}
+                className="flex-1 bg-white text-[#124747] border border-[#124747] disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed font-bold text-[11px] py-3 rounded-lg flex items-center justify-center gap-x-2 transition-all cursor-pointer hover:bg-gray-50"
               >
                 {isSubmitting ? (
                   <><Icon icon="mdi:loading" className="animate-spin text-base" /> Mendaftarkan...</>
@@ -432,11 +476,13 @@ export default function ModalPickEstafet({
       </div>
 
       <style dangerouslySetInnerHTML={{ __html: `
-        .custom-scrollbar-horizontal::-webkit-scrollbar { height: 5px; }
-        .custom-scrollbar-horizontal::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
-        .custom-scrollbar-horizontal::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
-        .custom-scrollbar-horizontal::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+        .custom-scrollbar-horizontal::-webkit-scrollbar { height: 6px; }
+        .custom-scrollbar-horizontal::-webkit-scrollbar-track { background: #E5E7EB; border-radius: 10px; margin: 0 4px; }
+        .custom-scrollbar-horizontal::-webkit-scrollbar-thumb { background: #9CA3AF; border-radius: 10px; }
+        .custom-scrollbar-horizontal::-webkit-scrollbar-thumb:hover { background: #6B7280; }
       `}} />
     </div>
   )
+
+  return createPortal(modalContent, document.body)
 }

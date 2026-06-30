@@ -26,7 +26,7 @@ async function main() {
 
   const referees = await prisma.user.findMany({
     where: { role: 'REFEREE' },
-    select: { id: true, name: true, username: true },
+    select: { id: true, name: true },
     orderBy: { created_at: 'asc' },
   })
 
@@ -36,7 +36,7 @@ async function main() {
   }
 
   console.log(`✅ Ditemukan ${referees.length} wasit:`)
-  referees.forEach((r) => console.log(`   - ${r.name} (${r.username})`))
+  referees.forEach((r) => console.log(`   - ${r.name} (${r.id})`))
 
   const unassignedHeats = await prisma.raceHeat.findMany({
     where: { assigned_referee_id: null },

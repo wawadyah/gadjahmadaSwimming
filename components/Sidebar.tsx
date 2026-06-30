@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Icon } from '@iconify/react'
@@ -9,6 +9,13 @@ import { usePathname, useRouter } from 'next/navigation'
 function Sidebar() {
   const currentPath = usePathname()
   const router = useRouter()
+  const [userName, setUserName] = useState('Memuat...')
+  const [userRole, setUserRole] = useState('')
+
+  useEffect(() => {
+    setUserName(localStorage.getItem('userName') || 'Manager')
+    setUserRole(localStorage.getItem('userUsername') || 'Manager GSC')
+  }, [])
 
   const menus = [
     { name: 'Dashboard', icon: '/images/sidebar/home.png', path: '/dashboard' },
@@ -47,10 +54,12 @@ function Sidebar() {
 
         {/* Profil Section */}
         <div className="profile gap-x-3 flex items-center mb-4">
-          <div className="w-[45px] h-[45px] rounded-full bg-[#124747] flex-shrink-0"></div>
-          <div>
-            <p className="font-semibold text-[16px] text-gray-900 leading-tight">Salwa Dyah N</p>
-            <button className="text-[12px] text-gray-500 hover:text-gray-700 block text-left">Edit profile</button>
+          <div className="w-[45px] h-[45px] rounded-full bg-[#124747] text-white flex items-center justify-center font-bold flex-shrink-0">
+            {userName.charAt(0).toUpperCase()}
+          </div>
+          <div className="overflow-hidden">
+            <p className="font-semibold text-[16px] text-gray-900 leading-tight truncate">{userName}</p>
+            <button className="text-[12px] text-gray-500 hover:text-gray-700 block text-left truncate">{userRole}</button>
           </div>
         </div>
 

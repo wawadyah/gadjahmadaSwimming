@@ -29,8 +29,14 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
+    // Cari kategori yang sudah diapprove (is_curated = true)
+    const approvedBooks = await prisma.eventBook.findMany({
+      where: { type: 'PROGRAM_BOOK', is_curated: true },
+    })
+    const approvedCategoryIds = approvedBooks.map(b => b.category_id)
+
     const heats = await prisma.raceHeat.findMany({
-      where: { assigned_referee_id: decoded.id },
+      where: { category_id: { in: approvedCategoryIds } },
       orderBy: [
         { scheduled_at: 'asc' },
         { heat_number: 'asc' },

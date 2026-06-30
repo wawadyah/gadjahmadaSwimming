@@ -100,14 +100,13 @@ export default function AdminBukuAcaraPage() {
     setIsModalOpen(true)
   }
 
-  const handleAfterApproved = () => {
-    if (!selectedLomba) return
-    setCategories(prev =>
-      prev.map(cat =>
-        cat.id === selectedLomba.id ? { ...cat, is_curated: true } : cat
-      )
+  const handleAfterApproved = (id: string) => {
+  setCategories(prev =>
+    prev.map(cat =>
+      cat.id === id ? { ...cat, is_curated: true } : cat
     )
-  }
+  )
+}
 
   // ─── FUNGSI EKSPOR DATA PDF (HANYA YANG TERVERIFIKASI & AMAN DARI CRASH 404) ───
   const downloadAllBukuAcaraPdf = async () => {
@@ -238,7 +237,7 @@ export default function AdminBukuAcaraPage() {
         <div className="flex gap-x-2 bg-gray-100 p-2 rounded-xl border border-gray-200 w-fit">
           <span className="text-xs font-bold text-gray-500 self-center mr-2">Simulasi:</span>
           {(['dibuka', 'ditutup', 'generated'] as PageState[]).map(s => (
-            <button key={s} onClick={() => setPageState(s)}
+            <button key={s} type="button" onClick={() => setPageState(s)}
               className={`text-[10px] px-3 py-1 rounded-md font-bold transition-colors cursor-pointer ${
                 pageState === s ? 'bg-[#198182] text-white' : 'bg-white text-gray-600'
               }`}>
@@ -287,6 +286,7 @@ export default function AdminBukuAcaraPage() {
         </p>
       </div>
       <button
+        type="button"
         disabled={pageState === 'dibuka' || isLoading}
         onClick={handleGenerateBukuAcara}
         className={`mt-4 text-[10px] font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-x-2 transition-all w-fit self-end cursor-pointer ${
@@ -330,6 +330,7 @@ export default function AdminBukuAcaraPage() {
 
       {/* Button Ekspor diletakkan di bagian bawah card kuning */}
       <button 
+        type="button"
         onClick={downloadAllBukuAcaraPdf}
         disabled={isExporting}
         className={`mt-4 bg-[#F39C12] hover:bg-[#D35400] text-white px-4 py-2.5 rounded-xl text-[10px] font-bold flex items-center justify-center gap-x-2 transition-all shadow-sm w-fit self-end cursor-pointer ${
@@ -344,8 +345,13 @@ export default function AdminBukuAcaraPage() {
 )}
 
         {/* Tabel Daftar Kategori */}
-        <div className='bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col'>
-          <div className='p-6 border-b border-gray-50 flex items-center justify-between'>
+        <div className='w-full drop-shadow-gsc bg-white rounded-2xl p-6 border border-gray-100 flex flex-col gap-y-4 relative'>
+          {isLoading && (
+            <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-2xl">
+              <span className="text-gray-500 font-bold text-sm">Memuat data...</span>
+            </div>
+          )}
+          <div className='flex items-center justify-between'>
             <div>
               <h3 className='text-sm font-bold text-gray-900'>Daftar Nomor Perlombaan</h3>
               <p className='text-[10px] text-gray-400 mt-0.5'>
@@ -353,31 +359,26 @@ export default function AdminBukuAcaraPage() {
                 {pagination.totalItems} nomor lomba total
               </p>
             </div>
-            <button onClick={() => fetchBukuAcaraData(currentPage)}
-              className="text-gray-400 hover:text-[#198182] transition-colors cursor-pointer">
+            <button type="button" onClick={() => fetchBukuAcaraData(currentPage)}
+              className="text-gray-400 hover:text-[#198182] transition-colors cursor-pointer p-2 bg-gray-50 rounded-lg hover:bg-[#E6F3F3]">
               <Icon icon="mdi:refresh" className="text-lg" />
             </button>
           </div>
 
-          <table className='w-full text-left text-xs border-collapse'>
-            <thead>
-              <tr className='bg-[#F4F9F9] border-b border-gray-100 font-bold text-gray-600'>
-                <th className='py-4 px-6'>Nomor Lomba</th>
-                <th className='py-4 px-6'>Kategori</th>
-                <th className='py-4 px-6 text-center'>Total Peserta</th>
-                <th className='py-4 px-6 text-center'>Total Heat</th>
-                <th className='py-4 px-6 text-center'>Status</th>
-                <th className='py-4 px-6 text-center'>Aksi</th>
-              </tr>
-            </thead>
-            <tbody className='divide-y divide-gray-50 text-gray-700 font-medium'>
-              {isLoading ? (
-                <tr>
-                  <td colSpan={6} className="py-8 text-center text-gray-400 text-xs">
-                    Memuat data...
-                  </td>
+          <div className="w-full overflow-x-auto">
+            <table className='w-full text-left text-xs border-collapse'>
+              <thead>
+                <tr className='bg-[#E6F3F3]/50 border-b border-gray-100 font-bold text-[#198182]'>
+                  <th className='py-3 px-4 rounded-l-xl'>Nomor Lomba</th>
+                  <th className='py-3 px-4'>Kategori</th>
+                  <th className='py-3 px-4 text-center'>Total Peserta</th>
+                  <th className='py-3 px-4 text-center'>Total Heat</th>
+                  <th className='py-3 px-4 text-center'>Status</th>
+                  <th className='py-3 px-4 rounded-r-xl text-center'>Aksi</th>
                 </tr>
-              ) : categories.length === 0 ? (
+              </thead>
+              <tbody className='divide-y divide-gray-50 text-gray-700 font-medium'>
+                {categories.length === 0 && !isLoading ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-gray-400 text-xs">
                     Belum ada kategori lomba terdaftar.
@@ -427,6 +428,7 @@ export default function AdminBukuAcaraPage() {
                         </button>
                       ) : (
                         <button
+                          type="button"
                           onClick={() => handleApproveClick(lomba)}
                           className='bg-[#198182] hover:bg-[#124747] text-white text-[10px] font-bold py-1.5 px-4 rounded-lg flex items-center gap-x-1.5 mx-auto transition-all cursor-pointer shadow-sm'>
                           <Icon icon="mdi:eye" className='text-sm' /> Review Lintasan
@@ -438,47 +440,41 @@ export default function AdminBukuAcaraPage() {
               )}
             </tbody>
           </table>
+        </div>
 
-          {/* Pagination */}
+        {/* Pagination */}
           {pagination.totalPages > 1 && (
-            <div className='px-6 py-4 border-t border-gray-100 flex items-center justify-between'>
-              <span className='text-[11px] font-bold text-[#198182]'>
+            <div className='pt-2 flex items-center justify-between'>
+              <span className='text-[10px] font-medium text-gray-400'>
                 Menampilkan {((currentPage - 1) * pagination.limit) + 1}–
                 {Math.min(currentPage * pagination.limit, pagination.totalItems)} dari{' '}
                 {pagination.totalItems} nomor lomba
               </span>
               <div className='flex items-center gap-x-1'>
                 <button
+                  type="button"
                   disabled={currentPage === 1}
                   onClick={() => handlePageChange(currentPage - 1)}
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
-                    currentPage === 1
-                      ? 'text-gray-300 cursor-not-allowed'
-                      : 'text-[#198182] hover:bg-[#E6F3F3] cursor-pointer'
-                  }`}>
-                  <Icon icon="mdi:chevron-left" className='text-lg' />
+                  className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                  <Icon icon="mdi:chevron-left" className='text-base' />
                 </button>
 
                 {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map(p => (
-                  <button key={p} onClick={() => handlePageChange(p)}
-                    className={`w-8 h-8 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      p === currentPage
-                        ? 'bg-[#198182] text-white'
-                        : 'text-gray-500 hover:bg-gray-100'
-                    }`}>
+                  <button key={p} type="button" onClick={() => handlePageChange(p)}
+                    className={`w-7 h-7 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer
+                      ${p === currentPage
+                        ? 'bg-[#198182] border-[#198182] text-white'
+                        : 'border-gray-200 text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182]'}`}>
                     {p}
                   </button>
                 ))}
 
                 <button
+                  type="button"
                   disabled={currentPage === pagination.totalPages}
                   onClick={() => handlePageChange(currentPage + 1)}
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
-                    currentPage === pagination.totalPages
-                      ? 'text-gray-300 cursor-not-allowed'
-                      : 'text-[#198182] hover:bg-[#E6F3F3] cursor-pointer'
-                  }`}>
-                  <Icon icon="mdi:chevron-right" className='text-lg' />
+                  className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-[#E6F3F3] hover:border-[#198182] hover:text-[#198182] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                  <Icon icon="mdi:chevron-right" className='text-base' />
                 </button>
               </div>
             </div>
@@ -490,7 +486,7 @@ export default function AdminBukuAcaraPage() {
         <ModalApprovalBukuAcara
           isOpen={isModalOpen}
           onClose={() => { setIsModalOpen(false); setSelectedLomba(null) }}
-          onApproved={handleAfterApproved}
+          onApproved={handleAfterApproved} // ─── Kirim fungsi yang sudah menerima parameter
           lombaData={selectedLomba}
         />
       )}

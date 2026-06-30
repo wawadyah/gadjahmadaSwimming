@@ -47,9 +47,6 @@ export async function PATCH(
     if (!heat) {
       return NextResponse.json({ message: 'Heat tidak ditemukan' }, { status: 404 })
     }
-    if (heat.assigned_referee_id !== decoded.id) {
-      return NextResponse.json({ message: 'Anda tidak ditugaskan pada heat ini' }, { status: 403 })
-    }
     if (heat.status === 'FINISHED') {
       return NextResponse.json({ message: 'Heat ini sudah ditandai selesai sebelumnya' }, { status: 400 })
     }

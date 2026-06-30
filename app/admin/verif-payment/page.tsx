@@ -73,23 +73,10 @@ const STATUS_ICON: Record<string, string> = {
   FAILED:   'mdi:alert-circle',
 }
 
-// Label ringkas untuk breakdown status campuran, mis. "Sebagian Pending, Sebagian Ditolak"
-const SHORT_LABEL: Record<string, string> = {
-  PENDING: 'Pending',
-  SUCCESS: 'Terverifikasi',
-  REJECTED: 'Ditolak',
-  FAILED: 'Gagal',
-}
-
+// ==================== Component ====================
 function formatCurrency(amount: number) {
   return `Rp${Number(amount).toLocaleString('id-ID')}`
 }
-
-function mixedBreakdownLabel(breakdown: string[]) {
-  return breakdown.map((s) => `Sebagian ${SHORT_LABEL[s] ?? s}`).join(', ')
-}
-
-// ==================== Component ====================
 export default function VerifPaymentPage() {
   const router = useRouter()
 
@@ -190,7 +177,8 @@ export default function VerifPaymentPage() {
   const handleVerifikasiPayment = async (
     paymentId: string,
     status: 'SUCCESS' | 'REJECTED',
-    rejectionReason?: string
+    rejectionReason?: string,
+    skipFetch = false
   ) => {
     try {
       setProcessingKey(paymentId)
@@ -213,11 +201,15 @@ export default function VerifPaymentPage() {
       const result = await res.json()
       if (!res.ok) throw new Error(result.message || 'Gagal memproses verifikasi')
 
-      await fetchPayments()
+      if (!skipFetch) {
+        await fetchPayments()
+      }
     } catch (error: any) {
       alert(error.message || 'Gagal memproses verifikasi')
     } finally {
-      setProcessingKey(null)
+      if (!skipFetch) {
+        setProcessingKey(null)
+      }
     }
   }
 
@@ -228,8 +220,9 @@ export default function VerifPaymentPage() {
     try {
       setProcessingKey(invoice.invoice_key)
       for (const p of targets) {
-        await handleVerifikasiPayment(p.id, status, rejectionReason)
+        await handleVerifikasiPayment(p.id, status, rejectionReason, true)
       }
+      await fetchPayments()
     } finally {
       setProcessingKey(null)
     }
@@ -374,7 +367,7 @@ export default function VerifPaymentPage() {
                   placeholder="Cari atlet, manager, invoice..."
                   className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182] w-56' />
               </div>
-              <button onClick={fetchPayments}
+              <button type="button" onClick={fetchPayments}
                 className='border border-gray-200 text-gray-600 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-x-1.5 hover:border-[#198182] hover:text-[#198182] transition-colors cursor-pointer'>
                 <Icon icon="mdi:refresh" /> Muat Ulang
               </button>
@@ -387,19 +380,23 @@ export default function VerifPaymentPage() {
             </div>
           )}
 
-          {loading ? (
-            <div className='flex items-center justify-center py-16 text-gray-400 text-xs gap-x-2'>
-              <Icon icon="mdi:loading" className='text-xl animate-spin text-[#198182]' />
-              Memuat data pembayaran...
-            </div>
-          ) : filteredInvoices.length === 0 ? (
-            <div className='flex flex-col items-center justify-center py-16 text-gray-400 gap-y-3'>
-              <Icon icon="mdi:file-search-outline" className='text-4xl' />
-              <span className='text-xs font-bold'>Tidak ada data pembayaran pada kategori ini</span>
-            </div>
-          ) : (
-            <div className='grid grid-cols-3 gap-5'>
-              {filteredInvoices.map((invoice) => {
+          <div className='relative min-h-[200px]'>
+            {loading && (
+              <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-2xl">
+                <span className="text-gray-500 font-bold text-sm flex items-center gap-x-2">
+                  <Icon icon="mdi:loading" className="animate-spin text-[#198182] text-xl" /> Memuat data...
+                </span>
+              </div>
+            )}
+            
+            {filteredInvoices.length === 0 && !loading ? (
+              <div className='flex flex-col items-center justify-center py-16 text-gray-400 gap-y-3'>
+                <Icon icon="mdi:file-search-outline" className='text-4xl' />
+                <span className='text-xs font-bold'>Tidak ada data pembayaran pada kategori ini</span>
+              </div>
+            ) : (
+              <div className='grid grid-cols-3 gap-5'>
+                {filteredInvoices.map((invoice) => {
                 const isProcessing = processingKey === invoice.invoice_key
                 const pendingCount = invoice.payments.filter((p) => p.status === 'PENDING').length
 
@@ -414,7 +411,7 @@ export default function VerifPaymentPage() {
                       </span>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-x-1 flex-shrink-0 ${STATUS_BADGE[invoice.status]}`}>
                         <Icon icon={STATUS_ICON[invoice.status]} />
-                        {invoice.status === 'MIXED' ? mixedBreakdownLabel(invoice.status_breakdown) : STATUS_LABEL[invoice.status]}
+                        {STATUS_LABEL[invoice.status]}
                       </span>
                     </div>
 
@@ -502,8 +499,9 @@ export default function VerifPaymentPage() {
                   </div>
                 )
               })}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       </main>
 

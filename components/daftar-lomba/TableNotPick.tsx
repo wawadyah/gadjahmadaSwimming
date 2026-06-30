@@ -71,7 +71,7 @@ function TableNotPick() {
   const paginatedData = athletes.slice(startIdx, startIdx + ROWS_PER_PAGE)
 
   return (
-    <div className="w-full bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4">
+    <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-6 border border-gray-100 flex flex-col gap-y-4">
 
       {/* Header */}
       <div className="flex items-center justify-between">

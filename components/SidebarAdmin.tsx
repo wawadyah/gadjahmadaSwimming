@@ -1,12 +1,20 @@
 'use client' 
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Icon } from '@iconify/react'
 
 function SidebarAdmin() {
     const router = useRouter()
+    const [userName, setUserName] = useState('Memuat...')
+    const [userRole, setUserRole] = useState('')
+
+    useEffect(() => {
+      setUserName(localStorage.getItem('userName') || 'Admin')
+      setUserRole(localStorage.getItem('userUsername') || 'Admin GSC')
+    }, [])
+
      const handleLogout = () => {
     // 1. Bersihkan sisa token di client storage
     localStorage.removeItem('token')
@@ -30,8 +38,7 @@ function SidebarAdmin() {
     { name: 'Kelola Wasit', icon: 'stash:arrow-up-solid', path: '/admin/kelola-wasit' },
   ]
   return (
-    <div className='
-    fixed top-0 bottom-0 p-7 w-[265px] bg-white box-border z-20'>
+    <div className='fixed top-0 bottom-0 p-7 w-[265px] bg-white box-border z-20 flex flex-col justify-between overflow-y-auto custom-scrollbar'>
         {/* Custom Dashed Border with Rounded Left Side */}
         <div 
           className="absolute top-0 right-0 bottom-0 w-[6px]"
@@ -43,10 +50,12 @@ function SidebarAdmin() {
         />
 
         <div className="profile gap-x-3 flex items-center mb-6">
-            <div className="w-[45px] h-[45px] rounded-full bg-[#124747] flex-shrink-0"></div>
-            <div>
-                <p className="font-semibold text-[16px] text-gray-900 leading-tight">Farrel Raditya</p>
-                <button className="text-[11px] text-gray-500 hover:text-gray-700 block text-left">Admin GSC 001</button>
+            <div className="w-[45px] h-[45px] rounded-full bg-[#124747] text-white flex items-center justify-center font-bold flex-shrink-0">
+              {userName.charAt(0).toUpperCase()}
+            </div>
+            <div className="overflow-hidden">
+                <p className="font-semibold text-[16px] text-gray-900 leading-tight truncate">{userName}</p>
+                <button className="text-[11px] text-gray-500 hover:text-gray-700 block text-left truncate">{userRole}</button>
             </div>
         </div>
 
@@ -92,13 +101,20 @@ function SidebarAdmin() {
         </nav>
 
         {/* Butuh Bantuan Card */}
-        <div className="absolute bottom-8 left-7 right-7 border border-[#198182]/20 rounded-xl p-4 bg-white">
+        <div className="mt-8 border border-[#198182]/20 rounded-xl p-4 bg-white relative">
           <h4 className="text-xs font-bold text-[#198182] mb-1">Butuh Bantuan?</h4>
           <p className="text-[10px] text-gray-500 mb-3 leading-tight">Hubungi panitia jika terdapat kendala</p>
-          <button className="w-full bg-[#198182] text-white text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-2">
+          <button className="w-full bg-[#198182] hover:bg-[#124747] transition-colors text-white text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-2">
             <Icon icon="mdi:chat" /> Hubungi Panitia
           </button>
         </div>
+
+        <style dangerouslySetInnerHTML={{ __html: `
+            .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+            .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+            .custom-scrollbar::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+            .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
+        `}} />
     </div>
   )
 }
