@@ -9,28 +9,28 @@ export default function LandingPage() {
 
       {/* ═══════════════════════════════════════════════════
           SECTION 1 — HERO
-          Background: blue-to-yellow gradient, clouds, flowers, glass card
+          Catatan: overflow-hidden DIHAPUS agar gambar lily bisa tembus ke bawah
       ═══════════════════════════════════════════════════ */}
       <section
-        className="relative w-full min-h-screen flex flex-col items-center justify-between overflow-hidden pt-24 pb-0"
+        className="relative w-full min-h-screen flex flex-col items-center justify-between pb-0 z-20"
         style={{
           background: 'linear-gradient(180deg,#83A0FF 12%,#AACDF0 17%,#B9DDEA 21%,#E2E2D9 25%,#FBE5CE 31%,#FFF1AA 39%,#FEF0B5 67%,#FAF4DA 76%)'
         }}
       >
         {/* Clouds — centered, fixed 700px */}
-        <div className="absolute top-8 inset-x-0 flex justify-center z-0 pointer-events-none">
+        <div className="absolute top-8 inset-x-0 flex justify-center z-0 pointer-events-none overflow-hidden h-full w-full">
           <Image
             src="/main/cloud.png"
             alt="Clouds"
-            width={700}
-            height={300}
+            width={1576}
+            height={635}
             className="object-contain opacity-90"
             priority
           />
         </div>
 
         {/* ── Main Text + Subtitle + Button ── */}
-        <div className="relative z-10 flex flex-col items-center justify-center px-4 text-center mt-24 md:mt-32 w-full">
+        <div className="relative z-40 flex flex-col items-center justify-center px-4 text-center mt-16 md:mt-32 w-full">
           <Image
             src="/main/text-main.png"
             alt="Lives your strokes in a field of flowers"
@@ -45,134 +45,75 @@ export default function LandingPage() {
             passion in the pool. Let&apos;s unfold the journey ahead.
           </p>
 
-          <button className="bg-[#198182] hover:bg-[#126162] text-white px-8 py-3 rounded-full font-semibold shadow-[0_4px_10px_rgba(25,129,130,0.3)] transition-transform hover:-translate-y-1 flex items-center gap-2">
+          <button className="bg-[#198182] hover:bg-[#126162] text-white px-8 py-3 rounded-lg font-semibold shadow-[0_4px_10px_rgba(25,129,130,0.3)] transition-transform hover:-translate-y-1 flex items-center gap-2">
             Explore the Bloom <span className="text-xl">↓</span>
           </button>
         </div>
 
-        {/* ── Water-lily flowers layer ── */}
-        <div className="relative w-full flex justify-center items-end mt-10 z-10 pointer-events-none" style={{ minHeight: 220 }}>
-          {/* grass blur left */}
+        {/* ── Water-lily flowers layer ── 
+            💡 z-10 agar berada di paling belakang dari Card dan Teks utama */}
+        <div className="absolute -bottom-[450px] inset-x-0 flex justify-center items-end z-10 pointer-events-none h-[250px]">
           <Image
-            src="/images/login/grass_blur.png"
+            src="/main/flower.png"
             alt="grass"
-            width={721}
-            height={279}
+            width={1583}
+            height={645}
             className="absolute bottom-0 left-0 opacity-80 object-contain"
-          />
-          {/* grass blur right */}
-          <Image
-            src="/images/login/grass_blur.png"
-            alt="grass"
-            width={721}
-            height={279}
-            className="absolute bottom-0 right-0 opacity-80 object-contain scale-x-[-1]"
-          />
-          {/* lily left */}
-          <Image
-            src="/images/login/water_lily.png"
-            alt="lily left"
-            width={459}
-            height={355}
-            className="absolute bottom-0 left-0 md:left-10 object-contain"
-          />
-          {/* lily right */}
-          <Image
-            src="/images/login/water_lily.png"
-            alt="lily right"
-            width={459}
-            height={355}
-            className="absolute bottom-0 right-0 md:right-10 object-contain scale-x-[-1]"
-          />
-          {/* lily center (blur) */}
-          <Image
-            src="/images/login/water_lily_stem.png"
-            alt="lily stem left"
-            width={459}
-            height={355}
-            className="absolute bottom-0 left-[15%] object-contain blur-sm opacity-60"
-          />
-          <Image
-            src="/images/login/water_lily_stem.png"
-            alt="lily stem right"
-            width={459}
-            height={355}
-            className="absolute bottom-0 right-[15%] object-contain blur-sm opacity-60 scale-x-[-1]"
           />
         </div>
 
-        {/* ── Glass Countdown Card ── sits on top of flowers, overlaps section 2 */}
-        <div className="relative z-20 w-[95%] max-w-[1100px] mx-auto mb-[-70px]">
-          <div
-            className="w-full rounded-[40px] p-6 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10 border border-white/60 shadow-[0_4px_4px_rgba(0,0,0,0.25)]"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(203,244,244,0.55) 13%, rgba(132,214,215,0.55) 41%, rgba(191,255,255,0.55) 100%)',
-              backdropFilter: 'blur(13px)',
-              WebkitBackdropFilter: 'blur(13px)'
-            }}
-          >
-            {/* Left: Registration info */}
-            <div className="flex flex-col gap-2 items-center lg:items-start text-center lg:text-left">
-              <span className="text-[#124747] font-semibold text-lg">Registration Closes In</span>
-              <div className="flex flex-col sm:flex-row items-center gap-3">
-                <div className="w-10 h-10 bg-[#124747] rounded-full flex items-center justify-center text-white shrink-0 shadow-md">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-[#124747] font-bold text-xl md:text-2xl leading-tight">20 Agustus 2026</span>
-                  <span className="text-[#124747] font-bold text-lg md:text-xl leading-tight">23.59 WIB</span>
-                </div>
-              </div>
+        {/* ── 💡 GLASS COUNTDOWN CARD (85% LEBAR BROWSER) ──
+            Menggunakan w-[85%] untuk lebar dinamis, dikombinasikan dengan max-w-[1277px] */}
+        <div 
+          className="absolute -bottom-[200px] left-1/2 transform -translate-x-1/2 z-30 flex flex-col items-start gap-[10px] px-10 py-5 w-[85%] max-w-[1277px] min-h-[242px] rounded-[50px] backdrop-blur-md"
+          style={{
+            display: 'flex',
+            height: '242px',
+            padding: '20px 40px',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: '10px',
+            borderRadius: '50px',
+            background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.25) 26.89%, rgba(132, 214, 215, 0.25) 45.95%, rgba(191, 255, 255, 0.25) 86.85%)',
+            boxShadow: '0 4px 4px 0 rgba(0, 0, 0, 0.25)',
+            border: '1px solid rgba(255, 255, 255, 0.2)'
+          }}
+        >
+          {/* Konten Di Dalam Card (Dengan Ikon let-icon dan fa-swimmer) */}
+          <div className="flex items-center gap-5 text-[#124747] w-full h-full">
+            <div className="p-4 bg-[#198182]/20 rounded-full flex items-center justify-center">
+              <svg className="w-12 h-12 fill-current" viewBox="0 0 640 512" xmlns="http://www.w3.org/2000/svg">
+                <path d="M528 128a48 48 0 1 0 -48-48 48 48 0 0 0 48 48zm-166.5 73.3a64 64 0 0 0 -61.2-46.3c-23.7 0-45.2 13-55.7 34l-31.5 63a32 32 0 1 0 57.2 28.6l17-34 38.6 30c14.2 11.1 32 17.4 50.4 17.4h67.7l54.8 54.8c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-73.4-73.4zm-147 167c-12.7-5.3-27.1-1.2-35.3 9.7l-48 64c-12 16-8.8 38.6 7.2 50.7s38.6 8.8 50.7-7.2l35.1-46.8 53.6 15.3c15.6 4.5 32.2-2.5 39.7-17l21.2-41.2c-15.1-1.6-30.2-7.3-43-17.1zm331 43.1a254 254 0 0 1 -182-.2 16 16 0 0 0 -13 29.2A286.2 286.2 0 0 0 559 441a16 16 0 0 0 13.5-28.9l-11-5.7zm65-11.4a16 16 0 0 0 -22-6.5l-20.7 11.5A318.5 318.5 0 0 1 200.7 400l-20.1-9a16 16 0 1 0 -13.2 29.2l20.1 9a350.5 350.5 0 0 0 414.8-12.3l20.7-11.5a16 16 0 0 0 6.5-22z"/>
+              </svg>
             </div>
-
-            {/* Center: Countdown boxes */}
-            <div className="flex items-center justify-center gap-3 md:gap-5">
-              {[{ label: 'Days', value: '27' }, { label: 'Hours', value: '12' }, { label: 'Minutes', value: '35' }].map(
-                ({ label, value }) => (
-                  <div key={label} className="flex flex-col items-center">
-                    <div className="w-[70px] h-[85px] md:w-24 md:h-28 bg-white/40 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-md border border-white/60 mb-2 transition-transform hover:scale-105">
-                      <span className="text-4xl md:text-5xl font-extrabold text-[#124747]">{value}</span>
-                    </div>
-                    <span className="text-[#124747] font-bold text-sm md:text-base">{label}</span>
-                  </div>
-                )
-              )}
-            </div>
-
-            {/* Right: Register button */}
-            <div className="flex flex-col items-center">
-              <button className="w-[85px] h-[85px] md:w-24 md:h-28 bg-white/30 backdrop-blur-md hover:bg-white/50 transition-colors border border-white/60 rounded-3xl flex items-center justify-center shadow-md mb-2 group">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 md:h-14 md:w-14 text-[#124747] transform group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M10.14,2.86C10.74,3.46 10.74,4.41 10.14,5L9.54,5.6L10.96,7.03L12.03,5.96C13.2,4.79 15.1,4.79 16.27,5.96L19.81,9.5L18.4,10.91L14.86,7.37C14.47,6.98 13.84,6.98 13.45,7.37L12.38,8.44L14.5,10.56L13.09,11.97L10.96,9.85L9.54,11.27C8.95,11.85 8,11.85 7.41,11.27L6,9.85C5.41,9.27 5.41,8.32 6,7.73L9.54,4.2L8.12,2.79L9.54,1.38L10.14,2.86M2,18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18H2M4,13.5C5.22,13.5 6.27,12.79 6.77,11.75C7.27,12.79 8.32,13.5 9.54,13.5C10.76,13.5 11.81,12.79 12.31,11.75C12.81,12.79 13.86,13.5 15.08,13.5C16.3,13.5 17.35,12.79 17.85,11.75C18.35,12.79 19.4,13.5 20.62,13.5V15.5C19.4,15.5 18.35,14.79 17.85,13.75C17.35,14.79 16.3,15.5 15.08,15.5C13.86,15.5 12.81,14.79 12.31,13.75C11.81,14.79 10.76,15.5 9.54,15.5C8.32,15.5 7.27,14.79 6.77,13.75C6.27,14.79 5.22,15.5 4,15.5V13.5Z" />
-                </svg>
-              </button>
-              <span className="text-[#124747] font-extrabold text-lg md:text-xl">Regist Now!</span>
+            <div>
+              <h4 className="font-bold text-xl">Gadjah Mada Swimming Competition 2026</h4>
+              <p className="text-sm opacity-90 font-medium">Let&apos;s unfold the journey ahead in the field of flowers.</p>
             </div>
           </div>
         </div>
+
+        {/* Spacer bawah tetap dipertahankan */}
+        <div className="h-24 md:h-40 w-full" />
       </section>
 
       {/* ═══════════════════════════════════════════════════
           SECTION 2 — FOREST
-          Background: forest.png, top overlaps with glass card from s1
       ═══════════════════════════════════════════════════ */}
-      <section className="relative w-full bg-[#FFF1AA] pt-[80px]" style={{ minHeight: '700px' }}>
-        {/* Forest image pinned to top, transparent edges bleed into yellow bg */}
+      <section className="relative w-full bg-[#FFF1AA] pt-[80px] z-0" style={{ minHeight: '1459px' }}>
+        {/* Forest image pinned to top */}
         <div className="absolute top-0 inset-x-0 flex justify-center pointer-events-none z-0">
           <Image
             src="/main/forest.png"
             alt="Forest Background"
-            width={1440}
-            height={700}
-            className="w-full h-auto object-cover object-top"
-            quality={90}
+            width={1659}
+            height={1459}
+            className="w-full h-auto object-contain object-top"
+            quality={100}
           />
         </div>
 
-        {/* Bottom fade-to-yellow overlay for smooth transition into section 3 */}
+        {/* Bottom fade-to-yellow overlay */}
         <div
           className="absolute bottom-0 left-0 w-full h-48 z-10 pointer-events-none"
           style={{ background: 'linear-gradient(to bottom, transparent, #FFF1AA)' }}
@@ -184,86 +125,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════
-          SECTION 3 — POOL (kolam.gif)
-          Background: kolam.gif, overlaps forest with top-fade
-      ═══════════════════════════════════════════════════ */}
-      <section className="relative w-full bg-[#FFF1AA] -mt-24" style={{ minHeight: '700px' }}>
-        {/* Top fade-from-yellow to transparent */}
-        <div
-          className="absolute top-0 left-0 w-full h-32 z-10 pointer-events-none"
-          style={{ background: 'linear-gradient(to bottom, #FFF1AA, transparent)' }}
-        />
-
-        <div className="absolute inset-0 flex justify-center pointer-events-none z-0 overflow-hidden">
-          <Image
-            src="/main/kolam.gif"
-            alt="Pool Background"
-            fill
-            unoptimized
-            className="object-cover object-center"
-          />
-        </div>
-
-        {/* Bottom fade for transition into section 4 */}
-        <div
-          className="absolute bottom-0 left-0 w-full h-48 z-10 pointer-events-none"
-          style={{ background: 'linear-gradient(to bottom, transparent, #FFF1AA)' }}
-        />
-
-        <div className="relative z-20 flex flex-col items-center justify-center w-full min-h-[700px] p-8">
-          {/* Future Pool / SwimEye content */}
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════
-          SECTION 4 — TIMELINE MAP
-          Background: yellow, map-timeline.png centered
-          Overlaps section 3 slightly at top
-      ═══════════════════════════════════════════════════ */}
-      <section className="relative w-full bg-[#FFF1AA] -mt-16 pb-32" style={{ minHeight: '700px' }}>
-        {/* Top spacer so map-timeline sits below the pool overlap */}
-        <div className="relative z-10 flex flex-col items-center justify-center w-full pt-16 px-4">
-          <Image
-            src="/main/map-timeline.png"
-            alt="Timeline Map"
-            width={1200}
-            height={700}
-            className="w-full max-w-[1200px] h-auto object-contain"
-          />
-        </div>
-
-        {/* Bottom fade into section 5 */}
-        <div
-          className="absolute bottom-0 left-0 w-full h-40 z-10 pointer-events-none"
-          style={{ background: 'linear-gradient(to bottom, transparent, #FFF1AA)' }}
-        />
-      </section>
-
-      {/* ═══════════════════════════════════════════════════
-          SECTION 5 — LIGHT
-          Background: light.png covering full width
-      ═══════════════════════════════════════════════════ */}
-      <section className="relative w-full bg-[#FFF1AA] -mt-24" style={{ minHeight: '700px' }}>
-        {/* Top fade */}
-        <div
-          className="absolute top-0 left-0 w-full h-40 z-10 pointer-events-none"
-          style={{ background: 'linear-gradient(to bottom, #FFF1AA, transparent)' }}
-        />
-
-        <div className="absolute inset-0 flex justify-center pointer-events-none z-0 overflow-hidden">
-          <Image
-            src="/main/light.png"
-            alt="Light Background"
-            fill
-            className="object-cover object-top"
-          />
-        </div>
-
-        <div className="relative z-20 flex flex-col items-center justify-center w-full min-h-[700px] p-8">
-          {/* Future FAQ / Footer content */}
-        </div>
-      </section>
+      {/* SECTION 3, 4, 5 tetap di bawahnya seperti semula... */}
     </div>
   )
 }

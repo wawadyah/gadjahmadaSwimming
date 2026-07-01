@@ -75,7 +75,7 @@ export async function GET(req: NextRequest) {
       heat_number: heat.heat_number,
       total_heats: countMap.get(heat.category_id) || 1,
       finished_at: heat.finished_at,
-      wasit: heat.assigned_referee?.full_name || 'Wasit'
+      wasit: heat.assigned_referee?.name || 'Wasit'
     }))
 
     const dataTerkurasi = curatedCategories.map((cat) => ({

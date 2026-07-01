@@ -232,9 +232,36 @@ export default function HasilAcaraPage() {
   const selectedCategoryMeta = terkurasiList.find(c => c.id === selectedCategoryId)
 
   const renderMedal = (rank: number, inModal: boolean = false) => {
-    if (rank === 1) {
-      // Gold: Text #C98C07 (from earlier prompt image)
-      return <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
+    if (rank === 1) return <span className="font-bold text-[#C98C07]">1</span>;
+    if (rank === 2) return <span className="font-bold text-[#A5A5A5]">2</span>;
+    if (rank === 3) return <span className="font-bold text-[#AD8A56]">3</span>;
+    return <span className="text-gray-500 font-bold">{rank}</span>;
+  }
+
+  const currentList = activeTab === 'menunggu' ? menungguList : terkurasiList;
+  const totalItems = currentList.length;
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+  const paginatedList = currentList.slice(startIndex, endIndex);
+
+  const sortedHeatResults = [...heatResults].sort((a, b) => {
+    if (a.is_disqualified) return 1;
+    if (b.is_disqualified) return -1;
+    if (!a.finish_time && !b.finish_time) return 0;
+    if (!a.finish_time) return 1;
+    if (!b.finish_time) return -1;
+    return a.finish_time.localeCompare(b.finish_time);
+  });
+
+  return (
+    <>
+      {/* Navbar space assuming it's handled outside or sticky */}
+      <div className='w-full min-h-screen bg-gray-50 flex flex-col p-6 max-w-7xl mx-auto'>
+        {/* Title */}
+        <div className='mb-6'>
+          <h1 className='text-3xl font-extrabold text-[#198182] drop-shadow-sm'>Hasil Acara</h1>
+          <p className='text-gray-500 mt-1'>Kelola persetujuan hasil waktu dan lihat heat yang telah terkurasi.</p>
         </div>
 
         {/* Stats Cards */}
@@ -555,7 +582,7 @@ export default function HasilAcaraPage() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
 
       {/* MODAL HASIL FINAL */}
       {isModalFinalOpen && detailData && selectedCategoryMeta && (
