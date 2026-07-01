@@ -1,5 +1,5 @@
 import "dotenv/config"
-import { PrismaClient, Gender } from "@prisma/client"
+import { PrismaClient, Gender } from "./generated"
 
 
 const prisma = new PrismaClient()
