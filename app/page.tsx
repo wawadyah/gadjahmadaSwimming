@@ -62,6 +62,66 @@ export default function LandingPage() {
           />
         </div>
 
+        {/* ── Amplop layer ── 
+            💡 z-20 agar berada di atas flower (z-10) dan di bawah card (z-30) */}
+        {/* ── Amplop layer ── 
+    💡 Perbaikan 1: Mengubah max-w-4xl menjadi max-w-none atau max-w-[1270px] agar menampung ukuran asli */}
+          <div className="absolute -bottom-[1050px] left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center justify-center w-full max-w-none">
+            
+            {/* ── 3 Container Wadah Gambar ── */}
+            <div className="flex flex-row flex-wrap justify-center z-30 w-full">
+              <Image
+                src="/main/paper.png"
+                alt="grass"
+                width={729.96}
+                height={884.56}
+                className="absolute top-60 right-0 object-contain"
+              />
+
+              <Image
+                src="/main/potret1.png"
+                alt="grass"
+                width={587.06}
+                height={628.2}
+                className="absolute top-60 left-10 object-contain"
+              />
+
+
+              <Image
+                src="/main/potret2.png"
+                alt="grass"
+                width={587.06}
+                height={628.2}
+                className="absolute top-70 left-10 object-contain"
+              />
+
+              <Image
+                src="/main/kotak1.png"
+                alt="grass"
+                width={749.84}
+                height={524.34}
+                className="absolute bottom-12 left-6 object-contain"
+              />
+
+              <Image
+                src="/main/kotak2.png"
+                alt="grass"
+                width={749.84}
+                height={524.34}
+                className="absolute -bottom-8 right-9 object-contain"
+              />
+            </div>
+
+            {/* 💡 Perbaikan 2: Menambahkan unit 'px' di dalam kurung siku kelas Tailwind */}
+            <Image
+              src="/main/amplop.png"
+              alt="Amplop"
+              width={1269.72}
+              height={1179}
+              className="w-full md:w-[1269.72px] md:h-[1179px] h-auto object-contain"
+            />
+          </div>
+
         {/* ── 💡 GLASS COUNTDOWN CARD (85% LEBAR BROWSER) ──
             Menggunakan w-[85%] untuk lebar dinamis, dikombinasikan dengan max-w-[1277px] */}
         <div 

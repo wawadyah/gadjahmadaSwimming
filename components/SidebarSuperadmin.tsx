@@ -17,11 +17,10 @@ function SidebarSuperadmin() {
     }, [])
 
     const handleLogout = () => {
-      localStorage.removeItem('token')
-      sessionStorage.removeItem('token')
+      localStorage.clear()
+      sessionStorage.clear()
       document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
-      router.push('/login')
-      router.refresh()
+      window.location.href = '/login'
     }
     const menus = [
       { name: 'Kelola Admin', icon: 'mdi:account-tie', path: '/superadmin/kelola-admin' },

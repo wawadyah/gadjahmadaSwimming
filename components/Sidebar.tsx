@@ -26,16 +26,15 @@ function Sidebar() {
   ]
 
   const handleLogout = () => {
-    // 1. Bersihkan sisa token di client storage
-    localStorage.removeItem('token')
-    sessionStorage.removeItem('token')
+    // 1. Bersihkan semua data di client storage
+    localStorage.clear()
+    sessionStorage.clear()
 
     // 2. Hapus cookie otentikasi auth_token
     document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
 
-    // 3. Lempar kembali ke halaman login
-    router.push('/login')
-    router.refresh()
+    // 3. Lempar kembali ke halaman login (hard reload untuk reset state)
+    window.location.href = '/login'
   }
 
   return (
