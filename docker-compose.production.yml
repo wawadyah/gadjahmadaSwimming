@@ -1,0 +1,117 @@
+version: "3.9"
+
+# ============================================================================
+# GSC — Production Compose
+#
+# Two services:
+#   - app : the Next.js 16 application (built from the root Dockerfile)
+#   - db  : PostgreSQL 16 with a named, persistent volume
+#
+# Reverse proxy / SSL is handled by Traefik, managed by Dockploy on the VPS.
+# This file assumes Dockploy's shared Traefik network already exists; the
+# name is provided via DOKPLOY_NETWORK (Dockploy sets/creates this for you —
+# see docs/DOCKPLOY_SETUP.md). If you are NOT using Dockploy, you can instead
+# uncomment the "standalone" network block at the bottom and run Traefik
+# yourself, or drop Traefik entirely and expose "ports: 3000:3000" directly.
+# ============================================================================
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        DATABASE_URL: ${DATABASE_URL}
+        JWT_SECRET: ${JWT_SECRET}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+    volumes:
+      - gsc_uploads:/app/public/uploads
+    networks:
+      - gsc_internal
+      - proxy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${DOKPLOY_NETWORK:-dokploy-network}"
+      # HTTP router (redirects to HTTPS)
+      - "traefik.http.routers.gsc-app-http.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.gsc-app-http.entrypoints=web"
+      - "traefik.http.routers.gsc-app-http.middlewares=gsc-https-redirect"
+      - "traefik.http.middlewares.gsc-https-redirect.redirectscheme.scheme=https"
+      # HTTPS router
+      - "traefik.http.routers.gsc-app-https.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.gsc-app-https.entrypoints=websecure"
+      - "traefik.http.routers.gsc-app-https.tls=true"
+      - "traefik.http.routers.gsc-app-https.tls.certresolver=letsencrypt"
+      - "traefik.http.services.gsc-app.loadbalancer.server.port=3000"
+      # Basic security headers at the edge
+      - "traefik.http.middlewares.gsc-secure-headers.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.gsc-secure-headers.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.gsc-secure-headers.headers.frameDeny=true"
+      - "traefik.http.middlewares.gsc-secure-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.routers.gsc-app-https.middlewares=gsc-secure-headers"
+
+  db:
+    image: postgres:16-alpine
+    container_name: gsc_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - gsc_db_data:/var/lib/postgresql/data
+    networks:
+      - gsc_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    # DB is intentionally NOT published to the host or the proxy network —
+    # only the app service can reach it, over gsc_internal.
+
+volumes:
+  gsc_db_data:
+    name: gsc_db_data
+  gsc_uploads:
+    name: gsc_uploads
+
+networks:
+  gsc_internal:
+    name: gsc_internal
+    driver: bridge
+  proxy:
+    name: ${DOKPLOY_NETWORK:-dokploy-network}
+    external: true
+
+# ----------------------------------------------------------------------------
+# NOT using Dockploy? Replace the "proxy" network block above with:
+#
+# networks:
+#   gsc_internal:
+#     driver: bridge
+#   proxy:
+#     driver: bridge
+#
+# ...and run your own Traefik container attached to the same "proxy" network.
+# ----------------------------------------------------------------------------
