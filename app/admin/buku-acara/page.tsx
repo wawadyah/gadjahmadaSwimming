@@ -38,10 +38,11 @@ export default function AdminBukuAcaraPage() {
   const [isExporting, setIsExporting] = useState(false) 
 
   const [mounted, setMounted] = useState(false)
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(0)
 
   useEffect(() => {
     setMounted(true)
+    setNow(Date.now())
     const timer = setInterval(() => setNow(Date.now()), 60000)
     return () => clearInterval(timer)
   }, [])
@@ -242,14 +243,12 @@ export default function AdminBukuAcaraPage() {
           
           <div className="flex items-center gap-x-4 flex-shrink-0">
             {/* Tombol ekspor di sini sudah dihapus karena dipindahkan ke card kuning */}
-            <div className='w-16 h-12 bg-gray-200 rounded-lg overflow-hidden'>
-              <Image src="/images/login/logo_gsc.png" alt="Logo" width={64} height={48} className="object-cover w-full h-full" />
-            </div>
+            <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
           </div>
         </div>
 
         {/* Dynamic Content Based on State */}
-        {derivedPageState !== 'generated' ? (
+        {derivedPageState !== 'generated' && (
           <div className='flex flex-col gap-y-6'>
             <div className='flex gap-x-4 h-[160px]'>
               {/* Left Card: Status Pendaftaran */}
@@ -351,7 +350,9 @@ export default function AdminBukuAcaraPage() {
               </div>
             )}
           </div>
-        ) : (
+        )}
+
+        {derivedPageState === 'generated' && (
           <div className='flex flex-col gap-y-6'>
             <div className='flex gap-x-4 h-[160px]'>
               {/* Left Card: Status Buku Acara */}

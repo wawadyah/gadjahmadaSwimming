@@ -2,6 +2,7 @@
 
 import { Icon } from '@iconify/react'
 import Link from 'next/link'
+import Image from 'next/image'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
@@ -161,7 +162,10 @@ export default function RingkasanPembayaranPage() {
             <h1 className='text-2xl font-bold text-[#124747]'>Ringkasan Tinjauan Pembayaran</h1>
             <p className='text-xs text-gray-500 font-medium'>Informasi lengkap mengenai data kelompok invoice & status peninjauan berkas.</p>
           </div>
-        </div>
+          <div className="ml-auto">
+            <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
+          </div>
+</div>
 
         {/* List of Grouped Tickets */}
         <div className='flex flex-col gap-y-6 mt-4'>

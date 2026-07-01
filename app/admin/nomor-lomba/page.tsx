@@ -202,9 +202,7 @@ export default function NomorLombaPage() {
             <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Nomor Lomba</h1>
             <p className='text-xs text-gray-500 font-medium'>Kelola dan atur nomor lomba yang tersedia dalam kompetisi.</p>
           </div>
-          <div className='w-16 h-12 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0 relative'>
-             <Image src="/images/login/logo_gsc.png" alt="Logo" width={64} height={48} className="object-cover w-full h-full" />
-          </div>
+          <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
         </div>
 
         {/* 4 Top Cards */}
@@ -455,3 +453,4 @@ export default function NomorLombaPage() {
     </>
   )
 }
+

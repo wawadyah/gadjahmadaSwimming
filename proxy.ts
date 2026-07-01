@@ -1,27 +1,67 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-// Jika Anda memindahkan fungsi verifyToken ke sini atau menggunakan library yang support Edge runtime seperti `jose`.
-// Namun karena kita menggunakan jsonwebtoken yang HANYA support Node.js Runtime, kita akan mengecek token HANYA berdasar
-// apakah token ada di cookie. Validasi token (jwt.verify) akan dilakukan di dalam Route API masing-masing.
+const PUBLIC_ROUTES = ['/login', '/register', '/api/auth/login']
 
-const PUBLIC_ROUTES = ['/api/auth/login']
+export default function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl
 
-export default function proxy(req: NextRequest) {
-  if (PUBLIC_ROUTES.some(r => req.nextUrl.pathname.startsWith(r))) {
+  // Abaikan file statis, next.js internals, dll
+  if (
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/images') ||
+    pathname.startsWith('/favicon.ico') ||
+    pathname.match(/\.(png|jpg|jpeg|gif|svg)$/)
+  ) {
     return NextResponse.next()
   }
 
-  // Next.js App Router API call dari browser mengirim kredensial lewat Cookie
+  // Allow public routes
+  if (PUBLIC_ROUTES.some(r => pathname === r || pathname.startsWith(r + '/'))) {
+    // Jika sudah login, jangan biarkan akses ke halaman login lagi
+    const cookieToken = req.cookies.get('auth_token')
+    const role = req.cookies.get('role')?.value
+    if (cookieToken && role && pathname === '/login') {
+      if (role === 'SUPER_ADMIN') return NextResponse.redirect(new URL('/superadmin/waktu-pertandingan', req.url))
+      if (role === 'ADMIN') return NextResponse.redirect(new URL('/admin/dashboard', req.url))
+      if (role === 'REFEREE') return NextResponse.redirect(new URL('/wasit/input-data', req.url))
+      if (role === 'MANAGER') return NextResponse.redirect(new URL('/dashboard', req.url))
+    }
+    return NextResponse.next()
+  }
+
+  // Autentikasi
   const authHeader = req.headers.get('authorization')
   const cookieToken = req.cookies.get('auth_token')
+  const role = req.cookies.get('role')?.value
 
   if (!authHeader?.startsWith('Bearer ') && !cookieToken) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
+    return NextResponse.redirect(new URL('/login', req.url))
+  }
+
+  // Otorisasi Role untuk halaman UI
+  if (!pathname.startsWith('/api/')) {
+    if (pathname.startsWith('/superadmin') && role !== 'SUPER_ADMIN') {
+      return NextResponse.redirect(new URL('/login', req.url))
+    }
+    if (pathname.startsWith('/admin') && role !== 'ADMIN') {
+      return NextResponse.redirect(new URL('/login', req.url))
+    }
+    if (pathname.startsWith('/wasit') && role !== 'REFEREE') {
+      return NextResponse.redirect(new URL('/login', req.url))
+    }
+    if (pathname.startsWith('/dashboard') && role !== 'MANAGER') {
+      return NextResponse.redirect(new URL('/login', req.url))
+    }
   }
 
   return NextResponse.next()
 }
 
 export const config = {
-  matcher: ['/api/:path*'],
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico).*)',
+  ],
 }

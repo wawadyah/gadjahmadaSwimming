@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import React, { useState, useEffect, useCallback } from 'react'
 import CardAtlet from '@/components/dashboard/CardAtlet'
 import CardLomba from '@/components/dashboard/CardLomba'
@@ -71,7 +72,8 @@ export default function DashboardPage() {
           >
             Refresh Data
           </button>
-        </div>
+          <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
+</div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-5 items-start">
           {/* Oper data objek stat lengkap ke CardAtlet */}

@@ -234,51 +234,7 @@ export default function HasilAcaraPage() {
   const renderMedal = (rank: number, inModal: boolean = false) => {
     if (rank === 1) {
       // Gold: Text #C98C07 (from earlier prompt image)
-      return <div className="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-[11px] font-black shadow-sm bg-gradient-to-b from-[#FDE68A] to-[#F59E0B] text-[#C98C07]">1</div>
-    } else if (rank === 2) {
-      // Silver: Gradient #C5C5C7 -> #7B7B88, Text #535353
-      return <div className="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-[11px] font-black shadow-sm bg-gradient-to-b from-[#C5C5C7] to-[#7B7B88] text-[#535353]">2</div>
-    } else if (rank === 3) {
-      // Bronze: Text #592B00, Gradient approx #E5974B -> #994F0C
-      return <div className="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-[11px] font-black shadow-sm bg-gradient-to-b from-[#E5974B] to-[#994F0C] text-[#592B00]">3</div>
-    }
-    
-    if (inModal) {
-      return <div className="w-6 h-6 rounded-full mx-auto flex items-center justify-center text-[11px] font-black bg-[#E8F8F0] text-[#198182]">3</div> // Mockup dummy rank '3' for all
-    }
-    return <span className='text-xs font-bold text-gray-600'>{rank}</span>
-  }
-
-  const sortedHeatResults = [...heatResults].sort((a, b) => {
-    if (a.is_disqualified && !b.is_disqualified) return 1
-    if (!a.is_disqualified && b.is_disqualified) return -1
-    if (!a.finish_time) return 1
-    if (!b.finish_time) return -1
-    return a.finish_time.localeCompare(b.finish_time)
-  })
-
-  const currentList = activeTab === 'menunggu' 
-    ? menungguList 
-    : terkurasiList.filter(c => activeTab === 'sementara' ? true : c.is_final)
-  const totalItems = currentList.length
-  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1
-  const startIndex = (currentPage - 1) * itemsPerPage
-  const endIndex = Math.min(startIndex + itemsPerPage, totalItems)
-  const paginatedList = currentList.slice(startIndex, startIndex + itemsPerPage)
-
-  return (
-    <>
-      <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
-
-        {/* Title */}
-        <div className='flex items-center justify-between'>
-          <div className='flex flex-col gap-y-1.5'>
-            <h1 className='text-[26px] font-bold text-[#198182] tracking-tight'>Hasil Acara</h1>
-            <p className='text-xs text-gray-500 font-medium'>Informasi mengenai hasil perlombaan dan publikasi juara kompetisi.</p>
-          </div>
-          <div className="w-14 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
-             <Image src="/images/login/logo_gsc.png" alt="Logo" width={56} height={40} className="object-cover w-full h-full" />
-          </div>
+      return <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
         </div>
 
         {/* Stats Cards */}
@@ -674,3 +630,4 @@ export default function HasilAcaraPage() {
     </>
   )
 }
+

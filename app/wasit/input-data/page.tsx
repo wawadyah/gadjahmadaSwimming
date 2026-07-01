@@ -213,9 +213,7 @@ interface LaneResult {
                 Inputkan data dengan sepenuh hati untuk hasil yang mungkin!
               </p>
             </div>
-            <div className="w-14 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
-              <Image src="/images/login/logo_gsc.png" alt="Logo" width={56} height={40} className="object-cover w-full h-full" />
-            </div>
+            <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
           </header>
 
           {/* Body 2-col */}
@@ -426,3 +424,4 @@ interface LaneResult {
     </div>
   )
 }
+

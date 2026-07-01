@@ -1,4 +1,5 @@
 'use client'
+import Image from 'next/image'
 import React, { useState, useEffect, useCallback } from 'react'
 import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
@@ -114,9 +115,12 @@ export default function HasilAcaraPage() {
       <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header Title */}
-        <div className='flex flex-col gap-y-1.5'>
+        <div className='flex justify-between items-center w-full'>
+          <div className='flex flex-col gap-y-1.5'>
           <h1 className='text-[26px] font-bold text-[#198182] tracking-tight'>Hasil Acara</h1>
           <p className='text-xs text-gray-500 font-medium'>Informasi lengkap mengenai data peserta terdaftar, nomor lomba, dan aktivitas pembayaran.</p>
+        </div> 
+          <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
         </div>
 
         {/* Content Two Columns */}

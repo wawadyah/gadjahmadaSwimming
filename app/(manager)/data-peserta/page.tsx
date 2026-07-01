@@ -2,6 +2,7 @@
 
 import CardAtlet from '@/components/data-peserta/CardAtlet'
 import TableAtlet from '@/components/data-peserta/TableAtlet'
+import Image from 'next/image'
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import ModalDetailAtlet from '@/components/data-peserta/ModalDetailAtlet'
@@ -96,11 +97,14 @@ const Page = (props: Props) => {
       {/* PANEL CONTENT UTAMA */}
       <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col'>
         <div>
-          <div className='mb-6'>
-            <h1 className='text-3xl font-bold text-[#124747]'>Data Peserta</h1>
-            <p className='text-xs text-gray-400 mt-1'>
-              Informasi lengkap mengenai data peserta terdaftar, nomor lomba, dan aktivitas pembayaran.
-            </p>
+          <div className='mb-6 flex justify-between items-center'>
+            <div>
+              <h1 className='text-3xl font-bold text-[#124747]'>Data Peserta</h1>
+              <p className='text-xs text-gray-400 mt-1'>
+                Informasi lengkap mengenai data peserta terdaftar, nomor lomba, dan aktivitas pembayaran.
+              </p>
+            </div>
+            <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
           </div>
         </div>
 
