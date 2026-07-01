@@ -67,7 +67,7 @@ export async function POST(req: Request) {
     // Simpan token di HTTP-Only cookie untuk keamanan API calls selanjutnya
     response.cookies.set('auth_token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false,
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24 // 1 hari
@@ -76,7 +76,7 @@ export async function POST(req: Request) {
     // Simpan role di cookie biasa (non-HttpOnly) jika Frontend Middleware butuh membaca secara langsung tanpa decode JWT
     response.cookies.set('role', user.role, {
       httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false,
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24
