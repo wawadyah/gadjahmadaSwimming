@@ -25,15 +25,19 @@ function Sidebar() {
     { name: 'Buku Acara', icon: 'ion:document', path: '/buku-acara' },
   ]
 
-  const handleLogout = () => {
-    // 1. Bersihkan semua data di client storage
+  const handleLogout = async () => {
+    // 1. Panggil API logout untuk menghapus HttpOnly cookie
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' })
+    } catch (error) {
+      console.error('Logout error:', error)
+    }
+
+    // 2. Bersihkan semua data di client storage
     localStorage.clear()
     sessionStorage.clear()
 
-    // 2. Hapus cookie otentikasi auth_token
-    document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
-
-    // 3. Lempar kembali ke halaman login (hard reload untuk reset state)
+    // 3. Lempar kembali ke halaman login (hard reload)
     window.location.href = '/login'
   }
 

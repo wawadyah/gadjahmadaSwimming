@@ -16,10 +16,14 @@ function SidebarSuperadmin() {
       setUserRole(localStorage.getItem('userUsername') || 'Superadmin GSC')
     }, [])
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' })
+      } catch (error) {
+        console.error('Logout error:', error)
+      }
       localStorage.clear()
       sessionStorage.clear()
-      document.cookie = 'auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
       window.location.href = '/login'
     }
     const menus = [
