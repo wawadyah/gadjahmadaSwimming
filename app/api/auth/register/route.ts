@@ -81,18 +81,19 @@ export async function POST(req: Request) {
       }
     }, { status: 201 })
 
-    // 8. Set Cookies sama seperti login
+    // Simpan token di HTTP-Only cookie
     response.cookies.set('auth_token', token, {
       httpOnly: true,
-      secure: false,
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24 // 1 hari
     })
 
+    // Simpan role di cookie non-HttpOnly agar bisa dibaca middleware client
     response.cookies.set('role', newUser.role, {
       httpOnly: false,
-      secure: false,
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24

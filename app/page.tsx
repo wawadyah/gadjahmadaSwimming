@@ -75,7 +75,7 @@ export default function LandingPage() {
                 alt="grass"
                 width={729.96}
                 height={884.56}
-                className="absolute top-60 right-0 object-contain"
+                className="absolute top-60 right-10 object-contain"
               />
 
               <Image
@@ -108,7 +108,7 @@ export default function LandingPage() {
                 alt="grass"
                 width={749.84}
                 height={524.34}
-                className="absolute -bottom-8 right-9 object-contain"
+                className="absolute -bottom-8 right-8 object-contain"
               />
             </div>
 

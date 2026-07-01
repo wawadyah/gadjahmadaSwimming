@@ -6,7 +6,7 @@ export async function POST() {
   // Hapus cookie auth_token yang sifatnya HttpOnly
   response.cookies.set('auth_token', '', {
     httpOnly: true,
-    secure: false, // Samakan dengan login (false sementara untuk IP HTTP)
+    secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
     maxAge: 0 // Set ke 0 agar langsung terhapus
@@ -15,7 +15,7 @@ export async function POST() {
   // Hapus cookie role juga
   response.cookies.set('role', '', {
     httpOnly: false,
-    secure: false, // Samakan dengan login
+    secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
     maxAge: 0
