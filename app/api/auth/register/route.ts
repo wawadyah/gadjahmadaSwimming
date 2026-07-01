@@ -84,7 +84,7 @@ export async function POST(req: Request) {
     // 8. Set Cookies sama seperti login
     response.cookies.set('auth_token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false,
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24 // 1 hari
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
 
     response.cookies.set('role', newUser.role, {
       httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false,
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24
