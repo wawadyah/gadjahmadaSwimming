@@ -15,7 +15,7 @@
 // AMAN dijalankan berkali-kali: hanya menyentuh heat yang assigned_referee_id
 // masih null; heat yang sudah punya assignment tidak akan diubah/ditimpa.
 
-import { PrismaClient } from "@prisma/client"
+import { PrismaClient } from "./generated"
 
  // sesuaikan path output generator Prisma kamu
 
