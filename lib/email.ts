@@ -1,24 +1,21 @@
 import nodemailer from 'nodemailer';
 
-// Konfigurasi transporter menggunakan Ethereal Email (layanan dummy khusus development)
-// Jika nanti ke production, ganti dengan host SMTP Gmail, SendGrid, Resend, dsb.
-
+// Konfigurasi transporter menggunakan Gmail SMTP
+// Pastikan environment variable GMAIL_APP_PASSWORD sudah diisi di .env
 const transporter = nodemailer.createTransport({
-  host: 'smtp.ethereal.email',
+  host: 'smtp.gmail.com',
   port: 587,
+  secure: false, // true untuk port 465, false untuk port 587
   auth: {
-      user: 'pdbuh4x5m6tnlf3m@ethereal.email',
-      pass: 'qUftBn8eykDRbzzQ3R'
-  }
+    user: process.env.GMAIL_USER || 'it.gscugm@gmail.com',
+    pass: process.env.GMAIL_APP_PASSWORD, // App Password dari Google Account
+  },
 });
-
-// Anda bisa membuat akun ethereal sendiri di https://ethereal.email/create
-// Akun di atas hanya contoh (seringkali masih bisa dipakai)
 
 export const sendOTP = async (to: string, otp: string) => {
   try {
     const info = await transporter.sendMail({
-      from: '"GSC Admin" <admin@gsc.com>', // sender address
+      from: '"GSC IT" <it.gscugm@gmail.com>',
       to, // list of receivers
       subject: 'Verifikasi Akun Manager GSC - Kode OTP', // Subject line
       html: `
@@ -35,7 +32,6 @@ export const sendOTP = async (to: string, otp: string) => {
     });
 
     console.log('Message sent: %s', info.messageId);
-    console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
     return true;
   } catch (error) {
     console.error('Error sending email:', error);

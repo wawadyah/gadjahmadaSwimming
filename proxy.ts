@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const PUBLIC_ROUTES = ['/', '/login', '/register', '/api/auth/login', '/reset-password']
+const PUBLIC_ROUTES = ['/login', '/register', '/api/auth/login', '/reset-password']
 
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
@@ -13,6 +13,21 @@ export default function middleware(req: NextRequest) {
     pathname.match(/\.(png|jpg|jpeg|gif|svg)$/)
   ) {
     return NextResponse.next()
+  }
+
+  // Redirect root '/' ke '/login' sementara landing page belum selesai
+  if (pathname === '/') {
+    const cookieToken = req.cookies.get('auth_token')
+    const role = req.cookies.get('role')?.value
+    // Jika sudah login, arahkan ke dashboard sesuai role
+    if (cookieToken && role) {
+      if (role === 'SUPER_ADMIN') return NextResponse.redirect(new URL('/superadmin/waktu-pertandingan', req.url))
+      if (role === 'ADMIN') return NextResponse.redirect(new URL('/admin/dashboard', req.url))
+      if (role === 'REFEREE') return NextResponse.redirect(new URL('/wasit/input-data', req.url))
+      if (role === 'MANAGER') return NextResponse.redirect(new URL('/dashboard', req.url))
+    }
+    // Jika belum login, arahkan ke login
+    return NextResponse.redirect(new URL('/login', req.url))
   }
 
   // Allow public routes
