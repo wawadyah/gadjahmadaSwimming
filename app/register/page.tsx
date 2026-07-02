@@ -4,8 +4,8 @@ import CardRegister from '../../components/CardRegister'
 
 const Page = () => {
   return (
-    <div className="h-screen grid grid-cols-2  place-content-evenly overflow-hidden relative
-    bg-[linear-gradient(180deg,#83A0FF_12%,#AACDF0_17%,#B9DDEA_21%,#E2E2D9_25%,#FBE5CE_31%,#FFF1AA_39%,#FEF0B5_67%,#FAF4DA_76%)]"> 
+    <div className="min-h-screen grid grid-cols-1 md:grid-cols-2 place-content-center md:place-content-evenly overflow-y-auto overflow-x-hidden md:overflow-hidden relative
+    bg-[linear-gradient(180deg,#83A0FF_12%,#AACDF0_17%,#B9DDEA_21%,#E2E2D9_25%,#FBE5CE_31%,#FFF1AA_39%,#FEF0B5_67%,#FAF4DA_76%)] p-4 md:p-0"> 
 
         {/* awan */}
             <Image 
@@ -28,7 +28,7 @@ const Page = () => {
             alt="Logo GSC" 
             width={527} 
             height={314}
-            className="z-20 object-contain m-auto"
+            className="z-20 object-contain m-auto w-48 md:w-auto mb-8 md:mb-0"
             />
             <CardRegister />  
 
