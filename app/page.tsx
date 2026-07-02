@@ -9,15 +9,15 @@ export default function LandingPage() {
 
       {/* ═══════════════════════════════════════════════════
           SECTION 1 — HERO
-          Catatan: overflow-hidden DIHAPUS agar gambar lily bisa tembus ke bawah
+          z-index diatur ke z-30 sebagai basis tumpukan utama
       ═══════════════════════════════════════════════════ */}
       <section
-        className="relative w-full min-h-screen flex flex-col items-center justify-between pb-0 z-20"
+        className="relative w-full min-h-screen flex flex-col items-center justify-between pb-0 z-30"
         style={{
           background: 'linear-gradient(180deg,#83A0FF 12%,#AACDF0 17%,#B9DDEA 21%,#E2E2D9 25%,#FBE5CE 31%,#FFF1AA 39%,#FEF0B5 67%,#FAF4DA 76%)'
         }}
       >
-        {/* Clouds — centered, fixed 700px */}
+        {/* Clouds */}
         <div className="absolute top-8 inset-x-0 flex justify-center z-0 pointer-events-none overflow-hidden h-full w-full">
           <Image
             src="/main/cloud.png"
@@ -50,8 +50,7 @@ export default function LandingPage() {
           </button>
         </div>
 
-        {/* ── Water-lily flowers layer ── 
-            💡 z-10 agar berada di paling belakang dari Card dan Teks utama */}
+        {/* ── 🌸 LAYER 1: FLOWER (URUTAN TERBAWAH) ── */}
         <div className="absolute -bottom-[450px] inset-x-0 flex justify-center items-end z-10 pointer-events-none h-[250px]">
           <Image
             src="/main/flower.png"
@@ -62,68 +61,29 @@ export default function LandingPage() {
           />
         </div>
 
-        {/* ── Amplop layer ── 
-            💡 z-20 agar berada di atas flower (z-10) dan di bawah card (z-30) */}
-        {/* ── Amplop layer ── 
-    💡 Perbaikan 1: Mengubah max-w-4xl menjadi max-w-none atau max-w-[1270px] agar menampung ukuran asli */}
-          <div className="absolute -bottom-[1050px] left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center justify-center w-full max-w-none">
-            
-            {/* ── 3 Container Wadah Gambar ── */}
-            <div className="flex flex-row flex-wrap justify-center z-30 w-full">
-              <Image
-                src="/main/paper.png"
-                alt="grass"
-                width={729.96}
-                height={884.56}
-                className="absolute top-60 right-10 object-contain"
-              />
+        {/* ── ✉️ LAYER 2.1: AMPLOP ── */}
+        <div className="absolute -bottom-[1250px] left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center justify-center w-full max-w-none pointer-events-none">
+          <Image
+            src="/main/amplopp.png"
+            alt="Amplop"
+            width={1469.63}
+            height={1329.38}
+            className="w-full md:w-[1469.63px] md:h-[1329.38px] h-auto object-contain"
+          />
+        </div>
 
-              <Image
-                src="/main/potret1.png"
-                alt="grass"
-                width={587.06}
-                height={628.2}
-                className="absolute top-60 left-10 object-contain"
-              />
+        {/* ── 🪙 LAYER 2.2: CARD GSC FLOAT ── */}
+        <div className="absolute -bottom-[1150px] left-[75%] transform -translate-x-1/2 z-20 flex flex-col items-center justify-center w-full max-w-none pointer-events-none">
+          <Image
+            src="/main/card-GSC-float.png"
+            alt="Card GSC Float"
+            width={724.2}
+            height={513}
+            className="w-full md:w-[724.2px] md:h-[513px] h-auto object-contain"
+          />
+        </div>
 
-
-              <Image
-                src="/main/potret2.png"
-                alt="grass"
-                width={587.06}
-                height={628.2}
-                className="absolute top-70 left-10 object-contain"
-              />
-
-              <Image
-                src="/main/kotak1.png"
-                alt="grass"
-                width={749.84}
-                height={524.34}
-                className="absolute bottom-12 left-6 object-contain"
-              />
-
-              <Image
-                src="/main/kotak2.png"
-                alt="grass"
-                width={749.84}
-                height={524.34}
-                className="absolute -bottom-8 right-8 object-contain"
-              />
-            </div>
-
-            {/* 💡 Perbaikan 2: Menambahkan unit 'px' di dalam kurung siku kelas Tailwind */}
-            <Image
-              src="/main/amplop.png"
-              alt="Amplop"
-              width={1269.72}
-              height={1179}
-              className="w-full md:w-[1269.72px] md:h-[1179px] h-auto object-contain"
-            />
-          </div>
-
-        {/* ── 💡 GLASS COUNTDOWN CARD (85% LEBAR BROWSER) ──
-            Menggunakan w-[85%] untuk lebar dinamis, dikombinasikan dengan max-w-[1277px] */}
+        {/* ── 💳 LAYER 3: GLASS CARD ── */}
         <div 
           className="absolute -bottom-[200px] left-1/2 transform -translate-x-1/2 z-30 flex flex-col items-start gap-[10px] px-10 py-5 w-[85%] max-w-[1277px] min-h-[242px] rounded-[50px] backdrop-blur-md"
           style={{
@@ -139,7 +99,6 @@ export default function LandingPage() {
             border: '1px solid rgba(255, 255, 255, 0.2)'
           }}
         >
-          {/* Konten Di Dalam Card (Dengan Ikon let-icon dan fa-swimmer) */}
           <div className="flex items-center gap-5 text-[#124747] w-full h-full">
             <div className="p-4 bg-[#198182]/20 rounded-full flex items-center justify-center">
               <svg className="w-12 h-12 fill-current" viewBox="0 0 640 512" xmlns="http://www.w3.org/2000/svg">
@@ -153,39 +112,67 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Spacer bawah tetap dipertahankan */}
         <div className="h-24 md:h-40 w-full" />
       </section>
 
       {/* ═══════════════════════════════════════════════════
-          SECTION 2 — FOREST
+          SECTION 2 — FOREST + KOLAM
       ═══════════════════════════════════════════════════ */}
-      <section className="relative w-full bg-[#FFF1AA] pt-[80px] z-0" style={{ minHeight: '1459px' }}>
-        {/* Forest image pinned to top */}
-        <div className="absolute top-0 inset-x-0 flex justify-center pointer-events-none z-0">
+      <section className="relative w-full bg-[#FFF1AA] z-20 overflow-visible">
+
+        {/* ── 🌲 FOREST — z-[2] agar di atas kolam (z-[1]) beserta seluruh isinya ── */}
+        <div className="relative w-full z-[2]">
           <Image
             src="/main/forest.png"
             alt="Forest Background"
             width={1659}
             height={1459}
-            className="w-full h-auto object-contain object-top"
+            className="w-full h-auto block"
             quality={100}
+          />
+
+          {/* ── 🌊 TRANSITION — absolut di bagian bawah forest, menimpa sambungan kolam ── */}
+          <div className="absolute -bottom-[100px] left-[50%] transform -translate-x-1/2 z-[3] w-full pointer-events-none">
+            <Image
+              src="/main/transition.png"
+              alt="Transition"
+              width={3203.94}
+              height={998}
+              className="w-full"
+            />
+          </div>
+
+          {/* ── 🪙 VISI KAMI CARD — di atas transition ── */}
+          <div className="absolute -bottom-[180px] left-[30%] transform -translate-x-1/2 z-[4] w-full pointer-events-none">
+            <Image
+              src="/main/visi-kami-card.png"
+              alt="Visi Kami Card"
+              width={724.2}
+              height={513}
+              className="w-full md:w-[724.2px] h-auto object-contain"
+            />
+          </div>
+        </div>
+
+        {/* ── 🏊 KOLAM GIF — normal flow, ditarik ke atas dengan margin negatif ── */}
+        <div className="relative w-full -mt-[120px] z-[1] pointer-events-none">
+          <Image
+            src="/main/kolam.gif"
+            alt="Pool Animation"
+            width={1920}
+            height={1080}
+            className="w-full h-auto block"
+            unoptimized
           />
         </div>
 
-        {/* Bottom fade-to-yellow overlay */}
+        {/* Bottom fade-to-yellow */}
         <div
-          className="absolute bottom-0 left-0 w-full h-48 z-10 pointer-events-none"
+          className="absolute bottom-0 left-0 w-full h-48 z-[5] pointer-events-none"
           style={{ background: 'linear-gradient(to bottom, transparent, #FFF1AA)' }}
         />
 
-        {/* Section 2 content area */}
-        <div className="relative z-20 flex flex-col items-center justify-center w-full min-h-[700px] p-8">
-          {/* Future Competition content */}
-        </div>
       </section>
-
-      {/* SECTION 3, 4, 5 tetap di bawahnya seperti semula... */}
     </div>
   )
 }
