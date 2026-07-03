@@ -32,6 +32,17 @@ export async function GET(req: NextRequest) {
       where: { status: 'REJECTED' }
     })
 
+    // 📈 KELOMPOK 4: Statistik Kartu Atas
+    const totalAtlet = await prisma.athlete.count()
+    const totalManajer = await prisma.user.count({ where: { role: 'MANAGER' } })
+    const totalWasit = await prisma.user.count({ where: { role: 'REFEREE' } })
+    const manajerAktif = await prisma.user.count({ where: { role: 'MANAGER', is_active: true } })
+    const manajerNonAktif = totalManajer - manajerAktif
+    
+    // Menghitung klub berpartisipasi (institusi unik dari atlet)
+    const atletInstitusi = await prisma.athlete.findMany({ select: { institution: true }, distinct: ['institution'] })
+    const totalKlub = atletInstitusi.length
+
     // ⏱️ KELOMPOK 3: Mengambil 5 "Aktivitas Wasit" Terbaru
     const aktivitasWasit = await prisma.refereeLog.findMany({
       take: 5,
@@ -54,6 +65,14 @@ export async function GET(req: NextRequest) {
         laporanSingkat: {
           totalPendaftaran, // Hasil angka pendaftaran (Contoh: 276)
           totalUangTerverifikasi // Hasil akumulasi dana (Contoh: 50750000)
+        },
+        statistik: {
+          totalAtlet,
+          totalManajer,
+          manajerAktif,
+          manajerNonAktif,
+          totalWasit,
+          totalKlub
         },
         perluTindakan: {
           dokumenPerluDitinjau,

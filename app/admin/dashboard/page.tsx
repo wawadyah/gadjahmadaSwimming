@@ -17,6 +17,14 @@ interface DashboardData {
     totalPendaftaran: number
     totalUangTerverifikasi: number
   }
+  statistik: {
+    totalAtlet: number
+    totalManajer: number
+    manajerAktif: number
+    manajerNonAktif: number
+    totalWasit: number
+    totalKlub: number
+  }
   perluTindakan: {
     dokumenPerluDitinjau: number
     dokumenHarusDirevisi: number
@@ -65,68 +73,80 @@ export default function AdminDashboard() {
 
         {/* 4 Top Cards (Statistik Statis/Dinamis Lainnya) */}
         <div className='grid grid-cols-4 gap-4'>
-          {/* Card 1 */}
+          {/* Card 1: Total Atlet */}
           <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl'>
                 <Icon icon="mdi:users" />
               </div>
               <div className='flex flex-col'>
-                <span className='text-3xl font-extrabold text-[#198182]'>165</span>
+                <span className='text-3xl font-extrabold text-[#198182]'>
+                  {loading ? '...' : data?.statistik.totalAtlet || 0}
+                </span>
                 <span className='text-xs font-bold text-gray-500 leading-tight'>Total Atlet<br/>Terdaftar</span>
               </div>
             </div>
             <div className='bg-gray-50 rounded-lg px-3 py-2'>
-              <span className='text-[10px] font-bold text-gray-700'>+ 12 Atlet baru minggu ini</span>
+              <span className='text-[10px] font-bold text-gray-700'>Seluruh atlet dari berbagai tim</span>
             </div>
           </div>
 
-          {/* Card 2 */}
+          {/* Card 2: Total Manajer */}
           <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-12 h-12 rounded-full bg-[#E8F8F0] text-[#2ECC71] flex items-center justify-center text-2xl'>
                 <Icon icon="gridicons:user" />
               </div>
               <div className='flex flex-col'>
-                <span className='text-3xl font-extrabold text-[#198182]'>67</span>
+                <span className='text-3xl font-extrabold text-[#198182]'>
+                  {loading ? '...' : data?.statistik.totalManajer || 0}
+                </span>
                 <span className='text-xs font-bold text-gray-500 leading-tight'>Manajer<br/>Terdaftar</span>
               </div>
             </div>
             <div className='bg-[#FFF9E6]/50 rounded-lg px-3 py-2 flex flex-col'>
-              <span className='text-[10px] font-bold text-[#C20003]'>9 Akun Belum Terverifikasi</span>
-              <span className='text-[10px] font-medium text-gray-600'>58 Akun Terverifikasi</span>
+              <span className='text-[10px] font-bold text-[#C20003]'>
+                {loading ? '...' : data?.statistik.manajerNonAktif || 0} Akun Nonaktif
+              </span>
+              <span className='text-[10px] font-medium text-gray-600'>
+                {loading ? '...' : data?.statistik.manajerAktif || 0} Akun Aktif
+              </span>
             </div>
           </div>
 
-          {/* Card 3 */}
+          {/* Card 3: Total Wasit */}
           <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-12 h-12 rounded-full bg-[#FFF9E6] text-[#F39C12] flex items-center justify-center text-2xl'>
-                <Icon icon="fa-solid:swimmer" />
+                <Icon icon="mdi:whistle" />
               </div>
               <div className='flex flex-col'>
-                <span className='text-3xl font-extrabold text-[#198182]'>25</span>
-                <span className='text-xs font-bold text-gray-500 leading-tight'>Total Atlet<br/>Terdaftar</span>
+                <span className='text-3xl font-extrabold text-[#198182]'>
+                  {loading ? '...' : data?.statistik.totalWasit || 0}
+                </span>
+                <span className='text-xs font-bold text-gray-500 leading-tight'>Total Wasit<br/>Bertugas</span>
               </div>
             </div>
             <div className='bg-gray-50 rounded-lg px-3 py-2'>
-              <span className='text-[9px] font-medium text-gray-500 leading-tight block'>Total seluruh atlet yang didaftarkan oleh tim/klub</span>
+              <span className='text-[9px] font-medium text-gray-500 leading-tight block'>Seluruh juri dan wasit yang memimpin lomba</span>
             </div>
           </div>
 
-          {/* Card 4 */}
+          {/* Card 4: Klub Berpartisipasi */}
           <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl'>
-                <Icon icon="mdi:users" />
+                <Icon icon="mdi:flag-variant" />
               </div>
               <div className='flex flex-col'>
-                <span className='text-3xl font-extrabold text-[#198182]'>25</span>
-                <span className='text-xs font-bold text-gray-500 leading-tight'>Total Atlet<br/>Terdaftar</span>
+                <span className='text-3xl font-extrabold text-[#198182]'>
+                  {loading ? '...' : data?.statistik.totalKlub || 0}
+                </span>
+                <span className='text-xs font-bold text-gray-500 leading-tight'>Klub / Tim<br/>Berpartisipasi</span>
               </div>
             </div>
             <div className='bg-gray-50 rounded-lg px-3 py-2'>
-              <span className='text-[9px] font-medium text-gray-500 leading-tight block'>Total seluruh atlet yang didaftarkan oleh tim/klub</span>
+              <span className='text-[9px] font-medium text-gray-500 leading-tight block'>Jumlah institusi, sekolah, atau klub yang mendaftar</span>
             </div>
           </div>
         </div>
