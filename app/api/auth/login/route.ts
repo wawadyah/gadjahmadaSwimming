@@ -14,14 +14,25 @@ export async function POST(req: Request) {
     }
 
     // Cari user berdasarkan username atau email
-    const user = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { email: identifier },
-          { username: identifier }
-        ]
+    let user = null;
+    try {
+      user = await prisma.user.findFirst({
+        where: { email: identifier }
+      });
+      if (!user) {
+        try {
+          user = await prisma.user.findFirst({
+            where: { username: identifier }
+          });
+        } catch (usernameError) {
+          // Abaikan error jika kolom username belum di-push ke database
+          user = null;
+        }
       }
-    })
+    } catch (dbError: any) {
+      console.error("DB Find Error:", dbError);
+      return NextResponse.json({ error: 'Terjadi kesalahan pada database' }, { status: 500 })
+    }
 
     if (!user) {
       return NextResponse.json({ error: 'Akun tidak ditemukan' }, { status: 404 })
@@ -32,7 +43,15 @@ export async function POST(req: Request) {
     }
 
     // Validasi password
-    const isPasswordValid = await bcrypt.compare(password, user.password_hash)
+    let isPasswordValid = false;
+    try {
+      isPasswordValid = await bcrypt.compare(password, user.password_hash)
+    } catch (err) {
+      // Fallback jika password di database berupa plaintext (misal dari hasil seeder dev)
+      if (password === user.password_hash) {
+        isPasswordValid = true;
+      }
+    }
 
     if (!isPasswordValid) {
       return NextResponse.json({ error: 'Password salah' }, { status: 401 })
@@ -84,8 +103,8 @@ export async function POST(req: Request) {
 
     return response
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Login Error:', error)
-    return NextResponse.json({ error: 'Terjadi kesalahan pada server' }, { status: 500 })
+    return NextResponse.json({ error: error.message || 'Terjadi kesalahan pada server' }, { status: 500 })
   }
 }

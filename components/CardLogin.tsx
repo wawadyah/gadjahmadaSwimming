@@ -24,15 +24,15 @@ export default function CardLogin() {
 
       const data = await res.json()
 
+      if (!res.ok) {
+        throw new Error(data.error || 'Login gagal')
+      }
+
       localStorage.setItem('token', data.token)
       localStorage.setItem('role', data.user.role)
       localStorage.setItem('userId', data.user.id)
       localStorage.setItem('userName', data.user.name || '')
       localStorage.setItem('userUsername', data.user.username || '')
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Login gagal')
-      }
 
       // Redirect berdasarkan role
       const role = data.user.role

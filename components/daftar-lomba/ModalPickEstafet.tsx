@@ -148,6 +148,33 @@ export default function ModalPickEstafet({
   const toggleAthlete = (entryId: number, athleteId: string, currentSelected: string[]) => {
     const isChecked = currentSelected.includes(athleteId)
     if (!isChecked && currentSelected.length >= TEAM_SIZE) return  // sudah max 4
+
+    // Validasi khusus untuk kategori MIXED (maks 2 putra, 2 putri)
+    if (!isChecked) {
+      const entry = entries.find(e => e.id === entryId)
+      const selectedCat = categories.find(c => c.id === entry?.category_id)
+      
+      if (selectedCat?.gender === 'MIXED') {
+        const selectedAthletesObjects = currentSelected
+          .map(id => athletes.find(a => a.id === id))
+          .filter(Boolean) as AthleteOption[]
+          
+        const currentMaleCount = selectedAthletesObjects.filter(a => a.gender === 'MALE').length
+        const currentFemaleCount = selectedAthletesObjects.filter(a => a.gender === 'FEMALE').length
+        
+        const newAthlete = athletes.find(a => a.id === athleteId)
+        
+        if (newAthlete?.gender === 'MALE' && currentMaleCount >= 2) {
+          alert('Untuk kategori Mix, maksimal hanya diperbolehkan 2 atlet putra.')
+          return
+        }
+        if (newAthlete?.gender === 'FEMALE' && currentFemaleCount >= 2) {
+          alert('Untuk kategori Mix, maksimal hanya diperbolehkan 2 atlet putri.')
+          return
+        }
+      }
+    }
+
     const next = isChecked
       ? currentSelected.filter(id => id !== athleteId)
       : [...currentSelected, athleteId]

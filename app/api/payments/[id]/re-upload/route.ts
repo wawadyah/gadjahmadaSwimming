@@ -48,6 +48,23 @@ export async function POST(
       )
     }
 
+    // Validasi tipe file — hanya PNG, JPG, JPEG
+    const allowedMimeTypes = ['image/png', 'image/jpeg', 'image/jpg']
+    if (!allowedMimeTypes.includes(file.type)) {
+      return NextResponse.json(
+        { message: 'Format file tidak valid. Hanya PNG, JPG, dan JPEG yang diperbolehkan.' },
+        { status: 400 }
+      )
+    }
+
+    // Validasi ukuran file — maks 5MB
+    if (file.size > 5 * 1024 * 1024) {
+      return NextResponse.json(
+        { message: 'Ukuran file terlalu besar. Maksimal 5MB.' },
+        { status: 400 }
+      )
+    }
+
     // ── 1. Ambil payment + registration untuk dapat manager_id & invoice_number ──
     const currentPayment = await prisma.payment.findUnique({
       where: { id: paymentId },

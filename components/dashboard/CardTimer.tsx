@@ -81,12 +81,9 @@ function CardTimer() {
   if (!isLoading && timeLeft?.isExpired) {
     return (
       <div className="w-full bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center min-h-[130px]">
-        <div className="flex items-center gap-x-2 text-[#E63946]">
-          <span className="text-2xl">🔒</span>
-          <div>
-            <p className="text-sm font-black">Pendaftaran Telah Ditutup</p>
-            <p className="text-[10px] text-gray-400 mt-0.5">Batas waktu pendaftaran sudah berakhir</p>
-          </div>
+        <div className="flex flex-col items-center text-[#E63946]">
+          <p className="text-sm font-black text-center">Pendaftaran Telah Ditutup</p>
+          <p className="text-[10px] text-gray-400 mt-0.5 text-center">Batas waktu pendaftaran sudah berakhir</p>
         </div>
       </div>
     )

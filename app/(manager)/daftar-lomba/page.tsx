@@ -37,8 +37,8 @@ function CardStatusLomba({ count, title, status, desc, icon, iconBgColor, countT
             {count}
           </h2>
         </div>
-        <div className={`w-[45px] h-[45px] ${iconBgColor} rounded-full flex items-center justify-center flex-shrink-0`}>
-          <Image src={icon} alt={title} width={22} height={22} className="object-contain" />
+        <div className={`w-[56px] h-[56px] ${iconBgColor} rounded-full flex items-center justify-center flex-shrink-0 shadow-sm`}>
+          <Image src={icon} alt={title} width={32} height={32} className="object-contain" />
         </div>
       </div>
       <div className="border-t border-gray-50 pt-2.5 mt-3">

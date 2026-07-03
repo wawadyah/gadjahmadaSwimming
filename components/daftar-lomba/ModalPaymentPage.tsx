@@ -154,9 +154,9 @@ export default function ModalPaymentPage({
             Rekening Resmi Kompetisi
           </span>
           <h3 className="text-lg font-black text-gray-900 tracking-wider mt-1 tabular-nums">
-            09378273629216
+            11781712560
           </h3>
-          <p className="text-xs font-bold text-gray-700 mt-0.5">a.n. Farrel Raditya BANK MANDIRI</p>
+          <p className="text-xs font-bold text-gray-700 mt-0.5">a.n. Lucia Ari Nathania HANA Bank</p>
         </div>
 
         {/* Upload Bukti */}

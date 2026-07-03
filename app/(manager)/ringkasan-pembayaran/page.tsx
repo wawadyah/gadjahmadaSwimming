@@ -75,6 +75,21 @@ export default function RingkasanPembayaranPage() {
 
     if (!file || !paymentId) return
 
+    // Validasi tipe file — hanya PNG, JPG, JPEG
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg']
+    if (!allowedTypes.includes(file.type)) {
+      alert('Format file tidak didukung. Harap unggah file dengan format PNG, JPG, atau JPEG.')
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      return
+    }
+
+    // Validasi ukuran file — maksimal 5MB
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Ukuran file terlalu besar. Maksimal 5MB.')
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      return
+    }
+
     try {
       setUploadingId(paymentId)
       const formData = new FormData()
@@ -149,7 +164,7 @@ export default function RingkasanPembayaranPage() {
           type="file" 
           ref={fileInputRef} 
           onChange={handleFileChange} 
-          accept="image/*,application/pdf" 
+          accept="image/png, image/jpeg, image/jpg" 
           className="hidden" 
         />
 

@@ -21,7 +21,8 @@ const SWIMMING_CATEGORIES = [
   { name: 'Gaya Dada 200m Putri (SMA)',        stroke: 'Gaya Dada',                    distance_meters: 200, gender: 'FEMALE' as Gender, registration_fee: 100000, max_participants: 12 },
   { name: 'Gaya Punggung 50m Putra (SMA)',     stroke: 'Gaya Punggung',                distance_meters: 50,  gender: 'MALE'   as Gender, registration_fee: 75000, max_participants: 16 },
   { name: 'Gaya Kupu-Kupu 50m Putra (SMA)',    stroke: 'Gaya Kupu-Kupu',              distance_meters: 50,  gender: 'MALE'   as Gender, registration_fee: 75000, max_participants: 16 },
-  { name: '4x50m Gaya Bebas Estafet Mix (SMA)', stroke: '4 x 50 M Gaya Bebas Estafet', distance_meters: 50,  gender: 'MALE'   as Gender, registration_fee: 150000, max_participants: 8 },
+  { name: '4x50m Gaya Bebas Estafet Mix (SMA)', stroke: '4 x 50 M Gaya Bebas Estafet', distance_meters: 50,  gender: 'MIXED' as Gender, registration_fee: 150000, max_participants: 8 },
+  { name: '4x50m Gaya Ganti Estafet Mix (SMA)', stroke: '4 x 50 M Gaya Ganti Estafet', distance_meters: 50,  gender: 'MIXED' as Gender, registration_fee: 150000, max_participants: 8 },
 
   // ── PERGURUAN TINGGI ───────────────────────────────────────────────────────
   { name: 'Gaya Bebas 100m Putra (PERGURUAN TINGGI)',         stroke: 'Gaya Bebas',                    distance_meters: 100, gender: 'MALE'   as Gender, registration_fee: 100000, max_participants: 16 },
