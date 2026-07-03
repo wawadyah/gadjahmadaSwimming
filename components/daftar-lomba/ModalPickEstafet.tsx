@@ -393,6 +393,10 @@ export default function ModalPickEstafet({
                               // Sudah terdaftar di nomor ini?
                               if (a.registrations.some(r => r.category?.id === entry.category_id)) return false
                               
+                              // Harus sudah mendaftar minimal 1 nomor lomba individu
+                              const hasIndividual = a.registrations.some(r => r.category && !r.category.name.toLowerCase().includes('estafet'))
+                              if (!hasIndividual) return false
+                              
                               // Filter level institusi (SMA vs PT)
                               if (requiredLevel) {
                                 const aName = a.institution?.toUpperCase() || ''
