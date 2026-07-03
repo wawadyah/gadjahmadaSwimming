@@ -36,6 +36,7 @@ export default function AdminBukuAcaraPage() {
   const [categories, setCategories] = useState<CategoryBukuAcara[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isExporting, setIsExporting] = useState(false) 
+  const [stats, setStats] = useState({ total_atlet: 0, total_heats: 0, total_kategori: 0 })
 
   const [mounted, setMounted] = useState(false)
   const [now, setNow] = useState(0)
@@ -73,6 +74,7 @@ export default function AdminBukuAcaraPage() {
       if (res.ok) {
         const result = await res.json()
         setCategories(result.data || [])
+        if (result.stats) setStats(result.stats)
         if (result.pagination) setPagination(result.pagination)
       }
     } catch (error) {
@@ -305,7 +307,7 @@ export default function AdminBukuAcaraPage() {
                 </div>
                 <div className='flex flex-col'>
                   <span className='text-[11px] font-bold text-gray-900'>Total Atlet</span>
-                  <span className='text-3xl font-extrabold text-[#198182] leading-tight mt-1'>198</span>
+                  <span className='text-3xl font-extrabold text-[#198182] leading-tight mt-1'>{stats.total_atlet}</span>
                   <span className='text-[10px] font-medium text-gray-500 mt-1'>Terdaftar</span>
                 </div>
               </div>
@@ -315,7 +317,7 @@ export default function AdminBukuAcaraPage() {
                 </div>
                 <div className='flex flex-col'>
                   <span className='text-[11px] font-bold text-gray-900'>Total Pertandingan</span>
-                  <span className='text-3xl font-extrabold text-[#198182] leading-tight mt-1'>257</span>
+                  <span className='text-3xl font-extrabold text-[#198182] leading-tight mt-1'>{stats.total_heats}</span>
                   <span className='text-[10px] font-medium text-gray-500 mt-1'>Heat</span>
                 </div>
               </div>
@@ -325,7 +327,7 @@ export default function AdminBukuAcaraPage() {
                 </div>
                 <div className='flex flex-col'>
                   <span className='text-[11px] font-bold text-gray-900'>Total Nomor Lomba</span>
-                  <span className='text-3xl font-extrabold text-[#198182] leading-tight mt-1'>22</span>
+                  <span className='text-3xl font-extrabold text-[#198182] leading-tight mt-1'>{stats.total_kategori}</span>
                   <span className='text-[10px] font-medium text-gray-500 mt-1'>Terdaftar</span>
                 </div>
               </div>

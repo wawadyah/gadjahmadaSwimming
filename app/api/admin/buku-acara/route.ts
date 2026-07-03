@@ -82,6 +82,10 @@ export async function GET(req: NextRequest) {
     const groupedCategories = Array.from(groupedMap.values())
     const totalItems = groupedCategories.length
 
+    const total_atlet = await prisma.athlete.count()
+    const total_heats = groupedCategories.reduce((sum, c) => sum + c._count.race_heats, 0)
+    const total_kategori = groupedCategories.length
+
     // Paginate in memory
     const skip = (page - 1) * limit
     const paginatedData = groupedCategories.slice(skip, skip + limit)
@@ -89,6 +93,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       data: paginatedData,
+      stats: {
+        total_atlet,
+        total_heats,
+        total_kategori,
+      },
       pagination: {
         page,
         limit,
