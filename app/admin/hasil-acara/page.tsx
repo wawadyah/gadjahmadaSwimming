@@ -257,7 +257,7 @@ export default function HasilAcaraPage() {
   return (
     <>
       {/* Navbar space assuming it's handled outside or sticky */}
-      <div className='w-full min-h-screen bg-gray-50 flex flex-col p-6 max-w-7xl mx-auto'>
+      <div className='w-full min-h-screen bg-gray-50 flex flex-col pl-[290px] pr-8 py-8'>
         {/* Title */}
         <div className='mb-6'>
           <h1 className='text-3xl font-extrabold text-[#198182] drop-shadow-sm'>Hasil Acara</h1>
