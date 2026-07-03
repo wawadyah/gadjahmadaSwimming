@@ -31,11 +31,11 @@ const Page = (props: Props) => {
             />
 
             <Image 
-            src="/images/login/logo_gsc.png"
-            alt="Logo GSC" 
-            width={527} 
-            height={314}
-            className="z-20 object-contain m-auto w-48 md:w-auto mb-8 md:mb-0"
+              src="/images/login/logo_gsc.png"
+              alt="Logo GSC" 
+              width={527} 
+              height={314}
+              className="z-20 object-contain m-auto w-48 md:w-auto mb-8 md:mb-0 transform -translate-y-12 md:-translate-y-24"
             />
             <CardLogin />  
 
