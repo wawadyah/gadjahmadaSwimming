@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const PUBLIC_ROUTES = ['/login', '/register', '/api/auth/login', '/api/auth/register', '/reset-password', '/api/auth/send-otp', '/api/auth/verify-otp', '/api/auth/reset-password']
+const PUBLIC_ROUTES = ['/login', '/register', '/api/auth/login', '/api/auth/register', '/reset-password', '/api/auth/send-otp', '/api/auth/verify-otp', '/api/auth/reset-password', '/api/auth/forgot-password', '/api/auth/verify-reset-otp']
 
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
