@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const PUBLIC_ROUTES = ['/login', '/register', '/api/auth/login', '/api/auth/register', '/reset-password', '/api/auth/send-otp', '/api/auth/verify-otp', '/api/auth/reset-password', '/api/auth/forgot-password', '/api/auth/verify-reset-otp']
+const PUBLIC_ROUTES = [ '/','/login', '/register', '/api/auth/login', '/api/auth/register', '/reset-password', '/api/auth/send-otp', '/api/auth/verify-otp', '/api/auth/reset-password', '/api/auth/forgot-password', '/api/auth/verify-reset-otp']
 
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
@@ -15,7 +15,7 @@ export default function middleware(req: NextRequest) {
     return NextResponse.next()
   }
 
-  // Redirect root '/' ke '/login' sementara landing page belum selesai
+  // Cek redirect jika sudah login di halaman root '/'
   if (pathname === '/') {
     const cookieToken = req.cookies.get('auth_token')
     const role = req.cookies.get('role')?.value
@@ -26,8 +26,8 @@ export default function middleware(req: NextRequest) {
       if (role === 'REFEREE') return NextResponse.redirect(new URL('/wasit/input-data', req.url))
       if (role === 'MANAGER') return NextResponse.redirect(new URL('/dashboard', req.url))
     }
-    // Jika belum login, arahkan ke login
-    return NextResponse.redirect(new URL('/login', req.url))
+    // Jika belum login, biarkan akses ke landing page
+    return NextResponse.next()
   }
 
   // Allow public routes
