@@ -155,7 +155,7 @@ export default function LandingPage() {
           </button>
         </div>
 
-        <div className="relative w-full px-4 sm:px-6 flex justify-center mt-12 md:mt-auto mb-4">
+        <div className="relative w-full px-4 sm:px-6 flex justify-center mt-12 md:mt-20 mb-4 inset-0 -bottom-20">
           <div 
             className="relative z-40 flex flex-col items-start justify-center px-6 py-4 w-[90%] md:min-w-[87%] min-h-[140px] md:min-h-[180px] rounded-[24px] md:rounded-[35px] backdrop-blur-md shadow-lg"
             style={{
@@ -322,53 +322,69 @@ export default function LandingPage() {
             
             {/* CARD 1 — Tutup Pendaftaran */}
             <div className="relative md:absolute top-auto md:top-[50%] left-auto md:left-[28%] md:transform md:-translate-x-1/2 md:-translate-y-1/2 w-full max-w-[340px] sm:max-w-[420px] md:w-[450px] lg:w-[520px] mx-auto md:mx-0 pointer-events-auto">
-              <div className="absolute bottom-0 right-2 md:right-4 z-0 w-16 h-16 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px]">
+              <div className="absolute -bottom-50 right-2 md:right-4 z-0 w-16 h-16 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px]">
                 <Image src="/main/icon-map.png" alt="Icon Map Center" width={120} height={120} className="w-full h-auto object-contain" />
               </div>
               <div 
-                className="relative z-10 flex flex-col items-center text-center gap-2 sm:gap-4 backdrop-blur-md rounded-[20px] md:rounded-[26px] p-4 sm:p-6 md:p-[28px_31px]"
+                className="absolute -bottom-30 left-20 z-10 flex flex-col items-center text-center gap-2 sm:gap-4 backdrop-blur-md rounded-[20px] md:rounded-[26px] p-4 sm:p-6 md:p-[28px_31px]"
                 style={{
                   background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
                   boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.45)'
                 }} 
               >
-                <p className="text-[#0D6768] font-semibold text-sm sm:text-base md:text-xl tracking-wide uppercase">Tutup Pendaftaran</p>
-                <p className="text-[#124747] font-bold text-base sm:text-lg md:text-2xl leading-tight">20 Agustus 2026 <br/> 23:59 WIB</p>
+                <p className="text-[#0D6768] font-semibold text-sm sm:text-base md:text-2xl tracking-wide">Pendaftaran</p>
+                <p className="text-[#124747] font-bold text-base sm:text-lg md:text-2xl leading-tight">5 Juli - 20 Agustus<br/> 2026</p>
               </div>
             </div>
             
             {/* CARD 2 — Pendaftaran */}
-            <div className="relative md:absolute top-auto md:top-[15%] right-auto md:right-[5%] lg:right-[10%] md:transform md:-translate-y-1/2 w-full max-w-[340px] sm:max-w-[420px] md:w-[450px] lg:w-[520px] mx-auto md:mx-0 pointer-events-auto">
-              <div className="absolute bottom-0 right-2 md:right-4 z-0 w-16 h-16 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px]">
+            <div className="relative md:absolute top-auto md:top-[30%] left-auto md:left-[40%] md:transform md:-translate-x-1/2 md:-translate-y-1/2 w-full max-w-[340px] sm:max-w-[420px] md:w-[450px] lg:w-[520px] mx-auto md:mx-0 pointer-events-auto">
+              <div className="absolute -bottom-50 right-2 md:right-4 z-0 w-16 h-16 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px]">
                 <Image src="/main/icon-map.png" alt="Icon Map Center" width={120} height={120} className="w-full h-auto object-contain" />
               </div>
               <div 
-                className="relative z-10 flex flex-col items-center text-center gap-2 sm:gap-4 backdrop-blur-md rounded-[20px] md:rounded-[26px] p-4 sm:p-6 md:p-[28px_31px]"
+                className="absolute -bottom-30 left-20 z-10 flex flex-col items-center text-center gap-2 sm:gap-4 backdrop-blur-md rounded-[20px] md:rounded-[26px] p-4 sm:p-6 md:p-[28px_31px]"
                 style={{
                   background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
                   boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.45)'
                 }} 
               >
-                <p className="text-[#0D6768] font-semibold text-sm sm:text-base md:text-xl tracking-wide uppercase">Pendaftaran</p>
-                <p className="text-[#124747] font-bold text-base sm:text-lg md:text-2xl leading-tight">5 Juli - 20 Agustus 2026<br/> 23:59 WIB</p>
+                <p className="text-[#0D6768] font-semibold text-2xl sm:text-base md:text-2xl tracking-wide">Tutup pendaftaran</p>
+                <p className="text-[#124747] font-bold text-base sm:text-lg md:text-2xl leading-tight">20 Agustus 2026<br/> 23.59 WIB</p>
               </div>
             </div>
 
             {/* CARD 3 — Pelaksanaan Lomba */}
-            <div className="relative md:absolute bottom-auto md:bottom-[15%] right-auto md:right-[5%] lg:right-[10%] w-full max-w-[340px] sm:max-w-[420px] md:w-[450px] lg:w-[520px] mx-auto md:mx-0 pointer-events-auto">
-              <div className="absolute bottom-0 right-2 md:right-4 z-0 w-16 h-16 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px]">
+            <div className="relative md:absolute top-auto md:top-[30%] left-auto md:left-[70%] md:transform md:-translate-x-1/2 md:-translate-y-1/2 w-full max-w-[340px] sm:max-w-[420px] md:w-[450px] lg:w-[520px] mx-auto md:mx-0 pointer-events-auto">
+              <div className="absolute -bottom-50 right-2 md:right-4 z-0 w-16 h-16 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px]">
                 <Image src="/main/icon-map.png" alt="Icon Map Center" width={120} height={120} className="w-full h-auto object-contain" />
               </div>
               <div 
-                className="relative z-10 flex flex-col items-center text-center gap-2 sm:gap-4 backdrop-blur-md rounded-[20px] md:rounded-[26px] p-4 sm:p-6 md:p-[28px_31px]"
+                className="absolute -bottom-30 left-20 z-10 flex flex-col items-center text-center gap-2 sm:gap-4 backdrop-blur-md rounded-[20px] md:rounded-[26px] p-4 sm:p-6 md:p-[28px_31px]"
                 style={{
                   background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
                   boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.45)'
                 }} 
               >
-                <p className="text-[#0D6768] font-semibold text-sm sm:text-base md:text-xl tracking-wide uppercase">Pelaksanaan Lomba</p>
+                <p className="text-[#0D6768] font-semibold text-2xl sm:text-base md:text-2xl tracking-wide">Technical Meeting</p>
+                <p className="text-[#124747] font-bold text-base sm:text-lg md:text-2xl leading-tight">28 Agustus 2026</p>
+              </div>
+            </div>
+
+            {/* CARD 4 — Pelaksanaan Lomba */}
+            <div className="relative md:absolute top-auto md:bottom-[40%] left-auto md:left-[60%] md:transform md:-translate-x-1/2 md:-translate-y-1/2 w-full max-w-[340px] sm:max-w-[420px] md:w-[450px] lg:w-[520px] mx-auto md:mx-0 pointer-events-auto">
+              <div className="absolute -bottom-50 right-2 md:right-4 z-0 w-16 h-16 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px]">
+                <Image src="/main/icon-map.png" alt="Icon Map Center" width={120} height={120} className="w-full h-auto object-contain" />
+              </div>
+              <div 
+                className="absolute -bottom-30 left-20 z-10 flex flex-col items-center text-center gap-2 sm:gap-4 backdrop-blur-md rounded-[20px] md:rounded-[26px] p-4 sm:p-6 md:p-[28px_31px]"
+                style={{
+                  background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
+                  boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.45)'
+                }} 
+              >
+                <p className="text-[#0D6768] font-semibold text-2xl sm:text-base md:text-2xl tracking-wide">Pelaksanaan Lomba</p>
                 <p className="text-[#124747] font-bold text-base sm:text-lg md:text-2xl leading-tight">29 Agustus 2026</p>
-                <p className="text-[#124747] font-medium text-xs sm:text-sm md:text-base">Kolam Renang Tirta <br/> Krida, Yogyakarta</p>
               </div>
             </div>
           </div>
