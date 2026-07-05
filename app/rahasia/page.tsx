@@ -403,9 +403,9 @@ export default function LandingPage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════
-          SECTION 5 — MOUNTAIN
+          SECTION 5 — MOUNTAIN (3 Assets Berjejer Kiri-Kanan)
       ═══════════════════════════════════════════════════ */}
-      <section className="relative z-40 w-full -mt-[12%] sm:-mt-[200px] md:-mt-[400px]">
+      <section className="relative z-40 w-full -mt-[0%] sm:-mt-[200px] md:-mt-[400px]">
         <div>
           <Image
             src="/main/mountain.png"
@@ -424,9 +424,79 @@ export default function LandingPage() {
             className="w-full h-auto object-contain"
           />
         </div>
+
+        {/* 💡 MODIFIKASI: 3 Asset Gambar Berjejer Kanan & Kiri (Memiliki Gap & Bleeding) */}
+        <div className="absolute inset-x-0 top-[35%] md:top-[25%] flex flex-col justify-center items-center z-10 w-full overflow-visible" style={{ perspective: '1200px' }}>
+          <div className="flex flex-col md:flex-row justify-center items-center w-full md:min-w-[130vw] lg:min-w-[150vw] gap-10 md:gap-24 lg:gap-32" style={{ transformStyle: 'preserve-3d' }}>
+            
+            {/* Gambar 1 (Kiri - Miring ke Kanan, Didorong ke Kiri) */}
+            <div 
+              className="bg-white/30 backdrop-blur-md p-2 md:p-4 rounded-3xl border border-white/20 shadow-lg pointer-events-auto transition-transform hover:scale-[1.05] z-10 hidden md:block"
+              style={{ transform: 'rotateY(35deg) scale(1.1) translateX(-5%)' }}
+            >
+              <Image 
+                src="/main/asset_gambar1.png"
+                alt="Asset Gambar 1"
+                width={700}
+                height={400}
+                className="rounded-2xl object-cover" 
+              />
+            </div>
+
+            {/* Gambar 2 (Tengah - Diperbesar) */}
+            <div 
+              className="bg-white/30 backdrop-blur-md p-2 md:p-4 rounded-3xl border border-white/20 shadow-2xl pointer-events-auto transition-transform  z-30 w-[95%] md:w-auto"
+              
+            >
+              <Image 
+                src="/main/asset_gambar1.png"
+                alt="Asset Gambar 2"
+                width={700}
+                height={400}
+                className="rounded-2xl object-cover" 
+              />
+            </div>
+
+            {/* Gambar 3 (Kanan - Miring ke Kiri, Didorong ke Kanan) */}
+            <div 
+              className="bg-white/30 backdrop-blur-md p-2 md:p-4 rounded-3xl border border-white/20 shadow-lg pointer-events-auto transition-transform hover:scale-[1.05] z-10 hidden md:block"
+              style={{ transform: 'rotateY(-35deg) scale(1.1) translateX(5%)' }}
+            >
+              <Image 
+                src="/main/asset_gambar1.png"
+                alt="Asset Gambar 3"
+                width={700}
+                height={400}
+                className="rounded-2xl object-cover" 
+              />
+            </div>
+
+          </div>
+          
+          <p 
+            className="mt-8 md:mt-16 px-4 max-w-4xl z-20"
+            style={{
+              textAlign: 'center',
+              textShadow: '0 4px 68.9px #FFCF66, 0 4px 38.2px #7C5500',
+              WebkitTextStrokeWidth: '0.5px',
+              WebkitTextStrokeColor: 'rgba(201, 140, 7, 0.50)',
+              fontFamily: '"Instrument Sans", sans-serif',
+              fontSize: '28px',
+              fontStyle: 'normal',
+              fontWeight: 600,
+              lineHeight: 'normal',
+              background: 'linear-gradient(146deg, #FFF0D1 48.69%, #FFEABB 113.58%)',
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+            }}
+          >
+            Relive the excitement of Gadjah Mada Swimming Competition through the blooming journey of myriad Indonesian swimmers!
+          </p>
+        </div>
       </section>
 
-     {/* ═══════════════════════════════════════════════════
+      {/* ═══════════════════════════════════════════════════
           SECTION 6 — LIGHT, MAIN CARD, FAQ, & FOOTER
       ═══════════════════════════════════════════════════ */}
       <section className="relative z-50 w-full min-h-[85vw] 2xl:min-h-[1200px] -mt-[15%] sm:-mt-[200px] md:-mt-[400px] flex flex-col items-center">
@@ -539,57 +609,6 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
-
-        {/* ═══════════════════════════════════════════════════
-            FOOTER 
-            (Sekarang relative w-full dan memiliki mt-20 agar memberi jarak setelah FAQ)
-        ═══════════════════════════════════════════════════ */}
-        <footer className="relative w-full bg-[#18807F] rounded-t-[40px] sm:rounded-t-[60px] px-6 sm:px-12 md:px-20 pt-10 pb-8 mt-auto z-50">
-            
-          {/* Top Section */}
-          <div className="flex flex-col gap-y-1 sm:gap-y-2 mb-12 sm:mb-20">
-            <h2 className="text-[#F4C553] font-serif font-bold text-[22px] sm:text-3xl md:text-[34px] tracking-wide">
-              Gadjah Mada Swimming Competition 2026
-            </h2>
-            <p className="text-[#F4C553] text-xs sm:text-sm font-medium opacity-95">
-              © 2026 GSC. All rights reserved.
-            </p>
-          </div>
-
-          {/* Bottom Section */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-y-6">
-            
-            {/* Social Tags */}
-            <div className="flex items-center gap-x-6 sm:gap-x-8">
-              <a href="https://instagram.com/ukmrenang_ugm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-x-2 text-[#F4C553] hover:opacity-80 transition-opacity">
-                <Icon icon="mdi:instagram" className="text-[26px] sm:text-[32px]" />
-                <span className="font-bold text-sm sm:text-base">ukmrenang_ugm</span>
-              </a>
-              <a href="https://instagram.com/gsc_ugm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-x-2 text-[#F4C553] hover:opacity-80 transition-opacity">
-                <Icon icon="mdi:instagram" className="text-[26px] sm:text-[32px]" />
-                <span className="font-bold text-sm sm:text-base">gsc_ugm</span>
-              </a>
-            </div>
-
-            {/* Right Icons */}
-            <div className="flex items-center gap-x-4 sm:gap-x-6 text-[#F4C553]">
-              <a href="#" className="hover:opacity-80 transition-opacity">
-                <Icon icon="simple-icons:linktree" className="text-[22px] sm:text-[26px]" />
-              </a>
-              <a href="#" className="hover:opacity-80 transition-opacity">
-                <Icon icon="ic:baseline-tiktok" className="text-[24px] sm:text-[28px]" />
-              </a>
-              <a href="#" className="hover:opacity-80 transition-opacity">
-                <Icon icon="mdi:whatsapp" className="text-[26px] sm:text-[30px]" />
-              </a>
-              <a href="#" className="hover:opacity-80 transition-opacity">
-                <Icon icon="mdi:email" className="text-[26px] sm:text-[30px]" />
-              </a>
-            </div>
-            
-          </div>
-        </footer>
-        
       </section>
     </div>
   )
