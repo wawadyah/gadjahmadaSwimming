@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import Navbar from '@/components/navbar'
 import Image from 'next/image'
-import RahasiaCarousel from '@/components/RahasiaCarousel'
+// import RahasiaCarousel from '@/components/RahasiaCarousel' (dihapus sementara)
 import { Icon } from '@iconify/react'
 
 const FAQ_DATA = [
@@ -36,6 +36,38 @@ const FAQ_DATA = [
     answer: "Ya. Juara GSC 2026 akan memperoleh sertifikat kejuaraan yang dapat digunakan sebagai dokumen pendukung prestasi dengan tetap mengacu pada ketentuan dan kebijakan SNBP yang berlaku pada tahun pelaksanaan."
   }
 ]
+
+const CAROUSEL_CARDS = [
+  "Gaya Kupu-Kupu <br/> 100m Putra",
+  "Gaya Bebas <br/> 100m Putra",
+  "Gaya Dada <br/> 100m Putra",
+  "Gaya Bebas <br/> 50m Putra",
+  "Gaya Kupu-kupu <br/> 100m Putri",
+  "Gaya Dada <br/> 100m Putri",
+]
+
+const ScatteredCards = () => (
+  <div className="w-[1400px] h-[500px] relative shrink-0">
+    <div className="w-[280px] sm:w-[320px] absolute left-10 top-[20%] px-2 py-4 backdrop-blur-md rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105" style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}>
+      <p className="text-[#124747] font-bold text-center"><span className="text-4xl font-normal">Gaya Kupu-Kupu <br/> 100m Putra</span></p>
+    </div>
+    <div className="w-[280px] sm:w-[320px] absolute left-[350px] top-[10%] px-2 py-4 backdrop-blur-md rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}>
+      <p className="text-[#124747] font-bold text-center"><span className="text-4xl font-normal opacity-80">Gaya Bebas <br/> 100m Putra</span></p>
+    </div>
+    <div className="w-[280px] sm:w-[320px] absolute left-[550px] top-[60%] px-2 py-4 backdrop-blur-md rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}>
+      <p className="text-[#124747] font-bold text-center"><span className="text-4xl font-normal opacity-80">Gaya Dada <br/> 100m Putra</span></p>
+    </div>
+    <div className="w-[280px] sm:w-[320px] absolute left-[800px] top-[5%] px-2 py-4 backdrop-blur-md rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}>
+      <p className="text-[#124747] font-bold text-center"><span className="text-4xl font-normal opacity-80">Gaya Bebas <br/> 50m Putra</span></p>
+    </div>
+    <div className="w-[280px] sm:w-[320px] absolute left-[1000px] top-[70%] px-2 py-4 backdrop-blur-md rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}>
+      <p className="text-[#124747] font-bold text-center"><span className="text-4xl font-normal opacity-80">Gaya Kupu-kupu <br/> 100m Putri</span></p>
+    </div>
+    <div className="w-[280px] sm:w-[320px] absolute left-[1100px] top-[30%] px-2 py-4 backdrop-blur-md rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}>
+      <p className="text-[#124747] font-bold text-center"><span className="text-4xl font-normal opacity-80">Gaya Dada <br/> 100m Putri</span></p>
+    </div>
+  </div>
+)
 
 export default function LandingPage() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null)
@@ -248,8 +280,27 @@ export default function LandingPage() {
           }}
         />
 
-        <div className="absolute top-[25%] sm:top-[30%] inset-x-0 z-30 pointer-events-auto w-full">
-          <RahasiaCarousel />
+        <div className="absolute top-[25%] sm:top-[30%] inset-x-0 z-30 pointer-events-auto w-full overflow-hidden">
+          
+          <style>{`
+            @keyframes marquee {
+              0% { transform: translateX(0); }
+              100% { transform: translateX(-50%); }
+            }
+            .animate-marquee {
+              animation: marquee 30s linear infinite;
+            }
+            .animate-marquee:hover {
+              animation-play-state: paused;
+            }
+          `}</style>
+
+          <div className="w-full h-[500px] flex items-center relative">
+            <div className="flex w-max animate-marquee">
+              <ScatteredCards />
+              <ScatteredCards />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -431,9 +482,6 @@ export default function LandingPage() {
 
           {/* 💳 CARD GLASS 2: FAQ ACCORDION */}
           <div className="relative w-full max-w-[1000px] mt-20 md:mt-40 py-10 px-2 sm:px-6 md:px-12 flex flex-col items-center justify-center overflow-hidden z-40 mb-20 pointer-events-auto">
-            <h3 className="text-[#124747] font-bold text-xl sm:text-2xl md:text-3xl text-center mb-8 drop-shadow-sm">
-              Frequently Asked Questions
-            </h3>
             
             <div className="w-full flex flex-col gap-4 h-[550px] md:h-[650px] overflow-y-auto pb-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               {FAQ_DATA.map((faq, index) => {
