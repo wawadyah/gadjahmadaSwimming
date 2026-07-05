@@ -43,16 +43,16 @@ export default function Navbar() {
         </div>
 
         {/* Links Section */}
-        <div className={`flex items-center justify-center gap-10 text-[16px] transition-all duration-300 ${
+        <div className={`flex items-center justify-center gap-10 text-[16px] transition-all duration-500 ease-in-out ${
           isScrolled 
             ? 'bg-white/90 px-10 py-3 rounded-2xl border border-white/40 w-full shadow-sm backdrop-blur-md' 
             : 'bg-transparent border-none w-auto'
         }`}>
-          <Link href="/" className={`font-semibold hover:text-teal-600 transition-colors ${pathname === '/' ? 'text-teal-600' : 'text-gray-700'}`}>Home</Link>
-          <Link href="/competition" className={`font-semibold hover:text-teal-600 transition-colors ${pathname === '/competition' ? 'text-teal-600' : 'text-gray-700'}`}>Competition</Link>
-          <Link href="/timeline" className={`font-semibold hover:text-teal-600 transition-colors ${pathname === '/timeline' ? 'text-teal-600' : 'text-gray-700'}`}>Timeline</Link>
-          <Link href="/swimeye" className={`font-semibold hover:text-teal-600 transition-colors ${pathname === '/swimeye' ? 'text-teal-600' : 'text-gray-700'}`}>SwimEye</Link>
-          <Link href="/faq" className={`font-semibold hover:text-teal-600 transition-colors ${pathname === '/faq' ? 'text-teal-600' : 'text-gray-700'}`}>FAQ</Link>
+          <button onClick={() => document.getElementById('home')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="font-semibold text-gray-700 hover:text-teal-600 transition-colors">Home</button>
+          <button onClick={() => document.getElementById('competition')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="font-semibold text-gray-700 hover:text-teal-600 transition-colors">Competition</button>
+          <button onClick={() => document.getElementById('timeline')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="font-semibold text-gray-700 hover:text-teal-600 transition-colors">Timeline</button>
+          <button onClick={() => document.getElementById('swimeye')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="font-semibold text-gray-700 hover:text-teal-600 transition-colors">SwimEye</button>
+          <button onClick={() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="font-semibold text-gray-700 hover:text-teal-600 transition-colors">FAQ</button>
         </div>
 
         {/* Button Section */}
