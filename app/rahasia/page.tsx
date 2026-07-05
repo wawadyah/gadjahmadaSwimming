@@ -1,36 +1,110 @@
-import React from 'react'
+'use client'
+
+import React, { useState, useEffect } from 'react'
 import Navbar from '@/components/navbar'
 import Image from 'next/image'
 import RahasiaCarousel from '@/components/RahasiaCarousel'
-import MountainCarousel from '@/components/MountainCarousel'
+import { Icon } from '@iconify/react'
+
+const FAQ_DATA = [
+  {
+    question: "Apakah ada batas maksimal nomor perlombaan yang dapat diikuti?",
+    answer: "Tidak ada. Peserta dapat mengikuti nomor perlombaan sebanyak yang diinginkan asalkan sesuai ketentuan yang berlaku, serta disesuaikan dengan kemampuan masing-masing peserta."
+  },
+  {
+    question: "Apakah ada minimal nomor perlombaan yang harus diikuti?",
+    answer: "Setiap peserta wajib mengikuti paling sedikit 1 (satu) nomor perlombaan sesuai ketentuan yang berlaku."
+  },
+  {
+    question: "Apakah peserta dapat mengubah nomor perlombaan setelah mendaftar?",
+    answer: "Tidak. Perubahan nomor atau kategori perlombaan setelah proses pendaftaran tidak diperkenankan. Oleh karena itu, peserta diharapkan memastikan kembali nomor perlombaan yang dipilih sebelum melakukan pendaftaran."
+  },
+  {
+    question: "Apakah peserta boleh hanya mengikuti nomor estafet saja?",
+    answer: "Tidak. Peserta wajib mengikuti minimal satu nomor individu untuk dapat mengikuti nomor estafet."
+  },
+  {
+    question: "Apakah satu sekolah atau perguruan tinggi boleh mengirim lebih dari satu tim estafet?",
+    answer: "Ya. Setiap sekolah atau perguruan tinggi diperbolehkan mendaftarkan lebih dari satu tim estafet."
+  },
+  {
+    question: "Apakah perhitungan Juara kategori SMA dan Perguruan Tinggi digabung?",
+    answer: "Tidak. Penentuan juara untuk kategori Perguruan Tinggi dan kategori SMA/SMK sederajat dilakukan secara terpisah sesuai dengan kategori yang diikuti oleh peserta."
+  },
+  {
+    question: "Apakah sertifikat juara GSC 2026 dapat digunakan untuk mendukung pendaftaran SNBP?",
+    answer: "Ya. Juara GSC 2026 akan memperoleh sertifikat kejuaraan yang dapat digunakan sebagai dokumen pendukung prestasi dengan tetap mengacu pada ketentuan dan kebijakan SNBP yang berlaku pada tahun pelaksanaan."
+  }
+]
 
 export default function LandingPage() {
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null)
+
+  // COUNTDOWN LOGIC
+  const [timeLeft, setTimeLeft] = useState({
+    days: '00',
+    hours: '00',
+    minutes: '00',
+  });
+
+  useEffect(() => {
+    // Tanggal penutupan: 20 Agustus 2026, 23:59:00 WIB (GMT+7)
+    const targetDate = new Date('2026-08-20T23:59:00+07:00').getTime();
+
+    const interval = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+
+      if (distance < 0) {
+        clearInterval(interval);
+        setTimeLeft({ days: '00', hours: '00', minutes: '00' });
+      } else {
+        const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+
+        setTimeLeft({
+          days: d.toString().padStart(2, '0'),
+          hours: h.toString().padStart(2, '0'),
+          minutes: m.toString().padStart(2, '0'),
+        });
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const toggleFaq = (index: number) => {
+    setOpenFaqIndex(openFaqIndex === index ? null : index)
+  }
+
   return (
-    <div className="relative w-full font-sans overflow-x-hidden bg-[#FFF1AA]">
-      <Navbar />
+    <div className="relative w-full min-h-screen flex flex-col font-sans overflow-x-hidden bg-[#FFF1AA]">
+      {/* Pembungkus Navbar agar fixed di atas layar dan berada di indeks paling atas */}
+      <div className="fixed top-0 left-0 right-0 z-[100]">
+        <Navbar />
+      </div>
 
       {/* ═══════════════════════════════════════════════════
           SECTION 1 — HERO
       ═══════════════════════════════════════════════════ */}
       <section
-        className="relative w-full h-screen max-h-[900px] flex flex-col items-center justify-between pt-24 pb-12 z-40 overflow-visible"
+        className="relative w-full min-h-screen md:h-screen md:max-h-[900px] flex flex-col items-center justify-between pt-24 pb-12 overflow-visible"
         style={{
           background: 'linear-gradient(180deg,#83A0FF 12%,#AACDF0 17%,#B9DDEA 21%,#E2E2D9 25%,#FBE5CE 31%,#FFF1AA 39%,#FEF0B5 67%,#FAF4DA 76%)'
         }}
       >
-        {/* Clouds Background */}
         <div className="absolute top-4 inset-x-0 flex justify-center z-0 pointer-events-none h-full w-full">
           <Image
             src="/main/cloud.png"
             alt="Clouds"
             width={1436}
             height={635}
-            className="object-contain opacity-90 "
+            className="object-contain opacity-90 w-full h-auto"
             priority
           />
         </div>
 
-        {/* ── Main Text + Subtitle + Button ── */}
         <div className="relative z-50 flex flex-col items-center justify-center px-4 text-center w-full mt-4">
           <Image
             src="/main/text-main.png"
@@ -40,48 +114,85 @@ export default function LandingPage() {
             className="w-[85%] max-w-[720px] h-auto object-contain mb-4 drop-shadow-md"
             priority
           />
-
-          <p className="max-w-xl text-[#124747] font-semibold text-sm md:text-base mb-6 leading-relaxed">
+          <p className="max-w-xl text-[#124747] font-semibold text-xs sm:text-sm md:text-base mb-6 leading-relaxed px-2">
             Gadjah Mada Swimming Competition 2026 invites you to celebrate your
             passion in the pool. Let&apos;s unfold the journey ahead.
           </p>
-
-          <button className="bg-[#198182] hover:bg-[#126162] text-white px-4 py-2 rounded-lg font-semibold shadow-[0_4px_10px_rgba(25,129,130,0.3)] transition-transform hover:-translate-y-1 flex items-center gap-2 text-sm md:text-base">
+          <button className="bg-[#198182] hover:bg-[#126162] text-white px-4 py-2 rounded-lg font-semibold shadow-[0_4px_10px_rgba(25,129,130,0.3)] transition-transform hover:-translate-y-1 flex items-center gap-2 text-xs sm:text-sm md:text-base">
             Explore the Bloom <span className="text-lg">↓</span>
           </button>
         </div>
 
-        {/* ── 📦 KONTEN CONTAINER BAWAH ── */}
-        <div className="relative w-full px-6 z-50 flex justify-center mt-auto mb-4">
-          {/* ── 💳 LAYER 3: GLASS CARD ── */}
+        <div className="relative w-full px-4 sm:px-6 flex justify-center mt-12 md:mt-auto mb-4">
           <div 
-            className="relative z-30 flex flex-col items-start justify-center px-8 py-4 min-w-[87%] min-h-[180px] mt-4 rounded-[35px] backdrop-blur-md shadow-lg"
+            className="relative z-40 flex flex-col items-start justify-center px-6 py-4 w-[90%] md:min-w-[87%] min-h-[140px] md:min-h-[180px] rounded-[24px] md:rounded-[35px] backdrop-blur-md shadow-lg"
             style={{
-              background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.25) 26.89%, rgba(132, 214, 215, 0.25) 45.95%, rgba(191, 255, 255, 0.25) 86.85%)',
+              background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.25) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.25) 86.85%)',
               border: '1px solid rgba(255, 255, 255, 0.2)'
             }}
           >
-            <div className="flex items-center gap-5 text-[#124747] w-full">
-              <div className="p-3 bg-[#198182]/20 rounded-full flex items-center justify-center shrink-0">
-                <svg className="w-10 h-10 fill-current" viewBox="0 0 640 512" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M528 128a48 48 0 1 0 -48-48 48 48 0 0 0 48 48zm-166.5 73.3a64 64 0 0 0 -61.2-46.3c-23.7 0-45.2 13-55.7 34l-31.5 63a32 32 0 1 0 57.2 28.6l17-34 38.6 30c14.2 11.1 32 17.4 50.4 17.4h67.7l54.8 54.8c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-73.4-73.4zm-147 167c-12.7-5.3-27.1-1.2-35.3 9.7l-48 64c-12 16-8.8 38.6 7.2 50.7s38.6 8.8 50.7-7.2l35.1-46.8 53.6 15.3c15.6 4.5 32.2-2.5 39.7-17l21.2-41.2c-15.1-1.6-30.2-7.3-43-17.1zm331 43.1a254 254 0 0 1 -182-.2 16 16 0 0 0 -13 29.2A286.2 286.2 0 0 0 559 441a16 16 0 0 0 13.5-28.9l-11-5.7zm65-11.4a16 16 0 0 0 -22-6.5l-20.7 11.5A318.5 318.5 0 0 1 200.7 400l-20.1-9a16 16 0 1 0 -13.2 29.2l20.1 9a350.5 350.5 0 0 0 414.8-12.3l20.7-11.5a16 16 0 0 0 6.5-22z"/>
-                </svg>
+            <div className="flex flex-col md:flex-row items-center justify-between w-full gap-8 md:gap-4 text-[#124747] px-2 md:px-8 py-2">
+              
+              {/* Kiri: Info Penutupan */}
+              <div className="flex flex-col items-center md:items-start text-center md:text-left">
+                <p className="text-xs md:text-sm font-medium opacity-90 mb-2">Registration Closes In</p>
+                <div className="flex items-center gap-3">
+                  <Icon icon="mdi:clock-outline" className="text-4xl md:text-5xl text-[#124747]" />
+                  <div className="flex flex-col">
+                    <span className="font-extrabold text-sm md:text-lg">20 Agustus 2026</span>
+                    <span className="font-bold text-xs md:text-sm">23.59 WIB</span>
+                  </div>
+                </div>
               </div>
-              <div>
-                <h4 className="font-bold text-lg">Gadjah Mada Swimming Competition 2026</h4>
-                <p className="text-xs opacity-90 font-medium">Let&apos;s unfold the journey ahead in the field of flowers.</p>
+
+              {/* Tengah: Countdown Boxes */}
+              <div className="flex items-center gap-4 md:gap-6 mt-4 md:mt-0">
+                {/* Hari */}
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-16 h-16 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/30 backdrop-blur-md border border-white/50 shadow-inner flex items-center justify-center">
+                    <span className="text-3xl md:text-[40px] font-black text-[#124747] drop-shadow-sm leading-none">{timeLeft.days}</span>
+                  </div>
+                  <span className="text-[11px] md:text-sm font-bold tracking-wide">Days</span>
+                </div>
+                
+                {/* Jam */}
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-16 h-16 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/30 backdrop-blur-md border border-white/50 shadow-inner flex items-center justify-center">
+                    <span className="text-3xl md:text-[40px] font-black text-[#124747] drop-shadow-sm leading-none">{timeLeft.hours}</span>
+                  </div>
+                  <span className="text-[11px] md:text-sm font-bold tracking-wide">Hours</span>
+                </div>
+
+                {/* Menit */}
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-16 h-16 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/30 backdrop-blur-md border border-white/50 shadow-inner flex items-center justify-center">
+                    <span className="text-3xl md:text-[40px] font-black text-[#124747] drop-shadow-sm leading-none">{timeLeft.minutes}</span>
+                  </div>
+                  <span className="text-[11px] md:text-sm font-bold tracking-wide">Minutes</span>
+                </div>
               </div>
+
+              {/* Kanan: Regist Button (berupa Icon & Text) */}
+              <div className="flex items-center gap-6 md:gap-8 mt-4 md:mt-0">
+                <div className="hidden md:block w-[2px] h-20 bg-[#124747]/30 rounded-full"></div>
+                <a href="#" className="flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform group">
+                  <div className="w-16 h-16 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/30 backdrop-blur-md border border-white/50 shadow-inner flex items-center justify-center group-hover:bg-[#198182]/20 transition-colors">
+                    <Icon icon="fa6-solid:person-swimming" className="text-3xl md:text-[40px] text-[#124747]" />
+                  </div>
+                  <span className="text-[11px] md:text-sm font-bold tracking-wide">Regist Now!</span>
+                </a>
+              </div>
+
             </div>
           </div>
 
-          {/* ── 🌸 LAYER 1: FLOWER BACKGROUND ── */}
-          <div className="absolute -bottom-[290px] inset-x-0 flex justify-center items-end z-0 pointer-events-none w-full">
+          <div className="absolute -bottom-[120px] sm:-bottom-[200px] md:-bottom-[290px] inset-x-0 flex justify-center items-end z-10 pointer-events-none w-full">
             <Image
               src="/main/flower.png"
               alt="grass"
               width={1583}
               height={645}
-              className="w-full h-full object-cover object-bottom"
+              className="w-full h-auto object-cover object-bottom"
             />
           </div>
         </div>
@@ -90,17 +201,16 @@ export default function LandingPage() {
       {/* ═══════════════════════════════════════════════════
           SECTION 2 — FOREST + KOLAM
       ═══════════════════════════════════════════════════ */}
-      <section className="relative z-30 overflow-visible w-full">
-        <div className="relative w-full leading-[0] font-size-[0]">
+      <section className="relative overflow-visible w-full mt-10 md:mt-0">
+        <div className="relative w-full leading-[0]">
           <Image
             src="/main/forest.png"
             alt="forest"
             width={1659}
             height={1495}
-            className="w-full h-auto object-cover object-bottom block"
+            className="relative z-0 w-full h-auto object-cover object-bottom block"
           />
-          {/* ── ✉️ LAYER 2: AMPLOP ── */}
-          <div className="absolute top-0 inset-x-0 z-20 pointer-events-none transform -translate-y-[200px]">
+          <div className="absolute top-0 inset-x-0 z-20 pointer-events-none transform -translate-y-[20%] sm:-translate-y-[200px]">
             <Image
               src="/main/amplopp.png"
               alt="Amplop"
@@ -115,14 +225,14 @@ export default function LandingPage() {
       {/* ═══════════════════════════════════════════════════
           SECTION 3 — KOLAM
       ═══════════════════════════════════════════════════ */}
-      <section className="relative z-40 w-full -mt-[100px] sm:-mt-[200px] md:-mt-[280px]">
-        <div className="absolute -top-80 inset-x-0 z-10 pointer-events-none w-full">
+      <section className="relative z-40 w-full -mt-[10%] sm:-mt-[200px] md:-mt-[280px]">
+        <div className="absolute -top-[40%] sm:-top-80 inset-x-0 z-10 pointer-events-none w-full">
           <Image
             src="/main/transition.png"
             alt="transition effect"
             width={2106}
             height={656}
-            className="w-full h-auto object-cover object-top block transform scale-200 origin-top"
+            className="w-full h-auto object-cover object-top block transform scale-150 md:scale-200 origin-top"
           />
         </div>
         
@@ -138,16 +248,15 @@ export default function LandingPage() {
           }}
         />
 
-        <div className="absolute top-[30%] inset-x-0 z-30 pointer-events-auto w-full">
+        <div className="absolute top-[25%] sm:top-[30%] inset-x-0 z-30 pointer-events-auto w-full">
           <RahasiaCarousel />
         </div>
       </section>
 
       {/* ═══════════════════════════════════════════════════
-          SECTION 4 — MAP & TIMELINE (Ikon Map Diletakkan di Sini)
+          SECTION 4 — MAP & TIMELINE (Fully Responsive)
       ═══════════════════════════════════════════════════ */}
-      <section className="relative z-50 w-full -mt-[100px] sm:-mt-[300px] md:-mt-[400px]">
-        {/* Kontainer Relatif khusus untuk Peta agar koordinat tengahnya akurat */}
+      <section className="relative z-50 w-full -mt-[15%] sm:-mt-[300px] md:-mt-[400px]">
         <div className="relative w-full h-auto">
           <Image
             src="/main/map-timeline.png"
@@ -157,193 +266,266 @@ export default function LandingPage() {
             className="w-full h-auto object-cover object-top block origin-top"
           />
 
-          {/* 📍 ICON MAP (Tepat di Tengah-Tengah Gambar Peta) */}
-        {/* ── 🌍 KONTAINER UTAMA (Pusat Koordinat di Atas Peta) ── */}
-        {/* Lebar dinaikkan sedikit ke 520px agar memberi ruang ekor ikon di kanan bawah */}
-            <div className="absolute top-[50%] left-[28%] transform -translate-x-1/2 -translate-y-1/2 z-40 w-[520px] h-[300px]">
-
-            {/* 📍 LAYER 1: ICON MAP (Dipatok di kanan bawah kontainer) */}
-            <div className="absolute bottom-0 right-4 z-0 w-[120px] h-[120px] ">
-                <Image 
-                src="/main/icon-map.png"
-                alt="Icon Map Center"
-                width={120}
-                height={120}
-                className="w-full h-auto object-contain"
-                />
-            </div>
-
-            {/* 💳 LAYER 2: GLASS CARD (Dipatok di kiri atas kontainer, menimpa ikon) */}
-            <div 
-                className="absolute top-15 left-40 z-10 flex  flex-col items-center text-center gap-4 backdrop-blur-md"
+          {/* Wrapper untuk Card-card agar flex/grid di mobile, berposisi absolute di desktop */}
+          <div className="absolute inset-0 z-40 flex flex-col gap-6 p-4 md:p-0 md:block pointer-events-none">
+            
+            {/* CARD 1 — Tutup Pendaftaran */}
+            <div className="relative md:absolute top-auto md:top-[50%] left-auto md:left-[28%] md:transform md:-translate-x-1/2 md:-translate-y-1/2 w-full max-w-[340px] sm:max-w-[420px] md:w-[450px] lg:w-[520px] mx-auto md:mx-0 pointer-events-auto">
+              <div className="absolute bottom-0 right-2 md:right-4 z-0 w-16 h-16 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px]">
+                <Image src="/main/icon-map.png" alt="Icon Map Center" width={120} height={120} className="w-full h-auto object-contain" />
+              </div>
+              <div 
+                className="relative z-10 flex flex-col items-center text-center gap-2 sm:gap-4 backdrop-blur-md rounded-[20px] md:rounded-[26px] p-4 sm:p-6 md:p-[28px_31px]"
                 style={{
-                borderRadius: '26px',
-                padding: '28px 31px', 
-                background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
-                boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)',
-                border: '1px solid rgba(255, 255, 255, 0.45)', 
+                  background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
+                  boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.45)'
                 }} 
-            >
-                <p className="text-[#0D6768] font-semibold text-xl tracking-wide uppercase">Tutup Pendaftaran</p>
-                <p className="text-[#124747] font-bold text-2xl leading-tight">20 Agustus 2026 <br/> 23:59 WIB</p>
-            </div>
-
+              >
+                <p className="text-[#0D6768] font-semibold text-sm sm:text-base md:text-xl tracking-wide uppercase">Tutup Pendaftaran</p>
+                <p className="text-[#124747] font-bold text-base sm:text-lg md:text-2xl leading-tight">20 Agustus 2026 <br/> 23:59 WIB</p>
+              </div>
             </div>
             
-        <div className="absolute top-[15%] right-0 transform -translate-x-1/2 -translate-y-1/2 z-40 w-[520px] h-[300px]">
-
-            {/* 📍 LAYER 1: ICON MAP (Dipatok di kanan bawah kontainer) */}
-            <div className="absolute -bottom-50 left-70 z-0 w-[120px] h-[120px] ">
-                <Image 
-                src="/main/icon-map.png"
-                alt="Icon Map Center"
-                width={120}
-                height={120}
-                className="w-full h-auto object-contain"
-                />
-            </div>
-
-            {/* 💳 LAYER 2: GLASS CARD (Dipatok di kiri atas kontainer, menimpa ikon) */}
-            <div 
-                className="absolute -bottom-30 left-10 z-10 flex  flex-col items-center text-center gap-4 backdrop-blur-md"
+            {/* CARD 2 — Pendaftaran */}
+            <div className="relative md:absolute top-auto md:top-[15%] right-auto md:right-[5%] lg:right-[10%] md:transform md:-translate-y-1/2 w-full max-w-[340px] sm:max-w-[420px] md:w-[450px] lg:w-[520px] mx-auto md:mx-0 pointer-events-auto">
+              <div className="absolute bottom-0 right-2 md:right-4 z-0 w-16 h-16 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px]">
+                <Image src="/main/icon-map.png" alt="Icon Map Center" width={120} height={120} className="w-full h-auto object-contain" />
+              </div>
+              <div 
+                className="relative z-10 flex flex-col items-center text-center gap-2 sm:gap-4 backdrop-blur-md rounded-[20px] md:rounded-[26px] p-4 sm:p-6 md:p-[28px_31px]"
                 style={{
-                borderRadius: '26px',
-                padding: '28px 31px', 
-                background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
-                boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)',
-                border: '1px solid rgba(255, 255, 255, 0.45)', 
+                  background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
+                  boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.45)'
                 }} 
-            >
-                <p className="text-[#0D6768] font-semibold text-xl tracking-wide uppercase">Pendaftaran</p>
-                <p className="text-[#124747] font-bold text-2xl leading-tight">5 Juli - 20 Agustus 2026<br/> 23:59 WIB</p>
+              >
+                <p className="text-[#0D6768] font-semibold text-sm sm:text-base md:text-xl tracking-wide uppercase">Pendaftaran</p>
+                <p className="text-[#124747] font-bold text-base sm:text-lg md:text-2xl leading-tight">5 Juli - 20 Agustus 2026<br/> 23:59 WIB</p>
+              </div>
             </div>
 
-
-    
+            {/* CARD 3 — Pelaksanaan Lomba */}
+            <div className="relative md:absolute bottom-auto md:bottom-[15%] right-auto md:right-[5%] lg:right-[10%] w-full max-w-[340px] sm:max-w-[420px] md:w-[450px] lg:w-[520px] mx-auto md:mx-0 pointer-events-auto">
+              <div className="absolute bottom-0 right-2 md:right-4 z-0 w-16 h-16 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px]">
+                <Image src="/main/icon-map.png" alt="Icon Map Center" width={120} height={120} className="w-full h-auto object-contain" />
+              </div>
+              <div 
+                className="relative z-10 flex flex-col items-center text-center gap-2 sm:gap-4 backdrop-blur-md rounded-[20px] md:rounded-[26px] p-4 sm:p-6 md:p-[28px_31px]"
+                style={{
+                  background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
+                  boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.45)'
+                }} 
+              >
+                <p className="text-[#0D6768] font-semibold text-sm sm:text-base md:text-xl tracking-wide uppercase">Pelaksanaan Lomba</p>
+                <p className="text-[#124747] font-bold text-base sm:text-lg md:text-2xl leading-tight">29 Agustus 2026</p>
+                <p className="text-[#124747] font-medium text-xs sm:text-sm md:text-base">Kolam Renang Tirta <br/> Krida, Yogyakarta</p>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="absolute bottom-[35%] right-0 transform -translate-x-1/2 -translate-y-1/2 z-40 w-[520px] h-[300px]">
-
-            {/* 📍 LAYER 1: ICON MAP (Dipatok di kanan bawah kontainer) */}
-            <div className="absolute -bottom-50 left-70 z-0 w-[120px] h-[120px] ">
-                <Image 
-                src="/main/icon-map.png"
-                alt="Icon Map Center"
-                width={120}
-                height={120}
-                className="w-full h-auto object-contain"
-                />
-            </div>
-
-            {/* 💳 LAYER 2: GLASS CARD (Dipatok di kiri atas kontainer, menimpa ikon) */}
-            <div 
-                className="absolute -bottom-30 left-10 z-10 flex  flex-col items-center text-center gap-4 backdrop-blur-md"
-                style={{
-                borderRadius: '26px',
-                padding: '28px 31px', 
-                background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
-                boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)',
-                border: '1px solid rgba(255, 255, 255, 0.45)', 
-                }} 
-            >
-                <p className="text-[#0D6768] font-semibold text-xl tracking-wide uppercase">Pelaksanaan Lomba</p>
-                <p className="text-[#124747] font-bold text-2xl leading-tight">29 Agustus 2026</p>
-                <p className='text-[##124747] font-medium'>Kolam Renang Tirta <br/> Krida, Yogyakarta</p>
-            </div>
-
-
-    
+        {/* Judul Gambar Timeline di Atas */}
+        <div className="absolute top-4 left-4 sm:top-10 sm:left-10 md:top-20 md:left-20 z-10 w-[40%] max-w-[350px]">
+          <Image
+            src="/main/timeline-GSC-assets.png"
+            alt="Timeline Assets"
+            width={755.16}
+            height={214}
+            className="w-full h-auto object-contain"
+          />
         </div>
-
-         <div className="absolute top-[50%] left-[28%] transform -translate-x-1/2 -translate-y-1/2 z-40 w-[520px] h-[300px]">
-
-            {/* 📍 LAYER 1: ICON MAP (Dipatok di kanan bawah kontainer) */}
-            <div className="absolute -bottom-50 left-70 z-0 w-[120px] h-[120px] ">
-                <Image 
-                src="/main/icon-map.png"
-                alt="Icon Map Center"
-                width={120}
-                height={120}
-                className="w-full h-auto object-contain"
-                />
-            </div>
-
-            {/* 💳 LAYER 2: GLASS CARD (Dipatok di kiri atas kontainer, menimpa ikon) */}
-            <div 
-                className="absolute -bottom-30 left-10 z-10 flex  flex-col items-center text-center gap-4 backdrop-blur-md"
-                style={{
-                borderRadius: '26px',
-                padding: '28px 31px', 
-                background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
-                boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)',
-                border: '1px solid rgba(255, 255, 255, 0.45)', 
-                }} 
-            >
-                <p className="text-[#0D6768] font-semibold text-xl tracking-wide uppercase">Pendaftaran</p>
-                <p className="text-[#124747] font-bold text-2xl leading-tight">5 Juli - 20 Agustus 2026<br/> 23:59 WIB</p>
-            </div>
-
-
-    
-         </div>
-
-        </div>
-
-        {/* Assets GSC */}
-        <Image
-          src="/main/timeline-GSC-assets.png"
-          alt="Timeline Assets"
-          width={755.16}
-          height={214}
-          className="object-cover object-top block origin-top absolute top-20 left-20 z-10"
-        />
       </section>
 
       {/* ═══════════════════════════════════════════════════
           SECTION 5 — MOUNTAIN
       ═══════════════════════════════════════════════════ */}
-      <section className="relative z-40 w-full min-h-[600px] md:min-h-[800px] -mt-[100px] sm:-mt-[200px] md:-mt-[400px] flex items-center justify-center">
-  
-  {/* 🏔️ BACKGROUND: ASSET MOUNTAIN */}
-  <div className="absolute inset-0 z-10 w-full h-full">
-    <Image
-      src="/main/mountain.png"
-      alt="mountain"
-      width={1422}
-      height={1205.61}
-      className="w-full h-full object-cover object-top block"
-    />
-  </div>
-
-  {/* 📝 TEXT ASSET (Tetap melayang di kanan atas gunung) */}
-  <Image 
-    src="/main/swimeye-text.png"
-    alt="swimeye text"
-    width={558.88}
-    height={214.12}
-    className="object-cover object-top block absolute top-20 md:top-40 right-4 md:right-10 z-30"
-  />
-
-  {/* 🎠 CAROUSEL LAYER: Mengalasi & berada tepat di tengah section */}
-  <div className="relative z-20 w-full max-w-[1200px] px-4 flex items-center justify-center">
-    
-  </div>
-
-</section>
-
-      {/* ═══════════════════════════════════════════════════
-          SECTION 6 — LIGHT
-      ═══════════════════════════════════════════════════ */}
-      <section className="relative z-40 w-full -mt-[100px] sm:-mt-[200px] md:-mt-[400px]">
+      <section className="relative z-40 w-full -mt-[12%] sm:-mt-[200px] md:-mt-[400px]">
         <div>
           <Image
-            src="/main/light.png"
-            alt="light effect"
+            src="/main/mountain.png"
+            alt="mountain"
             width={1422}
             height={1205.61}
-            className="w-full h-auto object-cover object-top block transform origin-top z-20"
+            className="w-full h-auto object-cover object-top block"
           />
         </div>
+        <div className="absolute top-[15%] sm:top-24 md:top-40 right-0 w-[45%] max-w-[320px] md:max-w-[550px]">
+          <Image 
+            src="/main/swimeye-text.png"
+            alt="mountain text"
+            width={558.88}
+            height={214.12}
+            className="w-full h-auto object-contain"
+          />
+        </div>
+      </section>
+
+     {/* ═══════════════════════════════════════════════════
+          SECTION 6 — LIGHT, MAIN CARD, FAQ, & FOOTER
+      ═══════════════════════════════════════════════════ */}
+      <section className="relative z-50 w-full min-h-[85vw] 2xl:min-h-[1200px] -mt-[15%] sm:-mt-[200px] md:-mt-[400px] flex flex-col items-center">
+        
+        {/* Pembungkus Konten Atas (Headline & FAQ) agar tetap presisi memiliki padding kiri-kanan */}
+        <div className="w-full max-w-[1400px] px-4 flex flex-col items-center">
+          
+          {/* Efek Cahaya Latar Belakang */}
+          <div className="absolute inset-x-0 -top-10 sm:-top-30 bottom-0 pointer-events-none z-20">
+            <Image
+              src="/main/light.png"
+              alt="light effect"
+              fill
+              className="object-cover object-top"
+            />
+          </div>
+
+          {/* 💳 CARD GLASS 1: HEADLINE & TOMBOL */}
+          <div 
+            className="relative w-full max-w-[1400px] py-6 px-4 md:py-10 md:px-12 backdrop-blur-md flex flex-col items-center justify-center overflow-hidden z-30 rounded-[20px] md:rounded-[26px]"
+            style={{
+              background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
+              boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)',
+              border: '1px solid rgba(255, 255, 255, 0.45)', 
+            }}
+          >
+            <div className="relative w-full max-w-[1017px] h-[60px] sm:h-[120px] md:h-[214px] mb-4 mt-2">
+              <Image 
+                src="/main/text-headline-.png"
+                alt="Text Headline"
+                fill
+                className="object-contain" 
+                sizes="(max-width: 768px) 100vw, 1000px"
+                priority
+              />
+            </div>
+
+            <p className="text-[#124747] text-center font-semibold text-xs sm:text-sm md:text-base max-w-2xl mx-auto mb-6 md:mb-8 leading-relaxed">
+              The lanes are set for your best performance. 
+              Be part of Gadjah Mada Swimming Competition alongside a myriad of swimmers from across Indonesia. 
+              Secure your spot today, access the official guidebook, and let your journey bloom.
+            </p>
+                
+            <div className="flex flex-col sm:flex-row justify-center gap-4 w-full sm:w-auto">
+              <button 
+                className="px-6 py-3 text-white font-semibold text-xs sm:text-sm md:text-base transition-transform hover:scale-105 active:scale-95"
+                style={{
+                  borderRadius: '11.52px',
+                  border: '1.44px solid var(--text-gradasi, #2DACAD)',
+                  background: 'var(--button-color-fix, linear-gradient(182deg, #2DACAD 49.83%, #124747 114.51%))',
+                  boxShadow: '0 5.76px 5.76px 0 rgba(0, 0, 0, 0.10)'
+                }}
+              >
+                GSC Guidebook
+              </button>
+              <button
+                className="px-6 py-3 text-white font-semibold text-xs sm:text-sm md:text-base transition-transform hover:scale-105 active:scale-95"
+                style={{
+                  borderRadius: '11.52px',
+                  border: '1.44px solid var(--text-gradasi, #2DACAD)',
+                  background: 'var(--button-color-fix, linear-gradient(182deg, #2DACAD 49.83%, #124747 114.51%))',
+                  boxShadow: '0 5.76px 5.76px 0 rgba(0, 0, 0, 0.10)'
+                }}
+              >
+                Register Now
+              </button>
+            </div>
+          </div>
+
+          {/* 💳 CARD GLASS 2: FAQ ACCORDION */}
+          <div className="relative w-full max-w-[1000px] mt-20 md:mt-40 py-10 px-2 sm:px-6 md:px-12 flex flex-col items-center justify-center overflow-hidden z-40 mb-20 pointer-events-auto">
+            <h3 className="text-[#124747] font-bold text-xl sm:text-2xl md:text-3xl text-center mb-8 drop-shadow-sm">
+              Frequently Asked Questions
+            </h3>
+            
+            <div className="w-full flex flex-col gap-4 h-[550px] md:h-[650px] overflow-y-auto pb-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              {FAQ_DATA.map((faq, index) => {
+                const isOpen = openFaqIndex === index;
+                return (
+                  <div key={index} className="w-full flex flex-col">
+                    <button
+                      onClick={() => toggleFaq(index)}
+                      className="w-full flex items-center justify-between text-left px-4 py-3 sm:px-6 sm:py-4 bg-[#cbefef]/60 hover:bg-[#84d6d7]/50 transition-all duration-300 border border-white/40 shadow-sm"
+                      style={{
+                        borderRadius: isOpen ? '14px 14px 0px 0px' : '14px',
+                      }}
+                    >
+                      <span className="text-[#124747] font-bold text-xs sm:text-sm md:text-base pr-4">
+                        {faq.question}
+                      </span>
+                      <Icon 
+                        icon="ep:arrow-up-bold" 
+                        className={`text-[#124747] text-base md:text-lg transition-transform duration-300 shrink-0 ${isOpen ? 'rotate-0' : 'rotate-180'}`} 
+                      />
+                    </button>
+
+                    <div
+                      className="overflow-hidden transition-all duration-300 ease-in-out border-x border-b border-white/20 backdrop-blur-sm"
+                      style={{
+                        maxHeight: isOpen ? '300px' : '0px',
+                        opacity: isOpen ? 1 : 0,
+                        borderRadius: '0px 0px 14px 14px',
+                        background: 'linear-gradient(135deg, rgba(203, 244, 244, 0.15) 0%, rgba(191, 255, 255, 0.2) 100%)',
+                      }}
+                    >
+                      <div className="p-4 sm:p-6 text-[#165252] font-semibold text-xs sm:text-sm md:text-base leading-relaxed">
+                        {faq.answer}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* ═══════════════════════════════════════════════════
+            FOOTER 
+            (Sekarang relative w-full dan memiliki mt-20 agar memberi jarak setelah FAQ)
+        ═══════════════════════════════════════════════════ */}
+        <footer className="relative w-full bg-[#18807F] rounded-t-[40px] sm:rounded-t-[60px] px-6 sm:px-12 md:px-20 pt-10 pb-8 mt-auto z-50">
+            
+          {/* Top Section */}
+          <div className="flex flex-col gap-y-1 sm:gap-y-2 mb-12 sm:mb-20">
+            <h2 className="text-[#F4C553] font-serif font-bold text-[22px] sm:text-3xl md:text-[34px] tracking-wide">
+              Gadjah Mada Swimming Competition 2026
+            </h2>
+            <p className="text-[#F4C553] text-xs sm:text-sm font-medium opacity-95">
+              © 2026 GSC. All rights reserved.
+            </p>
+          </div>
+
+          {/* Bottom Section */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-y-6">
+            
+            {/* Social Tags */}
+            <div className="flex items-center gap-x-6 sm:gap-x-8">
+              <a href="https://instagram.com/ukmrenang_ugm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-x-2 text-[#F4C553] hover:opacity-80 transition-opacity">
+                <Icon icon="mdi:instagram" className="text-[26px] sm:text-[32px]" />
+                <span className="font-bold text-sm sm:text-base">ukmrenang_ugm</span>
+              </a>
+              <a href="https://instagram.com/gsc_ugm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-x-2 text-[#F4C553] hover:opacity-80 transition-opacity">
+                <Icon icon="mdi:instagram" className="text-[26px] sm:text-[32px]" />
+                <span className="font-bold text-sm sm:text-base">gsc_ugm</span>
+              </a>
+            </div>
+
+            {/* Right Icons */}
+            <div className="flex items-center gap-x-4 sm:gap-x-6 text-[#F4C553]">
+              <a href="#" className="hover:opacity-80 transition-opacity">
+                <Icon icon="simple-icons:linktree" className="text-[22px] sm:text-[26px]" />
+              </a>
+              <a href="#" className="hover:opacity-80 transition-opacity">
+                <Icon icon="ic:baseline-tiktok" className="text-[24px] sm:text-[28px]" />
+              </a>
+              <a href="#" className="hover:opacity-80 transition-opacity">
+                <Icon icon="mdi:whatsapp" className="text-[26px] sm:text-[30px]" />
+              </a>
+              <a href="#" className="hover:opacity-80 transition-opacity">
+                <Icon icon="mdi:email" className="text-[26px] sm:text-[30px]" />
+              </a>
+            </div>
+            
+          </div>
+        </footer>
+        
       </section>
     </div>
   )
