@@ -516,7 +516,7 @@ export default function LandingPage() {
 
           {/* 💳 CARD GLASS 1: HEADLINE & TOMBOL */}
           <div 
-            className="relative w-full max-w-[1400px] py-6 px-4 md:py-10 md:px-12 backdrop-blur-md flex flex-col items-center justify-center overflow-hidden z-30 rounded-[20px] md:rounded-[26px]"
+            className="relative w-[95%] md:w-[80%] max-w-[1120px] -mt-12 md:-mt-20 py-6 px-4 md:py-10 md:px-12 backdrop-blur-md flex flex-col items-center justify-center overflow-hidden z-30 rounded-[20px] md:rounded-[26px]"
             style={{
               background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.4) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
               boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.3)',
@@ -541,8 +541,11 @@ export default function LandingPage() {
             </p>
                 
             <div className="flex flex-col sm:flex-row justify-center gap-4 w-full sm:w-auto">
-              <button 
-                className="px-6 py-3 text-white font-semibold text-xs sm:text-sm md:text-base transition-transform hover:scale-105 active:scale-95"
+              <a 
+                href="https://docs.google.com/document/d/1RDxJY1SdWa4-fIFB3vl9Xy7k6zFTFrAK8KAuG1gzVcM/edit?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 px-6 py-3 text-white font-semibold text-xs sm:text-sm md:text-base transition-transform hover:scale-105 active:scale-95"
                 style={{
                   borderRadius: '11.52px',
                   border: '1.44px solid var(--text-gradasi, #2DACAD)',
@@ -550,10 +553,11 @@ export default function LandingPage() {
                   boxShadow: '0 5.76px 5.76px 0 rgba(0, 0, 0, 0.10)'
                 }}
               >
+                <Icon icon="mdi:file-document-outline" className="text-xl sm:text-2xl" />
                 GSC Guidebook
-              </button>
+              </a>
               <button
-                className="px-6 py-3 text-white font-semibold text-xs sm:text-sm md:text-base transition-transform hover:scale-105 active:scale-95"
+                className="flex items-center justify-center gap-2 px-6 py-3 text-white font-semibold text-xs sm:text-sm md:text-base transition-transform hover:scale-105 active:scale-95"
                 style={{
                   borderRadius: '11.52px',
                   border: '1.44px solid var(--text-gradasi, #2DACAD)',
@@ -561,7 +565,8 @@ export default function LandingPage() {
                   boxShadow: '0 5.76px 5.76px 0 rgba(0, 0, 0, 0.10)'
                 }}
               >
-                Register Now
+                Register Now!
+                <Icon icon="mdi:arrow-right" className="text-xl sm:text-2xl" />
               </button>
             </div>
           </div>
@@ -609,6 +614,56 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
+
+        {/* ═══════════════════════════════════════════════════
+            FOOTER 
+            (Sekarang relative w-full dan memiliki mt-20 agar memberi jarak setelah FAQ)
+        ═══════════════════════════════════════════════════ */}
+        <footer className="relative w-full bg-[#18807F] rounded-t-[40px] sm:rounded-t-[60px] px-6 sm:px-12 md:px-20 pt-10 pb-8 mt-auto z-50">
+            
+          {/* Top Section */}
+          <div className="flex flex-col gap-y-1 sm:gap-y-2 mb-12 sm:mb-20">
+            <h2 className="text-[#F4C553] font-serif font-bold text-[22px] sm:text-3xl md:text-[34px] tracking-wide">
+              Gadjah Mada Swimming Competition 2026
+            </h2>
+            <p className="text-[#F4C553] text-xs sm:text-sm font-medium opacity-95">
+              © 2026 GSC. All rights reserved.
+            </p>
+          </div>
+
+          {/* Bottom Section */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-y-6">
+            
+            {/* Social Tags */}
+            <div className="flex items-center gap-x-6 sm:gap-x-8">
+              <a href="https://instagram.com/ukmrenang_ugm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-x-2 text-[#F4C553] hover:opacity-80 transition-opacity">
+                <Icon icon="mdi:instagram" className="text-[26px] sm:text-[32px]" />
+                <span className="font-bold text-sm sm:text-base">ukmrenang_ugm</span>
+              </a>
+              <a href="https://instagram.com/gsc_ugm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-x-2 text-[#F4C553] hover:opacity-80 transition-opacity">
+                <Icon icon="mdi:instagram" className="text-[26px] sm:text-[32px]" />
+                <span className="font-bold text-sm sm:text-base">gsc_ugm</span>
+              </a>
+            </div>
+
+            {/* Right Icons */}
+            <div className="flex items-center gap-x-4 sm:gap-x-6 text-[#F4C553]">
+              <a href="#" className="hover:opacity-80 transition-opacity">
+                <Icon icon="simple-icons:linktree" className="text-[22px] sm:text-[26px]" />
+              </a>
+              <a href="#" className="hover:opacity-80 transition-opacity">
+                <Icon icon="ic:baseline-tiktok" className="text-[24px] sm:text-[28px]" />
+              </a>
+              <a href="#" className="hover:opacity-80 transition-opacity">
+                <Icon icon="mdi:whatsapp" className="text-[26px] sm:text-[30px]" />
+              </a>
+              <a href="#" className="hover:opacity-80 transition-opacity">
+                <Icon icon="mdi:email" className="text-[26px] sm:text-[30px]" />
+              </a>
+            </div>
+            
+          </div>
+        </footer>
       </section>
     </div>
   )

@@ -1,8 +1,12 @@
 import React from 'react'
 import Navbar from '@/components/navbar'
 import Image from 'next/image'
+import { redirect } from 'next/navigation'
 
 export default function LandingPage() {
+  // Sementara dialihkan ke /rahasia karena masih fokus pada halaman tersebut
+  redirect('/rahasia')
+  
   return (
     <div className="relative w-full font-sans overflow-x-hidden bg-[#FFF1AA]">
       <Navbar />
