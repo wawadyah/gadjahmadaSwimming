@@ -321,7 +321,7 @@ export default function LandingPage() {
           />
         </div>
 
-          <div className="absolute top-[85%] sm:top-[80%] -left-[50%] md:-left-[40%] inset-x-0 z-100 pointer-events-none transform translate-y-[100%] sm:translate-y-[100%]  ">
+          <div className="absolute top-[85%] sm:top-[80%] -left-[50%] md:-left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[100%]  ">
           <Image
             src="/main/visi-kami-card.png"
             alt="Visi Kami"
@@ -336,7 +336,7 @@ export default function LandingPage() {
           />
         </div>
 
-        <div className="absolute top-[105%] sm:top-[130%] left-[50%] sm:left-[40%] inset-x-0 z-100 pointer-events-none transform translate-y-[100%] sm:translate-y-[90%] ">
+        <div className="absolute top-[105%] sm:top-[130%] left-[50%] sm:left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[90%] ">
           <Image
             src="/main/nomor-lomba-card.png"
             alt="Visi Kami"

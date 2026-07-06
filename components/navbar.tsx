@@ -31,7 +31,7 @@ export default function Navbar() {
   }
 
   return (
-    <nav className={`w-full fixed top-0 left-0 z-50 transition-all duration-300 ${isScrolled ? 'px-4 md:px-6 py-4 bg-transparent' : 'px-0 py-0 bg-white shadow-sm'}`}>
+    <nav className={`w-full fixed top-0 left-0 z-100 transition-all duration-300 ${isScrolled ? 'px-4 md:px-6 py-4 bg-transparent' : 'px-0 py-0 bg-white shadow-sm'}`}>
       <div className={`max-w-7xl mx-auto flex items-center justify-between h-[50px] sm:h-[76px] transition-all duration-300 ${isScrolled ? 'gap-4 md:gap-10' : 'px-4 md:px-6'}`}>
 
         {/* Logo Section */}
