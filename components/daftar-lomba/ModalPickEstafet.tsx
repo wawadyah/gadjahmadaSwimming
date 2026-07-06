@@ -407,13 +407,8 @@ export default function ModalPickEstafet({
                               // Harus sudah mendaftar minimal 1 nomor lomba apa pun
                               if (!a.registrations || a.registrations.length === 0) return false
                               
-                              // Filter level institusi (SMA vs PT)
-                              if (requiredLevel) {
-                                const aName = a.institution?.toUpperCase() || ''
-                                const aLevel = (aName.includes('UNIVERSITAS') || aName.includes('INSTITUT') || aName.includes('POLITEKNIK') || aName.includes('PERGURUAN TINGGI'))
-                                  ? 'PERGURUAN TINGGI' : 'SMA'
-                                if (aLevel !== requiredLevel) return false
-                              }
+                              // Kita tidak lagi me-return false untuk beda institusi di sini,
+                              // agar atlet tersebut tetap tampil tapi dengan status disabled.
 
                               // Filter gender (MIXED bisa putra/putri)
                               if (selectedCat) {
@@ -441,6 +436,18 @@ export default function ModalPickEstafet({
                                 if (athlete.gender === 'FEMALE' && currentFemaleCount >= 2) isDisabled = true
                               }
 
+                              // Constraint Level Institusi (SMA vs PT)
+                              let mismatchReason = ''
+                              if (requiredLevel && !isChecked) {
+                                const aName = athlete.institution?.toUpperCase() || ''
+                                const aLevel = (aName.includes('UNIVERSITAS') || aName.includes('INSTITUT') || aName.includes('POLITEKNIK') || aName.includes('PERGURUAN TINGGI') || aName.includes('STIE') || aName.includes('STMIK'))
+                                  ? 'PERGURUAN TINGGI' : 'SMA'
+                                if (aLevel !== requiredLevel) {
+                                  isDisabled = true
+                                  mismatchReason = `Hanya untuk ${requiredLevel === 'SMA' ? 'SMA/Sederajat' : 'Perguruan Tinggi'}`
+                                }
+                              }
+
                               return (
                                 <label
                                   key={athlete.id}
@@ -462,9 +469,12 @@ export default function ModalPickEstafet({
                                     className="sr-only"
                                   />
                                   <div className="flex flex-col min-w-0">
-                                    <span className={`text-[11px] font-medium truncate ${isChecked ? 'text-[#124747]' : 'text-gray-700'}`}>
+                                    <span className={`text-[11px] font-medium truncate ${isChecked ? 'text-[#124747]' : isDisabled ? 'text-gray-400' : 'text-gray-700'}`}>
                                       {athlete.full_name}
                                     </span>
+                                    {mismatchReason && (
+                                      <span className="text-[9px] text-red-400 mt-0.5">{mismatchReason}</span>
+                                    )}
                                   </div>
                                   {isChecked && (
                                     <Icon icon="mdi:check-circle" className="text-[#198182] text-sm ml-auto flex-shrink-0" />
