@@ -115,7 +115,7 @@ function CardTimer() {
           <span className="text-xs">Memuat...</span>
         </div>
       ) : (
-        <div className="flex items-center gap-x-2">
+        <div className="flex items-center gap-x-1 sm:gap-x-2">
           {units.map((unit, index) => (
             <React.Fragment key={unit.label}>
               <div className="flex flex-col items-center gap-y-2">
@@ -123,13 +123,13 @@ function CardTimer() {
                   {unit.digits.map((digit, i) => (
                     <div
                       key={i}
-                      className="w-11 h-14 bg-gradient-to-b from-[#1E5D5C] to-[#259489] rounded-lg flex items-center justify-center text-white font-black text-[28px] relative overflow-hidden shadow-sm"
+                      className="w-6 h-8 sm:w-8 sm:h-10 md:w-11 md:h-14 bg-gradient-to-b from-[#1E5D5C] to-[#259489] rounded-lg flex items-center justify-center text-white font-black text-base sm:text-xl md:text-[28px] relative overflow-hidden shadow-sm"
                       style={{ perspective: '200px' }}
                     >
                       {/* Garis pemisah tengah dengan cutouts ditaruh di belakang angka (z-0) */}
-                      <div className="absolute left-0 right-0 h-[2px] bg-white/20 top-1/2 -translate-y-1/2 z-0 flex justify-between items-center">
-                        <div className="w-1.5 h-3 bg-white rounded-r-full -ml-[1px]" />
-                        <div className="w-1.5 h-3 bg-white rounded-l-full -mr-[1px]" />
+                      <div className="absolute left-0 right-0 h-[1px] md:h-[2px] bg-white/20 top-1/2 -translate-y-1/2 z-0 flex justify-between items-center">
+                        <div className="w-1 h-2 md:w-1.5 md:h-3 bg-white rounded-r-full -ml-[1px]" />
+                        <div className="w-1 h-2 md:w-1.5 md:h-3 bg-white rounded-l-full -mr-[1px]" />
                       </div>
                       
                       {/* Teks angka dengan animasi flip, z-10 agar di atas garis */}
@@ -142,16 +142,16 @@ function CardTimer() {
                     </div>
                   ))}
                 </div>
-                <span className="text-xs font-semibold text-[#198182]">
+                <span className="text-[9px] sm:text-[10px] md:text-xs font-semibold text-[#198182]">
                   {unit.label}
                 </span>
               </div>
 
               {/* Separator Titik Dua Kotak */}
               {index < units.length - 1 && (
-                <div className="flex flex-col gap-y-1.5 mb-6 px-1 items-center justify-center">
-                  <div className="w-1.5 h-1.5 bg-[#198182]" />
-                  <div className="w-1.5 h-1.5 bg-[#198182]" />
+                <div className="flex flex-col gap-y-1 sm:gap-y-1.5 mb-5 sm:mb-6 px-0.5 sm:px-1 items-center justify-center">
+                  <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-[#198182]" />
+                  <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-[#198182]" />
                 </div>
               )}
             </React.Fragment>

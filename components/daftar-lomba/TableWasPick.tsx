@@ -428,7 +428,8 @@ export default function TableWasPick({ onOpenSummary }: TableWasPickProps = {}) 
             id: selectedAthlete.id,
             full_name: selectedAthlete.full_name,
             gender: selectedAthlete.gender,
-            institution: selectedAthlete.institution
+            institution: selectedAthlete.institution,
+            institution_type: selectedAthlete.institution_type
           }}
           registeredCategoryIds={currentRegisteredIds} // 💡 Oper ID yang sudah diambil ke sini
           onClose={() => { setIsIndividuOpen(false); setSelectedAthlete(null); }}
