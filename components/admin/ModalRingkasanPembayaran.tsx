@@ -106,7 +106,7 @@ export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice, onV
         </div>
 
         {/* List Rincian */}
-        <div className="flex flex-col gap-y-3 overflow-y-auto max-h-[300px] pr-1 custom-scrollbar pb-2">
+        <div className="flex flex-col gap-y-3 overflow-y-auto max-h-[200px] pr-1 custom-scrollbar pb-2">
           {athleteGroups.map((group) => (
             <div key={group.athleteName} className="bg-[#E8F8F0]/50 rounded-xl p-4 flex flex-col gap-y-2">
               <h4 className="text-[11px] font-bold text-gray-800 border-b border-[#D1F2DF] pb-2 mb-1">
@@ -118,7 +118,7 @@ export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice, onV
                   <span className="text-[11px] font-bold text-gray-900">
                     {item.distance_meters}m {item.stroke}
                   </span>
-                  <span className="text-[11px] font-bold text-gray-900">{item.bib_number ?? '-'}</span>
+                  <span className="text-[11px] font-medium text-gray-600">{formatCurrency(item.amount)}</span>
                 </div>
               ))}
 
