@@ -18,8 +18,8 @@ export interface AthleteData {
 }
 
 const DEFAULT_FILE_SLOTS: Omit<AthleteFileItem, 'file'>[] = [
-  { doc_type: 'STUDENT_CARD', label: 'Surat Keterangan Mahasiswa/Siswa Aktif (format PDF dengan maksimal ukuran 15MB)' },
-  { doc_type: 'CERTIFICATE', label: 'Surat Akta Kelahiran (format PDF dengan maksimal ukuran 15MB)' },
+  { doc_type: 'STUDENT_CARD', label: 'Surat Keterangan Mahasiswa/Siswa Aktif (format PDF dengan maksimal ukuran 5MB)' },
+  { doc_type: 'CERTIFICATE', label: 'Surat Akta Kelahiran (format PDF dengan maksimal ukuran 5MB)' },
 ]
 
 const createDefaultAthlete = (id: number): AthleteData => ({
@@ -59,8 +59,8 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
       alert('Hanya file PDF yang diperbolehkan untuk dokumen ini.')
       return
     }
-    if (file && file.size > 15 * 1024 * 1024) {
-      alert('Ukuran maksimal file adalah 15MB.')
+    if (file && file.size > 5 * 1024 * 1024) {
+      alert('Ukuran maksimal file adalah 5MB.')
       return
     }
     handleFileChange(athleteIndex, fileIndex, file)
@@ -230,7 +230,7 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
                             <span className="text-xs font-medium text-gray-400">Upload Additional file</span>
                           )}
                           
-                          <span className="text-[9px] text-gray-400 absolute bottom-1 left-2 opacity-0 group-hover:opacity-100 transition-opacity">PDF Maks 15MB</span>
+                          <span className="text-[9px] text-gray-400 absolute bottom-1 left-2 opacity-0 group-hover:opacity-100 transition-opacity">PDF Maks 5MB</span>
 
                           {fileSlot.file && (
                             <button type="button"
