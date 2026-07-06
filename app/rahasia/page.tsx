@@ -141,7 +141,7 @@ export default function LandingPage() {
             alt="Clouds"
             width={1436}
             height={635}
-            className="object-contain opacity-90 w-full h-auto"
+            className="object-contain  w-full h-auto"
             priority
           />
         </div>
