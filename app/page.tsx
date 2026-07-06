@@ -350,7 +350,7 @@ export default function LandingPage() {
           />
         </div>
 
-         <div className="absolute top-[85%] sm:top-[60%] left-[40%] sm:left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[95%]">
+         <div className="absolute top-[85%] sm:top-[60%] md:top-[90%] left-[40%] sm:left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[95%]">
           <Image
             src="/main/competition.png"
             alt="description gsc"
@@ -364,22 +364,18 @@ export default function LandingPage() {
           />
         </div>
 
-          <div className="absolute top-[85%] sm:top-[85%] -left-[50%] md:-left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[100%]  ">
+         <div className="absolute top-[85%] sm:top-[85%] md:top-[100%] -left-[50%] md:-left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[100%]">
           <Image
             src="/main/visi-kami-card.png"
             alt="Visi Kami"
             width={757}
             height={588}
-            /* PERBAIKAN: 
-              - w-[75%] membuat ukurannya menyusut di mobile (tidak full 100% layar lagi).
-              - md:max-w-[450px] membatasi lebar maksimal di desktop agar tidak kebesaran.
-              - mx-auto memastikan gambar tetap berada tepat di tengah container absolute.
-            */
-            className="w-[40%] sm:w-[50%] h-auto object-contain block mx-auto"
+            /* Mengunci ukuran di 50% lebar layar pada desktop, tapi dibatasi maksimal 650px agar tidak merusak resolusi asli gambar */
+            className="w-[40%] sm:w-[50%] md:w-[50%] md:max-w-[757px] h-auto object-contain block mx-auto"
           />
         </div>
 
-        <div className="absolute top-[105%] sm:top-[130%] left-[50%] sm:left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[90%] ">
+        <div className="absolute top-[105%] sm:top-[130%] md:top-[145%] left-[50%] sm:left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[90%] ">
           <Image
             src="/main/nomor-lomba-card.png"
             alt="Visi Kami"
