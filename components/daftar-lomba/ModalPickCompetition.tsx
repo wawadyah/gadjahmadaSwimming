@@ -283,7 +283,9 @@ export default function ModalPickCompetition({
 
                     {row.isDropdownOpen && (
                       <div className="absolute top-full left-0 w-[150%] bg-white border border-gray-200 rounded-b-xl rounded-tr-xl shadow-xl z-20 max-h-48 overflow-y-auto flex flex-col p-1.5 gap-y-0.5">
-                        {categories.map((cat) => (
+                        {categories
+                          .filter(cat => !rows.some((r, i) => i !== index && r.categoryId === cat.id))
+                          .map((cat) => (
                           <button
                             key={cat.id}
                             onClick={() => handleCategoryChange(index, cat.id)}
