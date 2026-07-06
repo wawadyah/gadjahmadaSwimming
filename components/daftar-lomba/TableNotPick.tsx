@@ -37,7 +37,7 @@ function TableNotPick({ onOpenSummary }: TableNotPickProps = {}) {
     try {
       setLoading(true)
       // Ambil seluruh atlet (termasuk yang PENDING)
-      const res = await fetchWithAuth('/api/athletes', { method: 'GET' })
+      const res = await fetchWithAuth('/api/athletes?limit=1000', { method: 'GET' })
       if (!res.ok) throw new Error('Gagal mengambil data peserta')
       const result = await res.json()
       const allAthletes = result.data || []

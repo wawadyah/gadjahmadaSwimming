@@ -69,7 +69,7 @@ export default function ModalPickEstafet({
       try {
       setLoadingData(true)
       const [resAthletes, resCategories] = await Promise.all([
-        fetchWithAuth('/api/athletes', { method: 'GET' }), // Fetch semua atlet agar PENDING bisa pilih estafet
+        fetchWithAuth('/api/athletes?limit=1000', { method: 'GET' }), // Fetch semua atlet agar PENDING bisa pilih estafet
         fetchWithAuth('/api/categories', { method: 'GET' }), 
       ])
 

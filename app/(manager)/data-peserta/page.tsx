@@ -19,7 +19,7 @@ const Page = (props: Props) => {
   const fetchAthletes = async () => {
     try {
       setIsLoading(true)
-      const res = await fetch('/api/athletes?page=1&limit=50', { method: 'GET' })
+      const res = await fetch('/api/athletes?page=1&limit=1000', { method: 'GET' })
       if (res.ok) {
         const result = await res.json()
         setAthletesData(result.data || [])

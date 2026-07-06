@@ -82,7 +82,7 @@ const Page = (props: Props) => {
   const fetchDashboardStats = async () => {
     try {
       const resReg = await fetchWithAuth('/api/registrations')
-      const resAthletes = await fetchWithAuth('/api/athletes') 
+      const resAthletes = await fetchWithAuth('/api/athletes?limit=1000') 
 
       if (resReg.ok) {
         const resultReg = await resReg.json()
