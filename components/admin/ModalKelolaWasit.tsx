@@ -8,6 +8,7 @@ export interface WasitFormData {
   username: string;
   email?: string; // hanya dipakai saat mode 'add'
   password?: string; // hanya dipakai saat mode 'add'
+  phone?: string;
 }
 
 export interface ResetPasswordData {
