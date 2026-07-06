@@ -170,9 +170,15 @@ export default function ModalPickCompetition({
       return // Cegah submit jika masih ada error format waktu
     }
 
+    const categoryIds = validRows.map((r) => r.categoryId)
+    const uniqueCategoryIds = new Set(categoryIds)
+    if (uniqueCategoryIds.size !== categoryIds.length) {
+      alert('Atlet tidak dapat memilih nomor lomba yang sama lebih dari satu kali!')
+      return
+    }
+
     setSubmitting(true)
     try {
-      const categoryIds = validRows.map((r) => r.categoryId)
       const seedTimes: Record<string, string> = {}
       validRows.forEach((r) => {
         seedTimes[r.categoryId] = digitsToString(r.seedDigits)
