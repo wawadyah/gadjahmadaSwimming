@@ -15,6 +15,10 @@ const levels: EducationLevel[] = ["SMA", "PERGURUAN_TINGGI"];
 
 async function main() {
   console.log("Mulai melakukan seeding kategori lomba...");
+  
+  // Hapus data kategori yang sudah ada sebelumnya agar tidak menumpuk/duplikat
+  console.log("Menghapus data kategori lama (jika ada)...");
+  await prisma.swimmingCategory.deleteMany({});
 
   let count = 0;
   let lombaNumber = 1;
@@ -33,7 +37,7 @@ async function main() {
             continue; // Hapus 200m gaya kupu kupu
           }
 
-          const name = `Lomba ${lombaNumber++} - ${stroke} ${dist}m ${genderStr} (${levelStr})`;
+          const name = `${stroke} ${dist}m ${genderStr} (${levelStr})`;
           await prisma.swimmingCategory.create({
             data: {
               name,
@@ -50,7 +54,7 @@ async function main() {
       }
 
       // Gaya Ganti 200m
-      const imName = `Lomba ${lombaNumber++} - Gaya Ganti Perorangan 200m ${genderStr} (${levelStr})`;
+      const imName = `Gaya Ganti Perorangan 200m ${genderStr} (${levelStr})`;
       await prisma.swimmingCategory.create({
         data: {
           name: imName,
@@ -69,7 +73,7 @@ async function main() {
     const estafetFee = 250000;
     
     // 4x50m Gaya Bebas Estafet
-    const estafetBebasName = `Lomba ${lombaNumber++} - 4x50m Gaya Bebas Estafet Mix (${levelStr})`;
+    const estafetBebasName = `4x50m Gaya Bebas Estafet Mix (${levelStr})`;
     await prisma.swimmingCategory.create({
       data: {
         name: estafetBebasName,
@@ -84,7 +88,7 @@ async function main() {
     count++;
 
     // 4x50m Gaya Ganti Estafet
-    const estafetGantiName = `Lomba ${lombaNumber++} - 4x50m Gaya Ganti Estafet Mix (${levelStr})`;
+    const estafetGantiName = `4x50m Gaya Ganti Estafet Mix (${levelStr})`;
     await prisma.swimmingCategory.create({
       data: {
         name: estafetGantiName,
