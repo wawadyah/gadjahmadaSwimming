@@ -1,4 +1,4 @@
-import { Role, Gender, AthleteStatus, DocStatus, PaymentStatus, RegistrationStatus, DocType } from '../prisma/generated/index.js'
+import { Role, Gender, AthleteStatus, DocStatus, PaymentStatus, RegistrationStatus, DocType, EducationLevel } from '../prisma/generated/index.js'
 import bcrypt from 'bcryptjs'
 import { prisma } from '../lib/prisma'
 
@@ -20,9 +20,9 @@ async function main() {
 
   // 2. Create Categories if not exists
   const categories = [
-    { name: 'Gaya Bebas 50m Putra', stroke: 'Gaya Bebas', distance_meters: 50, gender: Gender.MALE, registration_fee: 100000, result_visible: false },
-    { name: 'Gaya Bebas 100m Putra', stroke: 'Gaya Bebas', distance_meters: 100, gender: Gender.MALE, registration_fee: 100000, result_visible: false },
-    { name: 'Gaya Dada 50m Putra', stroke: 'Gaya Dada', distance_meters: 50, gender: Gender.MALE, registration_fee: 100000, result_visible: false },
+    { name: 'Gaya Bebas 50m Putra', stroke: 'Gaya Bebas', distance_meters: 50, gender: Gender.MALE, registration_fee: 100000, result_visible: false, education_level: EducationLevel.SMA },
+    { name: 'Gaya Bebas 100m Putra', stroke: 'Gaya Bebas', distance_meters: 100, gender: Gender.MALE, registration_fee: 100000, result_visible: false, education_level: EducationLevel.SMA },
+    { name: 'Gaya Dada 50m Putra', stroke: 'Gaya Dada', distance_meters: 50, gender: Gender.MALE, registration_fee: 100000, result_visible: false, education_level: EducationLevel.SMA },
   ]
   
   const createdCategories = []
@@ -46,7 +46,7 @@ async function main() {
           email,
           password_hash: await bcrypt.hash('password123', 10),
           role: 'MANAGER',
-          institution: `Klub Renang ${i}`,
+          phone: `08123456789${i}`,
           is_active: true
         }
       })
