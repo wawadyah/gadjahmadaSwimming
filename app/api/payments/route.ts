@@ -176,7 +176,7 @@ export async function GET(req: NextRequest) {
       const paymentFormatted = {
         id: payment.id,
         registration_id: payment.registration_id,
-        amount: payment.amount,
+        amount: payment.registration.fee_amount,
         status: payment.status,
         rejection_reason: payment.rejection_reason,
         screenshot_path: payment.screenshot_path,
