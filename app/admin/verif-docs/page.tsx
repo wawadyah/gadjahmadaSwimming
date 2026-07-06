@@ -26,7 +26,7 @@ interface AthleteData {
   institution: string
   student_id: string
   status: 'PENDING' | 'VERIFIED' | 'REJECTED'
-  manager: { id: string; name: string } | null
+  manager: { id: string; name: string; phone?: string | null } | null
   documents: DocumentItem[]
   created_at: string
 }
@@ -343,7 +343,9 @@ export default function VerifDocsPage() {
                         <td className='py-4 px-4'>
                           <div>
                             <p className='text-xs font-bold text-gray-900'>{row.manager?.name || '-'}</p>
-                            <p className='text-[10px] text-gray-400'>ID: {row.manager?.id?.substring(0, 5).toUpperCase() || '-'}</p>
+                            <p className='text-[10px] text-gray-400'>
+                              {row.manager?.phone ? `${row.manager.phone}` : '-'}
+                            </p>
                           </div>
                         </td>
                         <td className='py-4 px-4'>

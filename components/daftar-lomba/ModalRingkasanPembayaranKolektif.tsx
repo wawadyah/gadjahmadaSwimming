@@ -14,7 +14,7 @@ interface ModalRingkasanPembayaranKolektifProps {
 interface GroupedAthlete {
   athlete_id: string
   athlete_name: string
-  gender: string
+  institution: string
   categories: {
     registration_id: string
     category_name: string
@@ -69,7 +69,7 @@ export default function ModalRingkasanPembayaranKolektif({
           athleteMap[athId] = {
             athlete_id:        athId,
             athlete_name:      reg.athlete.full_name,
-            gender:            reg.athlete.gender || 'MALE',
+            institution:       reg.athlete.institution || '-',
             categories:        [],
             subtotal_athlete:  0,
           }
@@ -175,7 +175,7 @@ export default function ModalRingkasanPembayaranKolektif({
                   className="bg-[#E6F3F3]/40 border border-[#b2dddd]/30 rounded-xl p-4 flex flex-col text-xs"
                 >
                   <div className="font-bold text-gray-800 mb-2 tracking-wide">
-                    {item.athlete_name} — {item.gender === 'FEMALE' ? 'Putri' : 'Putra'}
+                    {item.athlete_name} — {item.institution}
                   </div>
 
                   <div className="flex flex-col gap-y-2 mb-3">

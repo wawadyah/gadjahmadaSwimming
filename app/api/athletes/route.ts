@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
             },
           },
           manager: {
-            select: { id: true, name: true },
+            select: { id: true, name: true, phone: true },
           },
           registrations: {
             select: {
