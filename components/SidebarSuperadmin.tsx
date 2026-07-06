@@ -37,7 +37,7 @@ function SidebarSuperadmin() {
           <div 
             className="absolute top-0 right-0 bottom-0 w-[6px]"
             style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='3' height='45' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6,0 L3,0 C1.34,0 0,1.34 0,3 L0,27 C0,28.66 1.34,30 3,30 L6,30 Z' fill='%23198182' /%3E%3C/svg%3E")`,
+              backgroundImage: `url("data:image/svg+xml,%3Csvg width='6' height='45' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6,0 L3,0 C1.34,0 0,1.34 0,3 L0,27 C0,28.66 1.34,30 3,30 L6,30 Z' fill='%23198182' /%3E%3C/svg%3E")`,
               backgroundRepeat: 'repeat-y',
               backgroundPosition: 'right top'
             }}

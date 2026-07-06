@@ -52,6 +52,7 @@ export async function GET(req: NextRequest) {
               file_name: true,
               file_path: true,
               status: true,
+              rejection_reason: true,
               uploaded_at: true,
             },
           },

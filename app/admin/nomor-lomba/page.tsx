@@ -194,7 +194,7 @@ export default function NomorLombaPage() {
 
   return (
     <>
-      <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
+      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header Title & Top Right Logo */}
         <div className='flex items-start justify-between'>
@@ -206,7 +206,7 @@ export default function NomorLombaPage() {
         </div>
 
         {/* 4 Top Cards */}
-        <div className='grid grid-cols-4 gap-4'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
           {/* Card 1 */}
           <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>

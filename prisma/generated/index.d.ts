@@ -2418,7 +2418,7 @@ export namespace Prisma {
     email: string | null
     password_hash: string | null
     role: $Enums.Role | null
-    institution: string | null
+    phone: string | null
     is_active: boolean | null
     created_by: string | null
     created_at: Date | null
@@ -2432,7 +2432,7 @@ export namespace Prisma {
     email: string | null
     password_hash: string | null
     role: $Enums.Role | null
-    institution: string | null
+    phone: string | null
     is_active: boolean | null
     created_by: string | null
     created_at: Date | null
@@ -2446,7 +2446,7 @@ export namespace Prisma {
     email: number
     password_hash: number
     role: number
-    institution: number
+    phone: number
     is_active: number
     created_by: number
     created_at: number
@@ -2462,7 +2462,7 @@ export namespace Prisma {
     email?: true
     password_hash?: true
     role?: true
-    institution?: true
+    phone?: true
     is_active?: true
     created_by?: true
     created_at?: true
@@ -2476,7 +2476,7 @@ export namespace Prisma {
     email?: true
     password_hash?: true
     role?: true
-    institution?: true
+    phone?: true
     is_active?: true
     created_by?: true
     created_at?: true
@@ -2490,7 +2490,7 @@ export namespace Prisma {
     email?: true
     password_hash?: true
     role?: true
-    institution?: true
+    phone?: true
     is_active?: true
     created_by?: true
     created_at?: true
@@ -2577,7 +2577,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution: string | null
+    phone: string | null
     is_active: boolean
     created_by: string | null
     created_at: Date
@@ -2608,7 +2608,7 @@ export namespace Prisma {
     email?: boolean
     password_hash?: boolean
     role?: boolean
-    institution?: boolean
+    phone?: boolean
     is_active?: boolean
     created_by?: boolean
     created_at?: boolean
@@ -2637,7 +2637,7 @@ export namespace Prisma {
     email?: boolean
     password_hash?: boolean
     role?: boolean
-    institution?: boolean
+    phone?: boolean
     is_active?: boolean
     created_by?: boolean
     created_at?: boolean
@@ -2652,7 +2652,7 @@ export namespace Prisma {
     email?: boolean
     password_hash?: boolean
     role?: boolean
-    institution?: boolean
+    phone?: boolean
     is_active?: boolean
     created_by?: boolean
     created_at?: boolean
@@ -2667,14 +2667,14 @@ export namespace Prisma {
     email?: boolean
     password_hash?: boolean
     role?: boolean
-    institution?: boolean
+    phone?: boolean
     is_active?: boolean
     created_by?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "username" | "email" | "password_hash" | "role" | "institution" | "is_active" | "created_by" | "created_at" | "updated_at", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "username" | "email" | "password_hash" | "role" | "phone" | "is_active" | "created_by" | "created_at" | "updated_at", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     creator?: boolean | User$creatorArgs<ExtArgs>
     created_users?: boolean | User$created_usersArgs<ExtArgs>
@@ -2724,7 +2724,7 @@ export namespace Prisma {
       email: string
       password_hash: string
       role: $Enums.Role
-      institution: string | null
+      phone: string | null
       is_active: boolean
       created_by: string | null
       created_at: Date
@@ -3172,7 +3172,7 @@ export namespace Prisma {
     readonly email: FieldRef<"User", 'String'>
     readonly password_hash: FieldRef<"User", 'String'>
     readonly role: FieldRef<"User", 'Role'>
-    readonly institution: FieldRef<"User", 'String'>
+    readonly phone: FieldRef<"User", 'String'>
     readonly is_active: FieldRef<"User", 'Boolean'>
     readonly created_by: FieldRef<"User", 'String'>
     readonly created_at: FieldRef<"User", 'DateTime'>
@@ -17913,7 +17913,7 @@ export namespace Prisma {
     email: 'email',
     password_hash: 'password_hash',
     role: 'role',
-    institution: 'institution',
+    phone: 'phone',
     is_active: 'is_active',
     created_by: 'created_by',
     created_at: 'created_at',
@@ -18367,7 +18367,7 @@ export namespace Prisma {
     email?: StringFilter<"User"> | string
     password_hash?: StringFilter<"User"> | string
     role?: EnumRoleFilter<"User"> | $Enums.Role
-    institution?: StringNullableFilter<"User"> | string | null
+    phone?: StringNullableFilter<"User"> | string | null
     is_active?: BoolFilter<"User"> | boolean
     created_by?: UuidNullableFilter<"User"> | string | null
     created_at?: DateTimeFilter<"User"> | Date | string
@@ -18395,7 +18395,7 @@ export namespace Prisma {
     email?: SortOrder
     password_hash?: SortOrder
     role?: SortOrder
-    institution?: SortOrderInput | SortOrder
+    phone?: SortOrderInput | SortOrder
     is_active?: SortOrder
     created_by?: SortOrderInput | SortOrder
     created_at?: SortOrder
@@ -18426,7 +18426,7 @@ export namespace Prisma {
     name?: StringFilter<"User"> | string
     password_hash?: StringFilter<"User"> | string
     role?: EnumRoleFilter<"User"> | $Enums.Role
-    institution?: StringNullableFilter<"User"> | string | null
+    phone?: StringNullableFilter<"User"> | string | null
     is_active?: BoolFilter<"User"> | boolean
     created_by?: UuidNullableFilter<"User"> | string | null
     created_at?: DateTimeFilter<"User"> | Date | string
@@ -18454,7 +18454,7 @@ export namespace Prisma {
     email?: SortOrder
     password_hash?: SortOrder
     role?: SortOrder
-    institution?: SortOrderInput | SortOrder
+    phone?: SortOrderInput | SortOrder
     is_active?: SortOrder
     created_by?: SortOrderInput | SortOrder
     created_at?: SortOrder
@@ -18474,7 +18474,7 @@ export namespace Prisma {
     email?: StringWithAggregatesFilter<"User"> | string
     password_hash?: StringWithAggregatesFilter<"User"> | string
     role?: EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
-    institution?: StringNullableWithAggregatesFilter<"User"> | string | null
+    phone?: StringNullableWithAggregatesFilter<"User"> | string | null
     is_active?: BoolWithAggregatesFilter<"User"> | boolean
     created_by?: UuidNullableWithAggregatesFilter<"User"> | string | null
     created_at?: DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -19474,7 +19474,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -19501,7 +19501,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -19528,7 +19528,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19555,7 +19555,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19582,7 +19582,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -19596,7 +19596,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -19609,7 +19609,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20865,7 +20865,7 @@ export namespace Prisma {
     email?: SortOrder
     password_hash?: SortOrder
     role?: SortOrder
-    institution?: SortOrder
+    phone?: SortOrder
     is_active?: SortOrder
     created_by?: SortOrder
     created_at?: SortOrder
@@ -20879,7 +20879,7 @@ export namespace Prisma {
     email?: SortOrder
     password_hash?: SortOrder
     role?: SortOrder
-    institution?: SortOrder
+    phone?: SortOrder
     is_active?: SortOrder
     created_by?: SortOrder
     created_at?: SortOrder
@@ -20893,7 +20893,7 @@ export namespace Prisma {
     email?: SortOrder
     password_hash?: SortOrder
     role?: SortOrder
-    institution?: SortOrder
+    phone?: SortOrder
     is_active?: SortOrder
     created_by?: SortOrder
     created_at?: SortOrder
@@ -23514,7 +23514,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -23540,7 +23540,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -23571,7 +23571,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -23597,7 +23597,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -24080,7 +24080,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24106,7 +24106,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24151,7 +24151,7 @@ export namespace Prisma {
     email?: StringFilter<"User"> | string
     password_hash?: StringFilter<"User"> | string
     role?: EnumRoleFilter<"User"> | $Enums.Role
-    institution?: StringNullableFilter<"User"> | string | null
+    phone?: StringNullableFilter<"User"> | string | null
     is_active?: BoolFilter<"User"> | boolean
     created_by?: UuidNullableFilter<"User"> | string | null
     created_at?: DateTimeFilter<"User"> | Date | string
@@ -24501,7 +24501,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -24527,7 +24527,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -24569,7 +24569,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24595,7 +24595,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24668,7 +24668,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -24694,7 +24694,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -24789,7 +24789,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24815,7 +24815,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -24993,7 +24993,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -25019,7 +25019,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -25050,7 +25050,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -25076,7 +25076,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -25188,7 +25188,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25214,7 +25214,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25251,7 +25251,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25277,7 +25277,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25415,7 +25415,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -25441,7 +25441,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -25642,7 +25642,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25668,7 +25668,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25778,7 +25778,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -25804,7 +25804,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -25835,7 +25835,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -25861,7 +25861,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -25940,7 +25940,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -25966,7 +25966,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26003,7 +26003,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26029,7 +26029,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26088,7 +26088,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -26114,7 +26114,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -26231,7 +26231,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26257,7 +26257,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26359,7 +26359,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -26385,7 +26385,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -26499,7 +26499,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26525,7 +26525,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26551,7 +26551,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -26577,7 +26577,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -26608,7 +26608,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -26634,7 +26634,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -26676,7 +26676,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26702,7 +26702,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26739,7 +26739,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26765,7 +26765,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26824,7 +26824,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -26850,7 +26850,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_by?: string | null
     created_at?: Date | string
@@ -26931,7 +26931,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26957,7 +26957,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -26983,7 +26983,7 @@ export namespace Prisma {
     email: string
     password_hash: string
     role: $Enums.Role
-    institution?: string | null
+    phone?: string | null
     is_active?: boolean
     created_at?: Date | string
     updated_at?: Date | string
@@ -27147,7 +27147,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -27173,7 +27173,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -27199,7 +27199,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     password_hash?: StringFieldUpdateOperationsInput | string
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
-    institution?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
     is_active?: BoolFieldUpdateOperationsInput | boolean
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
     updated_at?: DateTimeFieldUpdateOperationsInput | Date | string

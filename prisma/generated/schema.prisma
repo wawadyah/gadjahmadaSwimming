@@ -22,7 +22,7 @@ model User {
   email         String   @unique @db.VarChar
   password_hash String   @db.VarChar
   role          Role
-  institution   String?  @db.VarChar
+  phone         String?  @db.VarChar
   is_active     Boolean  @default(true)
   created_by    String?  @db.Uuid
   created_at    DateTime @default(now())

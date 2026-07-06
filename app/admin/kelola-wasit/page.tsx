@@ -13,7 +13,7 @@ interface WasitRow {
   username: string | null;
   email: string;
   role: string;
-  institution: string | null;
+  phone: string | null;
   is_active: boolean;
   created_at: string;
   nomor_lomba_ditangani: number;
@@ -83,12 +83,13 @@ export default function AdminKelolaWasitPage() {
       const method = isEdit ? 'PUT' : 'POST';
 
       const body = isEdit
-        ? { id: formData.id, name: formData.name, username: formData.username }
+        ? { id: formData.id, name: formData.name, username: formData.username, phone: formData.phone }
         : {
             name: formData.name,
             username: formData.username,
             email: formData.email,
             password: formData.password,
+            phone: formData.phone,
             newRole: 'REFEREE',
           };
 
@@ -185,7 +186,7 @@ export default function AdminKelolaWasitPage() {
 
   return (
     <>
-      <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
+      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header Title & Top Right Logo */}
         <div className='flex items-start justify-between'>
@@ -216,23 +217,23 @@ export default function AdminKelolaWasitPage() {
         <div className='bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-6'>
 
           {/* Action & Filter Bar */}
-          <div className='flex items-center justify-between'>
+          <div className='flex flex-col md:flex-row md:items-center justify-between gap-4'>
             <h2 className='text-lg font-bold text-gray-900'>Daftar Wasit</h2>
 
-            <div className='flex items-center gap-x-3'>
-              <div className='relative'>
+            <div className='flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto'>
+              <div className='relative w-full sm:w-auto'>
                 <Icon icon="mdi:magnify" className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg' />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari username wasit..."
-                  className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182] w-64'
+                  className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182] w-full sm:w-64'
                 />
               </div>
               <button
                 onClick={() => handleAction('add')}
-                className='bg-[#124747] hover:bg-[#198182] text-white text-[11px] font-bold px-5 py-2.5 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer shadow-sm'
+                className='bg-[#124747] hover:bg-[#198182] text-white text-[11px] font-bold px-5 py-2.5 rounded-xl flex items-center justify-center gap-x-2 transition-colors cursor-pointer shadow-sm w-full sm:w-auto'
               >
                 Tambah Wasit Baru <Icon icon="mdi:plus" className="text-base" />
               </button>
@@ -254,19 +255,20 @@ export default function AdminKelolaWasitPage() {
                   <th className='py-4 px-4'>Username</th>
                   <th className='py-4 px-4'>Password</th>
                   <th className='py-4 px-4'>Nomor Lomba Ditangani</th>
+                  <th className="py-4 px-4 text-center">No. Telepon</th>
                   <th className='py-4 px-4 rounded-tr-xl'>Aksi</th>
                 </tr>
               </thead>
               <tbody className='divide-y divide-gray-100'>
                 {isLoading ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-xs text-gray-400">
+                    <td colSpan={6} className="py-8 text-center text-xs text-gray-400">
                       Memuat data wasit dari server...
                     </td>
                   </tr>
                 ) : filteredWasit.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-xs text-gray-400">
+                    <td colSpan={6} className="py-8 text-center text-xs text-gray-400">
                       {wasitList.length === 0 ? 'Belum ada wasit terdaftar.' : 'Tidak ada wasit yang cocok dengan pencarian.'}
                     </td>
                   </tr>

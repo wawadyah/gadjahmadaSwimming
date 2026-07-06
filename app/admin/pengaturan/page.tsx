@@ -101,7 +101,7 @@ export default function PengaturanEventPage() {
 
   return (
     <>
-      <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
+      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         <div className='flex items-start justify-between'>
           <div>
@@ -114,7 +114,7 @@ export default function PengaturanEventPage() {
         {loading ? (
           <div className="py-16 text-center text-xs text-gray-400">Memuat konfigurasi...</div>
         ) : (
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
             {/* Card Info Event */}
             <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-4">

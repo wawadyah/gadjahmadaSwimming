@@ -278,7 +278,7 @@ export default function BukuAcaraPage() {
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
+      <main className='px-4 md:pl-[265px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header Title */}
         <div className='flex justify-between items-center w-full'>

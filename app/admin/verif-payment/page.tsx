@@ -25,7 +25,7 @@ interface PaymentItem {
 interface InvoiceData {
   invoice_key: string
   invoice_number: string | null
-  manager: { id: string; name: string; institution: string | null } | null
+  manager: { id: string; name: string; phone: string | null } | null
   screenshot_path: string
   submitted_at: string
   status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REJECTED'
@@ -253,7 +253,7 @@ export default function VerifPaymentPage() {
 
   return (
     <>
-      <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
+      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header */}
         <div className='flex items-start justify-between'>
@@ -265,7 +265,7 @@ export default function VerifPaymentPage() {
         </div>
 
         {/* Top Cards */}
-        <div className='grid grid-cols-4 gap-4'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
           <div className='bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
               <div className='w-10 h-10 rounded-full bg-[#FFF9E6] text-[#F39C12] flex items-center justify-center text-xl'>
@@ -390,7 +390,7 @@ export default function VerifPaymentPage() {
                 <span className='text-xs font-bold'>Tidak ada data pembayaran pada kategori ini</span>
               </div>
             ) : (
-              <div className='grid grid-cols-3 gap-5'>
+              <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5'>
                 {filteredInvoices.map((invoice) => {
                 const isProcessing = processingKey === invoice.invoice_key
                 const pendingCount = invoice.payments.filter((p) => p.status === 'PENDING').length

@@ -7,9 +7,9 @@ const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 export async function POST(req: Request) {
   try {
-    const { email, password, name, institution, otp } = await req.json()
+    const { email, password, name, phone, otp } = await req.json()
 
-    if (!email || !password || !name || !institution || !otp) {
+    if (!email || !password || !name || !phone || !otp) {
       return NextResponse.json({ error: 'Semua data wajib diisi' }, { status: 400 })
     }
 
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
         email,
         password_hash: hashedPassword,
         role: 'MANAGER',
-        institution,
+        phone,
         is_active: true
       }
     })
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
         username: newUser.username,
         email: newUser.email,
         role: newUser.role,
-        institution: newUser.institution
+        phone: newUser.phone
       }
     }, { status: 201 })
 

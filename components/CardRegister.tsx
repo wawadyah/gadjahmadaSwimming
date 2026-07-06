@@ -17,7 +17,7 @@ export default function CardRegister() {
   
   // States untuk Step 3 (Data Diri)
   const [name, setName] = useState('')
-  const [institution, setInstitution] = useState('')
+  const [phone, setPhone] = useState('')
 
   // UI States
   const [step, setStep] = useState(1)
@@ -107,7 +107,7 @@ export default function CardRegister() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, name, institution, otp: otp.join('') })
+        body: JSON.stringify({ email, password, name, phone, otp: otp.join('') })
       })
 
       const data = await res.json()
@@ -166,19 +166,19 @@ export default function CardRegister() {
       )}
 
       {step === 3 && (
-        <p className="text-xs font-semibold text-teal-900 mb-6">
-          Masukkan nama lengkap anda dan institusi anda menjadi manager di dalam suatu perlombaan renang!
+        <p className="text-xs md:text-sm font-semibold text-teal-900 mb-6 px-1 md:px-4 leading-relaxed">
+          Masukkan nama lengkap dan nomor telepon Anda yang dapat dihubungi.
         </p>
       )}
 
       {error && (
-          <div className="bg-red-100/50 text-red-600 p-3 rounded-xl text-xs font-semibold text-center border border-red-200 mb-4">
+          <div className="bg-[#FFD6D6] text-[#8B0000] p-3 md:p-4 rounded-[16px] text-xs md:text-sm font-bold text-center mb-4">
               {error}
           </div>
       )}
 
       {success && (
-          <div className="bg-teal-100 text-teal-700 p-3 rounded-xl text-xs font-semibold text-center border border-teal-200 mb-4">
+          <div className="bg-[#C6F1F1] text-[#124747] p-3 md:p-4 rounded-[16px] text-xs md:text-sm font-bold text-center mb-4">
               {success}
           </div>
       )}
@@ -285,7 +285,7 @@ export default function CardRegister() {
           </div>
 
           <p className="text-[10px] font-semibold text-teal-900">
-            Kode akan kadaluwarsa dalam <span className="font-bold">30 Menit</span>
+            Kode akan kadaluwarsa dalam <span className="font-bold">15 Menit</span>
           </p>
 
           <button 
@@ -334,13 +334,13 @@ export default function CardRegister() {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-teal-950">
-              Institusi/Klub Renang<span className="text-red-500">*</span>
+              Nomor Telepon<span className="text-red-500">*</span>
             </label>
             <input 
-              type="text" 
-              value={institution}
-              onChange={(e) => setInstitution(e.target.value)}
-              placeholder="Contoh: Klub Jaya Makmur Renang"
+              type="tel" 
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Contoh: 081234567890"
               required
               className="w-full px-4 py-2.5 bg-[#124747]/10 border-none rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-600/40 text-teal-950 placeholder-teal-900/40 font-medium"
             />

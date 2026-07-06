@@ -157,7 +157,7 @@ export async function GET(req: NextRequest) {
             },
           },
           manager: {
-            select: { id: true, name: true, institution: true },
+            select: { id: true, name: true, phone: true },
           },
         },
       }),

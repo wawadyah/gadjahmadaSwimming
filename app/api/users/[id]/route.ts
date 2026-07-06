@@ -19,7 +19,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         name: true,
         email: true,
         role: true,
-        institution: true,
+        phone: true,
         is_active: true,
         created_at: true,
       },

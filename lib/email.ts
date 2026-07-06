@@ -24,7 +24,7 @@ export const sendOTP = async (to: string, otp: string) => {
           <p>Halo,</p>
           <p>Terima kasih telah mendaftar sebagai Manager. Berikut adalah kode OTP Anda untuk memverifikasi akun:</p>
           <h1 style="letter-spacing: 5px; font-size: 32px; color: #124747; background: #e6f3f3; padding: 10px 20px; display: inline-block; border-radius: 8px;">${otp}</h1>
-          <p>Kode ini hanya berlaku selama 5 menit. Jangan berikan kode ini kepada siapa pun.</p>
+          <p>Kode ini hanya berlaku selama 15 menit. Jangan berikan kode ini kepada siapa pun.</p>
           <br/>
           <p>Salam hangat,<br/>Tim GSC</p>
         </div>

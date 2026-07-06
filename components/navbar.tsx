@@ -69,7 +69,7 @@ export default function Navbar() {
 
         {/* Desktop Button */}
         <Link 
-          href="/login" 
+          href="/register" 
           className={`hidden md:flex font-semibold transition-all duration-300 items-center justify-center shrink-0 ${
             isScrolled
               ? 'bg-[#198182] hover:bg-teal-800 text-white px-8 py-3.5 rounded-2xl shadow-md transform hover:-translate-y-0.5 active:translate-y-0'

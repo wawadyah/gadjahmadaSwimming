@@ -158,13 +158,13 @@ export default function CardResetPassword() {
       )}
 
       {error && (
-          <div className="bg-red-100/50 text-red-600 p-3 rounded-xl text-xs font-semibold text-center border border-red-200 mb-4">
+          <div className="bg-[#FFD6D6] text-[#8B0000] p-3 md:p-4 rounded-[16px] text-xs md:text-sm font-bold text-center mb-4">
               {error}
           </div>
       )}
 
       {success && (
-          <div className="bg-teal-100 text-teal-700 p-3 rounded-xl text-xs font-semibold text-center border border-teal-200 mb-4">
+          <div className="bg-[#C6F1F1] text-[#124747] p-3 md:p-4 rounded-[16px] text-xs md:text-sm font-bold text-center mb-4">
               {success}
           </div>
       )}

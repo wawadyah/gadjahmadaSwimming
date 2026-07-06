@@ -180,7 +180,7 @@ export default function VerifDocsPage() {
 
   return (
     <>
-      <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
+      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header */}
         <div className='flex items-start justify-between'>
@@ -192,7 +192,7 @@ export default function VerifDocsPage() {
         </div>
 
         {/* Top Cards */}
-        <div className='grid grid-cols-4 gap-4'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
           {/* Card 1: PENDING */}
           <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100 flex flex-col justify-between min-h-[160px]">
             <div className="flex items-center gap-4 mb-4">

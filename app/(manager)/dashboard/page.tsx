@@ -55,7 +55,7 @@ export default function DashboardPage() {
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <main className="lg:pl-[265px] px-4 sm:px-6 lg:pr-8 py-6 lg:py-8 w-full min-h-screen">
+      <main className="md:pl-[265px] px-4 sm:px-6 md:pr-8 py-6 md:py-8 w-full min-h-screen">
         {/* Header */}
         <div className='mb-6 flex flex-wrap items-center justify-between gap-3'>
           <div>

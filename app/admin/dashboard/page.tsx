@@ -60,10 +60,10 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
+      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
         
         {/* Header Title & Top Right Logo */}
-        <div className='flex items-start justify-between'>
+        <div className='flex items-center md:items-start justify-between'>
           <div className='flex flex-col gap-y-1.5'>
             <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Dashboard</h1>
             <p className='text-xs text-gray-500 font-medium'>Ringkasan Informasi pendaftaran dan aktivitas tim Anda</p>
@@ -72,7 +72,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* 4 Top Cards (Statistik Statis/Dinamis Lainnya) */}
-        <div className='grid grid-cols-4 gap-4'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
           {/* Card 1: Total Atlet */}
           <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
             <div className='flex items-center gap-x-4'>
@@ -152,10 +152,10 @@ export default function AdminDashboard() {
         </div>
 
         {/* Main Content Grid */}
-        <div className='grid grid-cols-3 gap-6 items-start'>
+        <div className='grid grid-cols-1 lg:grid-cols-3 gap-6 items-start'>
           
           {/* Left Panel: Aktivitas Wasit (Dinamis) */}
-          <div className='col-span-2 flex flex-col gap-y-4'>
+          <div className='col-span-1 lg:col-span-2 flex flex-col gap-y-4'>
             <h2 className='text-lg font-bold text-gray-900 ml-1'>Aktivitas Wasit</h2>
             <div className='bg-white rounded-2xl p-6 border border-gray-100 drop-shadow-gsc flex flex-col'>
               
@@ -202,7 +202,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Right Panel: Laporan Singkat (Dinamis) & Perlu Tindakan */}
-          <div className='col-span-1 flex flex-col gap-y-6'>
+          <div className='col-span-1 lg:col-span-1 flex flex-col gap-y-6'>
             
             {/* Laporan Singkat */}
             <div className='flex flex-col gap-y-3'>

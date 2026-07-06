@@ -22,8 +22,8 @@ export async function POST(req: Request) {
     // 2. Generate 6 digit OTP acak
     const otp = Math.floor(100000 + Math.random() * 900000).toString()
 
-    // 3. Set waktu kadaluarsa (misal: 30 menit dari sekarang)
-    const expiresAt = new Date(Date.now() + 30 * 60 * 1000)
+    // 3. Set waktu kadaluarsa (misal: 15 menit dari sekarang)
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000)
 
     // 4. Hapus OTP lama untuk email ini (jika ada) agar hanya OTP terbaru yang berlaku
     await prisma.verificationToken.deleteMany({

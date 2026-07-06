@@ -234,7 +234,7 @@ export default function AdminBukuAcaraPage() {
 
   return (
     <>
-      <main className='pl-[290px] pr-8 py-8 w-full min-h-screen flex flex-col gap-y-6'>
+      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header */}
         <div className='flex items-start justify-between'>
@@ -300,7 +300,7 @@ export default function AdminBukuAcaraPage() {
             </div>
 
             {/* 3 Stats Cards */}
-            <div className='grid grid-cols-3 gap-4'>
+            <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
               <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-x-4'>
                 <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl flex-shrink-0'>
                   <Icon icon="mdi:users" />

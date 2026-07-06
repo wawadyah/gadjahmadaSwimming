@@ -257,7 +257,7 @@ export default function HasilAcaraPage() {
   return (
     <>
       {/* Navbar space assuming it's handled outside or sticky */}
-      <div className='w-full min-h-screen bg-gray-50 flex flex-col pl-[290px] pr-8 py-8'>
+      <div className='w-full min-h-screen bg-gray-50 flex flex-col px-4 md:pl-[290px] md:pr-8 py-6 md:py-8'>
         {/* Title */}
         <div className='mb-6'>
           <h1 className='text-3xl font-extrabold text-[#198182] drop-shadow-sm'>Hasil Acara</h1>
@@ -265,7 +265,7 @@ export default function HasilAcaraPage() {
         </div>
 
         {/* Stats Cards */}
-        <div className='grid grid-cols-1 md:grid-cols-3 gap-5 items-start'>
+        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start'>
           <div className='w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100 flex flex-col justify-between min-h-[160px]'>
             <div className='flex items-center gap-4 mb-4'>
               <div className='w-[45px] h-[45px] bg-[#FFF9E6] rounded-full flex items-center justify-center text-[#F39C12] text-2xl'>

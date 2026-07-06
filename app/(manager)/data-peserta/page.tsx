@@ -95,7 +95,7 @@ const Page = (props: Props) => {
     <div className='flex min-h-screen bg-[#F4F9F9]'>
       {/* SIDEBAR FIXED */}
       {/* PANEL CONTENT UTAMA */}
-      <main className='pl-[265px] pr-8 py-8 w-full min-h-screen flex flex-col'>
+      <main className='px-4 md:pl-[265px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col'>
         <div>
           <div className='mb-6 flex justify-between items-center'>
             <div>

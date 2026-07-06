@@ -29,7 +29,7 @@ const SAFE_USER_SELECT = {
   username: true,
   email: true,
   role: true,
-  institution: true,
+  phone: true,
   is_active: true,
   created_at: true,
 } as const
@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
-    const { name, username, email, password, newRole, institution } = await req.json()
+    const { name, username, email, password, newRole, phone } = await req.json()
 
     if (!name || !username || !email || !password || !newRole) {
       return NextResponse.json(
@@ -140,7 +140,7 @@ export async function POST(req: NextRequest) {
         email,
         password_hash: hash,
         role: newRole,
-        institution,
+        phone,
         created_by: decoded.id,
       },
       select: SAFE_USER_SELECT,
@@ -161,7 +161,7 @@ export async function POST(req: NextRequest) {
 
 // ==================== PUT ====================
 // Edit user. Sesuai keputusan: email TIDAK BISA diubah lewat endpoint ini.
-// Yang bisa diubah: name, institution, is_active.
+// Yang bisa diubah: name, phone, is_active.
 export async function PUT(req: NextRequest) {
   try {
     const decoded = getDecoded(req)
@@ -171,7 +171,7 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
-    const { id, name, username, institution, is_active } = await req.json()
+    const { id, name, username, phone, is_active } = await req.json()
 
     if (!id) {
       return NextResponse.json({ message: 'id wajib diisi' }, { status: 400 })
@@ -192,7 +192,7 @@ export async function PUT(req: NextRequest) {
       data: {
         ...(name !== undefined && { name }),
         ...(username !== undefined && { username }),
-        ...(institution !== undefined && { institution }),
+        ...(phone !== undefined && { phone }),
         ...(is_active !== undefined && { is_active }),
       },
       select: SAFE_USER_SELECT,
