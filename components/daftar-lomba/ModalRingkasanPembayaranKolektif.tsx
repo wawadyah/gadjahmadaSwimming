@@ -186,7 +186,7 @@ export default function ModalRingkasanPembayaranKolektif({
                       >
                         <span className="text-gray-800 truncate max-w-[160px]">{cat.category_name}</span>
                         <div className="flex items-center gap-x-3.5">
-                          <span className="tabular-nums font-medium text-gray-600">{cat.seed_time}</span>
+                          <span className="tabular-nums font-medium text-gray-600">Rp{cat.fee_amount.toLocaleString('id-ID')}</span>
                           <div className="flex items-center gap-x-1 text-gray-600">
                             {/* Hapus */}
                             <button
