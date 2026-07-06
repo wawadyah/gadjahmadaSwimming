@@ -34,6 +34,9 @@ export default function CardLogin() {
       localStorage.setItem('userName', data.user.name || '')
       localStorage.setItem('userUsername', data.user.username || '')
 
+      const expiryTime = new Date().getTime() + (2 * 60 * 60 * 1000) // 2 jam dari sekarang dalam ms
+      localStorage.setItem('tokenExp', expiryTime.toString())
+
       // Redirect berdasarkan role
       const role = data.user.role
       if (role === 'SUPER_ADMIN') {

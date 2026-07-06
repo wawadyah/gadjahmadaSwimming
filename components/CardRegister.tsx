@@ -123,6 +123,9 @@ export default function CardRegister() {
       localStorage.setItem('userName', data.user.name || '')
       localStorage.setItem('userUsername', data.user.username || '')
 
+      const expiryTime = new Date().getTime() + (2 * 60 * 60 * 1000)
+      localStorage.setItem('tokenExp', expiryTime.toString())
+
       setSuccess('Registrasi berhasil! Mengalihkan...')
       
       // Redirect ke dashboard manager

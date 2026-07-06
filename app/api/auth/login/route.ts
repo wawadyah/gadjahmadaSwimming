@@ -67,7 +67,7 @@ export async function POST(req: Request) {
         name: user.name
       },
       JWT_SECRET,
-      { expiresIn: '1d' } // Token berlaku 1 hari
+      { expiresIn: '2h' } // Token berlaku 2 jam
     )
 
     // Buat response
@@ -89,7 +89,7 @@ export async function POST(req: Request) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: 60 * 60 * 24 // 1 hari
+      maxAge: 60 * 60 * 2 // 2 jam
     })
 
     // Simpan role di cookie biasa (non-HttpOnly) jika Frontend Middleware butuh membaca secara langsung tanpa decode JWT
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: 60 * 60 * 24
+      maxAge: 60 * 60 * 2 // 2 jam
     })
 
     return response
