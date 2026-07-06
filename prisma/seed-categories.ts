@@ -15,10 +15,6 @@ const levels: EducationLevel[] = ["SMA", "PERGURUAN_TINGGI"];
 
 async function main() {
   console.log("Mulai melakukan seeding kategori lomba...");
-  
-  // Hapus data kategori yang sudah ada sebelumnya agar tidak menumpuk/duplikat
-  console.log("Menghapus data kategori lama (jika ada)...");
-  await prisma.swimmingCategory.deleteMany({});
 
   let count = 0;
   let lombaNumber = 1;
@@ -38,35 +34,43 @@ async function main() {
           }
 
           const name = `${stroke} ${dist}m ${genderStr} (${levelStr})`;
-          await prisma.swimmingCategory.create({
-            data: {
-              name,
-              stroke,
-              distance_meters: dist,
-              gender: gender,
-              education_level: level,
-              registration_fee: fee,
-              max_participants: 16
-            }
-          });
-          count++;
+          const exists = await prisma.swimmingCategory.findFirst({ where: { name } });
+          
+          if (!exists) {
+            await prisma.swimmingCategory.create({
+              data: {
+                name,
+                stroke,
+                distance_meters: dist,
+                gender: gender,
+                education_level: level,
+                registration_fee: fee,
+                max_participants: 16
+              }
+            });
+            count++;
+          }
         }
       }
 
       // Gaya Ganti 200m
       const imName = `Gaya Ganti Perorangan 200m ${genderStr} (${levelStr})`;
-      await prisma.swimmingCategory.create({
-        data: {
-          name: imName,
-          stroke: "Gaya Ganti",
-          distance_meters: 200,
-          gender: gender,
-          education_level: level,
-          registration_fee: fee,
-          max_participants: 16
-        }
-      });
-      count++;
+      const imExists = await prisma.swimmingCategory.findFirst({ where: { name: imName } });
+      
+      if (!imExists) {
+        await prisma.swimmingCategory.create({
+          data: {
+            name: imName,
+            stroke: "Gaya Ganti",
+            distance_meters: 200,
+            gender: gender,
+            education_level: level,
+            registration_fee: fee,
+            max_participants: 16
+          }
+        });
+        count++;
+      }
     }
 
     // Estafet Mix
@@ -74,33 +78,41 @@ async function main() {
     
     // 4x50m Gaya Bebas Estafet
     const estafetBebasName = `4x50m Gaya Bebas Estafet Mix (${levelStr})`;
-    await prisma.swimmingCategory.create({
-      data: {
-        name: estafetBebasName,
-        stroke: "4 x 50 M Gaya Bebas Estafet",
-        distance_meters: 50,
-        gender: "MIXED",
-        education_level: level,
-        registration_fee: estafetFee,
-        max_participants: 8
-      }
-    });
-    count++;
+    const bebasExists = await prisma.swimmingCategory.findFirst({ where: { name: estafetBebasName } });
+    
+    if (!bebasExists) {
+      await prisma.swimmingCategory.create({
+        data: {
+          name: estafetBebasName,
+          stroke: "4 x 50 M Gaya Bebas Estafet",
+          distance_meters: 50,
+          gender: "MIXED",
+          education_level: level,
+          registration_fee: estafetFee,
+          max_participants: 8
+        }
+      });
+      count++;
+    }
 
     // 4x50m Gaya Ganti Estafet
     const estafetGantiName = `4x50m Gaya Ganti Estafet Mix (${levelStr})`;
-    await prisma.swimmingCategory.create({
-      data: {
-        name: estafetGantiName,
-        stroke: "4 x 50 M Gaya Ganti Estafet",
-        distance_meters: 50,
-        gender: "MIXED",
-        education_level: level,
-        registration_fee: estafetFee,
-        max_participants: 8
-      }
-    });
-    count++;
+    const gantiExists = await prisma.swimmingCategory.findFirst({ where: { name: estafetGantiName } });
+    
+    if (!gantiExists) {
+      await prisma.swimmingCategory.create({
+        data: {
+          name: estafetGantiName,
+          stroke: "4 x 50 M Gaya Ganti Estafet",
+          distance_meters: 50,
+          gender: "MIXED",
+          education_level: level,
+          registration_fee: estafetFee,
+          max_participants: 8
+        }
+      });
+      count++;
+    }
   }
 
   console.log(`✅ Berhasil melakukan seeding ${count} kategori lomba!`);
