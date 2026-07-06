@@ -47,8 +47,8 @@ async function main() {
   await prisma.user.createMany({
     data: [
       {
-        name: 'Farrel Raditya',
-        username: 'farrelraditya',
+        name: 'Super Admin',
+        username: 'superadmin',
         email: 'superadmin@gsc.com',
         password_hash: hash,
         role: 'SUPER_ADMIN',
