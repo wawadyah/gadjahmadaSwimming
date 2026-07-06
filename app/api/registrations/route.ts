@@ -150,6 +150,10 @@ export async function POST(req: NextRequest) {
         // Ambil seed_time dari mapping frontend berdasarkan id kategori saat ini, jika kosong default "00:00:00:00"
         const currentSeedTime = seed_times?.[category_id] || '00:00:00:00'
 
+        // 💡 Perbaikan harga estafet: Jika kategori lomba adalah estafet, harga dibagi 4 agar total per tim = Rp250.000
+        const isEstafet = category.stroke.toLowerCase().includes('estafet') || category.name.toLowerCase().includes('estafet')
+        const finalFee = isEstafet ? Number(category.registration_fee) / 4 : Number(category.registration_fee)
+
         const registration = await tx.registration.create({
           data: {
             athlete_id,
@@ -157,7 +161,7 @@ export async function POST(req: NextRequest) {
             manager_id: managerId,
             bib_number: bib_number || null,
             status: 'PENDING',
-            fee_amount: category.registration_fee,
+            fee_amount: finalFee,
             seed_time: currentSeedTime, // 💡 Menyimpan data seed time terpisah per nomor lomba
           },
         })
