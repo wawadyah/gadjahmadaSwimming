@@ -7,11 +7,11 @@ export async function GET(req: NextRequest) {
     // Menghitung seluruh pendaftaran nomor kompetisi yang sudah berstatus sukses/terverifikasi
     const totalPendaftaran = await prisma.registration.count({
       where: {
-        status: 'APPROVED' 
+        status: 'APPROVED'
       }
     })
 
-    // 💰 KELOMPOK 2: Menghitung Total Nominal "Rp50.750.000 #Terverifikasi"
+    // 💰 KELOMPOK 2: Menghitung Total Nominal "Rp50.750.000"
     // Menghitung jumlah dana masuk dari tabel Payment yang statusnya SUCCESS
     const aggregatePayment = await prisma.payment.aggregate({
       where: {

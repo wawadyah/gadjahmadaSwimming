@@ -236,6 +236,7 @@ export async function GET(req: NextRequest) {
         status = [...statuses][0] || 'SUCCESS'
       }
       invoice.status = status
+      invoice.total_amount = Math.floor(invoice.total_amount / 1000) * 1000 // Menghilangkan 3 digit kode unik
       // Daftar status unik disertakan agar frontend bisa menampilkan breakdown bila perlu
       invoice.status_breakdown = [...statuses]
       return invoice

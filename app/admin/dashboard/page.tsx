@@ -152,10 +152,10 @@ export default function AdminDashboard() {
         </div>
 
         {/* Main Content Grid */}
-        <div className='grid grid-cols-1 lg:grid-cols-3 gap-6 items-start'>
+        <div className='grid grid-cols-1 lg:grid-cols-2 gap-6 items-start'>
           
           {/* Left Panel: Aktivitas Wasit (Dinamis) */}
-          <div className='col-span-1 lg:col-span-2 flex flex-col gap-y-4'>
+          <div className='col-span-1 lg:col-span-1 flex flex-col gap-y-4'>
             <h2 className='text-lg font-bold text-gray-900 ml-1'>Aktivitas Wasit</h2>
             <div className='bg-white rounded-2xl p-6 border border-gray-100 drop-shadow-gsc flex flex-col'>
               
@@ -208,36 +208,53 @@ export default function AdminDashboard() {
             <div className='flex flex-col gap-y-3'>
               <h2 className='text-lg font-bold text-gray-900 ml-1'>Laporan Singkat</h2>
               <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4'>
-                <div className='flex items-center gap-x-4'>
-                  <div className='w-10 h-10 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-xl flex-shrink-0'>
-                    <Icon icon="mdi:users" />
+                <div className='flex items-center justify-between gap-x-2'>
+                  
+                  {/* Item 1 */}
+                  <div className='flex items-center gap-x-3 flex-1'>
+                    <div className='w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#E0F7FA] text-[#198182] flex items-center justify-center text-2xl md:text-3xl flex-shrink-0'>
+                      <Icon icon="mdi:account-group" />
+                    </div>
+                    <div className='flex flex-col'>
+                      <span className='text-3xl md:text-[34px] font-bold text-[#198182] leading-none mb-1 tracking-tight'>
+                        {loading ? '...' : data?.laporanSingkat.totalPendaftaran || 0}
+                      </span>
+                      <span className='text-[10px] md:text-[11px] text-[#198182] leading-tight'>
+                        Total Pendaftaran<br/><span className='font-bold'>Nomor Lomba</span>
+                      </span>
+                    </div>
                   </div>
-                  <div className='flex flex-col'>
-                    {/* 💡 PANGGIL TOTAL PENDAFTARAN NOMOR LOMBA */}
-                    <span className='text-2xl font-extrabold text-[#124747]'>
-                      {loading ? '...' : data?.laporanSingkat.totalPendaftaran || 0}
-                    </span>
-                    <span className='text-[11px] font-bold text-[#198182] leading-tight'>Total Pendaftaran<br/>Nomor Lomba</span>
+
+                  {/* Separator Dashed */}
+                  <div className='border-l-2 border-dashed border-gray-400 h-16 mx-2 opacity-50'></div>
+
+                  {/* Item 2 */}
+                  <div className='flex items-center gap-x-3 flex-1 pl-2'>
+                    <div className='w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#E8F8F5] flex items-center justify-center flex-shrink-0'>
+                      <div className='w-7 h-7 md:w-9 md:h-9 rounded-full bg-[#16A085] text-white flex items-center justify-center text-lg md:text-xl shadow-sm'>
+                        <Icon icon="mdi:check" />
+                      </div>
+                    </div>
+                    <div className='flex flex-col'>
+                      <span className='text-[10px] md:text-[11px] font-bold text-gray-800 leading-none mb-1'>Nomor Lomba</span>
+                      <span className='text-lg md:text-[22px] font-bold text-[#198182] tracking-tight leading-none mb-1.5' title={loading ? 'Rp...' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(data?.laporanSingkat.totalUangTerverifikasi || 0)}>
+                        {loading ? 'Rp...' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(data?.laporanSingkat.totalUangTerverifikasi || 0)}
+                      </span>
+                      <span className='bg-[#198182] hover:bg-[#124747] transition-colors cursor-pointer text-white text-[9px] font-bold px-2 py-1 rounded flex items-center gap-x-1 w-fit shadow-sm'>
+                        <Icon icon="mdi:swap-horizontal" className='text-xs' /> Terverifikasi
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                <div className='border-t-2 border-dashed border-gray-100 my-1'></div>
-
-                <div className='flex items-center gap-x-4'>
-                  <div className='w-8 h-8 rounded-full bg-[#2ECC71] text-white flex items-center justify-center text-lg flex-shrink-0 shadow-sm'>
-                    <Icon icon="ep:success-filled" />
-                  </div>
-                  <div className='flex flex-col gap-y-1.5'>
-                    <span className='text-[11px] font-bold text-gray-600'>Nomor Lomba</span>
-                    
-                    {/* 💡 PANGGIL NOMINAL RUPIAH DAN FORMAT CURRENCY INDONESIA */}
-                    <span className='text-lg font-extrabold text-[#198182] tracking-tight'>
-                      {loading ? 'Rp...' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(data?.laporanSingkat.totalUangTerverifikasi || 0)}
-                    </span>
-                    
-                    <span className='bg-[#198182] text-white text-[9px] font-bold px-2 py-0.5 rounded w-fit'># Terverifikasi</span>
-                  </div>
-                </div>
+                <div className='border-t border-gray-100 mt-2 mb-1'></div>
+                
+                <button 
+                  onClick={() => window.open('/api/export-excel', '_blank')}
+                  className='w-full bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-x-2 cursor-pointer'
+                >
+                  <Icon icon="mdi:file-excel-box" className="text-base" /> Export Data Excel
+                </button>
               </div>
             </div>
 

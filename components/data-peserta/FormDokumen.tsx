@@ -253,6 +253,14 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
 
       {/* Floating Action Buttons */}
       <div className="fixed bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-x-4 z-50 pointer-events-auto shadow-2xl rounded-xl p-1 bg-white/70 backdrop-blur-md border border-white/40">
+        
+        {onBack && (
+          <button type="button" onClick={onBack}
+            className="bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center gap-x-2 px-6 py-3.5 rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer hover:-translate-y-0.5">
+            <Icon icon="mdi:chevron-left" className="text-lg" /> Kembali
+          </button>
+        )}
+
         <button type="button" onClick={handleAddAthlete}
           className="bg-[#198182] hover:bg-[#124747] text-white flex items-center gap-x-2 px-6 py-3.5 rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer hover:-translate-y-0.5">
           <Icon icon="mdi:plus" className="text-lg" /> Tambah Daftar Atlet

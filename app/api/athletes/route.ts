@@ -67,6 +67,9 @@ export async function GET(req: NextRequest) {
               category: {
                 select: { id: true, name: true, stroke: true, distance_meters: true },
               },
+              payment: {
+                select: { status: true }
+              }
             },
           },
         },

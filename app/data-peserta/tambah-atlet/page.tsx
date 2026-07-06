@@ -111,7 +111,7 @@ export default function TambahAtletPage() {
 
         <div className="mb-8">
           <div className="flex items-center gap-x-3 mb-2">
-            <button onClick={() => router.back()}
+            <button onClick={() => step === 2 ? setStep(1) : router.back()}
               className="text-[#198182] text-2xl font-black hover:-translate-x-1 transition-transform cursor-pointer pb-0.5"
               aria-label="Kembali">
               <Icon icon="mdi:chevron-left" className="text-2xl" />

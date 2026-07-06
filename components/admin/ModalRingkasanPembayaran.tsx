@@ -18,7 +18,7 @@ registration_id: string
 interface InvoiceData {
   invoice_key: string
   invoice_number: string | null
-  manager: { id: string; name: string; institution: string | null } | null
+  manager: { id: string; name: string; phone: string | null } | null
   screenshot_path: string
   submitted_at: string
   status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REJECTED'

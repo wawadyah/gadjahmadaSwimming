@@ -31,6 +31,60 @@ interface ModalDetailAtletProps {
 
 export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshData }: ModalDetailAtletProps) {
   const [isUploading, setIsUploading] = useState<string | null>(null)
+  
+  const [isEditing, setIsEditing] = useState(false)
+  const [editFullName, setEditFullName] = useState('')
+  const [editGender, setEditGender] = useState<'MALE' | 'FEMALE'>('MALE')
+  const [isSaving, setIsSaving] = useState(false)
+
+  // Sync state saat modal dibuka
+  React.useEffect(() => {
+    if (athlete && isOpen) {
+      setEditFullName(athlete.full_name)
+      setEditGender(athlete.gender)
+      setIsEditing(false)
+    }
+  }, [athlete, isOpen])
+
+  const handleSave = async () => {
+    if (!athlete) return
+    if (!editFullName.trim()) {
+      alert('Nama tidak boleh kosong')
+      return
+    }
+
+    try {
+      setIsSaving(true)
+      const res = await fetch(`/api/athletes/${athlete.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-role': 'MANAGER',
+          'x-user-id': athlete.manager_id || '',
+        },
+        body: JSON.stringify({
+          full_name: editFullName,
+          gender: editGender
+        })
+      })
+
+      if (!res.ok) {
+        const error = await res.json()
+        throw new Error(error.message || 'Gagal menyimpan data')
+      }
+
+      setIsEditing(false)
+      if (onRefreshData) onRefreshData()
+      
+      // Update local state temporarily for UX
+      athlete.full_name = editFullName
+      athlete.gender = editGender
+    } catch (error: any) {
+      alert(error.message)
+    } finally {
+      setIsSaving(false)
+    }
+  }
 
   if (!isOpen || !athlete) return null
 
@@ -99,28 +153,79 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
         </div>
 
         {/* Form Read-only Informasi Utama */}
-        <div className="space-y-4 mb-6">
+        <div className="space-y-4 mb-6 relative">
           <div>
-            <label className="text-xs font-bold text-[#124747] block mb-1.5">Nama Lengkap</label>
+            <div className="flex items-center gap-x-2 mb-1.5">
+              <label className="text-xs font-bold text-[#124747] block">Nama Lengkap</label>
+              {!isEditing && (
+                <button 
+                  onClick={() => setIsEditing(true)} 
+                  className="text-gray-400 hover:text-[#198182] transition-colors cursor-pointer"
+                  title="Edit Profil"
+                >
+                  <Icon icon="mdi:pencil" className="text-[15px]" />
+                </button>
+              )}
+            </div>
             <input 
               type="text" 
-              readOnly 
-              value={athlete.full_name} 
-              className="w-full bg-[#E2E8F0]/50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 outline-none"
+              readOnly={!isEditing}
+              value={isEditing ? editFullName : athlete.full_name} 
+              onChange={(e) => setEditFullName(e.target.value)}
+              className={`w-full border rounded-xl px-4 py-2.5 text-sm font-medium outline-none transition-colors ${
+                isEditing ? 'bg-white border-[#198182] text-gray-900 focus:ring-1 focus:ring-[#198182]' : 'bg-[#E2E8F0]/50 border-gray-200 text-gray-700'
+              }`}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-x-4">
             <div>
               <label className="text-xs font-bold text-[#124747] block mb-1.5">Jenis Kelamin</label>
-              <input 
-                type="text" 
-                readOnly 
-                value={athlete.gender === 'MALE' ? 'Laki-laki' : 'Perempuan'} 
-                className="w-full bg-[#E2E8F0]/50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 outline-none"
-              />
+              {isEditing ? (
+                <div className="relative">
+                  <select
+                    value={editGender}
+                    onChange={(e) => setEditGender(e.target.value as 'MALE' | 'FEMALE')}
+                    className="w-full bg-white border border-[#198182] text-gray-900 rounded-xl px-4 py-2.5 text-sm font-medium outline-none appearance-none focus:ring-1 focus:ring-[#198182] cursor-pointer"
+                  >
+                    <option value="MALE">Laki-laki</option>
+                    <option value="FEMALE">Perempuan</option>
+                  </select>
+                  <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xl pointer-events-none" />
+                </div>
+              ) : (
+                <input 
+                  type="text" 
+                  readOnly 
+                  value={athlete.gender === 'MALE' ? 'Laki-laki' : 'Perempuan'} 
+                  className="w-full bg-[#E2E8F0]/50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 outline-none"
+                />
+              )}
             </div>
           </div>
+          
+          {isEditing && (
+            <div className="flex justify-end gap-x-2 mt-4 pt-2">
+              <button
+                onClick={() => {
+                  setIsEditing(false)
+                  setEditFullName(athlete.full_name)
+                  setEditGender(athlete.gender)
+                }}
+                disabled={isSaving}
+                className="px-4 py-2 text-xs font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={isSaving}
+                className="px-4 py-2 text-xs font-bold text-white bg-[#198182] hover:bg-[#124747] rounded-lg transition-colors cursor-pointer flex items-center gap-x-2 disabled:opacity-50"
+              >
+                {isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Section Verifikasi & Upload Berkas Dokumen */}

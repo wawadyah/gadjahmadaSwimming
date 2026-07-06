@@ -21,6 +21,13 @@
   }: ModalBuktiPembayaranProps) {
     const [isZoomed, setIsZoomed] = useState(false)
     const [imgError, setImgError] = useState(false)
+    const [isImgLoading, setIsImgLoading] = useState(true)
+
+    // Reset state saat url berubah
+    React.useEffect(() => {
+      setIsImgLoading(true)
+      setImgError(false)
+    }, [screenshotUrl])
 
     if (!isOpen) return null
 
@@ -68,14 +75,23 @@
               onClick={() => !imgError && setIsZoomed(true)}
             >
               {!imgError ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={screenshotUrl}
-                  alt={`Bukti pembayaran ${invoiceNumber}`}
-                  className="w-full h-full object-contain"
-                  style={{ maxHeight: '420px' }}
-                  onError={() => setImgError(true)}
-                />
+                <>
+                  {isImgLoading && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-y-2 bg-gray-50 text-gray-400 z-10">
+                      <Icon icon="mdi:loading" className="animate-spin text-4xl text-[#198182]" />
+                      <span className="text-[11px] font-medium">Memuat gambar...</span>
+                    </div>
+                  )}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={screenshotUrl}
+                    alt={`Bukti pembayaran ${invoiceNumber}`}
+                    className={`w-full h-full object-contain ${isImgLoading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}
+                    style={{ maxHeight: '420px' }}
+                    onLoad={() => setIsImgLoading(false)}
+                    onError={() => { setImgError(true); setIsImgLoading(false); }}
+                  />
+                </>
               ) : (
                 <div className="flex flex-col items-center gap-y-2 text-gray-400 py-12">
                   <Icon icon="mdi:image-off-outline" className="text-4xl" />

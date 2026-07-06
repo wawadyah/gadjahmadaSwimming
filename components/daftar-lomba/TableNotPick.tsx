@@ -138,7 +138,7 @@ function TableNotPick({ onOpenSummary }: TableNotPickProps = {}) {
                     statusColor = 'bg-[#E8F8F0] text-[#2ECC71]'
                     iconName = 'mdi:check-circle'
                   } else if (hasPending) {
-                    statusText = 'Pembayaran nomor lomba sedang diverifikasi'
+                    statusText = 'Sedang menunggu verifikasi pembayaran'
                     statusColor = 'bg-[#FFF3CD] text-[#F39C12]'
                     iconName = 'mdi:alert'
                   } else if (hasRejected) {
