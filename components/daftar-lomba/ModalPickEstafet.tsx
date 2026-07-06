@@ -11,6 +11,7 @@ interface AthleteOption {
   full_name: string
   gender: 'MALE' | 'FEMALE'
   institution: string
+  institution_type?: string
   registrations: any[]
 }
 
@@ -439,9 +440,10 @@ export default function ModalPickEstafet({
                               // Constraint Level Institusi (SMA vs PT)
                               let mismatchReason = ''
                               if (requiredLevel && !isChecked) {
-                                const aName = athlete.institution?.toUpperCase() || ''
-                                const aLevel = (aName.includes('UNIVERSITAS') || aName.includes('INSTITUT') || aName.includes('POLITEKNIK') || aName.includes('PERGURUAN TINGGI') || aName.includes('STIE') || aName.includes('STMIK'))
-                                  ? 'PERGURUAN TINGGI' : 'SMA'
+                                const aType = athlete.institution_type || ''
+                                const aLevel = (aType === 'PT' || aType === 'PERGURUAN_TINGGI' || aType === 'PERGURUAN TINGGI') 
+                                  ? 'PERGURUAN TINGGI' 
+                                  : 'SMA'
                                 if (aLevel !== requiredLevel) {
                                   isDisabled = true
                                   mismatchReason = `Hanya untuk ${requiredLevel === 'SMA' ? 'SMA/Sederajat' : 'Perguruan Tinggi'}`

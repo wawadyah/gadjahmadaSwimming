@@ -23,6 +23,7 @@ interface AthleteRow {
   full_name: string
   gender: 'MALE' | 'FEMALE' // 💡 Sesuaikan type agar cocok dengan ekspektasi modal
   institution: string
+  institution_type?: string
   registrations: RegistrationItem[]
 }
 

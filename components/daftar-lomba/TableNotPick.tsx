@@ -11,6 +11,7 @@ interface AthleteData {
   id: string
   full_name: string
   institution: string
+  institution_type: string
   gender: 'MALE' | 'FEMALE'
   registrations: any[]
 }

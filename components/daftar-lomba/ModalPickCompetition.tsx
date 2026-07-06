@@ -13,6 +13,7 @@ interface ModalPickCompetitionProps {
     full_name: string 
     gender: 'MALE' | 'FEMALE'
     institution: string 
+    institution_type?: string
   } | null
   onSuccess: () => void
   registeredCategoryIds?: string[]
@@ -61,10 +62,7 @@ export default function ModalPickCompetition({
     setMounted(true)
   }, [])
 
-  const atletCategory = athlete?.institution?.toUpperCase().includes('UNIVERSITAS') || 
-                        athlete?.institution?.toUpperCase().includes('INSTITUT') ||
-                        athlete?.institution?.toUpperCase().includes('POLITEKNIK') ||
-                        athlete?.institution?.toUpperCase().includes('PERGURUAN TINGGI')
+  const atletCategory = (athlete?.institution_type === 'PT' || athlete?.institution_type === 'PERGURUAN_TINGGI' || athlete?.institution_type === 'PERGURUAN TINGGI')
                         ? 'PERGURUAN TINGGI' 
                         : 'SMA';
 
