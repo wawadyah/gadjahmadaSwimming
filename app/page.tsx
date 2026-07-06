@@ -272,7 +272,7 @@ export default function LandingPage() {
             <div className="md:col-span-4 flex flex-col items-center md:items-center text-center md:text-left w-full text-[#124747]">
               <p className="text-xs md:text-sm font-medium opacity-90 mb-2 w-full text-center">Registration Closes In</p>
               <div className="flex items-center gap-3 justify-center md:justify-start">
-                <Icon icon="mdi:clock-outline" className="text-4xl md:text-5xl text-[#124747]" />
+                <Icon icon="lets-icons:clock-fill" className="text-4xl md:text-5xl text-[#124747]" />
                 <div className="flex flex-col">
                   <span className="font-extrabold text-sm md:text-base whitespace-nowrap">20 Agustus 2026</span>
                   <span className="font-bold text-xs md:text-sm">23.59 WIB</span>
@@ -322,7 +322,7 @@ export default function LandingPage() {
               <div className="hidden md:block w-[2px] h-20 bg-[#124747]/20 rounded-full shrink-0"></div>
 
               {/* Sub-Group: Regist Button */}
-              <div className="flex items-center justify-center shrink-0">
+              <div className="hidden sm:flex items-center justify-center shrink-0">
                 <a href="/register" className="flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform group">
                   <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/40 backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center group-hover:bg-[#198182]/20 transition-colors">
                     <Icon icon="fa6-solid:person-swimming" className="text-2xl md:text-[40px] text-[#124747]" />
