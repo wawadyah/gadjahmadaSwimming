@@ -239,7 +239,7 @@ export default function FormInstitusion({ onNext, defaultValues }: FormInstitusi
                 value={formData.name}
                 onChange={(e) => handleFreeTextInstitution(e.target.value)}
                 placeholder="Nama SMA/Sekolah (ketik manual)"
-                className="w-full border-b-2 border-gray-100 py-3 focus:border-[#198182] focus:outline-none transition-colors placeholder:text-gray-300 font-medium text-sm"
+                className="w-full border-b-2 border-gray-100 py-3 focus:border-[#198182] focus:outline-none transition-colors placeholder:text-gray-300 font-medium text-sm text-gray-900"
               />
               <p className="text-[10px] text-gray-400 mt-1.5">
                 Pencarian otomatis untuk jenjang SMA belum tersedia — silakan ketik nama sekolah secara manual.
@@ -268,7 +268,7 @@ export default function FormInstitusion({ onNext, defaultValues }: FormInstitusi
             value={formData.address}
             onChange={(e) => setFormData((prev) => ({ ...prev, address: e.target.value }))}
             placeholder="Alamat"
-            className="w-full border-b-2 border-gray-100 py-3 focus:border-[#198182] focus:outline-none transition-colors placeholder:text-gray-300 font-medium text-sm"
+            className="w-full border-b-2 border-gray-100 py-3 focus:border-[#198182] focus:outline-none transition-colors placeholder:text-gray-300 font-medium text-sm text-gray-900"
           />
         </div>
 
@@ -327,7 +327,7 @@ export default function FormInstitusion({ onNext, defaultValues }: FormInstitusi
             value={formData.postal_code}
             onChange={handlePostalCodeChange}
             placeholder="Kode Pos"
-            className="w-full border-b-2 border-gray-100 py-3 focus:border-[#198182] focus:outline-none transition-colors placeholder:text-gray-300 font-medium text-sm"
+            className="w-full border-b-2 border-gray-100 py-3 focus:border-[#198182] focus:outline-none transition-colors placeholder:text-gray-300 font-medium text-sm text-gray-900"
           />
         </div>
       </div>

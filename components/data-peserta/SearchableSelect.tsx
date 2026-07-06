@@ -73,7 +73,7 @@ export default function SearchableSelect({
         onFocus={() => setIsOpen(true)}
         placeholder={placeholder}
         autoComplete="off"
-        className="w-full border-b-2 border-gray-100 py-3 pr-7 focus:border-[#198182] focus:outline-none transition-colors placeholder:text-gray-300 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full border-b-2 border-gray-100 py-3 pr-7 focus:border-[#198182] focus:outline-none transition-colors placeholder:text-gray-300 font-medium text-sm text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
       />
       <Icon
         icon={isLoading ? 'mdi:loading' : 'mdi:chevron-down'}

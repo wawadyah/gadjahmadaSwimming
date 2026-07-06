@@ -172,7 +172,7 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
               readOnly={!isEditing}
               value={isEditing ? editFullName : athlete.full_name} 
               onChange={(e) => setEditFullName(e.target.value)}
-              className={`w-full border rounded-xl px-4 py-2.5 text-sm font-medium outline-none transition-colors ${
+              className={`w-full border rounded-xl px-4 py-2.5 text-sm font-medium outline-none transition-colors text-gray-900 ${
                 isEditing ? 'bg-white border-[#198182] text-gray-900 focus:ring-1 focus:ring-[#198182]' : 'bg-[#E2E8F0]/50 border-gray-200 text-gray-700'
               }`}
             />
