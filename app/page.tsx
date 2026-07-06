@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react'
 import Navbar from '@/components/navbar'
 import Image from 'next/image'
 import { Icon } from '@iconify/react'
+import { usePathname } from 'next/navigation'
 
 const FAQ_DATA = [
   {
@@ -54,6 +55,8 @@ const CAROUSEL_CARDS = [
 ]
 
 const ScatteredCards = () => (
+
+
   <div className="w-[2200px] h-[600px] relative shrink-0">
     <div className="w-[180px] sm:w-[320px] absolute left-[50px] top-[10%] px-2 py-4 backdrop-blur-md rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105" style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}>
       <p className="text-[#124747] font-bold text-center"><span className="text-xl md:text-4xl font-normal">Gaya Kupu-Kupu <br/> 100m Putra</span></p>
@@ -145,7 +148,27 @@ const ScatteredCards = () => (
 )
 
 export default function LandingPage() {
+   const [isScrolled, setIsScrolled] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null)
+
+   useEffect(() => {
+      const handleScroll = () => {
+        setIsScrolled(window.scrollY > 20)
+      }
+      
+      window.addEventListener('scroll', handleScroll)
+      handleScroll()
+      
+      return () => {
+        window.removeEventListener('scroll', handleScroll)
+      }
+    }, [])
+  
+    const scrollTo = (id: string) => {
+      setIsMobileMenuOpen(false)
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    }
 
   // COUNTDOWN LOGIC
   const [timeLeft, setTimeLeft] = useState({
@@ -215,8 +238,8 @@ export default function LandingPage() {
         {/* Text & Button Headline */}
         <div className="relative z-50 flex flex-col items-center justify-center px-4 text-center w-full mt-4">
           <Image
-            src="/main/text-main.png"
-            alt="Lives your strokes in a field of flowers"
+            src="/main/text-main (2).png"
+            alt="Live your strokes in a field of flowers"
             width={922.86}
             height={256}
             className="w-[85%] max-w-[720px] h-auto object-contain mb-4 drop-shadow-md"
@@ -226,75 +249,95 @@ export default function LandingPage() {
             Gadjah Mada Swimming Competition 2026 invites you to celebrate your
             passion in the pool. Let&apos;s unfold the journey ahead.
           </p>
-          <button className="bg-[#198182] hover:bg-[#126162] text-white px-4 py-2 rounded-lg font-semibold shadow-[0_4px_10px_rgba(25,129,130,0.3)] transition-transform hover:-translate-y-1 flex items-center gap-2 text-xs sm:text-sm md:text-base">
+          <button className="bg-[#198182] hover:bg-[#126162] text-white px-4 py-2 rounded-lg font-semibold shadow-[0_4px_10px_rgba(25,129,130,0.3)] transition-transform hover:-translate-y-1 flex items-center gap-2 text-xs sm:text-sm md:text-base"
+          onClick={() => scrollTo('footer')}
+          >
             Explore the Bloom <span className="text-lg">↓</span>
           </button>
         </div>
 
         {/* Countdown Card Container */}
-        <div className="relative w-full px-2 sm:px-6 flex justify-center  sm:mt-2 z-40">
-          <div 
-            className="relative z-40 flex flex-col items-start justify-center px-6 py-4 md:px-2 md:py-4 w-[80%] md:min-w-[87%] min-h-[120px] md:min-h-[180px] rounded-[24px] md:rounded-[35px] backdrop-blur-md shadow-lg"
-            style={{
-              background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.25) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.25) 86.85%)',
-              border: '1px solid rgba(255, 255, 255, 0.2)'
-            }}
-          >
-            {/* PERBAIKAN: Menggunakan flex & justify-center di mobile agar 2 item tersisa otomatis rapat di tengah, lalu kembali ke grid di layar md */}
-            <div className=" grid grid-cols-1 gap-3 md:grid-cols-3 items-center justify-around md:justify-items-center w-full gap- md:gap-4 text-[#124747] md:px-8 py-2">
-              
-              {/* Kolom 1 (Kiri): Info Penutupan (Tetap tersembunyi di mobile) */}
-              <div className="flex md:flex flex-col items-center md:items-start text-center md:text-left w-full md:justify-self-start">
-                <p className="text-xs md:text-sm font-medium opacity-90 mb-2 w-full">Registration Closes In</p>
-                <div className="flex items-center gap-3 justify-center md:justify-start">
-                  <Icon icon="mdi:clock-outline" className="text-4xl md:text-5xl text-[#124747]" />
-                  <div className="flex flex-col">
-                    <span className="font-extrabold text-sm md:text-base whitespace-nowrap">20 Agustus 2026</span>
-                    <span className="font-bold text-xs md:text-sm">23.59 WIB</span>
-                  </div>
+        <div className="relative w-full px-2 sm:px-6 flex justify-center sm:mt-2 z-40">
+        <div 
+          className="relative z-40 flex flex-col items-start justify-center px-6 py-4 md:px-8 md:py-4 w-[80%] md:min-w-[87%] min-h-[120px] md:min-h-[180px] rounded-[24px] md:rounded-[35px] backdrop-blur-md shadow-lg"
+          style={{
+            background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.25) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.25) 86.85%)',
+            border: '1px solid rgba(255, 255, 255, 0.2)'
+          }}
+        >
+          {/* 🛠️ PERBAIKAN: Mengubah grid menjadi 12 kolom di desktop agar flexibilitas kanan-kiri lebih akurat */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-4 items-center w-full">
+                        
+            {/* Kolom Kiri: Info Penutupan (Mengambil 4 dari 12 bagian kolom desktop) */}
+            <div className="md:col-span-4 flex flex-col items-center md:items-center text-center md:text-left w-full text-[#124747]">
+              <p className="text-xs md:text-sm font-medium opacity-90 mb-2 w-full text-center">Registration Closes In</p>
+              <div className="flex items-center gap-3 justify-center md:justify-start">
+                <Icon icon="mdi:clock-outline" className="text-4xl md:text-5xl text-[#124747]" />
+                <div className="flex flex-col">
+                  <span className="font-extrabold text-sm md:text-base whitespace-nowrap">20 Agustus 2026</span>
+                  <span className="font-bold text-xs md:text-sm">23.59 WIB</span>
                 </div>
               </div>
+            </div>
 
-              {/* Kolom 2 (Tengah): Countdown Boxes */}
-              {/* PERBAIKAN: Diatur ke justify-center untuk mobile agar klop berjejer seimbang dengan tombol */}
-              <div className="flex items-center gap-2 md:gap-6 justify-center w-auto md:w-full">
+            {/* 🛠️ GROUPING KANAN: Menyatukan Countdown & Tombol ke dalam satu baris (Mengambil 8 dari 12 bagian desktop)
+                - md:justify-end memaksa seluruh isi kotak ini merapat ke sisi paling kanan.
+            */}
+            <div className="md:col-span-8 flex flex-col sm:flex-row items-center justify-center md:justify-end gap-6 md:gap-8 w-full text-[#124747]">
+              
+              {/* Sub-Group: Countdown Boxes */}
+              <div className="flex items-center gap-4 md:gap-6 justify-center">
+                {/* DAYS */}
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/30 backdrop-blur-md border border-white/50 shadow-inner flex items-center justify-center">
-                    <span className="text-2xl md:text-[40px] font-black text-[#124747] drop-shadow-sm leading-none">{timeLeft.days}</span>
+                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/40 backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center">
+                    <span className="text-2xl md:text-[40px] font-black leading-none bg-gradient-to-br from-[#2DACAD] to-[#124747] bg-clip-text text-transparent p-1">
+                      {timeLeft.days}
+                    </span>
                   </div>
                   <span className="text-[10px] md:text-sm font-bold tracking-wide">Days</span>
                 </div>
                 
+                {/* HOURS */}
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/30 backdrop-blur-md border border-white/50 shadow-inner flex items-center justify-center">
-                    <span className="text-2xl md:text-[40px] font-black text-[#124747] drop-shadow-sm leading-none">{timeLeft.hours}</span>
+                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/40 backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center">
+                    <span className="text-2xl md:text-[40px] font-black leading-none bg-gradient-to-br from-[#2DACAD] to-[#124747] bg-clip-text text-transparent p-1">
+                      {timeLeft.hours}
+                    </span>
                   </div>
                   <span className="text-[10px] md:text-sm font-bold tracking-wide">Hours</span>
                 </div>
 
+                {/* MINUTES */}
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/30 backdrop-blur-md border border-white/50 shadow-inner flex items-center justify-center">
-                    <span className="text-2xl md:text-[40px] font-black text-[#124747] drop-shadow-sm leading-none">{timeLeft.minutes}</span>
+                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/40 backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center">
+                    <span className="text-2xl md:text-[40px] font-black leading-none bg-gradient-to-br from-[#2DACAD] to-[#124747] bg-clip-text text-transparent p-1">
+                      {timeLeft.minutes}
+                    </span>
                   </div>
                   <span className="text-[10px] md:text-sm font-bold tracking-wide">Minutes</span>
                 </div>
               </div>
 
-              {/* Kolom 3 (Kanan): Regist Button */}
-              {/* PERBAIKAN: w-auto di mobile agar tidak serakah memakan tempat, lalu md:w-full di desktop */}
-              <div className="hidden md:flex items-center justify-center gap-2 md:gap-8 w-auto md:w-full md:justify-self-end">
-                <div className="hidden md:block w-[2px] h-20 bg-[#124747]/30 rounded-full"></div>
-                <a href="#" className="flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform group">
-                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/30 backdrop-blur-md border border-white/50 shadow-inner flex items-center justify-center group-hover:bg-[#198182]/20 transition-colors">
+              {/* Garis pembatas vertikal dekoratif di desktop */}
+              <div className="hidden md:block w-[2px] h-20 bg-[#124747]/20 rounded-full shrink-0"></div>
+
+              {/* Sub-Group: Regist Button */}
+              <div className="flex items-center justify-center shrink-0">
+                <a href="/register" className="flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform group">
+                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/40 backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center group-hover:bg-[#198182]/20 transition-colors">
                     <Icon icon="fa6-solid:person-swimming" className="text-2xl md:text-[40px] text-[#124747]" />
                   </div>
-                  <span className="text-[10px] md:text-sm font-bold tracking-wide">Regist Now!</span>
+                  <span className="text-[10px] md:text-sm font-bold tracking-wide text-[#124747]">
+                    Regist Now!
+                  </span>
                 </a>
               </div>
 
             </div>
+
           </div>
         </div>
+      </div>
 
         {/* Bunga di bagian bawah Hero */}
         <div className="absolute bottom-35 md:bottom-40 inset-x-0 flex justify-center items-end z-10 pointer-events-none w-full translate-y-[20%] md:translate-y-[40%]">
@@ -321,7 +364,7 @@ export default function LandingPage() {
           />
         </div>
 
-          <div className="absolute top-[85%] sm:top-[80%] -left-[50%] md:-left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[100%]  ">
+          <div className="absolute top-[85%] sm:top-[85%] -left-[50%] md:-left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[100%]  ">
           <Image
             src="/main/visi-kami-card.png"
             alt="Visi Kami"
@@ -840,6 +883,7 @@ export default function LandingPage() {
               (Sekarang relative w-full dan memiliki mt-20 agar memberi jarak setelah FAQ)
           ═══════════════════════════════════════════════════ */}
           <footer 
+            id="footer"
             className="relative w-full px-6 sm:px-12 md:px-20 pt-5 md:pt-10 pb-8 mt-auto z-50 rounded-t-4xl sm:rounded-t-[60px] "
             style={{
               background: 'linear-gradient(8deg, #124747 -4.1%, #2DACAD 113.94%)',
@@ -878,11 +922,11 @@ export default function LandingPage() {
               
               {/* Social Tags */}
               <div className="sm:flex items-center gap-x-6 sm:gap-x-8 hidden">
-                <a href="https://instagram.com/ukmrenang_ugm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-x-2 text-[#F4C553] hover:opacity-80 transition-opacity">
+                <a href="https://www.instagram.com/ukmrenang_ugm?igsh=MXVtdDJjZHRrb24ycw==" target="_blank" rel="noopener noreferrer" className="flex items-center gap-x-2 text-[#F4C553] hover:opacity-80 transition-opacity">
                   <Icon icon="mdi:instagram" className="text-[26px] sm:text-[32px]" />
                   <span className="font-bold text-sm sm:text-base">ukmrenang_ugm</span>
                 </a>
-                <a href="https://instagram.com/gsc_ugm" target="_blank" rel="noopener noreferrer" className="flex items-center gap-x-2 text-[#F4C553] hover:opacity-80 transition-opacity">
+                <a href="https://www.instagram.com/gsc_ugm?igsh=MWV3cXI0eTRzcnYzZg==" target="_blank" rel="noopener noreferrer" className="flex items-center gap-x-2 text-[#F4C553] hover:opacity-80 transition-opacity">
                   <Icon icon="mdi:instagram" className="text-[26px] sm:text-[32px]" />
                   <span className="font-bold text-sm sm:text-base">gsc_ugm</span>
                 </a>
@@ -893,7 +937,7 @@ export default function LandingPage() {
                 <a href="#" className="hover:opacity-80 transition-opacity">
                   <Icon icon="simple-icons:linktree" className="text-[22px] sm:text-[26px]" />
                 </a>
-                <a href="#" className="hover:opacity-80 transition-opacity">
+                <a href="https://www.tiktok.com/@gsc_ugm?_r=1&_t=ZS-97nTvBUZUA8" className="hover:opacity-80 transition-opacity">
                   <Icon icon="ic:baseline-tiktok" className="text-[24px] sm:text-[28px]" />
                 </a>
                 <a href="#" className="hover:opacity-80 transition-opacity">

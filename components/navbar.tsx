@@ -17,7 +17,6 @@ export default function Navbar() {
     }
     
     window.addEventListener('scroll', handleScroll)
-    // Initial check
     handleScroll()
     
     return () => {
@@ -31,28 +30,34 @@ export default function Navbar() {
   }
 
   return (
-    <nav className={`w-full fixed top-0 left-0 z-100 transition-all duration-300 ${isScrolled ? 'px-4 md:px-6 py-4 bg-transparent' : 'px-0 py-0 bg-white shadow-sm'}`}>
-      <div className={`max-w-7xl mx-auto flex items-center justify-between h-[50px] sm:h-[76px] transition-all duration-300 ${isScrolled ? 'gap-4 md:gap-10' : 'px-4 md:px-6'}`}>
+    /* PERBAIKAN: Menyamakan padding dasar agar layout tidak bergeser patah saat di-scroll */
+    <nav className={`w-full fixed top-0 left-0 z-100 transition-all duration-300 px-4 md:px-8 ${isScrolled ? 'py-4 bg-transparent' : 'py-3 md:py-5 bg-white shadow-sm'}`}>
+      <div className="max-w-7xl mx-auto flex items-center justify-between transition-all duration-300 gap-4">
 
-        {/* Logo Section */}
-        <div className={`flex items-center justify-center transition-all duration-300 ${
+        {/* 🛠️ LOGO SECTION (PERBAIKAN UTAMA):
+            - Menghapus pembatasan height kontainer luar agar mengikuti proporsi gambar asli.
+            - Menyesuaikan ukuran box putih dan padding (p-2) agar logo di dalamnya simetris dan lapang.
+        */}
+        <div className={`flex items-center justify-center transition-all duration-300 shrink-0 ${
           isScrolled 
-            ? 'w-12 h-12 md:w-14 md:h-14 bg-white rounded-xl shadow-sm border border-gray-100 p-1 md:p-2' 
-            : 'bg-transparent border-none'
+            ? 'w-14 h-14 md:w-16 md:h-16 bg-white rounded-2xl shadow-md border border-gray-100/80 p-2.5' 
+            : 'w-14 h-14 bg-transparent border-none'
         }`}>
           <Image 
             src="/logo_gsc.png"
             alt="Logo GSC" 
             width={60} 
             height={60}
-            className="object-contain w-[50%] sm:w-full sm:h-full"
+            /* Menghilangkan w-[50%] agar logo memanfaatkan ruang box secara maksimal dan tidak kekecilan */
+            className="object-contain w-full h-full"
+            priority
           />
         </div>
 
         {/* Links Section (Desktop) */}
-        <div className={`hidden md:flex items-center justify-center gap-10 text-[16px] transition-all duration-500 ease-in-out ${
+        <div className={`hidden md:flex items-center justify-center gap-8 lg:gap-10 text-[16px] transition-all duration-300 ${
           isScrolled 
-            ? 'bg-white/90 px-10 py-3 rounded-2xl border border-white/40 w-full shadow-sm backdrop-blur-md' 
+            ? 'bg-white/95 px-10 py-3.5 rounded-2xl border border-white/60 w-full shadow-md backdrop-blur-md' 
             : 'bg-transparent border-none w-auto'
         }`}>
           <button onClick={() => scrollTo('home')} className="font-semibold text-gray-700 hover:text-teal-600 transition-colors">Home</button>
@@ -65,9 +70,9 @@ export default function Navbar() {
         {/* Desktop Button */}
         <Link 
           href="/login" 
-          className={`hidden md:flex font-semibold transition-all duration-300 items-center justify-center ${
+          className={`hidden md:flex font-semibold transition-all duration-300 items-center justify-center shrink-0 ${
             isScrolled
-              ? 'bg-[#198182] hover:bg-teal-800 text-white px-8 py-3 rounded-2xl shadow-md shadow-teal-700/20 transform hover:-translate-y-0.5 active:translate-y-0'
+              ? 'bg-[#198182] hover:bg-teal-800 text-white px-8 py-3.5 rounded-2xl shadow-md transform hover:-translate-y-0.5 active:translate-y-0'
               : 'bg-[#198182] hover:bg-teal-800 text-white px-6 py-2.5 rounded-xl shadow-sm'
           }`}
         >
@@ -75,12 +80,12 @@ export default function Navbar() {
         </Link>
 
         {/* Mobile Hamburger Icon */}
-        <div className={`md:hidden flex items-center justify-center transition-all duration-300 ${
+        <div className={`md:hidden flex items-center justify-center transition-all duration-300 shrink-0 ${
           isScrolled 
             ? 'w-12 h-12 bg-white rounded-xl shadow-sm border border-gray-100 p-2' 
-            : 'bg-transparent border-none'
+            : 'w-12 h-12 bg-transparent border-none'
         }`}>
-          <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-[#198182] flex items-center justify-center">
+          <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-[#198182] flex items-center justify-center w-full h-full">
             <Icon icon={isMobileMenuOpen ? "mdi:close" : "mdi:menu"} className="text-3xl" />
           </button>
         </div>
@@ -88,7 +93,7 @@ export default function Navbar() {
       </div>
 
       {/* Mobile Menu Dropdown */}
-      <div className={`md:hidden absolute top-[90px] left-4 right-4 bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-gray-100 p-4 flex flex-col gap-4 overflow-hidden transition-all duration-300 origin-top ${isMobileMenuOpen ? 'scale-y-100 opacity-100 pointer-events-auto' : 'scale-y-0 opacity-0 pointer-events-none'}`}>
+      <div className={`md:hidden absolute top-[85px] left-4 right-4 bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-gray-100 p-4 flex flex-col gap-4 overflow-hidden transition-all duration-300 origin-top ${isMobileMenuOpen ? 'scale-y-100 opacity-100 pointer-events-auto' : 'scale-y-0 opacity-0 pointer-events-none'}`}>
         <button onClick={() => scrollTo('home')} className="font-semibold text-gray-700 hover:text-teal-600 text-left px-2 py-2 border-b border-gray-100">Home</button>
         <button onClick={() => scrollTo('competition')} className="font-semibold text-gray-700 hover:text-teal-600 text-left px-2 py-2 border-b border-gray-100">Competition</button>
         <button onClick={() => scrollTo('timeline')} className="font-semibold text-gray-700 hover:text-teal-600 text-left px-2 py-2 border-b border-gray-100">Timeline</button>
