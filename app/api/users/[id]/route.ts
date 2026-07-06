@@ -44,7 +44,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
-    const { name, institution, password, is_active } = await req.json()
+    const { name, phone, password, is_active } = await req.json()
 
     const updateData: any = {}
     if (name) updateData.name = name
