@@ -259,7 +259,7 @@ const Page = (props: Props) => {
           </p>
         </div>
 
-        <TableNotPick />
+        <TableNotPick onOpenSummary={() => setIsSummaryModalOpen(true)} />
         <TableWasPick />
 
         {/* MODAL RINGKASAN KOLEKTIF */}

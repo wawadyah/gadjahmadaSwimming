@@ -60,6 +60,11 @@ enum Gender {
   MIXED
 }
 
+enum EducationLevel {
+  SMA
+  PERGURUAN_TINGGI
+}
+
 enum AthleteStatus {
   PENDING
   VERIFIED
@@ -151,6 +156,7 @@ model SwimmingCategory {
   stroke           String  @db.VarChar
   distance_meters  Int
   gender           Gender
+  education_level  EducationLevel @default(SMA)
   registration_fee Decimal @db.Decimal(10, 2)
   max_participants Int?
   result_visible   Boolean @default(false)

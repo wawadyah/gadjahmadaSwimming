@@ -197,12 +197,12 @@ export default function NomorLombaPage() {
       <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header Title & Top Right Logo */}
-        <div className='flex items-start justify-between'>
+        <div className='flex flex-col sm:flex-row items-start sm:items-center justify-between gap-y-4'>
           <div className='flex flex-col gap-y-1.5'>
-            <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Nomor Lomba</h1>
+            <h1 className='text-[24px] sm:text-[28px] font-extrabold text-[#198182] tracking-tight'>Nomor Lomba</h1>
             <p className='text-xs text-gray-500 font-medium'>Kelola dan atur nomor lomba yang tersedia dalam kompetisi.</p>
           </div>
-          <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
+          <Image src="/logo_gsc.png" alt="Logo" width={50} height={50} className="object-contain sm:w-[59px] sm:h-[59px]" />
         </div>
 
         {/* 4 Top Cards */}
@@ -286,22 +286,22 @@ export default function NomorLombaPage() {
         <div className='bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-6'>
 
           {/* Action & Filter Bar */}
-          <div className='flex items-center justify-between'>
-            <div className='flex items-center gap-x-3'>
-              <div className='relative'>
+          <div className='flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-y-4'>
+            <div className='flex flex-wrap items-center gap-3 w-full lg:w-auto'>
+              <div className='relative w-full sm:w-auto flex-1 sm:flex-none'>
                 <Icon icon="mdi:magnify" className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg' />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   placeholder="Cari nomor lomba..."
-                  className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182]'
+                  className='w-full sm:w-auto pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182]'
                 />
               </div>
               <select
                 value={filterKategori}
                 onChange={(e) => handleKategoriChange(e.target.value)}
-                className='border border-gray-200 rounded-xl px-4 py-2 text-xs font-bold text-[#198182] focus:outline-none appearance-none pr-8 relative bg-transparent'
+                className='border border-gray-200 rounded-xl px-4 py-2 text-xs font-bold text-[#198182] focus:outline-none appearance-none pr-8 relative bg-transparent flex-1 sm:flex-none'
               >
                 <option>Semua Kategori</option>
                 <option value="Individu">Individu</option>
@@ -310,21 +310,21 @@ export default function NomorLombaPage() {
               <select
                 value={filterGender}
                 onChange={(e) => handleGenderChange(e.target.value)}
-                className='border border-gray-200 rounded-xl px-4 py-2 text-xs font-bold text-[#198182] focus:outline-none appearance-none pr-8 relative bg-transparent'
+                className='border border-gray-200 rounded-xl px-4 py-2 text-xs font-bold text-[#198182] focus:outline-none appearance-none pr-8 relative bg-transparent flex-1 sm:flex-none'
               >
                 <option>Semua Gender</option>
                 <option value="Putra">Putra</option>
                 <option value="Putri">Putri</option>
                 <option value="Campuran">Campuran</option>
               </select>
-              <button onClick={handleResetFilter} className='text-xs font-bold text-gray-500 flex items-center gap-x-1 hover:text-gray-700 cursor-pointer'>
+              <button onClick={handleResetFilter} className='text-xs font-bold text-gray-500 flex items-center gap-x-1 hover:text-gray-700 cursor-pointer w-full sm:w-auto justify-center sm:justify-start'>
                 <Icon icon="mdi:refresh" /> Reset
               </button>
             </div>
 
             <button
               onClick={handleAdd}
-              className='bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer shadow-sm'
+              className='bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center justify-center gap-x-2 transition-colors cursor-pointer shadow-sm w-full lg:w-auto'
             >
               Tambah Nomor Lomba <Icon icon="mdi:plus" className="text-base" />
             </button>

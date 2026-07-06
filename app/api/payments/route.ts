@@ -120,7 +120,7 @@ async function computeGlobalSummary(whereClause: any) {
     pending_count: pendingCount,
     revisi_count: revisiCount,
     verified_count: verifiedCount,
-    pending_total_amount: pendingTotalAmount,
+    pending_total_amount: Math.round(pendingTotalAmount),
     pending_individual_count: pendingIndividualCount,
     pending_relay_count: pendingRelayCount,
   }
@@ -204,7 +204,7 @@ export async function GET(req: NextRequest) {
         })
       } else {
         const existing = invoiceMap.get(invoiceKey)!
-        existing.total_amount += Number(payment.amount)
+        existing.total_amount = Math.round(existing.total_amount + Number(payment.amount))
         existing.total_athletes += 1
         existing.total_categories += 1
         existing.total_individual += isRelay ? 0 : 1

@@ -160,6 +160,7 @@ exports.Prisma.SwimmingCategoryScalarFieldEnum = {
   stroke: 'stroke',
   distance_meters: 'distance_meters',
   gender: 'gender',
+  education_level: 'education_level',
   registration_fee: 'registration_fee',
   max_participants: 'max_participants',
   result_visible: 'result_visible',
@@ -323,6 +324,11 @@ exports.Gender = exports.$Enums.Gender = {
   MALE: 'MALE',
   FEMALE: 'FEMALE',
   MIXED: 'MIXED'
+};
+
+exports.EducationLevel = exports.$Enums.EducationLevel = {
+  SMA: 'SMA',
+  PERGURUAN_TINGGI: 'PERGURUAN_TINGGI'
 };
 
 exports.AthleteStatus = exports.$Enums.AthleteStatus = {

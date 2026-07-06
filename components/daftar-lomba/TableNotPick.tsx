@@ -17,7 +17,11 @@ interface AthleteData {
 
 const ROWS_PER_PAGE = 5
 
-function TableNotPick() {
+interface TableNotPickProps {
+  onOpenSummary?: () => void
+}
+
+function TableNotPick({ onOpenSummary }: TableNotPickProps = {}) {
   const [athletes, setAthletes]         = useState<AthleteData[]>([])
   const [loading, setLoading]           = useState(true)
   const [currentPage, setCurrentPage]   = useState(1)
@@ -31,10 +35,16 @@ function TableNotPick() {
   const fetchNotPickedAthletes = useCallback(async () => {
     try {
       setLoading(true)
-      const res = await fetchWithAuth('/api/athletes?status=PENDING', { method: 'GET' })
+      // Ambil atlet yang sudah diverifikasi dokumennya
+      const res = await fetchWithAuth('/api/athletes?status=VERIFIED', { method: 'GET' })
       if (!res.ok) throw new Error('Gagal mengambil data peserta')
       const result = await res.json()
-      setAthletes(result.data || [])
+      const allVerified = result.data || []
+      
+      // Tampilkan seluruh atlet verified (baik yang belum memilih maupun sudah)
+      const notPickedOnly = allVerified;
+      
+      setAthletes(notPickedOnly)
       setCurrentPage(1)
     } catch (error) {
       console.error('Error fetching table not pick:', error)
@@ -76,10 +86,10 @@ function TableNotPick() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold text-gray-900">
-          Daftar Atlet <span className="text-[#E63946]">Belum</span> Memilih Nomor Lomba
+          Status Pendaftaran & Pembayaran Atlet
         </h3>
-        <button className="bg-[#FCE8E6] hover:bg-[#FAD2CD] text-[#E63946] text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer">
-          {athletes.length} Pendaftaran Belum Lengkap! <span className="text-sm">›</span>
+        <button className="bg-[#E6F3F3] hover:bg-[#bce4e4] text-[#198182] text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer">
+          Total {athletes.length} Atlet Terverifikasi <span className="text-sm">›</span>
         </button>
       </div>
 
@@ -112,13 +122,35 @@ function TableNotPick() {
             ) : (
               paginatedData.map((atlet, index) => {
                 const hasChosenLomba = atlet.registrations && atlet.registrations.length > 0
-                const hasPaid        = hasChosenLomba && atlet.registrations.some((r: any) => r.payment)
-                const statusText     = hasChosenLomba
-                  ? (hasPaid ? 'Pembayaran nomor lomba sedang diverifikasi' : 'Belum melakukan pembayaran')
-                  : 'Belum memilih nomor lomba'
-                const statusColor    = hasChosenLomba
-                  ? (hasPaid ? 'bg-[#FFF3CD] text-[#F39C12]' : 'bg-[#FCE8E6] text-[#E63946]')
-                  : 'bg-[#FCE8E6] text-[#E63946]'
+                
+                // Cari status pembayaran terbaru/yang dominan
+                const hasSuccess = atlet.registrations?.some((r: any) => r.payment?.status === 'SUCCESS')
+                const hasPending = atlet.registrations?.some((r: any) => r.payment?.status === 'PENDING')
+                const hasRejected = atlet.registrations?.some((r: any) => r.payment?.status === 'REJECTED')
+                
+                let statusText = 'Belum memilih nomor lomba'
+                let statusColor = 'bg-[#FCE8E6] text-[#E63946]'
+                let iconName = 'mdi:alert-circle'
+
+                if (hasChosenLomba) {
+                  if (hasSuccess) {
+                    statusText = 'Pembayaran terverifikasi'
+                    statusColor = 'bg-[#E8F8F0] text-[#2ECC71]'
+                    iconName = 'mdi:check-circle'
+                  } else if (hasPending) {
+                    statusText = 'Pembayaran nomor lomba sedang diverifikasi'
+                    statusColor = 'bg-[#FFF3CD] text-[#F39C12]'
+                    iconName = 'mdi:alert'
+                  } else if (hasRejected) {
+                    statusText = 'Pembayaran ditolak'
+                    statusColor = 'bg-[#FCE8E6] text-[#E63946]'
+                    iconName = 'mdi:close-circle'
+                  } else {
+                    statusText = 'Belum melakukan pembayaran'
+                    statusColor = 'bg-[#FCE8E6] text-[#E63946]'
+                    iconName = 'mdi:alert-circle'
+                  }
+                }
 
                 return (
                   <tr key={atlet.id} className="hover:bg-gray-50/50 transition-colors">
@@ -143,21 +175,30 @@ function TableNotPick() {
                       {atlet.gender === 'MALE' ? 'Putra' : 'Putri'}
                     </td>
                     <td className="py-4 px-4 text-center">
-                      <span className={`text-[10px] font-bold px-2.5 py-1 rounded-md ${statusColor}`}>
-                        {statusText}
-                      </span>
+                      <div className={`inline-flex items-center gap-x-1.5 px-3 py-1.5 rounded-md ${statusColor}`}>
+                        <Icon icon={iconName} className="text-[14px]" />
+                        <span className="text-[10px] font-bold">
+                          {statusText}
+                        </span>
+                      </div>
                     </td>
                     <td className="py-4 px-4 text-center">
                       <button
                         onClick={() => {
                           setSelectedAthlete(atlet)
                           if (hasChosenLomba) {
-                            hasPaid ? (window.location.href = '/ringkasan-pembayaran') : setIsRiviewOpen(true)
+                            if (hasSuccess || hasPending) {
+                              // Sudah bayar atau pending, alihkan ke ringkasan tinjauan
+                              window.location.href = '/ringkasan-pembayaran'
+                            } else {
+                              // Belum bayar (atau ditolak), buka pop-up keranjang pembayaran
+                              onOpenSummary?.()
+                            }
                           } else {
                             setIsLombaOpen(true)
                           }
                         }}
-                        className="bg-[#124747] hover:bg-[#0a2e2e] text-white transition-all text-[11px] font-bold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-x-1 cursor-pointer w-full max-w-[170px]"
+                        className="bg-[#124747] hover:bg-[#0a2e2e] text-white transition-all text-[11px] font-bold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-x-2 cursor-pointer w-full max-w-[170px]"
                       >
                         {!hasChosenLomba ? 'Pilih Nomor Lomba' : 'Tinjau Ulang Pmbyrn'} <span>→</span>
                       </button>

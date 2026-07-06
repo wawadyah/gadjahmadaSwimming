@@ -60,6 +60,11 @@ enum Gender {
   MIXED
 }
 
+enum EducationLevel {
+  SMA
+  PERGURUAN_TINGGI
+}
+
 enum AthleteStatus {
   PENDING
   VERIFIED
@@ -145,15 +150,16 @@ enum DocType {
 }
 
 model SwimmingCategory {
-  id               String   @id @default(uuid()) @db.Uuid
-  name             String   @db.VarChar
-  stroke           String   @db.VarChar
+  id               String         @id @default(uuid()) @db.Uuid
+  name             String         @db.VarChar
+  stroke           String         @db.VarChar
   distance_meters  Int
   gender           Gender
-  registration_fee Decimal  @db.Decimal(10, 2)
+  education_level  EducationLevel
+  registration_fee Decimal        @db.Decimal(10, 2)
   max_participants Int?
-  result_visible   Boolean  @default(false)
-  created_at       DateTime @default(now())
+  result_visible   Boolean        @default(false)
+  created_at       DateTime       @default(now())
 
   registrations Registration[]
   race_heats    RaceHeat[]

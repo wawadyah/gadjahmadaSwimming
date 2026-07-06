@@ -56,7 +56,11 @@ function paymentLabel(status: string | undefined) {
   }
 }
 
-export default function TableWasPick() {
+interface TableWasPickProps {
+  onOpenSummary?: () => void
+}
+
+export default function TableWasPick({ onOpenSummary }: TableWasPickProps = {}) {
   const [atletList, setAtletList]       = useState<AthleteRow[]>([])
   const [loading, setLoading]           = useState(true)
   const [searchQuery, setSearchQuery]   = useState('')
@@ -341,7 +345,7 @@ export default function TableWasPick() {
                         onClick={() => handleTambahIndividu(atlet)}
                         className="bg-[#124747] hover:bg-[#0a2e2e] text-white transition-all text-[11px] font-bold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-x-2 cursor-pointer w-[180px]"
                       >
-                        Tambah Nomor Lomba <span>→</span>
+                        + Tambah Individu <span>→</span>
                       </button>
                     </td>
                   </tr>

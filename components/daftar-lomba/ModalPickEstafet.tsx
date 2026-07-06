@@ -380,6 +380,9 @@ export default function ModalPickEstafet({
                           {(() => {
                             const selectedCat = categories.find(c => c.id === entry.category_id)
                             let requiredLevel = ''
+                            let currentMaleCount = 0
+                            let currentFemaleCount = 0
+
                             if (selectedCat) {
                               const catName = selectedCat.name.toUpperCase()
                               if (catName.includes('PERGURUAN TINGGI') || catName.includes('UNIVERSITAS') || catName.includes('INSTITUT') || catName.includes('POLITEKNIK')) {
@@ -387,15 +390,22 @@ export default function ModalPickEstafet({
                               } else if (catName.includes('SMA')) {
                                 requiredLevel = 'SMA'
                               }
+
+                              if (selectedCat.gender === 'MIXED') {
+                                const selectedAthletesObjects = entry.selectedAthleteIds
+                                  .map(id => athletes.find(a => a.id === id))
+                                  .filter(Boolean) as AthleteOption[]
+                                currentMaleCount = selectedAthletesObjects.filter(a => a.gender === 'MALE').length
+                                currentFemaleCount = selectedAthletesObjects.filter(a => a.gender === 'FEMALE').length
+                              }
                             }
 
                             const availableAthletes = athletes.filter(a => {
                               // Sudah terdaftar di nomor ini?
                               if (a.registrations.some(r => r.category?.id === entry.category_id)) return false
                               
-                              // Harus sudah mendaftar minimal 1 nomor lomba individu
-                              const hasIndividual = a.registrations.some(r => r.category && !r.category.name.toLowerCase().includes('estafet'))
-                              if (!hasIndividual) return false
+                              // Harus sudah mendaftar minimal 1 nomor lomba apa pun
+                              if (!a.registrations || a.registrations.length === 0) return false
                               
                               // Filter level institusi (SMA vs PT)
                               if (requiredLevel) {
@@ -423,7 +433,13 @@ export default function ModalPickEstafet({
                             }
                             return availableAthletes.map(athlete => {
                               const isChecked  = entry.selectedAthleteIds.includes(athlete.id)
-                              const isDisabled = !isChecked && isFull
+                              let isDisabled = !isChecked && isFull
+
+                              // Constraint MIXED
+                              if (selectedCat?.gender === 'MIXED' && !isChecked && !isFull) {
+                                if (athlete.gender === 'MALE' && currentMaleCount >= 2) isDisabled = true
+                                if (athlete.gender === 'FEMALE' && currentFemaleCount >= 2) isDisabled = true
+                              }
 
                               return (
                                 <label

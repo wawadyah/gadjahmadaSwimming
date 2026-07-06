@@ -102,6 +102,14 @@ export const Gender: {
 export type Gender = (typeof Gender)[keyof typeof Gender]
 
 
+export const EducationLevel: {
+  SMA: 'SMA',
+  PERGURUAN_TINGGI: 'PERGURUAN_TINGGI'
+};
+
+export type EducationLevel = (typeof EducationLevel)[keyof typeof EducationLevel]
+
+
 export const AthleteStatus: {
   PENDING: 'PENDING',
   VERIFIED: 'VERIFIED',
@@ -196,6 +204,10 @@ export const Role: typeof $Enums.Role
 export type Gender = $Enums.Gender
 
 export const Gender: typeof $Enums.Gender
+
+export type EducationLevel = $Enums.EducationLevel
+
+export const EducationLevel: typeof $Enums.EducationLevel
 
 export type AthleteStatus = $Enums.AthleteStatus
 
@@ -6162,6 +6174,7 @@ export namespace Prisma {
     stroke: string | null
     distance_meters: number | null
     gender: $Enums.Gender | null
+    education_level: $Enums.EducationLevel | null
     registration_fee: Decimal | null
     max_participants: number | null
     result_visible: boolean | null
@@ -6174,6 +6187,7 @@ export namespace Prisma {
     stroke: string | null
     distance_meters: number | null
     gender: $Enums.Gender | null
+    education_level: $Enums.EducationLevel | null
     registration_fee: Decimal | null
     max_participants: number | null
     result_visible: boolean | null
@@ -6186,6 +6200,7 @@ export namespace Prisma {
     stroke: number
     distance_meters: number
     gender: number
+    education_level: number
     registration_fee: number
     max_participants: number
     result_visible: number
@@ -6212,6 +6227,7 @@ export namespace Prisma {
     stroke?: true
     distance_meters?: true
     gender?: true
+    education_level?: true
     registration_fee?: true
     max_participants?: true
     result_visible?: true
@@ -6224,6 +6240,7 @@ export namespace Prisma {
     stroke?: true
     distance_meters?: true
     gender?: true
+    education_level?: true
     registration_fee?: true
     max_participants?: true
     result_visible?: true
@@ -6236,6 +6253,7 @@ export namespace Prisma {
     stroke?: true
     distance_meters?: true
     gender?: true
+    education_level?: true
     registration_fee?: true
     max_participants?: true
     result_visible?: true
@@ -6335,6 +6353,7 @@ export namespace Prisma {
     stroke: string
     distance_meters: number
     gender: $Enums.Gender
+    education_level: $Enums.EducationLevel
     registration_fee: Decimal
     max_participants: number | null
     result_visible: boolean
@@ -6366,6 +6385,7 @@ export namespace Prisma {
     stroke?: boolean
     distance_meters?: boolean
     gender?: boolean
+    education_level?: boolean
     registration_fee?: boolean
     max_participants?: boolean
     result_visible?: boolean
@@ -6382,6 +6402,7 @@ export namespace Prisma {
     stroke?: boolean
     distance_meters?: boolean
     gender?: boolean
+    education_level?: boolean
     registration_fee?: boolean
     max_participants?: boolean
     result_visible?: boolean
@@ -6394,6 +6415,7 @@ export namespace Prisma {
     stroke?: boolean
     distance_meters?: boolean
     gender?: boolean
+    education_level?: boolean
     registration_fee?: boolean
     max_participants?: boolean
     result_visible?: boolean
@@ -6406,13 +6428,14 @@ export namespace Prisma {
     stroke?: boolean
     distance_meters?: boolean
     gender?: boolean
+    education_level?: boolean
     registration_fee?: boolean
     max_participants?: boolean
     result_visible?: boolean
     created_at?: boolean
   }
 
-  export type SwimmingCategoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "stroke" | "distance_meters" | "gender" | "registration_fee" | "max_participants" | "result_visible" | "created_at", ExtArgs["result"]["swimmingCategory"]>
+  export type SwimmingCategoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "stroke" | "distance_meters" | "gender" | "education_level" | "registration_fee" | "max_participants" | "result_visible" | "created_at", ExtArgs["result"]["swimmingCategory"]>
   export type SwimmingCategoryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     registrations?: boolean | SwimmingCategory$registrationsArgs<ExtArgs>
     race_heats?: boolean | SwimmingCategory$race_heatsArgs<ExtArgs>
@@ -6435,6 +6458,7 @@ export namespace Prisma {
       stroke: string
       distance_meters: number
       gender: $Enums.Gender
+      education_level: $Enums.EducationLevel
       registration_fee: Prisma.Decimal
       max_participants: number | null
       result_visible: boolean
@@ -6870,6 +6894,7 @@ export namespace Prisma {
     readonly stroke: FieldRef<"SwimmingCategory", 'String'>
     readonly distance_meters: FieldRef<"SwimmingCategory", 'Int'>
     readonly gender: FieldRef<"SwimmingCategory", 'Gender'>
+    readonly education_level: FieldRef<"SwimmingCategory", 'EducationLevel'>
     readonly registration_fee: FieldRef<"SwimmingCategory", 'Decimal'>
     readonly max_participants: FieldRef<"SwimmingCategory", 'Int'>
     readonly result_visible: FieldRef<"SwimmingCategory", 'Boolean'>
@@ -17955,6 +17980,7 @@ export namespace Prisma {
     stroke: 'stroke',
     distance_meters: 'distance_meters',
     gender: 'gender',
+    education_level: 'education_level',
     registration_fee: 'registration_fee',
     max_participants: 'max_participants',
     result_visible: 'result_visible',
@@ -18239,6 +18265,20 @@ export namespace Prisma {
    * Reference to a field of type 'Gender[]'
    */
   export type ListEnumGenderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Gender[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'EducationLevel'
+   */
+  export type EnumEducationLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EducationLevel'>
+    
+
+
+  /**
+   * Reference to a field of type 'EducationLevel[]'
+   */
+  export type ListEnumEducationLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EducationLevel[]'>
     
 
 
@@ -18623,6 +18663,7 @@ export namespace Prisma {
     stroke?: StringFilter<"SwimmingCategory"> | string
     distance_meters?: IntFilter<"SwimmingCategory"> | number
     gender?: EnumGenderFilter<"SwimmingCategory"> | $Enums.Gender
+    education_level?: EnumEducationLevelFilter<"SwimmingCategory"> | $Enums.EducationLevel
     registration_fee?: DecimalFilter<"SwimmingCategory"> | Decimal | DecimalJsLike | number | string
     max_participants?: IntNullableFilter<"SwimmingCategory"> | number | null
     result_visible?: BoolFilter<"SwimmingCategory"> | boolean
@@ -18638,6 +18679,7 @@ export namespace Prisma {
     stroke?: SortOrder
     distance_meters?: SortOrder
     gender?: SortOrder
+    education_level?: SortOrder
     registration_fee?: SortOrder
     max_participants?: SortOrderInput | SortOrder
     result_visible?: SortOrder
@@ -18656,6 +18698,7 @@ export namespace Prisma {
     stroke?: StringFilter<"SwimmingCategory"> | string
     distance_meters?: IntFilter<"SwimmingCategory"> | number
     gender?: EnumGenderFilter<"SwimmingCategory"> | $Enums.Gender
+    education_level?: EnumEducationLevelFilter<"SwimmingCategory"> | $Enums.EducationLevel
     registration_fee?: DecimalFilter<"SwimmingCategory"> | Decimal | DecimalJsLike | number | string
     max_participants?: IntNullableFilter<"SwimmingCategory"> | number | null
     result_visible?: BoolFilter<"SwimmingCategory"> | boolean
@@ -18671,6 +18714,7 @@ export namespace Prisma {
     stroke?: SortOrder
     distance_meters?: SortOrder
     gender?: SortOrder
+    education_level?: SortOrder
     registration_fee?: SortOrder
     max_participants?: SortOrderInput | SortOrder
     result_visible?: SortOrder
@@ -18691,6 +18735,7 @@ export namespace Prisma {
     stroke?: StringWithAggregatesFilter<"SwimmingCategory"> | string
     distance_meters?: IntWithAggregatesFilter<"SwimmingCategory"> | number
     gender?: EnumGenderWithAggregatesFilter<"SwimmingCategory"> | $Enums.Gender
+    education_level?: EnumEducationLevelWithAggregatesFilter<"SwimmingCategory"> | $Enums.EducationLevel
     registration_fee?: DecimalWithAggregatesFilter<"SwimmingCategory"> | Decimal | DecimalJsLike | number | string
     max_participants?: IntNullableWithAggregatesFilter<"SwimmingCategory"> | number | null
     result_visible?: BoolWithAggregatesFilter<"SwimmingCategory"> | boolean
@@ -19759,6 +19804,7 @@ export namespace Prisma {
     stroke: string
     distance_meters: number
     gender: $Enums.Gender
+    education_level: $Enums.EducationLevel
     registration_fee: Decimal | DecimalJsLike | number | string
     max_participants?: number | null
     result_visible?: boolean
@@ -19774,6 +19820,7 @@ export namespace Prisma {
     stroke: string
     distance_meters: number
     gender: $Enums.Gender
+    education_level: $Enums.EducationLevel
     registration_fee: Decimal | DecimalJsLike | number | string
     max_participants?: number | null
     result_visible?: boolean
@@ -19789,6 +19836,7 @@ export namespace Prisma {
     stroke?: StringFieldUpdateOperationsInput | string
     distance_meters?: IntFieldUpdateOperationsInput | number
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+    education_level?: EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
     registration_fee?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     max_participants?: NullableIntFieldUpdateOperationsInput | number | null
     result_visible?: BoolFieldUpdateOperationsInput | boolean
@@ -19804,6 +19852,7 @@ export namespace Prisma {
     stroke?: StringFieldUpdateOperationsInput | string
     distance_meters?: IntFieldUpdateOperationsInput | number
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+    education_level?: EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
     registration_fee?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     max_participants?: NullableIntFieldUpdateOperationsInput | number | null
     result_visible?: BoolFieldUpdateOperationsInput | boolean
@@ -19819,6 +19868,7 @@ export namespace Prisma {
     stroke: string
     distance_meters: number
     gender: $Enums.Gender
+    education_level: $Enums.EducationLevel
     registration_fee: Decimal | DecimalJsLike | number | string
     max_participants?: number | null
     result_visible?: boolean
@@ -19831,6 +19881,7 @@ export namespace Prisma {
     stroke?: StringFieldUpdateOperationsInput | string
     distance_meters?: IntFieldUpdateOperationsInput | number
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+    education_level?: EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
     registration_fee?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     max_participants?: NullableIntFieldUpdateOperationsInput | number | null
     result_visible?: BoolFieldUpdateOperationsInput | boolean
@@ -19843,6 +19894,7 @@ export namespace Prisma {
     stroke?: StringFieldUpdateOperationsInput | string
     distance_meters?: IntFieldUpdateOperationsInput | number
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+    education_level?: EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
     registration_fee?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     max_participants?: NullableIntFieldUpdateOperationsInput | number | null
     result_visible?: BoolFieldUpdateOperationsInput | boolean
@@ -21145,6 +21197,13 @@ export namespace Prisma {
     not?: NestedEnumGenderFilter<$PrismaModel> | $Enums.Gender
   }
 
+  export type EnumEducationLevelFilter<$PrismaModel = never> = {
+    equals?: $Enums.EducationLevel | EnumEducationLevelFieldRefInput<$PrismaModel>
+    in?: $Enums.EducationLevel[] | ListEnumEducationLevelFieldRefInput<$PrismaModel>
+    notIn?: $Enums.EducationLevel[] | ListEnumEducationLevelFieldRefInput<$PrismaModel>
+    not?: NestedEnumEducationLevelFilter<$PrismaModel> | $Enums.EducationLevel
+  }
+
   export type DecimalFilter<$PrismaModel = never> = {
     equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
     in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
@@ -21173,6 +21232,7 @@ export namespace Prisma {
     stroke?: SortOrder
     distance_meters?: SortOrder
     gender?: SortOrder
+    education_level?: SortOrder
     registration_fee?: SortOrder
     max_participants?: SortOrder
     result_visible?: SortOrder
@@ -21191,6 +21251,7 @@ export namespace Prisma {
     stroke?: SortOrder
     distance_meters?: SortOrder
     gender?: SortOrder
+    education_level?: SortOrder
     registration_fee?: SortOrder
     max_participants?: SortOrder
     result_visible?: SortOrder
@@ -21203,6 +21264,7 @@ export namespace Prisma {
     stroke?: SortOrder
     distance_meters?: SortOrder
     gender?: SortOrder
+    education_level?: SortOrder
     registration_fee?: SortOrder
     max_participants?: SortOrder
     result_visible?: SortOrder
@@ -21239,6 +21301,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumGenderFilter<$PrismaModel>
     _max?: NestedEnumGenderFilter<$PrismaModel>
+  }
+
+  export type EnumEducationLevelWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.EducationLevel | EnumEducationLevelFieldRefInput<$PrismaModel>
+    in?: $Enums.EducationLevel[] | ListEnumEducationLevelFieldRefInput<$PrismaModel>
+    notIn?: $Enums.EducationLevel[] | ListEnumEducationLevelFieldRefInput<$PrismaModel>
+    not?: NestedEnumEducationLevelWithAggregatesFilter<$PrismaModel> | $Enums.EducationLevel
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumEducationLevelFilter<$PrismaModel>
+    _max?: NestedEnumEducationLevelFilter<$PrismaModel>
   }
 
   export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
@@ -22485,6 +22557,10 @@ export namespace Prisma {
     set?: $Enums.Gender
   }
 
+  export type EnumEducationLevelFieldUpdateOperationsInput = {
+    set?: $Enums.EducationLevel
+  }
+
   export type DecimalFieldUpdateOperationsInput = {
     set?: Decimal | DecimalJsLike | number | string
     increment?: Decimal | DecimalJsLike | number | string
@@ -23314,6 +23390,13 @@ export namespace Prisma {
     not?: NestedEnumGenderFilter<$PrismaModel> | $Enums.Gender
   }
 
+  export type NestedEnumEducationLevelFilter<$PrismaModel = never> = {
+    equals?: $Enums.EducationLevel | EnumEducationLevelFieldRefInput<$PrismaModel>
+    in?: $Enums.EducationLevel[] | ListEnumEducationLevelFieldRefInput<$PrismaModel>
+    notIn?: $Enums.EducationLevel[] | ListEnumEducationLevelFieldRefInput<$PrismaModel>
+    not?: NestedEnumEducationLevelFilter<$PrismaModel> | $Enums.EducationLevel
+  }
+
   export type NestedDecimalFilter<$PrismaModel = never> = {
     equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
     in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
@@ -23360,6 +23443,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumGenderFilter<$PrismaModel>
     _max?: NestedEnumGenderFilter<$PrismaModel>
+  }
+
+  export type NestedEnumEducationLevelWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.EducationLevel | EnumEducationLevelFieldRefInput<$PrismaModel>
+    in?: $Enums.EducationLevel[] | ListEnumEducationLevelFieldRefInput<$PrismaModel>
+    notIn?: $Enums.EducationLevel[] | ListEnumEducationLevelFieldRefInput<$PrismaModel>
+    not?: NestedEnumEducationLevelWithAggregatesFilter<$PrismaModel> | $Enums.EducationLevel
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumEducationLevelFilter<$PrismaModel>
+    _max?: NestedEnumEducationLevelFilter<$PrismaModel>
   }
 
   export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
@@ -25381,6 +25474,7 @@ export namespace Prisma {
     stroke: string
     distance_meters: number
     gender: $Enums.Gender
+    education_level: $Enums.EducationLevel
     registration_fee: Decimal | DecimalJsLike | number | string
     max_participants?: number | null
     result_visible?: boolean
@@ -25395,6 +25489,7 @@ export namespace Prisma {
     stroke: string
     distance_meters: number
     gender: $Enums.Gender
+    education_level: $Enums.EducationLevel
     registration_fee: Decimal | DecimalJsLike | number | string
     max_participants?: number | null
     result_visible?: boolean
@@ -25602,6 +25697,7 @@ export namespace Prisma {
     stroke?: StringFieldUpdateOperationsInput | string
     distance_meters?: IntFieldUpdateOperationsInput | number
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+    education_level?: EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
     registration_fee?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     max_participants?: NullableIntFieldUpdateOperationsInput | number | null
     result_visible?: BoolFieldUpdateOperationsInput | boolean
@@ -25616,6 +25712,7 @@ export namespace Prisma {
     stroke?: StringFieldUpdateOperationsInput | string
     distance_meters?: IntFieldUpdateOperationsInput | number
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+    education_level?: EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
     registration_fee?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     max_participants?: NullableIntFieldUpdateOperationsInput | number | null
     result_visible?: BoolFieldUpdateOperationsInput | boolean
@@ -26054,6 +26151,7 @@ export namespace Prisma {
     stroke: string
     distance_meters: number
     gender: $Enums.Gender
+    education_level: $Enums.EducationLevel
     registration_fee: Decimal | DecimalJsLike | number | string
     max_participants?: number | null
     result_visible?: boolean
@@ -26068,6 +26166,7 @@ export namespace Prisma {
     stroke: string
     distance_meters: number
     gender: $Enums.Gender
+    education_level: $Enums.EducationLevel
     registration_fee: Decimal | DecimalJsLike | number | string
     max_participants?: number | null
     result_visible?: boolean
@@ -26191,6 +26290,7 @@ export namespace Prisma {
     stroke?: StringFieldUpdateOperationsInput | string
     distance_meters?: IntFieldUpdateOperationsInput | number
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+    education_level?: EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
     registration_fee?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     max_participants?: NullableIntFieldUpdateOperationsInput | number | null
     result_visible?: BoolFieldUpdateOperationsInput | boolean
@@ -26205,6 +26305,7 @@ export namespace Prisma {
     stroke?: StringFieldUpdateOperationsInput | string
     distance_meters?: IntFieldUpdateOperationsInput | number
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+    education_level?: EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
     registration_fee?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     max_participants?: NullableIntFieldUpdateOperationsInput | number | null
     result_visible?: BoolFieldUpdateOperationsInput | boolean
@@ -26790,6 +26891,7 @@ export namespace Prisma {
     stroke: string
     distance_meters: number
     gender: $Enums.Gender
+    education_level: $Enums.EducationLevel
     registration_fee: Decimal | DecimalJsLike | number | string
     max_participants?: number | null
     result_visible?: boolean
@@ -26804,6 +26906,7 @@ export namespace Prisma {
     stroke: string
     distance_meters: number
     gender: $Enums.Gender
+    education_level: $Enums.EducationLevel
     registration_fee: Decimal | DecimalJsLike | number | string
     max_participants?: number | null
     result_visible?: boolean
@@ -26891,6 +26994,7 @@ export namespace Prisma {
     stroke?: StringFieldUpdateOperationsInput | string
     distance_meters?: IntFieldUpdateOperationsInput | number
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+    education_level?: EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
     registration_fee?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     max_participants?: NullableIntFieldUpdateOperationsInput | number | null
     result_visible?: BoolFieldUpdateOperationsInput | boolean
@@ -26905,6 +27009,7 @@ export namespace Prisma {
     stroke?: StringFieldUpdateOperationsInput | string
     distance_meters?: IntFieldUpdateOperationsInput | number
     gender?: EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+    education_level?: EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
     registration_fee?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     max_participants?: NullableIntFieldUpdateOperationsInput | number | null
     result_visible?: BoolFieldUpdateOperationsInput | boolean

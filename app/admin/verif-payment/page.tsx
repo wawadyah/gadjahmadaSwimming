@@ -256,12 +256,12 @@ export default function VerifPaymentPage() {
       <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header */}
-        <div className='flex items-start justify-between'>
+        <div className='flex flex-col sm:flex-row items-start sm:items-center justify-between gap-y-4'>
           <div>
-            <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Verifikasi Pembayaran</h1>
+            <h1 className='text-[24px] sm:text-[28px] font-extrabold text-[#198182] tracking-tight'>Verifikasi Pembayaran</h1>
             <p className='text-xs text-gray-500 font-medium'>Tinjau dan verifikasi bukti pembayaran pendaftaran atlet</p>
           </div>
-          <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
+          <Image src="/logo_gsc.png" alt="Logo" width={50} height={50} className="object-contain sm:w-[59px] sm:h-[59px]" />
         </div>
 
         {/* Top Cards */}
@@ -334,8 +334,8 @@ export default function VerifPaymentPage() {
         <div className='bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-5'>
 
           {/* Tabs & Search */}
-          <div className='flex items-center justify-between border-b border-gray-100'>
-            <div className='flex items-center gap-x-6'>
+          <div className='flex flex-col xl:flex-row xl:items-center justify-between border-b border-gray-100 gap-y-4'>
+            <div className='flex items-center gap-x-4 sm:gap-x-6 overflow-x-auto w-full xl:w-auto no-scrollbar'>
               {([
                 { key: 'PENDING',  label: 'Menunggu Verifikasi' },
                 { key: 'REVISI',   label: 'Perlu Revisi' },
@@ -344,7 +344,7 @@ export default function VerifPaymentPage() {
               ] as { key: TabKey; label: string }[]).map(tab => (
                 <button key={tab.key}
                   onClick={() => { setActiveTab(tab.key); setSearchQuery('') }}
-                  className={`text-xs font-bold pb-3 px-1 transition-all ${
+                  className={`text-xs font-bold pb-3 px-1 whitespace-nowrap transition-all ${
                     activeTab === tab.key
                       ? 'text-[#198182] border-b-2 border-[#198182]'
                       : 'text-gray-400 hover:text-gray-600'
@@ -354,16 +354,16 @@ export default function VerifPaymentPage() {
               ))}
             </div>
 
-            <div className='flex items-center gap-x-3 pb-3'>
-              <div className='relative'>
+            <div className='flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pb-3 w-full xl:w-auto'>
+              <div className='relative flex-1 sm:flex-none'>
                 <Icon icon="mdi:magnify" className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg' />
                 <input type="text" value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari atlet, manager, invoice..."
-                  className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182] w-56' />
+                  className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182] w-full sm:w-56' />
               </div>
               <button type="button" onClick={fetchPayments}
-                className='border border-gray-200 text-gray-600 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-x-1.5 hover:border-[#198182] hover:text-[#198182] transition-colors cursor-pointer'>
+                className='border border-gray-200 justify-center text-gray-600 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-x-1.5 hover:border-[#198182] hover:text-[#198182] transition-colors cursor-pointer flex-shrink-0'>
                 <Icon icon="mdi:refresh" /> Muat Ulang
               </button>
             </div>

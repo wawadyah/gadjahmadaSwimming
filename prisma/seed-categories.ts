@@ -1,76 +1,110 @@
 import 'dotenv/config'
 import { Pool } from "pg"
 import { PrismaPg } from "@prisma/adapter-pg"
-// 🛠️ FIX: Sesuaikan import dari ./generated agar skema & enum Gender terbaca sinkron
-import { PrismaClient, Gender } from "./generated" 
+import { PrismaClient, Gender, EducationLevel } from "./generated" 
 
 const connectionString = `${process.env.DATABASE_URL}`
 const pool = new Pool({ connectionString })
 const adapter = new PrismaPg(pool)
 const prisma = new (PrismaClient as any)({ adapter })
 
-// ... sisa data SWIMMING_CATEGORIES dan fungsi main() Anda sudah sempurna
-
-// ─── Data kategori lomba ──────────────────────────────────────────────────────
-const SWIMMING_CATEGORIES = [
-  // ── SMA ───────────────────────────────────────────────────────────────────
-  { name: 'Gaya Bebas 50m Putra (SMA)',        stroke: 'Gaya Bebas',                   distance_meters: 50,  gender: 'MALE'   as Gender, registration_fee: 75000, max_participants: 16 },
-  { name: 'Gaya Bebas 50m Putri (SMA)',        stroke: 'Gaya Bebas',                   distance_meters: 50,  gender: 'FEMALE' as Gender, registration_fee: 75000, max_participants: 16 },
-  { name: 'Gaya Dada 50m Putra (SMA)',         stroke: 'Gaya Dada',                    distance_meters: 50,  gender: 'MALE'   as Gender, registration_fee: 75000, max_participants: 16 },
-  { name: 'Gaya Dada 200m Putra (SMA)',        stroke: 'Gaya Dada',                    distance_meters: 200, gender: 'MALE'   as Gender, registration_fee: 100000, max_participants: 12 },
-  { name: 'Gaya Dada 200m Putri (SMA)',        stroke: 'Gaya Dada',                    distance_meters: 200, gender: 'FEMALE' as Gender, registration_fee: 100000, max_participants: 12 },
-  { name: 'Gaya Punggung 50m Putra (SMA)',     stroke: 'Gaya Punggung',                distance_meters: 50,  gender: 'MALE'   as Gender, registration_fee: 75000, max_participants: 16 },
-  { name: 'Gaya Kupu-Kupu 50m Putra (SMA)',    stroke: 'Gaya Kupu-Kupu',              distance_meters: 50,  gender: 'MALE'   as Gender, registration_fee: 75000, max_participants: 16 },
-  { name: '4x50m Gaya Bebas Estafet Mix (SMA)', stroke: '4 x 50 M Gaya Bebas Estafet', distance_meters: 50,  gender: 'MIXED' as Gender, registration_fee: 150000, max_participants: 8 },
-  { name: '4x50m Gaya Ganti Estafet Mix (SMA)', stroke: '4 x 50 M Gaya Ganti Estafet', distance_meters: 50,  gender: 'MIXED' as Gender, registration_fee: 150000, max_participants: 8 },
-
-  // ── PERGURUAN TINGGI ───────────────────────────────────────────────────────
-  { name: 'Gaya Bebas 100m Putra (PERGURUAN TINGGI)',         stroke: 'Gaya Bebas',                    distance_meters: 100, gender: 'MALE'   as Gender, registration_fee: 100000, max_participants: 16 },
-  { name: 'Gaya Bebas 100m Putri (PERGURUAN TINGGI)',         stroke: 'Gaya Bebas',                    distance_meters: 100, gender: 'FEMALE' as Gender, registration_fee: 100000, max_participants: 16 },
-  { name: 'Gaya Bebas 200m Putra (PERGURUAN TINGGI)',         stroke: 'Gaya Bebas',                    distance_meters: 200, gender: 'MALE'   as Gender, registration_fee: 125000, max_participants: 12 },
-  { name: 'Gaya Bebas 200m Putri (PERGURUAN TINGGI)',         stroke: 'Gaya Bebas',                    distance_meters: 200, gender: 'FEMALE' as Gender, registration_fee: 125000, max_participants: 12 },
-  { name: 'Gaya Dada 50m Putri (PERGURUAN TINGGI)',           stroke: 'Gaya Dada',                     distance_meters: 50,  gender: 'FEMALE' as Gender, registration_fee: 100000, max_participants: 16 },
-  { name: 'Gaya Kupu-Kupu 50m Putri (PERGURUAN TINGGI)',      stroke: 'Gaya Kupu-Kupu',               distance_meters: 50,  gender: 'FEMALE' as Gender, registration_fee: 100000, max_participants: 16 },
-  { name: 'Gaya Punggung 50m Putra (PERGURUAN TINGGI)',       stroke: 'Gaya Punggung',                 distance_meters: 50,  gender: 'MALE'   as Gender, registration_fee: 100000, max_participants: 16 },
-  { name: 'Gaya Punggung 50m Putri (PERGURUAN TINGGI)',       stroke: 'Gaya Punggung',                 distance_meters: 50,  gender: 'FEMALE' as Gender, registration_fee: 100000, max_participants: 16 },
-  { name: 'Gaya Punggung 100m Putra (PERGURUAN TINGGI)',      stroke: 'Gaya Punggung',                 distance_meters: 100, gender: 'MALE'   as Gender, registration_fee: 100000, max_participants: 16 },
-  { name: 'Gaya Punggung 100m Putri (PERGURUAN TINGGI)',      stroke: 'Gaya Punggung',                 distance_meters: 100, gender: 'FEMALE' as Gender, registration_fee: 100000, max_participants: 16 },
-  { name: 'Gaya Punggung 200m Putra (PERGURUAN TINGGI)',      stroke: 'Gaya Punggung',                 distance_meters: 200, gender: 'MALE'   as Gender, registration_fee: 125000, max_participants: 12 },
-  { name: 'Gaya Ganti Perorangan 200m Putra (PERGURUAN TINGGI)', stroke: 'Gaya Ganti',                distance_meters: 200, gender: 'MALE'   as Gender, registration_fee: 125000, max_participants: 12 },
-  { name: 'Gaya Ganti Perorangan 200m Putri (PERGURUAN TINGGI)', stroke: 'Gaya Ganti',                distance_meters: 200, gender: 'FEMALE' as Gender, registration_fee: 125000, max_participants: 12 },
-  { name: '4x50m Gaya Bebas Estafet Mix (PERGURUAN TINGGI)',  stroke: '4 x 50 M Gaya Bebas Estafet',  distance_meters: 50,  gender: 'MALE'   as Gender, registration_fee: 250000, max_participants: 8 },
-  { name: '4x50m Gaya Ganti Estafet Mix (PERGURUAN TINGGI)', stroke: '4 x 50 M Gaya Ganti Estafet',  distance_meters: 50,  gender: 'MALE'   as Gender, registration_fee: 250000, max_participants: 8 },
-]
+const distances = [50, 100, 200];
+const strokes = ["Gaya Bebas", "Gaya Dada", "Gaya Punggung", "Gaya Kupu-Kupu"];
+const genders: Gender[] = ["MALE", "FEMALE"];
+const levels: EducationLevel[] = ["SMA", "PERGURUAN_TINGGI"];
 
 async function main() {
-  console.log(`🏊 Seeding ${SWIMMING_CATEGORIES.length} kategori nomor lomba...\n`)
+  console.log("Mulai melakukan seeding kategori lomba...");
 
-  // Hapus semua kategori lama dulu
-  await prisma.swimmingCategory.deleteMany({})
-  console.log('🗑️  Kategori lama dihapus\n')
+  let count = 0;
+  let lombaNumber = 1;
 
-  let created = 0
-  for (const cat of SWIMMING_CATEGORIES) {
+  for (const level of levels) {
+    const levelStr = level === "SMA" ? "SMA" : "PERGURUAN TINGGI";
+
+    for (const gender of genders) {
+      const genderStr = gender === "MALE" ? "Putra" : "Putri";
+      const fee = level === "SMA" ? 100000 : 125000;
+
+      // Gaya standar
+      for (const stroke of strokes) {
+        for (const dist of distances) {
+          if (stroke === "Gaya Kupu-Kupu" && dist === 200) {
+            continue; // Hapus 200m gaya kupu kupu
+          }
+
+          const name = `Lomba ${lombaNumber++} - ${stroke} ${dist}m ${genderStr} (${levelStr})`;
+          await prisma.swimmingCategory.create({
+            data: {
+              name,
+              stroke,
+              distance_meters: dist,
+              gender: gender,
+              education_level: level,
+              registration_fee: fee,
+              max_participants: 16
+            }
+          });
+          count++;
+        }
+      }
+
+      // Gaya Ganti 200m
+      const imName = `Lomba ${lombaNumber++} - Gaya Ganti Perorangan 200m ${genderStr} (${levelStr})`;
+      await prisma.swimmingCategory.create({
+        data: {
+          name: imName,
+          stroke: "Gaya Ganti",
+          distance_meters: 200,
+          gender: gender,
+          education_level: level,
+          registration_fee: fee,
+          max_participants: 16
+        }
+      });
+      count++;
+    }
+
+    // Estafet Mix
+    const estafetFee = 250000;
+    
+    // 4x50m Gaya Bebas Estafet
+    const estafetBebasName = `Lomba ${lombaNumber++} - 4x50m Gaya Bebas Estafet Mix (${levelStr})`;
     await prisma.swimmingCategory.create({
       data: {
-        name:             cat.name,
-        stroke:           cat.stroke,
-        distance_meters:  cat.distance_meters,
-        gender:           cat.gender,
-        registration_fee: cat.registration_fee,
-        max_participants: cat.max_participants,
-        result_visible:   false,
-      },
-    })
-    console.log(`✅ [${++created}/${SWIMMING_CATEGORIES.length}] ${cat.name}`)
+        name: estafetBebasName,
+        stroke: "4 x 50 M Gaya Bebas Estafet",
+        distance_meters: 50,
+        gender: "MIXED",
+        education_level: level,
+        registration_fee: estafetFee,
+        max_participants: 8
+      }
+    });
+    count++;
+
+    // 4x50m Gaya Ganti Estafet
+    const estafetGantiName = `Lomba ${lombaNumber++} - 4x50m Gaya Ganti Estafet Mix (${levelStr})`;
+    await prisma.swimmingCategory.create({
+      data: {
+        name: estafetGantiName,
+        stroke: "4 x 50 M Gaya Ganti Estafet",
+        distance_meters: 50,
+        gender: "MIXED",
+        education_level: level,
+        registration_fee: estafetFee,
+        max_participants: 8
+      }
+    });
+    count++;
   }
 
-  console.log(`\n🎉 Selesai! ${created} kategori berhasil dibuat.`)
+  console.log(`✅ Berhasil melakukan seeding ${count} kategori lomba!`);
 }
 
 main()
   .catch((e) => {
-    console.error('❌ Error:', e)
+    console.error('❌ Terjadi error saat menjalankan skrip seeding:', e)
     process.exit(1)
   })
   .finally(async () => {
