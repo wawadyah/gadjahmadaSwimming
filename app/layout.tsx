@@ -10,8 +10,38 @@ const instrumentSans = Instrument_Sans({
 
 
 export const metadata: Metadata = {
-  title: "GSC UGM",
-  description: "Gadjah Mada Swimming Competition",
+  title: {
+    default: "GSC UGM 2026 | Gadjah Mada Swimming Competition",
+    template: "%s | GSC UGM 2026",
+  },
+  description: "Gadjah Mada Swimming Competition (GSC) adalah kompetisi renang bergengsi tingkat nasional untuk SMA dan Perguruan Tinggi yang diselenggarakan oleh Universitas Gadjah Mada.",
+  keywords: ["GSC UGM", "Gadjah Mada Swimming Competition", "Lomba Renang", "Kompetisi Renang Mahasiswa", "Lomba Renang SMA", "UGM", "Renang Nasional"],
+  authors: [{ name: "Universitas Gadjah Mada" }],
+  creator: "Universitas Gadjah Mada",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "https://gscugm.com",
+    title: "GSC UGM 2026 | Gadjah Mada Swimming Competition",
+    description: "Gadjah Mada Swimming Competition (GSC) adalah kompetisi renang bergengsi tingkat nasional untuk SMA dan Perguruan Tinggi.",
+    siteName: "GSC UGM",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GSC UGM 2026 | Gadjah Mada Swimming Competition",
+    description: "Kompetisi renang bergengsi tingkat nasional untuk SMA dan Perguruan Tinggi yang diselenggarakan oleh Universitas Gadjah Mada.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function RootLayout({
