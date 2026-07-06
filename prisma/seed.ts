@@ -91,7 +91,7 @@ async function main() {
         distance_meters: cat.distance_meters,
         gender: cat.gender,
         registration_fee: 200000.00, // Biaya default
-        education_level: cat.jenjang === 'SMA' ? 'SMA' : 'UMUM', // Asumsi Perguruan Tinggi -> Umum
+        education_level: cat.jenjang === 'SMA' ? 'SMA' : 'PERGURUAN_TINGGI', // Sesuai enum di schema
         max_participants: 24,
         result_visible: false,
       }
