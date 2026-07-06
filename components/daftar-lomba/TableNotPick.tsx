@@ -35,16 +35,14 @@ function TableNotPick({ onOpenSummary }: TableNotPickProps = {}) {
   const fetchNotPickedAthletes = useCallback(async () => {
     try {
       setLoading(true)
-      // Ambil atlet yang sudah diverifikasi dokumennya
-      const res = await fetchWithAuth('/api/athletes?status=VERIFIED', { method: 'GET' })
+      // Ambil seluruh atlet (termasuk yang PENDING)
+      const res = await fetchWithAuth('/api/athletes', { method: 'GET' })
       if (!res.ok) throw new Error('Gagal mengambil data peserta')
       const result = await res.json()
-      const allVerified = result.data || []
+      const allAthletes = result.data || []
       
-      // Tampilkan seluruh atlet verified (baik yang belum memilih maupun sudah)
-      const notPickedOnly = allVerified;
-      
-      setAthletes(notPickedOnly)
+      // Tampilkan seluruh atlet (baik yang belum memilih maupun sudah)
+      setAthletes(allAthletes)
       setCurrentPage(1)
     } catch (error) {
       console.error('Error fetching table not pick:', error)
@@ -89,7 +87,7 @@ function TableNotPick({ onOpenSummary }: TableNotPickProps = {}) {
           Status Pendaftaran & Pembayaran Atlet
         </h3>
         <button className="bg-[#E6F3F3] hover:bg-[#bce4e4] text-[#198182] text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer">
-          Total {athletes.length} Atlet Terverifikasi <span className="text-sm">›</span>
+          Total {athletes.length} Atlet Terdaftar <span className="text-sm">›</span>
         </button>
       </div>
 
