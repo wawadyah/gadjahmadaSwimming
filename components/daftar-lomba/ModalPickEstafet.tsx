@@ -416,6 +416,9 @@ export default function ModalPickEstafet({
                               // Sudah terdaftar di nomor ini?
                               if (a.registrations.some(r => r.category?.id === entry.category_id)) return false
                               
+                              // Harus sudah mendaftar minimal 1 nomor lomba apa pun
+                              if (!a.registrations || a.registrations.length === 0) return false
+                              
                               // Kita tidak lagi me-return false untuk beda institusi di sini,
                               // agar atlet tersebut tetap tampil tapi dengan status disabled.
 

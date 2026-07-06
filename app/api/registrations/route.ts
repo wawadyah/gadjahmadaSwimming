@@ -119,13 +119,27 @@ export async function POST(req: NextRequest) {
     }
     */
 
-    // Validasi batas pendaftaran maksimal 10 nomor lomba
-    const existingCount = await prisma.registration.count({ where: { athlete_id } })
-    const totalAkanDaftar = existingCount + category_ids.length
+    // Validasi batas pendaftaran maksimal 10 nomor lomba individu (estafet tidak dihitung)
+    const existingRegs = await prisma.registration.findMany({
+      where: { athlete_id },
+      include: { category: true }
+    })
+    const existingIndividualCount = existingRegs.filter((r: any) => 
+      !(r.category.stroke.toLowerCase().includes('estafet') || r.category.name.toLowerCase().includes('estafet'))
+    ).length
+    
+    const categoriesToRegister = await prisma.swimmingCategory.findMany({
+      where: { id: { in: category_ids } }
+    })
+    const individualCategoriesToRegister = categoriesToRegister.filter((c: any) => 
+      !(c.stroke.toLowerCase().includes('estafet') || c.name.toLowerCase().includes('estafet'))
+    ).length
+
+    const totalAkanDaftar = existingIndividualCount + individualCategoriesToRegister
 
     if (totalAkanDaftar > 10) {
       return NextResponse.json(
-        { message: `Atlet maksimal mendaftar 10 nomor lomba. Saat ini sudah terdaftar ${existingCount} nomor.` },
+        { message: `Atlet maksimal mendaftar 10 nomor lomba individu. Saat ini sudah terdaftar ${existingIndividualCount} nomor.` },
         { status: 400 }
       )
     }
