@@ -97,6 +97,7 @@ export default function TableWasPick({ onOpenSummary }: TableWasPickProps = {}) 
             full_name:     reg.athlete.full_name,
             gender:        reg.athlete.gender, // 'MALE' atau 'FEMALE'
             institution:   reg.athlete.institution,
+            institution_type: reg.athlete.institution_type,
             registrations: [],
           }
         }

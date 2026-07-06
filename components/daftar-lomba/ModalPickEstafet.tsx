@@ -83,6 +83,7 @@ export default function ModalPickEstafet({
           full_name: a.full_name,
           gender:    a.gender,
           institution: a.institution,
+          institution_type: a.institution_type,
           registrations: a.registrations || [],
         }))
         setAthletes(list)
