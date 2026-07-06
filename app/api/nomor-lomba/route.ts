@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json()
-    const { namaLomba, gender, stroke, jarak, biaya, maxPeserta } = body
+    const { namaLomba, gender, stroke, jarak, biaya, maxPeserta, education_level } = body
 
     if (!namaLomba || !gender || !stroke || !jarak) {
       return NextResponse.json(
@@ -132,6 +132,7 @@ export async function POST(req: NextRequest) {
         gender: genderMap[gender] ?? 'MALE',
         registration_fee: parseFloat(biaya) || 0,
         max_participants: maxPeserta ? parseInt(maxPeserta, 10) : null,
+        education_level: education_level || 'SMA',
         result_visible: false,
       },
     })

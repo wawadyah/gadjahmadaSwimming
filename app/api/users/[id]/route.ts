@@ -48,7 +48,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
     const updateData: any = {}
     if (name) updateData.name = name
-    if (institution !== undefined) updateData.institution = institution
+    if (phone !== undefined) updateData.phone = phone
     if (password) updateData.password_hash = await bcrypt.hash(password, 10)
     if (is_active !== undefined && (role === 'SUPER_ADMIN' || role === 'ADMIN')) {
       updateData.is_active = is_active
@@ -62,7 +62,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         name: true,
         email: true,
         role: true,
-        institution: true,
+        phone: true,
         is_active: true,
         updated_at: true,
       },

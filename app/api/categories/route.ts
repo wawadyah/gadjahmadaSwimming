@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Hanya Admin yang bisa menambah nomor lomba' }, { status: 403 })
     }
 
-    const { name, stroke, distance_meters, gender, registration_fee, max_participants } = await req.json()
+    const { name, stroke, distance_meters, gender, registration_fee, max_participants, education_level } = await req.json()
 
     if (!name || !stroke || !distance_meters || !gender || !registration_fee) {
       return NextResponse.json(
@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
         gender,
         registration_fee,
         max_participants: max_participants ? parseInt(max_participants) : null,
+        education_level: education_level || 'SMA',
         result_visible: false,
       },
     })
