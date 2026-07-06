@@ -210,6 +210,16 @@ export default function ModalPickEstafet({
         return `Setiap nomor estafet harus memiliki tepat ${TEAM_SIZE} atlet. Nomor ke-${entry.id} baru memilih ${entry.selectedAthleteIds.length} atlet.`
       if (entry.selectedAthleteIds.length > TEAM_SIZE)
         return `Maksimal ${TEAM_SIZE} atlet per nomor estafet.`
+        
+      const cat = categories.find(c => c.id === entry.category_id)
+      if (cat?.gender === 'MIXED') {
+         const athletesObjects = entry.selectedAthleteIds.map(id => athletes.find(a => a.id === id)).filter(Boolean) as AthleteOption[]
+         const males = athletesObjects.filter(a => a.gender === 'MALE').length
+         const females = athletesObjects.filter(a => a.gender === 'FEMALE').length
+         if (males !== 2 || females !== 2) {
+             return 'Untuk kategori Mix, harus terdiri dari 2 atlet putra dan 2 atlet putri.'
+         }
+      }
     }
     // Cek duplikasi kategori antar entry
     const catIds = entries.map(e => e.category_id)
@@ -318,7 +328,7 @@ export default function ModalPickEstafet({
                       <div className="relative">
                         <select
                           value={entry.category_id}
-                          onChange={e => updateEntry(entry.id, { category_id: e.target.value })}
+                          onChange={e => updateEntry(entry.id, { category_id: e.target.value, selectedAthleteIds: [] })}
                           className={`w-full bg-white border ${isDuplicateCategory ? 'border-red-500' : 'border-gray-200'} rounded-lg px-4 py-3 text-[11px] font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors appearance-none cursor-pointer`}
                         >
                           <option value="" disabled>Pilih Nomor Lomba</option>
@@ -406,9 +416,6 @@ export default function ModalPickEstafet({
                               // Sudah terdaftar di nomor ini?
                               if (a.registrations.some(r => r.category?.id === entry.category_id)) return false
                               
-                              // Harus sudah mendaftar minimal 1 nomor lomba apa pun
-                              if (!a.registrations || a.registrations.length === 0) return false
-                              
                               // Kita tidak lagi me-return false untuk beda institusi di sini,
                               // agar atlet tersebut tetap tampil tapi dengan status disabled.
 
@@ -441,8 +448,8 @@ export default function ModalPickEstafet({
                               // Constraint Level Institusi (SMA vs PT)
                               let mismatchReason = ''
                               if (requiredLevel && !isChecked) {
-                                const aType = athlete.institution_type || ''
-                                const aLevel = (aType === 'PT' || aType === 'PERGURUAN_TINGGI' || aType === 'PERGURUAN TINGGI') 
+                                const aType = athlete.institution_type?.toUpperCase() || ''
+                                const aLevel = (aType === 'PT' || aType === 'PERGURUAN_TINGGI' || aType === 'PERGURUAN TINGGI' || aType === 'UNIVERSITAS' || aType === 'INSTITUT' || aType === 'POLITEKNIK' || aType === 'STIE' || aType === 'STMIK') 
                                   ? 'PERGURUAN TINGGI' 
                                   : 'SMA'
                                 if (aLevel !== requiredLevel) {
