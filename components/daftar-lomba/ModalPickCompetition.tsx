@@ -263,7 +263,7 @@ export default function ModalPickCompetition({
               </div>
 
               {/* Grid 2 Kolom: Pilihan Lomba & Input Seed Time */}
-              <div className="grid grid-cols-2 gap-x-4 items-start relative">
+              <div className="flex flex-col sm:grid sm:grid-cols-2 gap-4 items-start relative">
                 
                 {/* Kiri: Pilihan Nomor Lomba */}
                 <div className="flex flex-col gap-y-2">
