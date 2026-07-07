@@ -20,6 +20,8 @@ interface EstafetEntry {
   category_id: string
   selectedAthleteIds: string[]
   isDropdownOpen: boolean
+  seedDigits: string[]
+  error?: string
 }
 
 interface SwimmingCategory {
@@ -60,7 +62,7 @@ export default function ModalPickEstafet({
 
   // Daftar nomor estafet yang sedang dikonfigurasi
   const [entries, setEntries] = useState<EstafetEntry[]>([
-    { id: 1, category_id: '', selectedAthleteIds: [], isDropdownOpen: true },
+    { id: 1, category_id: '', selectedAthleteIds: [], isDropdownOpen: true, seedDigits: Array(6).fill('') },
   ])
 
   // ── Fetch atlet & kategori estafet ────────────────────────────────────────
@@ -136,7 +138,7 @@ export default function ModalPickEstafet({
   // Reset saat modal ditutup
   useEffect(() => {
     if (!isOpen) {
-      setEntries([{ id: 1, category_id: categories[0]?.id ?? '', selectedAthleteIds: [], isDropdownOpen: true }])
+      setEntries([{ id: 1, category_id: categories[0]?.id ?? '', selectedAthleteIds: [], isDropdownOpen: true, seedDigits: Array(6).fill('') }])
     }
   }, [isOpen]) // eslint-disable-line
 
@@ -146,6 +148,27 @@ export default function ModalPickEstafet({
 
   const updateEntry = (id: number, patch: Partial<EstafetEntry>) =>
     setEntries(prev => prev.map(e => e.id === id ? { ...e, ...patch } : e))
+
+  const handleDigitChange = (entryId: number, digitIndex: number, value: string) => {
+    if (!/^\d*$/.test(value)) return
+    setEntries(prev => prev.map(e => {
+      if (e.id !== entryId) return e
+      const newDigits = [...e.seedDigits]
+      newDigits[digitIndex] = value.slice(-1)
+      return { ...e, seedDigits: newDigits, error: '' }
+    }))
+    if (value && digitIndex < 5) {
+      document.getElementById(`estafet-seed-${entryId}-${digitIndex + 1}`)?.focus()
+    }
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, entryId: number, digitIndex: number) => {
+    const entry = entries.find(x => x.id === entryId)
+    if (!entry) return
+    if (e.key === 'Backspace' && !entry.seedDigits[digitIndex] && digitIndex > 0) {
+      document.getElementById(`estafet-seed-${entryId}-${digitIndex - 1}`)?.focus()
+    }
+  }
 
   const toggleAthlete = (entryId: number, athleteId: string, currentSelected: string[]) => {
     const isChecked = currentSelected.includes(athleteId)
@@ -238,6 +261,16 @@ export default function ModalPickEstafet({
       setIsSubmitting(true)
 
       for (const entry of entries) {
+        const d = entry.seedDigits
+        const hasInput = d.some(x => x !== '')
+        let finalSeedTime = '00:00:00:00'
+        if (hasInput) {
+          const min = (d[0] || '0') + (d[1] || '0')
+          const sec = (d[2] || '0') + (d[3] || '0')
+          const ms  = (d[4] || '0') + (d[5] || '0')
+          finalSeedTime = `00:${min}:${sec}:${ms}`
+        }
+
         // Daftarkan tiap atlet anggota estafet ke kategori yang dipilih
         for (const athId of entry.selectedAthleteIds) {
           const res = await fetchWithAuth('/api/registrations', {
@@ -245,7 +278,7 @@ export default function ModalPickEstafet({
             body: JSON.stringify({
               athlete_id:   athId,
               category_ids: [entry.category_id],
-              seed_times:   {},
+              seed_times:   { [entry.category_id]: finalSeedTime },
             }),
           })
           if (!res.ok) {
@@ -345,6 +378,55 @@ export default function ModalPickEstafet({
                         <p className="text-[10px] text-red-500 font-medium flex items-center gap-x-1">
                           <Icon icon="mdi:alert-circle-outline" className="text-xs" /> Nomor lomba sudah dipilih!
                         </p>
+                      )}
+                    </div>
+
+                    {/* Input Seed Time */}
+                    <div className="flex flex-col gap-y-2 relative">
+                      <span className="text-[10px] font-bold text-gray-500">Input Seed Time <span className="font-normal">(mm:ss:ms)</span></span>
+                      
+                      <div className="flex items-center justify-between w-full bg-white rounded-xl p-1.5 border border-gray-200">
+                        {/* Menit */}
+                        <div className="flex gap-x-1">
+                          <input id={`estafet-seed-${entry.id}-0`} type="text" inputMode="numeric" maxLength={1} value={entry.seedDigits[0]}
+                            onChange={e => handleDigitChange(entry.id, 0, e.target.value)}
+                            onKeyDown={e => handleKeyDown(e, entry.id, 0)}
+                            className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
+                          <input id={`estafet-seed-${entry.id}-1`} type="text" inputMode="numeric" maxLength={1} value={entry.seedDigits[1]}
+                            onChange={e => handleDigitChange(entry.id, 1, e.target.value)}
+                            onKeyDown={e => handleKeyDown(e, entry.id, 1)}
+                            className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
+                        </div>
+                        <span className="text-[#198182] font-black text-xs">:</span>
+                        {/* Detik */}
+                        <div className="flex gap-x-1">
+                          <input id={`estafet-seed-${entry.id}-2`} type="text" inputMode="numeric" maxLength={1} value={entry.seedDigits[2]}
+                            onChange={e => handleDigitChange(entry.id, 2, e.target.value)}
+                            onKeyDown={e => handleKeyDown(e, entry.id, 2)}
+                            className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
+                          <input id={`estafet-seed-${entry.id}-3`} type="text" inputMode="numeric" maxLength={1} value={entry.seedDigits[3]}
+                            onChange={e => handleDigitChange(entry.id, 3, e.target.value)}
+                            onKeyDown={e => handleKeyDown(e, entry.id, 3)}
+                            className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
+                        </div>
+                        <span className="text-[#198182] font-black text-xs">:</span>
+                        {/* MS */}
+                        <div className="flex gap-x-1">
+                          <input id={`estafet-seed-${entry.id}-4`} type="text" inputMode="numeric" maxLength={1} value={entry.seedDigits[4]}
+                            onChange={e => handleDigitChange(entry.id, 4, e.target.value)}
+                            onKeyDown={e => handleKeyDown(e, entry.id, 4)}
+                            className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
+                          <input id={`estafet-seed-${entry.id}-5`} type="text" inputMode="numeric" maxLength={1} value={entry.seedDigits[5]}
+                            onChange={e => handleDigitChange(entry.id, 5, e.target.value)}
+                            onKeyDown={e => handleKeyDown(e, entry.id, 5)}
+                            className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
+                        </div>
+                      </div>
+                      {/* Inline Error Message */}
+                      {entry.error && (
+                        <span className="absolute -bottom-4 left-1 text-[9px] text-red-500 font-bold whitespace-nowrap">
+                          *{entry.error}
+                        </span>
                       )}
                     </div>
 

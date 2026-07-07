@@ -301,7 +301,7 @@ export default function ModalPickCompetition({
 
                 {/* Kanan: Seed Time */}
                 <div className="flex flex-col gap-y-2 relative">
-                  <span className="text-[10px] font-bold text-gray-400">Input Seed Time</span>
+                  <span className="text-[10px] font-bold text-gray-400">Input Seed Time <span className="font-normal">(mm:ss:ms)</span></span>
                   
                   <div className="flex items-center justify-between w-full bg-white rounded-xl p-1.5 border border-gray-100">
                     {/* Menit */}

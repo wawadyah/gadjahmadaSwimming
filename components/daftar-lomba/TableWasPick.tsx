@@ -265,7 +265,7 @@ export default function TableWasPick({ onOpenSummary }: TableWasPickProps = {}) 
               <th className="py-4 px-4 w-12 text-center">No.</th>
               <th className="py-4 px-4 w-[28%]">Nama Atlet</th>
               <th className="py-4 px-4 w-[15%]">Kategori</th>
-              <th className="py-4 px-4 w-[20%]">Nomor Lomba</th>
+              <th className="py-4 px-4 w-[20%] text-center">Nomor Lomba</th>
               <th className="py-4 px-4 w-[15%] text-center">Seed Time</th>
               <th className="py-4 px-4 text-center">Aksi</th>
             </tr>
@@ -309,7 +309,7 @@ export default function TableWasPick({ onOpenSummary }: TableWasPickProps = {}) 
 
                     {/* Nomor Lomba */}
                     <td className="py-5 px-4">
-                      <div className="flex flex-col gap-y-2">
+                      <div className="flex flex-col items-center gap-y-2">
                         {atlet.registrations.map(reg => {
                           const isEstafet = reg.category?.stroke?.toLowerCase().includes('estafet')
                           const badgeClass = isEstafet ? 'bg-blue-100 text-blue-700' : 'bg-[#e2f5eb] text-[#124747]'
@@ -333,11 +333,19 @@ export default function TableWasPick({ onOpenSummary }: TableWasPickProps = {}) 
                     {/* Seed Time */}
                     <td className="py-5 px-4 text-xs font-semibold text-gray-800 text-center">
                       <div className="flex flex-col gap-y-2">
-                        {atlet.registrations.map(reg => (
-                          <span key={reg.id} className="block tabular-nums leading-[24px]">
-                            {reg.seed_time || '—'}
-                          </span>
-                        ))}
+                        {atlet.registrations.map(reg => {
+                          const seedTimeParts = (reg.seed_time || '—').split(':')
+                          // Ambil 3 bagian terakhir (mm:ss:ms) jika formatnya hh:mm:ss:ms
+                          const displaySeedTime = seedTimeParts.length === 4 
+                            ? seedTimeParts.slice(1).join(':') 
+                            : (reg.seed_time || '—')
+                            
+                          return (
+                            <span key={reg.id} className="block tabular-nums leading-[24px]">
+                              {displaySeedTime}
+                            </span>
+                          )
+                        })}
                       </div>
                     </td>
 
