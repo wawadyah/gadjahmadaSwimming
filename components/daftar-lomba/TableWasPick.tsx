@@ -259,7 +259,7 @@ export default function TableWasPick({ onOpenSummary }: TableWasPickProps = {}) 
 
       {/* Tabel */}
       <div className="w-full overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full min-w-[800px] text-left border-collapse">
           <thead>
             <tr className="bg-[#f0f9f4] text-[#124747] text-xs font-bold border-b border-gray-100">
               <th className="py-4 px-4 w-12 text-center">No.</th>

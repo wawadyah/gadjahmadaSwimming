@@ -114,7 +114,7 @@ function TableAtlet({ data, isLoading, onOpenDetail }: TableAtletProps) {
 
       {/* ================= DATA TABEL ATLET ================= */}
       <div className="w-full overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full min-w-[800px] text-left border-collapse">
           <thead>
             <tr className="bg-[#E6F3F3]/50 text-[#198182] text-xs font-bold border-b border-gray-100">
               <th className="py-3 px-4 rounded-l-xl w-12 text-center">No.</th>
