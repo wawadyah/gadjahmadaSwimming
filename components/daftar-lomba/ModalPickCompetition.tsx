@@ -301,19 +301,19 @@ export default function ModalPickCompetition({
 
                 {/* Kanan: Seed Time */}
                 <div className="flex flex-col gap-y-2 relative">
-                  <span className="text-[10px] font-bold text-gray-400">Input Seed Time <span className="font-normal">(mm:ss:ms)</span></span>
+                  <span className="text-[10px] font-bold text-gray-500">Input Seed Time <span className="font-normal">(mm:ss:ms)</span></span>
                   
-                  <div className="flex items-center justify-between w-full bg-white rounded-xl p-1.5 border border-gray-100">
+                  <div className="flex items-center justify-between w-full bg-white rounded-xl p-1.5 border border-gray-200">
                     {/* Menit */}
                     <div className="flex gap-x-1">
                       <input id={`seed-${index}-0`} type="text" inputMode="numeric" maxLength={1} value={row.seedDigits[0]}
                         onChange={e => handleDigitChange(index, 0, e.target.value)}
                         onKeyDown={e => handleKeyDown(e, index, 0)}
-                        className="w-6 h-8 bg-[#E6F3F3]/60 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#D1F2DF] transition-colors" />
+                        className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
                       <input id={`seed-${index}-1`} type="text" inputMode="numeric" maxLength={1} value={row.seedDigits[1]}
                         onChange={e => handleDigitChange(index, 1, e.target.value)}
                         onKeyDown={e => handleKeyDown(e, index, 1)}
-                        className="w-6 h-8 bg-[#E6F3F3]/60 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#D1F2DF] transition-colors" />
+                        className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
                     </div>
                     <span className="text-[#198182] font-black text-xs">:</span>
                     {/* Detik */}
@@ -321,11 +321,11 @@ export default function ModalPickCompetition({
                       <input id={`seed-${index}-2`} type="text" inputMode="numeric" maxLength={1} value={row.seedDigits[2]}
                         onChange={e => handleDigitChange(index, 2, e.target.value)}
                         onKeyDown={e => handleKeyDown(e, index, 2)}
-                        className="w-6 h-8 bg-[#E6F3F3]/60 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#D1F2DF] transition-colors" />
+                        className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
                       <input id={`seed-${index}-3`} type="text" inputMode="numeric" maxLength={1} value={row.seedDigits[3]}
                         onChange={e => handleDigitChange(index, 3, e.target.value)}
                         onKeyDown={e => handleKeyDown(e, index, 3)}
-                        className="w-6 h-8 bg-[#E6F3F3]/60 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#D1F2DF] transition-colors" />
+                        className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
                     </div>
                     <span className="text-[#198182] font-black text-xs">:</span>
                     {/* MS */}
@@ -333,11 +333,11 @@ export default function ModalPickCompetition({
                       <input id={`seed-${index}-4`} type="text" inputMode="numeric" maxLength={1} value={row.seedDigits[4]}
                         onChange={e => handleDigitChange(index, 4, e.target.value)}
                         onKeyDown={e => handleKeyDown(e, index, 4)}
-                        className="w-6 h-8 bg-[#E6F3F3]/60 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#D1F2DF] transition-colors" />
+                        className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
                       <input id={`seed-${index}-5`} type="text" inputMode="numeric" maxLength={1} value={row.seedDigits[5]}
                         onChange={e => handleDigitChange(index, 5, e.target.value)}
                         onKeyDown={e => handleKeyDown(e, index, 5)}
-                        className="w-6 h-8 bg-[#E6F3F3]/60 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#D1F2DF] transition-colors" />
+                        className="w-7 h-8 bg-gray-50 text-gray-800 rounded-md text-center font-bold text-sm focus:outline-none focus:bg-[#E9F7EF] transition-colors border border-gray-100" />
                     </div>
                   </div>
                   {/* Inline Error Message */}
