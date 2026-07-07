@@ -319,7 +319,8 @@ export default function HasilAcaraPage() {
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                      </table>
+                    </div>
                   )}
                 </div>
               )}
