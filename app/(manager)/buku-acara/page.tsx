@@ -281,7 +281,7 @@ export default function BukuAcaraPage() {
       <main className='px-4 md:pl-[265px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header Title */}
-        <div className='flex justify-between items-center w-full'>
+        <div className='flex flex-col sm:flex-row justify-between sm:items-center gap-4 w-full'>
           <div className='flex flex-col gap-y-1.5'>
           <h1 className='text-[26px] font-bold text-[#198182] tracking-tight'>Buku Acara</h1>
           <p className='text-xs text-gray-500 font-medium'>
@@ -377,9 +377,9 @@ export default function BukuAcaraPage() {
           </div>
 
           {/* ── Kanan: Detail Heat & Lintasan ───────────────────────────── */}
-          <div className='flex-1 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col'>
+          <div className='flex-1 w-full min-w-0 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col'>
             {activeCategory ? (
-              <div className='bg-[#198182] px-6 py-4 flex items-center justify-between flex-shrink-0'>
+              <div className='bg-[#198182] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between flex-shrink-0 gap-2'>
                 <div className='flex items-center gap-x-4'>
                   <h2 className='text-sm font-bold text-white'>
                     {activeCategory.distance_meters}m {activeCategory.stroke}

@@ -115,7 +115,7 @@ export default function HasilAcaraPage() {
       <main className='px-4 md:pl-[265px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
 
         {/* Header Title */}
-        <div className='flex justify-between items-center w-full'>
+        <div className='flex flex-col sm:flex-row justify-between sm:items-center gap-4 w-full'>
           <div className='flex flex-col gap-y-1.5'>
           <h1 className='text-[26px] font-bold text-[#198182] tracking-tight'>Hasil Acara</h1>
           <p className='text-xs text-gray-500 font-medium'>Informasi lengkap mengenai data peserta terdaftar, nomor lomba, dan aktivitas pembayaran.</p>
@@ -196,9 +196,9 @@ export default function HasilAcaraPage() {
           </div>
 
           {/* Right Column: Detail Table */}
-          <div className='flex-1 bg-white rounded-2xl border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] overflow-hidden flex flex-col'>
+          <div className='flex-1 w-full min-w-0 bg-white rounded-2xl border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] overflow-hidden flex flex-col'>
             {/* Header Right Column */}
-            <div className='bg-[#198182] px-6 py-4 flex items-center justify-between'>
+            <div className='bg-[#198182] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2'>
               <div className='flex items-center gap-x-4'>
                 <h2 className='text-sm font-bold text-white'>
                   {selectedCategoryMeta
