@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const { name, address, city, province, postal_code, category } = institution
+    const { name, address, city, province, postal_code, institution_type } = institution
     if (!name || !address || !city || !province || !postal_code) {
       return NextResponse.json(
         { message: 'Seluruh data institusi wajib diisi lengkap' },
@@ -176,7 +176,7 @@ export async function POST(req: NextRequest) {
             city,
             province,
             postal_code,
-            institution_type: category || 'SMA',
+            institution_type: institution_type || 'SMA',
             documents: {
               createMany: { data: documentData },
             },

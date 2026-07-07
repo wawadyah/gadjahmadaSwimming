@@ -91,8 +91,8 @@ export default function ModalPickEstafet({
         setAthletes(list)
 
         if (rawAthletes.length > 0) {
-          const inst = (rawAthletes[0].institution || '').toUpperCase()
-          if (inst.includes('UNIVERSITAS') || inst.includes('INSTITUT') || inst.includes('POLITEKNIK') || inst.includes('PERGURUAN TINGGI') || inst.includes('STMIK') || inst.includes('STIE')) {
+          const type = rawAthletes[0].institution_type
+          if (type === 'PT' || type === 'PERGURUAN_TINGGI' || type === 'PERGURUAN TINGGI') {
             atletCategory = 'PERGURUAN TINGGI'
           }
         }
