@@ -215,6 +215,7 @@ export default function ModalPickEstafet({
         category_id: categories[0]?.id ?? '',
         selectedAthleteIds: [],
         isDropdownOpen: true,
+        seedDigits: Array(6).fill(''),
       },
     ])
   }
