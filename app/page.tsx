@@ -930,7 +930,7 @@ export default function LandingPage() {
   
               {/* Right Icons */}
               <div className="flex items-end justify-items-end md:items-center gap-x-4 sm:gap-x-6 text-[#F4C553]">
-                <a href="linktr.ee/gsc_ugm" className="hover:opacity-80 transition-opacity">
+                <a href="https://linktr.ee/gsc_ugm" className="hover:opacity-80 transition-opacity">
                   <Icon icon="simple-icons:linktree" className="text-[22px] sm:text-[26px]" />
                 </a>
                 <a href="https://www.tiktok.com/@gsc_ugm?_r=1&_t=ZS-97nTvBUZUA8" className="hover:opacity-80 transition-opacity">
@@ -939,7 +939,8 @@ export default function LandingPage() {
                 <a  onClick={() => window.open('https://wa.me/6289665874949', '_blank')} className="hover:opacity-80 transition-opacity">
                   <Icon icon="mdi:whatsapp" className="text-[26px] sm:text-[30px]" />
                 </a>
-                <a  onClick={() => window.open('gadjahmadasc@gmail.com?subject=Pertanyaan%20Pendaftaran', '_blank')} className="hover:opacity-80 transition-opacity">
+                <a  onClick={() => window.open('https://mail.google.com/mail/?view=cm&fs=1&to=gadjahmadasc@gmail.com', '_blank')} 
+                   className="hover:opacity-80 transition-opacity cursor-pointer">
                   <Icon icon="mdi:email" className="text-[26px] sm:text-[30px]" />
                 </a>
               </div>
