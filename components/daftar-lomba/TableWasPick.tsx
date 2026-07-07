@@ -221,36 +221,38 @@ export default function TableWasPick({ onOpenSummary }: TableWasPickProps = {}) 
     <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-6 border border-gray-100 flex flex-col gap-y-4">
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <h3 className="text-[15px] font-bold text-gray-900">
           Daftar Atlet <span className="text-[#2ECC71]">Telah</span> Memilih Nomor Lomba
         </h3>
 
-        <div className="flex items-center gap-x-3">
-          {/* Upload/Download Icon */}
-          <button 
-            onClick={() => setIsDownloadOpen(true)}
-            className="text-gray-600 hover:text-gray-900 transition-colors p-2 cursor-pointer"
-          >
-            <Icon icon="material-symbols:upload-rounded" className="text-[22px]" />
-          </button>
+        <div className="flex flex-col md:flex-row md:items-center gap-3 w-full md:w-auto">
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            {/* Upload/Download Icon */}
+            <button 
+              onClick={() => setIsDownloadOpen(true)}
+              className="text-gray-600 hover:text-gray-900 transition-colors p-2 cursor-pointer flex-shrink-0"
+            >
+              <Icon icon="material-symbols:upload-rounded" className="text-[22px]" />
+            </button>
 
-          {/* Search */}
-          <div className="relative">
-            <Icon icon="mdi:magnify" className="absolute left-3 top-1/2 -translate-y-1/2 text-[#198182] font-bold text-lg" />
-            <input
-              type="text"
-              placeholder="Cari atlet atau nomor lomba..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="border border-gray-200 rounded-lg pl-9 pr-4 py-2.5 text-xs font-medium focus:outline-none focus:border-[#198182] w-64 placeholder:text-gray-400"
-            />
+            {/* Search */}
+            <div className="relative flex-1 md:flex-none">
+              <Icon icon="mdi:magnify" className="absolute left-3 top-1/2 -translate-y-1/2 text-[#198182] font-bold text-lg" />
+              <input
+                type="text"
+                placeholder="Cari atlet atau nomor lomba..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="border border-gray-200 rounded-lg pl-9 pr-4 py-2.5 text-xs font-medium focus:outline-none focus:border-[#198182] w-full md:w-64 placeholder:text-gray-400"
+              />
+            </div>
           </div>
 
           {/* Tombol Estafet */}
           <button
             onClick={() => { setSelectedAthleteId(null); setIsEstafetOpen(true) }}
-            className="bg-[#124747] hover:bg-[#0a2e2e] text-white text-xs font-bold px-5 py-2.5 rounded-lg transition-colors cursor-pointer flex items-center gap-x-2"
+            className="bg-[#124747] hover:bg-[#0a2e2e] text-white text-xs font-bold px-5 py-2.5 rounded-lg transition-colors cursor-pointer flex justify-center items-center gap-x-2 w-full md:w-auto"
           >
             Daftar Estafet Lomba <span>+</span>
           </button>

@@ -124,10 +124,10 @@ export default function HasilAcaraPage() {
         </div>
 
         {/* Content Two Columns */}
-        <div className='flex gap-x-6 items-start'>
+        <div className='flex flex-col xl:flex-row gap-6 items-start w-full min-w-0'>
 
           {/* Left Column: Daftar Hasil Lomba */}
-          <div className='w-[300px] flex-shrink-0 bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col'>
+          <div className='w-full xl:w-[300px] flex-shrink-0 bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col'>
             <div className='flex items-center justify-between mb-5'>
               <h3 className='text-[13px] font-bold text-gray-900'>Daftar Hasil Lomba</h3>
               <button
@@ -236,8 +236,9 @@ export default function HasilAcaraPage() {
                         <h4 className='text-[11px] font-bold text-[#198182]'>{group.kategori}</h4>
                       </div>
 
-                      <table className='w-full text-left border-collapse'>
-                        <thead>
+                      <div className='w-full overflow-x-auto'>
+                        <table className='w-full min-w-[600px] text-left border-collapse'>
+                          <thead>
                           <tr className='text-[10px] font-bold text-gray-400 border-b border-gray-100'>
                             <th className='py-3 px-6 w-20 text-center'>Rank</th>
                             <th className='py-3 px-4 w-[35%]'>Nama Atlet</th>
@@ -267,9 +268,10 @@ export default function HasilAcaraPage() {
                               </tr>
                             )
                           })}
-                        </tbody>
+                          </tbody>
                       </table>
                     </div>
+                  </div>
                   ))
                 )
 
@@ -285,8 +287,9 @@ export default function HasilAcaraPage() {
                   {detail.sementara.length === 0 ? (
                     <div className='py-16 text-center text-xs text-gray-400'>Belum ada data hasil.</div>
                   ) : (
-                    <table className='w-full text-left border-collapse'>
-                      <thead>
+                    <div className='w-full overflow-x-auto'>
+                      <table className='w-full min-w-[600px] text-left border-collapse'>
+                        <thead>
                         <tr className='text-[10px] font-bold text-gray-500 border-b border-gray-100'>
                           <th className='py-3 px-6 w-16 text-center'>Rank</th>
                           <th className='py-3 px-4 w-16 text-center'>Lintasan</th>

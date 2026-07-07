@@ -83,12 +83,12 @@ function TableNotPick({ onOpenSummary }: TableNotPickProps = {}) {
     <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-6 border border-gray-100 flex flex-col gap-y-4">
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <h3 className="text-sm font-bold text-gray-900">
           Status Pendaftaran & Pembayaran Atlet
         </h3>
-        <button className="bg-[#E6F3F3] hover:bg-[#bce4e4] text-[#198182] text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer">
-          Total {athletes.length} Atlet Terdaftar <span className="text-sm">›</span>
+        <button className="bg-[#E6F3F3] hover:bg-[#bce4e4] text-[#198182] text-xs font-bold px-4 py-2 rounded-xl flex items-center justify-between w-full md:w-auto gap-x-2 transition-colors cursor-pointer">
+          <span>Total {athletes.length} Atlet Terdaftar</span> <span className="text-sm">›</span>
         </button>
       </div>
 

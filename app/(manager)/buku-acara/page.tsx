@@ -242,8 +242,8 @@ export default function BukuAcaraPage() {
   }) => {
     if (!rows || rows.length === 0) return null
     return (
-      <div>
-        <table className='w-full text-left border-collapse'>
+      <div className='w-full overflow-x-auto'>
+        <table className='w-full min-w-[600px] text-left border-collapse'>
           <thead>
             <tr className='text-[10px] font-bold text-gray-500 border-b border-gray-100 bg-gray-50/50'>
               <th className='py-2.5 px-6 w-20 text-center'>Lintasan</th>
@@ -291,10 +291,10 @@ export default function BukuAcaraPage() {
           <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
         </div>
 
-        <div className='flex gap-x-6 items-start'>
+        <div className='flex flex-col xl:flex-row gap-6 items-start w-full min-w-0'>
 
           {/* ── Kiri: Daftar Nomor Lomba ────────────────────────────────── */}
-          <div className='w-[300px] flex-shrink-0 bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex flex-col'>
+          <div className='w-full xl:w-[300px] flex-shrink-0 bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex flex-col'>
             {/* Bagian Header yang Ditambahkan Icon Download sesuai lampiran gambar */}
             <div className='flex items-center justify-between mb-4'>
               <h3 className='text-[13px] font-bold text-gray-900'>Daftar Nomor Lomba</h3>
