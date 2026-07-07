@@ -99,16 +99,6 @@ function TableAtlet({ data, isLoading, onOpenDetail }: TableAtletProps) {
             </select>
             <span className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-gray-400 text-xs">▼</span>
           </div>
-
-          <button className="flex items-center gap-x-2 rounded-xl px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer border border-gray-50">
-            <Image 
-              src="/images/data-peserta/prisma.png"
-              width={22}
-              height={22}
-              alt="lainnya"
-            /> 
-            <span className='leading-none'>Lainnya</span>
-          </button>
         </div>
       </div>
 
