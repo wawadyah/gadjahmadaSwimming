@@ -64,7 +64,7 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
         },
         body: JSON.stringify({
           full_name: editFullName,
-          gender: editGender
+          gender: athlete.gender // Tetap gunakan gender yang ada
         })
       })
 
@@ -104,7 +104,28 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
 
     try {
       setIsUploading(docType)
-      const mockUploadedFilePath = `/uploads/${Date.now()}_${file.name}`
+      
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('athleteName', athlete.full_name)
+      formData.append('docType', docType)
+
+      const uploadRes = await fetch('/api/upload', {
+        method: 'POST',
+        headers: {
+          'x-user-role': 'MANAGER',
+          'x-user-id': athlete.manager_id || '',
+        },
+        body: formData,
+      })
+
+      if (!uploadRes.ok) {
+        const err = await uploadRes.json()
+        throw new Error(err.message || 'Gagal mengunggah file ke server')
+      }
+
+      const uploadData = await uploadRes.json()
+      const actualFilePath = uploadData.url
 
       const response = await fetch(`/api/athletes/${athlete.id}/documents`, {
         method: 'POST',
@@ -115,7 +136,7 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
         },
         body: JSON.stringify({
           doc_type: docType,
-          file_path: mockUploadedFilePath,
+          file_path: actualFilePath,
           file_name: file.name,
         }),
       })
@@ -181,26 +202,12 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
           <div className="grid grid-cols-2 gap-x-4">
             <div>
               <label className="text-xs font-bold text-[#124747] block mb-1.5">Jenis Kelamin</label>
-              {isEditing ? (
-                <div className="relative">
-                  <select
-                    value={editGender}
-                    onChange={(e) => setEditGender(e.target.value as 'MALE' | 'FEMALE')}
-                    className="w-full bg-white border border-[#198182] text-gray-900 rounded-xl px-4 py-2.5 text-sm font-medium outline-none appearance-none focus:ring-1 focus:ring-[#198182] cursor-pointer"
-                  >
-                    <option value="MALE">Laki-laki</option>
-                    <option value="FEMALE">Perempuan</option>
-                  </select>
-                  <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xl pointer-events-none" />
-                </div>
-              ) : (
-                <input 
-                  type="text" 
-                  readOnly 
-                  value={athlete.gender === 'MALE' ? 'Laki-laki' : 'Perempuan'} 
-                  className="w-full bg-[#E2E8F0]/50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 outline-none"
-                />
-              )}
+              <input 
+                type="text" 
+                readOnly 
+                value={athlete.gender === 'MALE' ? 'Laki-laki' : 'Perempuan'} 
+                className="w-full bg-[#E2E8F0]/50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-700 outline-none cursor-not-allowed"
+              />
             </div>
           </div>
           
