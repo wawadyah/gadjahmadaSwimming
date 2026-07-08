@@ -532,19 +532,19 @@ export default function LandingPage() {
   
         {/* 🌸 Kartu 1: Competition */}
         {/* Menggunakan left-[5%] sampai left-[15%] untuk mengatur seberapa menjorok ke kiri */}
-        <div className="absolute top-[15%] md:top-[7%] lg:top-[15%] xl:top-[25%] left-[40%] md:left-[35%] lg:left-[40%] xl:left-[45%] w-[85%] max-w-[724px] pointer-events-auto transition-all duration-300">
+        <div className="absolute top-[15%] md:top-[7%] lg:top-[15%] xl:top-[30%] left-[40%] md:left-[35%] lg:left-[40%] xl:left-[45%] w-[85%] max-w-[724px] pointer-events-auto transition-all duration-300">
           <Image
             src="/main/competition.png"
             alt="description gsc"
             width={724}
             height={513}
-            className="md:w-[75%] lg:w-[85%] xl:w-[95%] w-[65%] h-auto object-contain block"
+            className="md:w-[75%] lg:w-[85%] xl:w-full w-[65%] h-auto object-contain block"
           />
         </div>
 
         {/* 🌸 Kartu 2: Visi Kami */}
         {/* top-[32%] diatur agar menggantung tepat di bawah Kartu 1 */}
-        <div className="absolute top-[35%] sm:top-[32%]  xl:top-[40%] md:top-[22%] lg:top-[35%] md:-left-[5%] w-[85%] max-w-[757px] pointer-events-auto transition-all duration-300">
+        <div className="absolute top-[35%] sm:top-[32%]  xl:top-[50%] md:top-[22%] lg:top-[35%] md:-left-[5%] w-[85%] max-w-[757px] pointer-events-auto transition-all duration-300">
           <Image
             src="/main/visi-kami-card.png"
             alt="Visi Kami"
@@ -556,7 +556,7 @@ export default function LandingPage() {
 
         {/* 🌸 Kartu 3: Nomor Lomba */}
         {/* Menggunakan right-[5%] agar dia merapat ke sisi kanan secara konsisten di semua device */}
-        <div className="absolute top-[45%] md:top-[30%] lg:top-[50%] xl:top-[60%] sm:top-[64%] left-[45%] md:right-[8%] w-[85%] max-w-[757px] pointer-events-auto z-50 transition-all duration-300">
+        <div className="absolute top-[45%] md:top-[30%] lg:top-[50%] xl:top-[65%] sm:top-[64%] left-[45%] md:right-[8%] xl:right-[14%] w-[85%] max-w-[757px] pointer-events-auto z-50 transition-all duration-300">
           <Image
             src="/main/nomor-lomba-card.png"
             alt="Nomor Lomba"
@@ -999,7 +999,8 @@ export default function LandingPage() {
                   alt="Paper Background 2"
                   width={1100}
                   height={800}
-                  className="absolute z-0 object-contain pointer-events-none -right-4 sm:-right-10 md:-right-[20%] xl:-right-[30%]" 
+                  className="absolute z-0 object-contain pointer-events-none -right-4 sm:-right-10 
+                  md:-right-[20%] xl:-right-[20%]" 
                   style={{
                     // Silakan atur posisi kertas secara bebas di sini:
                     top: '15%',
