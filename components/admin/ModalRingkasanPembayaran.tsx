@@ -9,6 +9,7 @@ registration_id: string
   status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REJECTED'
   rejection_reason: string | null
   athlete_name: string
+  institution: string
   category_name: string
   stroke: string
   distance_meters: number
@@ -57,13 +58,15 @@ function formatDateTime(iso: string) {
 function groupByAthlete(payments: PaymentItem[]) {
   const map = new Map<string, PaymentItem[]>()
   for (const p of payments) {
-    if (!map.has(p.athlete_name)) map.set(p.athlete_name, [])
-    map.get(p.athlete_name)!.push(p)
+    const groupKey = `${p.athlete_name} - ${p.institution}`
+    if (!map.has(groupKey)) map.set(groupKey, { athleteName: p.athlete_name, institution: p.institution, items: [] })
+    map.get(groupKey)!.items.push(p)
   }
-  return Array.from(map.entries()).map(([athleteName, items]) => ({
-    athleteName,
-    items,
-    subtotal: items.reduce((sum, p) => sum + Number(p.amount), 0),
+  return Array.from(map.values()).map((group) => ({
+    athleteName: group.athleteName,
+    institution: group.institution,
+    items: group.items,
+    subtotal: group.items.reduce((sum, p) => sum + Number(p.amount), 0),
   }))
 }
 
@@ -109,8 +112,9 @@ export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice, onV
         <div className="flex flex-col gap-y-3 overflow-y-auto max-h-[200px] pr-1 custom-scrollbar pb-2">
           {athleteGroups.map((group) => (
             <div key={group.athleteName} className="bg-[#E8F8F0]/50 rounded-xl p-4 flex flex-col gap-y-2">
-              <h4 className="text-[11px] font-bold text-gray-800 border-b border-[#D1F2DF] pb-2 mb-1">
-                {group.athleteName}
+              <h4 className="text-[11px] font-bold text-gray-800 border-b border-[#D1F2DF] pb-2 mb-1 flex items-center justify-between">
+                <span>{group.athleteName}</span>
+                <span className="text-[9px] font-medium text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-100">{group.institution}</span>
               </h4>
 
               {group.items.map((item) => (

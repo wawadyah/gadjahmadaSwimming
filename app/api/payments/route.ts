@@ -150,7 +150,7 @@ export async function GET(req: NextRequest) {
         include: {
           registration: {
             include: {
-              athlete: { select: { full_name: true } },
+              athlete: { select: { full_name: true, institution: true } },
               category: {
                 select: { name: true, stroke: true, distance_meters: true, gender: true },
               },
@@ -182,6 +182,7 @@ export async function GET(req: NextRequest) {
         screenshot_path: payment.screenshot_path,
         submitted_at: payment.submitted_at,
         athlete_name: payment.registration.athlete.full_name,
+        institution: payment.registration.athlete.institution,
         category_name: payment.registration.category.name,
         stroke: payment.registration.category.stroke,
         distance_meters: payment.registration.category.distance_meters,
