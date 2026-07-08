@@ -322,6 +322,7 @@ export default function RingkasanPembayaranPage() {
                     </div>
 
                     <button 
+                      onClick={() => window.open('https://wa.me/6289665874949', '_blank')}
                       disabled={!isRejected}
                       className={`w-full py-2.5 rounded-xl text-[10px] font-bold border transition-colors shadow-sm flex justify-center items-center gap-x-1.5 ${isRejected ? 'bg-[#E8F8F0] border-[#2ECC71] text-[#2ECC71] hover:bg-[#D1F2DF] cursor-pointer' : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'}`}
                     >

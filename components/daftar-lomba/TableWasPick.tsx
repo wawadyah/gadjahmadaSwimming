@@ -370,10 +370,10 @@ export default function TableWasPick({ onOpenSummary }: TableWasPickProps = {}) 
 
       {/* Pagination Footer */}
       {!loading && filtered.length > 0 && (
-        <div className="flex items-center justify-between pt-4 pb-1 px-1">
-          <button className="text-[11px] font-bold text-[#198182] hover:text-[#124747] transition-colors flex items-center gap-x-1 cursor-pointer">
-            Lihat semua {filtered.length} atlet <Icon icon="mdi:chevron-down" className="text-sm" />
-          </button>
+        <div className="flex items-center justify-between pt-1 pb-1">
+          <span className="text-[10px] text-gray-400 font-medium">
+            Menampilkan {startIdx + 1}–{Math.min(startIdx + ROWS_PER_PAGE, filtered.length)} dari {filtered.length} atlet
+          </span>
 
           <div className="flex items-center gap-x-1.5">
             <button
@@ -384,23 +384,17 @@ export default function TableWasPick({ onOpenSummary }: TableWasPickProps = {}) 
               <Icon icon="mdi:chevron-left" className="text-base" />
             </button>
 
-            {Array.from({ length: Math.min(3, totalPages) }, (_, i) => {
-              // Simple pagination display just to mimic the old design for now
-              const page = i + 1;
-              return (
-                <button
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
-                  className={`w-7 h-7 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
-                    page === currentPage ? 'bg-[#198182] border-[#198182] text-white' : 'border-gray-200 text-gray-500 hover:bg-[#E6F3F3]'
-                  }`}
-                >
-                  {page}
-                </button>
-              )
-            })}
-            
-            {totalPages > 3 && <span className="text-gray-400 text-xs px-1">...</span>}
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                className={`w-7 h-7 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                  page === currentPage ? 'bg-[#198182] border-[#198182] text-white' : 'border-gray-200 text-gray-500 hover:bg-[#E6F3F3]'
+                }`}
+              >
+                {page}
+              </button>
+            ))}
 
             <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
@@ -410,15 +404,6 @@ export default function TableWasPick({ onOpenSummary }: TableWasPickProps = {}) 
               <Icon icon="mdi:chevron-right" className="text-base" />
             </button>
           </div>
-        </div>
-      )}
-
-      {/* Teks "Lihat semua 18 atlet v" sesuai mockup */}
-      {!loading && filtered.length > 0 && (
-        <div className="pt-2 pb-2">
-          <button className="text-[#198182] text-[11px] font-bold flex items-center gap-x-1 hover:underline cursor-pointer">
-            Lihat semua {filtered.length} atlet <Icon icon="mdi:chevron-down" className="text-base" />
-          </button>
         </div>
       )}
 

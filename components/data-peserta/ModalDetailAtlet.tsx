@@ -125,7 +125,7 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
       }
 
       const uploadData = await uploadRes.json()
-      const actualFilePath = uploadData.url
+      const actualFilePath = uploadData.imageUrl || uploadData.imageUrls?.[0]
 
       const response = await fetch(`/api/athletes/${athlete.id}/documents`, {
         method: 'POST',
@@ -178,7 +178,7 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
           <div>
             <div className="flex items-center gap-x-2 mb-1.5">
               <label className="text-xs font-bold text-[#124747] block">Nama Lengkap</label>
-              {!isEditing && (
+              {!isEditing && athlete.status !== 'VERIFIED' && (
                 <button 
                   onClick={() => setIsEditing(true)} 
                   className="text-gray-400 hover:text-[#198182] transition-colors cursor-pointer"
