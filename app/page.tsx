@@ -820,7 +820,7 @@ export default function LandingPage() {
                   alt="Paper Background 2"
                   width={1100}
                   height={800}
-                  className="absolute z-0 object-contain pointer-events-none -right-4 sm:-right-25 md:-right-80" 
+                  className="absolute z-0 object-contain pointer-events-none -right-4 sm:-right-10 md:-right-[20%] xl:-right-[30%]" 
                   style={{
                     // Silakan atur posisi kertas secara bebas di sini:
                     top: '15%',

@@ -90,8 +90,8 @@ export async function POST(
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
-    // Guard: hanya bisa re-upload kalau status REJECTED
-    if (currentPayment.status !== 'REJECTED') {
+    // Guard: hanya bisa re-upload kalau status REJECTED atau FAILED
+    if (currentPayment.status !== 'REJECTED' && currentPayment.status !== 'FAILED') {
       return NextResponse.json(
         { message: 'Re-upload hanya diizinkan untuk pembayaran yang ditolak.' },
         { status: 400 }
@@ -133,7 +133,7 @@ export async function POST(
       where: {
         manager_id: currentPayment.manager_id,
         invoice_number: currentPayment.invoice_number,
-        status: 'REJECTED',
+        status: { in: ['REJECTED', 'FAILED'] },
       },
       data: {
         status: 'PENDING',

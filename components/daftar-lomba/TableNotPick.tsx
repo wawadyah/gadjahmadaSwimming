@@ -186,11 +186,11 @@ function TableNotPick({ onOpenSummary }: TableNotPickProps = {}) {
                         onClick={() => {
                           setSelectedAthlete(atlet)
                           if (hasChosenLomba) {
-                            if (hasSuccess || hasPending) {
+                            if (hasSuccess || hasPending || hasRejected) {
                               // Sudah bayar atau pending, alihkan ke ringkasan tinjauan
                               window.location.href = '/ringkasan-pembayaran'
                             } else {
-                              // Belum bayar (atau ditolak), buka pop-up keranjang pembayaran
+                              // Belum bayar, buka pop-up keranjang pembayaran
                               onOpenSummary?.()
                             }
                           } else {
@@ -199,7 +199,7 @@ function TableNotPick({ onOpenSummary }: TableNotPickProps = {}) {
                         }}
                         className="bg-[#124747] hover:bg-[#0a2e2e] text-white transition-all text-[11px] font-bold px-4 py-2.5 rounded-lg inline-flex items-center justify-center gap-x-2 cursor-pointer w-full max-w-[170px]"
                       >
-                        {!hasChosenLomba ? 'Pilih Nomor Lomba' : 'Tinjau Ulang Pmbyrn'} <span>→</span>
+                        {!hasChosenLomba ? 'Pilih Nomor Lomba' : 'Tinjau Ulang Pembayaran'} <span>→</span>
                       </button>
                     </td>
                   </tr>
