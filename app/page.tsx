@@ -54,6 +54,181 @@ const CAROUSEL_CARDS = [
   "Gaya Dada <br/> 100m Putri",
 ]
 
+const Scattered = () => (
+  /* 💡 Lebar kontainer dikunci statis agar kalkulasi marquee tetap presisi */
+  <div className="w-[700px] md:w-[2200px] h-[800px] sm:h-[900px] relative shrink-0">
+
+    {/* 🌸 KELOMPOK SISI KIRI (0% - 25%) */}
+    <div 
+      className="absolute left-[0%] top-[27%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Bebas <br/> 100m Putra</span>
+      </p>
+    </div>
+
+    <div 
+      className="absolute left-[5%] sm:left-[12%] top-[35%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Dada <br/> 200m Putri</span>
+      </p>
+    </div>
+
+     <div 
+      className="absolute -left-[20%] top-[37%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Bebas <br/> 50m Putri</span>
+      </p>
+    </div>
+
+    <div 
+      className="absolute -left-[25%] top-[52%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Punggung <br/> 50m Putri</span>
+      </p>
+    </div>
+
+    <div 
+      className="absolute sm:left-[50%] left-[60%] top-[70%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Bebas <br/> 100m Putri</span>
+      </p>
+    </div>
+
+    <div 
+      className="absolute sm:left-[54%] left-[68%] top-[60%] sm:top-[52%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Dada <br/> 200m Putri</span>
+      </p>
+    </div>
+
+    {/* 🌸 KELOMPOK SISI TENGAH-KIRI (25% - 50%) */}
+    <div 
+      className="absolute left-[23%] top-[30%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Punggung <br/> 100m Putri</span>
+      </p>
+    </div>
+
+  
+
+    <div 
+      className="absolute left-[1%] top-[49%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Punggung <br/> 50m Putri</span>
+      </p>
+    </div>
+
+    {/* 🌸 KELOMPOK SISI TENGAH-KANAN (50% - 75%) */}
+    <div 
+      className="absolute left-[25%] sm:left-[20%] sm:top-[53%] top-[42%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Estafet  <br/> 50m Campur</span>
+      </p>
+    </div>
+
+    <div 
+      className="absolute sm:left-[35%] left-[60%] top-[44%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Estafet  <br/> 200m Campur</span>
+      </p>
+    </div>
+
+    <div 
+      className="absolute sm:left-[30%] left-[48%] sm:top-[12%] top-[35%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Kupu-kupu <br/> 200m Putra</span>
+      </p>
+    </div>
+
+     <div 
+      className="absolute  sm:left-[65%] left-[60%] top-[27%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Estafet <br/> 200m Campur</span>
+      </p>
+    </div>
+
+    {/* 🌸 KELOMPOK SISI KANAN UJUNG (75% - 90%) */}
+    <div 
+      className="absolute left-[35%] top-[62%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Bebas <br/> 200m Putri</span>
+      </p>
+    </div>
+
+    <div 
+      className="absolute left-[10%] top-[70%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Punggung <br/> 50m Putri</span>
+      </p>
+    </div>
+
+    <div 
+      className="absolute sm:left-[15%] left-[9%] sm:top-[10%] top-[58%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Kupu-kupu <br/> 100m Putri</span>
+      </p>
+    </div>
+
+    <div 
+      className="absolute sm:hide left-[41%] sm:top-[30%] top-[52%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Kupu-kupu <br/> 100m Putri</span>
+      </p>
+    </div>
+
+    <div 
+      className="absolute sm:-left-[8%] -left-[17%] top-[68%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Kupu-kupu <br/> 100m Putri</span>
+      </p>
+    </div>
+
+    <div 
+      className="absolute sm:-left-[4%] -left-[17%] top-[68%] sm:top-[8%]   w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+    >
+      <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
+        <span className="text-sm sm:text-2xl font-semibold">Gaya Kupu-kupu <br/> 100m Putri</span>
+      </p>
+    </div>
+
+  </div>
+)
+
 const ScatteredCards = () => (
 
 
@@ -85,6 +260,7 @@ const ScatteredCards = () => (
     <div className="w-[180px] sm:w-[320px] absolute left-[36%] top-[38%] sm:top-[45%] px-2 py-6 backdrop-blur-md rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}>
       <p className="text-[#124747] font-bold text-center"><span className="text-xl md:text-4xl font-normal opacity-80">Gaya Dada <br/> 100m Putri</span></p>
     </div>
+    
    <div 
       className="absolute left-[50%] top-[60%] sm:top-[80%] -translate-x-1/2 w-[220px] sm:w-[394px] px-6 sm:px-10 py-6 sm:py-8 backdrop-blur-md rounded-[20px] sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
@@ -229,6 +405,8 @@ export default function LandingPage() {
             src="/main/cloud.png"
             alt="Clouds"
             width={1436}
+
+
             height={635}
             className="object-contain object-top opacity-90 w-full h-auto"
             priority
@@ -256,6 +434,16 @@ export default function LandingPage() {
           </button>
         </div>
 
+        <div className="absolute bottom-35 md:bottom-40 inset-x-0 flex justify-center items-end z-10 pointer-events-none w-full translate-y-[20%] md:translate-y-[40%]">
+          <Image
+            src="/main/flower.png"
+            alt="grass"
+            width={1583}
+            height={645}
+            className="w-full h-auto object-cover object-bottom"
+          />
+        </div>
+
         {/* Countdown Card Container */}
         <div className="relative w-full px-2 sm:px-6 flex justify-center sm:mt-2 z-40">
         <div 
@@ -269,7 +457,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-4 items-center w-full">
                         
             {/* Kolom Kiri: Info Penutupan (Mengambil 4 dari 12 bagian kolom desktop) */}
-            <div className="md:col-span-4 flex flex-col items-center md:items-center text-center md:text-left w-full text-[#124747]">
+            <div className="md:col-span-12 lg:col-span-4 flex flex-col items-center md:items-center justify-end text-center md:text-left w-full text-[#124747]">
               <p className="text-xs md:text-sm font-medium opacity-90 mb-2 w-full text-center">Registration Closes In</p>
               <div className="flex items-center gap-3 justify-center md:justify-start">
                 <Icon icon="lets-icons:clock-fill" className="text-4xl md:text-5xl text-[#124747]" />
@@ -283,7 +471,7 @@ export default function LandingPage() {
             {/* 🛠️ GROUPING KANAN: Menyatukan Countdown & Tombol ke dalam satu baris (Mengambil 8 dari 12 bagian desktop)
                 - md:justify-end memaksa seluruh isi kotak ini merapat ke sisi paling kanan.
             */}
-            <div className="md:col-span-8 flex flex-col sm:flex-row items-center justify-center md:justify-end gap-6 md:gap-8 w-full text-[#124747]">
+            <div className="md:col-span-11 lg:col-span-7 flex flex-col sm:flex-row items-center justify-center md:justify-end gap-6 md:gap-8 w-full text-[#124747]">
               
               {/* Sub-Group: Countdown Boxes */}
               <div className="flex items-center gap-4 md:gap-6 justify-center">
@@ -338,57 +526,47 @@ export default function LandingPage() {
           </div>
         </div>
       </div>
+        
 
-        {/* Bunga di bagian bawah Hero */}
-        <div className="absolute bottom-35 md:bottom-40 inset-x-0 flex justify-center items-end z-10 pointer-events-none w-full translate-y-[20%] md:translate-y-[40%]">
-          <Image
-            src="/main/flower.png"
-            alt="grass"
-            width={1583}
-            height={645}
-            className="w-full h-auto object-cover object-bottom"
-          />
-        </div>
-
-         <div className="absolute top-[85%] sm:top-[60%] md:top-[90%] left-[40%] sm:left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[95%]">
+      <div className="absolute w-full top-[95%] md:top-[85%] left-0 h-[500px] sm:h-[1300px] md:h-[1600px] z-50 pointer-events-none">
+  
+        {/* 🌸 Kartu 1: Competition */}
+        {/* Menggunakan left-[5%] sampai left-[15%] untuk mengatur seberapa menjorok ke kiri */}
+        <div className="absolute top-[15%] md:top-[7%] lg:top-[15%] xl:top-[25%] left-[40%] md:left-[35%] lg:left-[40%] xl:left-[45%] w-[85%] max-w-[724px] pointer-events-auto transition-all duration-300">
           <Image
             src="/main/competition.png"
             alt="description gsc"
-            width={724.2}
+            width={724}
             height={513}
-            /* PERBAIKAN PADA GAMBAR: 
-              - Default mobile: w-[75%] (agak kecil).
-              - Saat layar 'sm' ke atas: Diperbesar menggunakan w-[90vw] atau sm:max-w-[650px] agar terlihat mantap dan besar.
-            */
-            className="w-[75%] sm:w-[90vw] sm:max-w-[650px] h-auto object-contain block mx-auto"
+            className="md:w-[75%] lg:w-[85%] xl:w-[95%] w-[65%] h-auto object-contain block"
           />
         </div>
 
-         <div className="absolute top-[85%] sm:top-[85%] md:top-[100%] -left-[50%] md:-left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[100%]">
+        {/* 🌸 Kartu 2: Visi Kami */}
+        {/* top-[32%] diatur agar menggantung tepat di bawah Kartu 1 */}
+        <div className="absolute top-[35%] sm:top-[32%]  xl:top-[40%] md:top-[22%] lg:top-[35%] md:-left-[5%] w-[85%] max-w-[757px] pointer-events-auto transition-all duration-300">
           <Image
             src="/main/visi-kami-card.png"
             alt="Visi Kami"
             width={757}
             height={588}
-            /* Mengunci ukuran di 50% lebar layar pada desktop, tapi dibatasi maksimal 650px agar tidak merusak resolusi asli gambar */
-            className="w-[40%] sm:w-[50%] md:w-[50%] md:max-w-[757px] h-auto object-contain block mx-auto"
+            className="md:w-[70%] lg:w-[80%] xl:w-[90%] w-[60%] h-auto object-contain block"
           />
         </div>
 
-        <div className="absolute top-[105%] sm:top-[130%] md:top-[145%] left-[50%] sm:left-[40%] inset-x-0 z-90 pointer-events-none transform translate-y-[100%] sm:translate-y-[90%] ">
+        {/* 🌸 Kartu 3: Nomor Lomba */}
+        {/* Menggunakan right-[5%] agar dia merapat ke sisi kanan secara konsisten di semua device */}
+        <div className="absolute top-[45%] md:top-[30%] lg:top-[50%] xl:top-[60%] sm:top-[64%] left-[45%] md:right-[8%] w-[85%] max-w-[757px] pointer-events-auto z-50 transition-all duration-300">
           <Image
             src="/main/nomor-lomba-card.png"
-            alt="Visi Kami"
+            alt="Nomor Lomba"
             width={757}
             height={588}
-            /* PERBAIKAN: 
-              - w-[75%] membuat ukurannya menyusut di mobile (tidak full 100% layar lagi).
-              - md:max-w-[450px] membatasi lebar maksimal di desktop agar tidak kebesaran.
-              - mx-auto memastikan gambar tetap berada tepat di tengah container absolute.
-            */
-            className="w-[80%] sm:w-[100%]  h-auto object-contain block mx-auto"
+            className="w-[55%] md:w-[55%] lg:w-[65%] xl:w-[75%] h-auto object-contain block"
           />
         </div>
+
+      </div>
       </section>
 
       {/* ═══════════════════════════════════════════════════
@@ -403,7 +581,7 @@ export default function LandingPage() {
             height={1495}
             className="relative z-0 w-full h-auto object-cover object-bottom block"
           />
-          <div className="absolute top-10 md:-top-20 inset-x-0 z-20 pointer-events-none transform -translate-y-[10%] sm:-translate-y-[15%] md:-translate-y-[200px]">
+          <div className="absolute top-10 md:-top-15 lg:-top-20 inset-x-0 z-20 pointer-events-none transform -translate-y-[10%] sm:-translate-y-[15%] md:-translate-y-[200px]">
             <Image
               src="/main/amplopp.png"
               alt="Amplop"
@@ -419,13 +597,13 @@ export default function LandingPage() {
 
       {/* SECTION */}
       <section id="competition" className="relative z-40 w-full -mt-[20%] sm:-mt-[200px] md:-mt-[280px]">
-        <div className="absolute -top-[15%] inset-x-0 z-10 pointer-events-none w-full">
+        <div className="absolute  inset-x-0 z-10 pointer-events-none w-full">
           <Image
             src="/main/transition.png"
             alt="transition effect"
             width={2106}
             height={656}
-            className="w-full h-auto object-cover object-top block transform scale-150 md:scale-200 origin-top"
+            className="w-full h-auto max-[425px]:h-[100px] object-cover object-bottom block relative z-0"
           />
         </div>
               
@@ -441,7 +619,7 @@ export default function LandingPage() {
           }}
         />
       
-        <div className="absolute top-[20%] sm:top-[30%] inset-x-0 z-30 pointer-events-auto w-full overflow-hidden">
+        <div className="absolute top-[25%] sm:top-[0%] md:top-[25%] inset-x-0 z-30 pointer-events-auto w-full overflow-hidden">
           
           <style>{`
             @keyframes marquee {
@@ -456,10 +634,11 @@ export default function LandingPage() {
             }
           `}</style>
 
-          <div className="w-full sm:h-[900px]  h-[500px] flex items-center relative">
-            <div className="flex w-max animate-marquee absolute sm:top-0 -top-[40%]">
-              <ScatteredCards />
-              <ScatteredCards />
+          <div className="w-full sm:h-[900px]  h-[700px] flex items-center relative">
+            <div className="flex w-max absolute sm:top-0 -top-[30%] animate-marquee ">
+              {/* <ScatteredCards />/ */}
+              <Scattered />
+              <Scattered />
             </div> 
           </div>
         </div>
