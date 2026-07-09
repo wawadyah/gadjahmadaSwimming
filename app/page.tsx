@@ -821,7 +821,7 @@ export default function LandingPage() {
     />
   </div>
 
- <div id="swimeye" className="absolute inset-x-0 top-[22%] sm:top-[28%] md:top-[25%] flex flex-col justify-center items-center z-10 w-full overflow-visible">
+ <div id="swimeye" className="absolute inset-x-0 top-[22%] sm:top-[28%] md:top-[20%] flex flex-col justify-center items-center z-10 w-full overflow-visible">
   
   <div 
     className="relative flex items-center justify-center w-full h-[250px] sm:h-[400px] md:h-[500px]"
@@ -904,7 +904,7 @@ export default function LandingPage() {
     
   {/* Teks Deskripsi */}
   <p 
-    className="mt-6 sm:mt-10 md:mt-16 px-6 sm:px-12 max-w-xs sm:max-w-xl md:max-w-4xl z-20 font-sans"
+    className="mt-0 sm:mt-10 md:mt-16 px-6 sm:px-12 max-w-xs sm:max-w-xl md:max-w-4xl z-20 font-sans"
     style={{
       textAlign: 'center',
       textShadow: '0 4px 68.9px #FFCF66, 0 4px 38.2px #7C5500',
@@ -1029,11 +1029,10 @@ export default function LandingPage() {
                   alt="Paper Background"
                   width={1100}
                   height={800}
-                  className="absolute z-0 object-contain pointer-events-none" 
+                  className="absolute z-0 object-contain pointer-events-none left-[4%] xl:-left-[10%]" 
                   style={{
                     // Silakan atur posisi kertas secara bebas di sini:
                     top: '10%',
-                    left: '10%',
                     transform: 'translateX(-20%) translateY(10%)',
                     width: '90%',
                     height: '90%',
@@ -1084,13 +1083,12 @@ export default function LandingPage() {
                   width={1100}
                   height={800}
                   className="absolute z-0 object-contain pointer-events-none -right-4 sm:-right-10 
-                  md:-right-[20%] xl:-right-[20%]" 
+                  md:-right-[20%] xl:-right-[50%] w-[70%] xl:w-[90%]" 
                   style={{
                     // Silakan atur posisi kertas secara bebas di sini:
                     top: '15%',
                     // right: '%',
                     transform: 'translateX(0%) translateY(-30%)',
-                    width: '70%',
                     height: '70%',
                     maxWidth: 'none'
                   }}
