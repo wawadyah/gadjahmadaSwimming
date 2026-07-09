@@ -328,6 +328,54 @@ export default function LandingPage() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null)
 
+  // Carousel State
+  const [activeImageIndex, setActiveImageIndex] = useState(5000)
+  const [touchStartX, setTouchStartX] = useState(0)
+  const [touchEndX, setTouchEndX] = useState(0)
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStartX(e.targetTouches[0].clientX)
+    setTouchEndX(e.targetTouches[0].clientX)
+  }
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    setTouchEndX(e.targetTouches[0].clientX)
+  }
+
+  const handleTouchEnd = () => {
+    if (touchStartX - touchEndX > 50) {
+      setActiveImageIndex((prev) => prev + 1)
+    }
+    if (touchStartX - touchEndX < -50) {
+      setActiveImageIndex((prev) => prev - 1)
+    }
+  }
+
+  // Mouse drag support for desktop
+  const [isDragging, setIsDragging] = useState(false)
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true)
+    setTouchStartX(e.clientX)
+    setTouchEndX(e.clientX)
+  }
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return
+    setTouchEndX(e.clientX)
+  }
+
+  const handleMouseUp = () => {
+    if (!isDragging) return
+    setIsDragging(false)
+    if (touchStartX - touchEndX > 50) {
+      setActiveImageIndex((prev) => prev + 1)
+    }
+    if (touchStartX - touchEndX < -50) {
+      setActiveImageIndex((prev) => prev - 1)
+    }
+  }
+
    useEffect(() => {
       const handleScroll = () => {
         setIsScrolled(window.scrollY > 20)
@@ -773,75 +821,111 @@ export default function LandingPage() {
     />
   </div>
 
-  {/* 💡 PERBAIKAN POSISI: Mengatur top-pos agar presisi dari layar terkecil hingga desktop */}
-  <div id="swimeye" className="absolute inset-x-0 top-[22%] sm:top-[28%] md:top-[25%] flex flex-col justify-center items-center z-10 w-full overflow-visible" style={{ perspective: '1200px' }}>
-    <div className="flex flex-col md:flex-row justify-center items-center w-full md:min-w-[130vw] lg:min-w-[150vw] gap-6 md:gap-24 lg:gap-32" style={{ transformStyle: 'preserve-3d' }}>
+ <div id="swimeye" className="absolute inset-x-0 top-[22%] sm:top-[28%] md:top-[25%] flex flex-col justify-center items-center z-10 w-full overflow-visible">
+  
+  <div 
+    className="relative flex items-center justify-center w-full h-[250px] sm:h-[400px] md:h-[500px]"
+    onTouchStart={handleTouchStart}
+    onTouchMove={handleTouchMove}
+    onTouchEnd={handleTouchEnd}
+    onMouseDown={handleMouseDown}
+    onMouseMove={handleMouseMove}
+    onMouseUp={handleMouseUp}
+    onMouseLeave={handleMouseUp}
+    style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
+  >
+   {[
+  /* 🛠️ PERBAIKAN: Huruf besar/kecil disesuaikan persis seperti di folder public Anda */
+  '/main/swimEye-1.png', 
+  '/main/swimEye-2.png', // Menggunakan huruf 'e' kecil sesuai nama file asli
+  '/main/swimEye-3.png', 
+  '/main/swimEye-4.png', 
+  '/main/swimEye-5.png', // Menggunakan huruf 'e' kecil sesuai nama file asli
+  
+  // Pasangan duplikatnya juga disesuaikan:
+ '/main/swimEye-1.png', 
+  '/main/swimEye-2.png', // Menggunakan huruf 'e' kecil sesuai nama file asli
+  '/main/swimEye-3.png', 
+  '/main/swimEye-4.png', 
+  '/main/swimEye-5.png', 
+    ].map((src, index) => {
+      const p = index + Math.round((activeImageIndex - index) / 10) * 10
+      const offset = p - activeImageIndex
+      const isCenter = offset === 0
       
-      {/* Gambar 1 (Kiri - Hanya muncul di desktop) */}
-      <div 
-        className="bg-white/30 backdrop-blur-md p-2 md:p-4 rounded-3xl border border-white/20 shadow-lg pointer-events-auto transition-transform hover:scale-[1.05] z-10 hidden md:block"
-        style={{ transform: 'rotateY(35deg) scale(1.1) translateX(-5%)' }}
-      >
-        <Image 
-          src="/main/asset_gambar1.png"
-          alt="Asset Gambar 1"
-          width={700}
-          height={400}
-          className="rounded-2xl object-cover" 
-        />
-      </div>
-
-      {/* Gambar 2 (Tengah - Diperkecil sedikit di mobile agar pas dengan padding layar HP) */}
-      <div className="bg-white/30 backdrop-blur-md p-1.5 md:p-4 rounded-2xl md:rounded-3xl border border-white/20 shadow-2xl pointer-events-auto transition-transform z-30 w-[88%] sm:w-[75%] md:w-auto">
-        <Image 
-          src="/main/asset_gambar1.png"
-          alt="Asset Gambar 2"
-          width={700}
-          height={400}
-          className="rounded-xl md:rounded-2xl object-cover w-full h-auto" 
-        />
-      </div>
-
-      {/* Gambar 3 (Kanan - Hanya muncul di desktop) */}
-      <div 
-        className="bg-white/30 backdrop-blur-md p-2 md:p-4 rounded-3xl border border-white/20 shadow-lg pointer-events-auto transition-transform hover:scale-[1.05] z-10 hidden md:block"
-        style={{ transform: 'rotateY(-35deg) scale(1.1) translateX(5%)' }}
-      >
-        <Image 
-          src="/main/asset_gambar1.png"
-          alt="Asset Gambar 3"
-          width={700}
-          height={400}
-          className="rounded-2xl object-cover" 
-        />
-      </div>
-
-      </div>
+      let transform = ''
+      let zIndex = 20 - Math.abs(offset)
+      let opacity = 1
       
-      {/* 💡 PERBAIKAN TEKS: fontSize diubah menjadi fluid menggunakan clamp() agar mengecil otomatis di mobile */}
-      <p 
-        className="mt-6 sm:mt-10 md:mt-16 px-6 sm:px-12 max-w-xs sm:max-w-xl md:max-w-4xl z-20 font-sans"
-        style={{
-          textAlign: 'center',
-          textShadow: '0 4px 68.9px #FFCF66, 0 4px 38.2px #7C5500',
-          WebkitTextStrokeWidth: '0.5px',
-          WebkitTextStrokeColor: 'rgba(201, 140, 7, 0.50)',
-          fontFamily: '"Instrument Sans", sans-serif',
-          fontSize: 'clamp(14px, 2vw, 28px)', // Mengecil di mobile (min 14px), membesar di desktop (max 28px)
-          fontStyle: 'normal',
-          fontWeight: 600,
-          lineHeight: '1.4',
-          background: 'linear-gradient(146deg, #FFF0D1 48.69%, #FFEABB 113.58%)',
-          backgroundClip: 'text',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-        }}
-      >
-        Relive the excitement of Gadjah Mada Swimming Competition through the blooming journey of myriad Indonesian swimmers!
-      </p>
-    </div>
+      if (isCenter) {
+        transform = 'translateX(0%) scale(1) rotateY(0deg)'
+      } else if (offset < 0) {
+        transform = `translateX(calc(${offset * 110}%)) rotateY(35deg)`
+      } else {
+        transform = `translateX(calc(${offset * 110}%))  rotateY(-35deg)`
+      }
 
-  </section>
+      if (Math.abs(offset) > 2) {
+        opacity = 0
+        zIndex = 0
+      }
+
+      return (
+        <div 
+          key={index}
+          onClick={() => setActiveImageIndex(activeImageIndex + offset)}
+          className={`absolute transition-all duration-500 ease-in-out cursor-pointer bg-white/30 backdrop-blur-md p-1.5 md:p-4 rounded-2xl md:rounded-3xl border border-white/20 shadow-lg ${isCenter ? 'shadow-2xl' : ''}`}
+          style={{ 
+            transform, 
+            zIndex, 
+            opacity,
+            width: 'clamp(280px, 60vw, 700px)',
+            /* 🛠️ PERBAIKAN: Berikan aspek rasio pada pembungkus agar tingginya proporsional dengan lebar clamp */
+            aspectRatio: '16/10', 
+          }}
+        >
+          {/* 🛠️ PERBAIKAN NEXT.JS IMAGE:
+              Menggunakan fill agar gambar mutlak mengikuti ukuran div pembungkus yang menggunakan clamp, 
+              ditambah object-cover agar gambar terpotong rapi tanpa merusak aspek rasio.
+          */}
+          <Image 
+            src={src}
+            alt={`Swim Eye ${index % 5 + 1}`}
+            fill
+            sizes="(max-width: 768px) 280px, 700px"
+            className="rounded-xl md:rounded-2xl object-cover p-1.5 md:p-4" 
+            draggable={false}
+            priority={index < 3} // Beri prioritas loading untuk gambar utama agar langsung muncul
+          />
+        </div>
+      )
+    })}
+  </div>
+    
+  {/* Teks Deskripsi */}
+  <p 
+    className="mt-6 sm:mt-10 md:mt-16 px-6 sm:px-12 max-w-xs sm:max-w-xl md:max-w-4xl z-20 font-sans"
+    style={{
+      textAlign: 'center',
+      textShadow: '0 4px 68.9px #FFCF66, 0 4px 38.2px #7C5500',
+      WebkitTextStrokeWidth: '0.5px',
+      WebkitTextStrokeColor: 'rgba(201, 140, 7, 0.50)',
+      fontFamily: '"Instrument Sans", sans-serif',
+      fontSize: 'clamp(14px, 2vw, 28px)', 
+      fontStyle: 'normal',
+      fontWeight: 600,
+      lineHeight: '1.4',
+      background: 'linear-gradient(146deg, #FFF0D1 48.69%, #FFEABB 113.58%)',
+      backgroundClip: 'text',
+      WebkitBackgroundClip: 'text',
+      WebkitTextFillColor: 'transparent',
+    }}
+  >
+    Relive the excitement of Gadjah Mada Swimming Competition through the blooming journey of myriad Indonesian swimmers!
+  </p>
+</div>
+
+              </section>
 
   <section id="faq" className="relative z-50 w-full  2xl:min-h-[1200px] -mt-[15%] sm:-mt-[200px] md:-mt-[400px] flex flex-col items-center">
           
