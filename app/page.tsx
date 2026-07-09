@@ -556,7 +556,7 @@ export default function LandingPage() {
 
         {/* 🌸 Kartu 3: Nomor Lomba */}
         {/* Menggunakan right-[5%] agar dia merapat ke sisi kanan secara konsisten di semua device */}
-        <div className="absolute top-[45%] md:top-[30%] lg:top-[50%] xl:top-[65%] sm:top-[64%] left-[45%] md:right-[8%] xl:right-[14%] w-[85%] max-w-[757px] pointer-events-auto z-50 transition-all duration-300">
+        <div className="absolute top-[45%] md:top-[38%] lg:top-[55%] xl:top-[65%] sm:top-[64%] left-[45%] md:right-[8%] xl:right-[14%] w-[85%] max-w-[757px] pointer-events-auto z-50 transition-all duration-300">
           <Image
             src="/main/nomor-lomba-card.png"
             alt="Nomor Lomba"
