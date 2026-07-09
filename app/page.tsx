@@ -495,11 +495,9 @@ export default function LandingPage() {
         {/* Countdown Card Container */}
         <div className="relative w-full px-2 sm:px-6 flex justify-center sm:mt-2 z-40">
         <div 
-          className="relative z-40 flex flex-col items-start justify-center px-6 py-4 md:px-8 md:py-4 w-[80%] md:min-w-[87%] min-h-[120px] md:min-h-[180px] rounded-[24px] md:rounded-[35px] backdrop-blur-md shadow-lg"
-          style={{
-            background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.25) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.25) 86.85%)',
-            border: '1px solid rgba(255, 255, 255, 0.2)'
-          }}
+          className="relative z-40 flex flex-col items-start justify-center px-6 py-4 md:px-8 md:py-4 w-[80%] md:min-w-[87%] 
+          min-h-[120px] md:min-h-[180px] rounded-[24px] md:rounded-[35px] glass-card "
+          
         >
           {/* 🛠️ PERBAIKAN: Mengubah grid menjadi 12 kolom di desktop agar flexibilitas kanan-kiri lebih akurat */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-4 items-center w-full">
@@ -525,7 +523,12 @@ export default function LandingPage() {
               <div className="flex items-center gap-4 md:gap-6 justify-center">
                 {/* DAYS */}
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/40 backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center">
+                  <div 
+                  style={{
+                    background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.25) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
+                    border: '1px solid rgba(255, 255, 255, 0.25)',
+                  }}
+                  className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px]   shadow-sm flex items-center justify-center">
                     <span className="text-2xl md:text-[40px] font-black leading-none bg-gradient-to-br from-[#2DACAD] to-[#124747] bg-clip-text text-transparent p-1">
                       {timeLeft.days}
                     </span>
@@ -535,7 +538,12 @@ export default function LandingPage() {
                 
                 {/* HOURS */}
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/40 backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center">
+                  <div 
+                  style={{
+                    background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.25) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
+                    border: '1px solid rgba(255, 255, 255, 0.25)',
+                  }}
+                  className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px]   shadow-sm flex items-center justify-center">
                     <span className="text-2xl md:text-[40px] font-black leading-none bg-gradient-to-br from-[#2DACAD] to-[#124747] bg-clip-text text-transparent p-1">
                       {timeLeft.hours}
                     </span>
@@ -545,7 +553,12 @@ export default function LandingPage() {
 
                 {/* MINUTES */}
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/40 backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center">
+                  <div 
+                  style={{
+                    background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.25) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
+                    border: '1px solid rgba(255, 255, 255, 0.25)',
+                  }}
+                  className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px]   shadow-sm flex items-center justify-center">
                     <span className="text-2xl md:text-[40px] font-black leading-none bg-gradient-to-br from-[#2DACAD] to-[#124747] bg-clip-text text-transparent p-1">
                       {timeLeft.minutes}
                     </span>
@@ -560,7 +573,14 @@ export default function LandingPage() {
               {/* Sub-Group: Regist Button */}
               <div className="hidden sm:flex items-center justify-center shrink-0">
                 <a href="/register" className="flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-transform group">
-                  <div className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px] bg-white/40 backdrop-blur-md border border-white/60 shadow-md flex items-center justify-center group-hover:bg-[#198182]/20 transition-colors">
+                  <div  style={{
+                    background: 'linear-gradient(200deg, rgba(203, 244, 244, 0.25) 26.89%, rgba(132, 214, 215, 0.4) 45.95%, rgba(191, 255, 255, 0.4) 86.85%)', 
+                    border: '1px solid rgba(255, 255, 255, 0.25)',
+                    backdropFilter: 'blur(3px)',
+                    WebkitBackdropFilter: 'blur(3px)',
+                    
+                  }}
+                  className="w-14 h-14 md:w-[85px] md:h-[85px] rounded-2xl md:rounded-[24px]   shadow-sm flex items-center justify-center">
                     <Icon icon="fa6-solid:person-swimming" className="text-2xl md:text-[40px] text-[#124747]" />
                   </div>
                   <span className="text-[10px] md:text-sm font-bold tracking-wide text-[#124747]">
@@ -592,7 +612,7 @@ export default function LandingPage() {
 
         {/* 🌸 Kartu 2: Visi Kami */}
         {/* top-[32%] diatur agar menggantung tepat di bawah Kartu 1 */}
-        <div className="absolute top-[35%] sm:top-[32%]  xl:top-[50%] md:top-[22%] lg:top-[35%] md:-left-[5%] w-[85%] max-w-[757px] pointer-events-auto transition-all duration-300">
+        <div className="absolute top-[35%] sm:top-[32%]  xl:top-[50%] md:top-[22%] lg:top-[40%] md:-left-[5%] w-[85%] max-w-[757px] pointer-events-auto transition-all duration-300">
           <Image
             src="/main/visi-kami-card.png"
             alt="Visi Kami"
@@ -679,6 +699,68 @@ export default function LandingPage() {
             }
             .animate-marquee:hover {
               animation-play-state: paused;
+            }
+
+           .glass-card {
+  /* 🎨 WARNA UTAMA: Diambil langsung dari kode linear-gradient Figma Anda */
+        background: linear-gradient(
+          200deg, 
+          rgba(203, 244, 244, 0.25) 26.89%, 
+          rgba(132, 214, 215, 0.25) 45.95%, 
+          rgba(191, 255, 255, 0.25) 86.85%
+        );
+  
+  /* ✨ EFEK KACA: Ditambahkan blur agar gradient di belakangnya menyatu menjadi glassmorphic */
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  
+  /* 📐 RADIUS: Diubah menjadi 50px sesuai spek Figma */
+  border-radius: 30px;
+  
+  /* ⚡ SHADOW OUTSIDE: Diambil dari box-shadow Figma Anda (0 4px 4px 0 rgba(0, 0, 0, 0.25)) */
+  /* ⚡ SHADOW INSIDE (Opsional): Ditambahkan inset halus di awal untuk memunculkan efek kilauan rim kaca */
+  box-shadow: 
+    inset 0 1px 1px rgba(255, 255, 255, 0.4),
+    0 4px 4px 0 rgba(0, 0, 0, 0.25);
+    
+  /* 🧵 BORDER: Menggunakan warna putih transparan tipis agar tepian kaca terlihat tegas */
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  
+  position: relative;
+  overflow: hidden;
+}
+
+/* 🧊 EFEK KILAUAN ATAS (Glow Efek Kaca) */
+.glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.6),
+    transparent
+  );
+}
+
+/* 🧊 EFEK KILAUAN KIRI (Glow Efek Kaca) */
+.glass-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.8),
+    transparent,
+    rgba(255, 255, 255, 0.1)
+  );
+}
             }
           `}</style>
 
