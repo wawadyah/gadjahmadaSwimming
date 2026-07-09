@@ -580,7 +580,7 @@ export default function LandingPage() {
   
         {/* 🌸 Kartu 1: Competition */}
         {/* Menggunakan left-[5%] sampai left-[15%] untuk mengatur seberapa menjorok ke kiri */}
-        <div className="absolute top-[15%] md:top-[7%] lg:top-[10%] xl:top-[30%] left-[40%] md:left-[35%] lg:left-[40%] xl:left-[45%] w-[85%] max-w-[724px] pointer-events-auto transition-all duration-300">
+        <div className="absolute top-[15%] md:top-[7%] lg:top-[20%] xl:top-[30%] left-[40%] md:left-[35%] lg:left-[40%] xl:left-[45%] w-[85%] max-w-[724px] pointer-events-auto transition-all duration-300">
           <Image
             src="/main/card-GSC.png"
             alt="description gsc"
