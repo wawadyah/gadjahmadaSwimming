@@ -457,7 +457,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-4 items-center w-full">
                         
             {/* Kolom Kiri: Info Penutupan (Mengambil 4 dari 12 bagian kolom desktop) */}
-            <div className="md:col-span-12 lg:col-span-4 flex flex-col items-center md:items-center justify-end text-center md:text-left w-full text-[#124747]">
+            <div className="md:col-span-4 lg:col-span-4 flex flex-col items-center md:items-center justify-end md:justify-start text-center md:text-left w-full text-[#124747]">
               <p className="text-xs md:text-sm font-medium opacity-90 mb-2 w-full text-center">Registration Closes In</p>
               <div className="flex items-center gap-3 justify-center md:justify-start">
                 <Icon icon="lets-icons:clock-fill" className="text-4xl md:text-5xl text-[#124747]" />
@@ -471,7 +471,7 @@ export default function LandingPage() {
             {/* 🛠️ GROUPING KANAN: Menyatukan Countdown & Tombol ke dalam satu baris (Mengambil 8 dari 12 bagian desktop)
                 - md:justify-end memaksa seluruh isi kotak ini merapat ke sisi paling kanan.
             */}
-            <div className="md:col-span-11 lg:col-span-7 flex flex-col sm:flex-row items-center justify-center md:justify-end gap-6 md:gap-8 w-full text-[#124747]">
+            <div className="md:col-span-8 lg:col-span-8 flex flex-col sm:flex-row items-center justify-end md:justify-end gap-6 md:gap-8 md:pr-14 w-full text-[#124747]">
               
               {/* Sub-Group: Countdown Boxes */}
               <div className="flex items-center gap-4 md:gap-6 justify-center">
@@ -581,7 +581,7 @@ export default function LandingPage() {
             height={1495}
             className="relative z-0 w-full h-auto object-cover object-bottom block"
           />
-          <div className="absolute top-10 md:-top-15 lg:-top-20 inset-x-0 z-20 pointer-events-none transform -translate-y-[10%] sm:-translate-y-[15%] md:-translate-y-[200px]">
+          <div className="absolute top-10  md:-top-12 lg:-top-17 inset-x-0 z-20 pointer-events-none transform -translate-y-[10%] sm:-translate-y-[15%] md:-translate-y-[200px]">
             <Image
               src="/main/amplopp.png"
               alt="Amplop"
