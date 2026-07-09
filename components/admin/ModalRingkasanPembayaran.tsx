@@ -56,7 +56,7 @@ function formatDateTime(iso: string) {
 // Kelompokkan payments per atlet supaya tampilannya sama seperti mockup
 // (1 card per atlet, berisi semua nomor lomba milik atlet itu)
 function groupByAthlete(payments: PaymentItem[]) {
-  const map = new Map<string, PaymentItem[]>()
+  const map = new Map<string, { athleteName: string, institution: string, items: PaymentItem[] }>()
   for (const p of payments) {
     const groupKey = `${p.athlete_name} - ${p.institution}`
     if (!map.has(groupKey)) map.set(groupKey, { athleteName: p.athlete_name, institution: p.institution, items: [] })

@@ -16,6 +16,7 @@ interface PaymentItem {
   status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REJECTED'
   rejection_reason: string | null
   athlete_name: string
+  institution: string
   category_name: string
   stroke: string
   distance_meters: number
