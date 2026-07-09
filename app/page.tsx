@@ -580,7 +580,7 @@ export default function LandingPage() {
   
         {/* 🌸 Kartu 1: Competition */}
         {/* Menggunakan left-[5%] sampai left-[15%] untuk mengatur seberapa menjorok ke kiri */}
-        <div className="absolute top-[15%] md:top-[7%] lg:top-[15%] xl:top-[30%] left-[40%] md:left-[35%] lg:left-[40%] xl:left-[45%] w-[85%] max-w-[724px] pointer-events-auto transition-all duration-300">
+        <div className="absolute top-[15%] md:top-[7%] lg:top-[10%] xl:top-[30%] left-[40%] md:left-[35%] lg:left-[40%] xl:left-[45%] w-[85%] max-w-[724px] pointer-events-auto transition-all duration-300">
           <Image
             src="/main/card-GSC.png"
             alt="description gsc"
@@ -629,7 +629,7 @@ export default function LandingPage() {
             height={1495}
             className="relative z-0 w-full h-auto object-cover object-bottom block"
           />
-          <div className="absolute top-10  md:-top-12 lg:-top-17 inset-x-0 z-20 pointer-events-none transform -translate-y-[10%] sm:-translate-y-[15%] md:-translate-y-[200px]">
+          <div className="absolute top-10  md:-top-12 lg:top-3 inset-x-0 z-20 pointer-events-none transform -translate-y-[10%] sm:-translate-y-[15%] md:-translate-y-[200px]">
             <Image
               src="/main/amplopp.png"
               alt="Amplop"
@@ -984,7 +984,8 @@ export default function LandingPage() {
                   <Icon icon="mdi:file-document-outline" className="text-xl sm:text-2xl" />
                   GSC Guidebook
                 </a>
-                <button
+                <a
+                  href="/register"
                   className="flex items-center justify-center gap-2 px-6 py-3 text-white font-semibold text-xs sm:text-sm md:text-base transition-transform hover:scale-105 active:scale-95"
                   style={{
                     borderRadius: '11.52px',
@@ -995,7 +996,7 @@ export default function LandingPage() {
                 >
                   Register Now!
                   <Icon icon="mdi:arrow-right" className="text-xl sm:text-2xl" />
-                </button>
+                </a>
                   </div>
   
                   
