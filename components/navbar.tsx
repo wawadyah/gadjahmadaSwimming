@@ -100,7 +100,7 @@ export default function Navbar() {
         <button onClick={() => scrollTo('swimeye')} className="font-semibold text-gray-700 hover:text-teal-600 text-left px-2 py-2 border-b border-gray-100">SwimEye</button>
         <button onClick={() => scrollTo('faq')} className="font-semibold text-gray-700 hover:text-teal-600 text-left px-2 py-2 mb-2">FAQ</button>
         <Link 
-          href="/login" 
+          href="/register" 
           onClick={() => setIsMobileMenuOpen(false)}
           className="bg-[#198182] hover:bg-teal-800 text-white px-6 py-3 rounded-xl shadow-sm font-semibold text-center"
         >
