@@ -607,7 +607,7 @@ export default function LandingPage() {
       </div>
         
 
-      <div className="absolute w-full top-[95%] md:top-[85%] left-0 h-[500px] sm:h-[1300px] md:h-[1600px] z-50 pointer-events-none">
+      <div className="absolute w-full top-[95%] md:top-[85%] xl:top-[95%] left-0 h-[500px] sm:h-[1300px] md:h-[1600px] z-50 pointer-events-none">
   
         {/* 🌸 Kartu 1: Competition */}
         {/* Menggunakan left-[5%] sampai left-[15%] untuk mengatur seberapa menjorok ke kiri */}
@@ -635,7 +635,7 @@ export default function LandingPage() {
 
         {/* 🌸 Kartu 3: Nomor Lomba */}
         {/* Menggunakan right-[5%] agar dia merapat ke sisi kanan secara konsisten di semua device */}
-        <div className="absolute top-[45%] md:top-[38%] lg:top-[55%] xl:top-[65%] sm:top-[64%] left-[45%] md:right-[8%] xl:right-[14%] w-[85%] max-w-[757px] pointer-events-auto z-50 transition-all duration-300">
+        <div className="absolute top-[45%] md:top-[38%] lg:top-[55%] xl:top-[73%] sm:top-[64%] left-[45%] md:right-[8%] xl:right-[14%] w-[85%] max-w-[757px] pointer-events-auto z-50 transition-all duration-300">
           <Image
             src="/main/nomor-lomba-card.png"
             alt="Nomor Lomba"
