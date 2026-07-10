@@ -56,12 +56,17 @@ const CAROUSEL_CARDS = [
 
 const Scattered = () => (
   /* 💡 Lebar kontainer dikunci statis agar kalkulasi marquee tetap presisi */
-  <div className="w-[700px] md:w-[2200px] h-[800px] sm:h-[900px] relative shrink-0">
+  <div className="w-[700px] md:w-[1300px] h-[800px] sm:h-[900px] md:h-[800px] relative shrink-0">
 
     {/* 🌸 KELOMPOK SISI KIRI (0% - 25%) */}
     <div 
-      className="absolute left-[0%] top-[27%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
-      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+      className="absolute left-[0%] top-[27%] w-max px-6 py-1 md:px-10 md:py-6  
+      kolam-card rounded-lg
+      sm:rounded-[26px]  flex items-center justify-center border border-white/20 
+      shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      style={{ 
+        background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)'
+       }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
         <span className="text-sm sm:text-2xl font-semibold">Gaya Bebas <br/> 100m Putra</span>
@@ -69,8 +74,12 @@ const Scattered = () => (
     </div>
 
     <div 
-      className="absolute left-[5%] sm:left-[12%] top-[35%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
-      style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
+      className="absolute left-[5%] sm:left-[12%] top-[35%] w-max px-6 py-1 md:px-10 md:py-6 rounded-lg sm:rounded-[26px] 
+      kolam-card
+      flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+       style={{ 
+        background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)'
+       }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
         <span className="text-sm sm:text-2xl font-semibold">Gaya Dada <br/> 200m Putri</span>
@@ -78,7 +87,7 @@ const Scattered = () => (
     </div>
 
      <div 
-      className="absolute -left-[20%] top-[37%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute -left-[20%] top-[37%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -87,7 +96,8 @@ const Scattered = () => (
     </div>
 
     <div 
-      className="absolute -left-[25%] top-[52%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute -left-[25%] top-[52%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg 
+      kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -96,7 +106,8 @@ const Scattered = () => (
     </div>
 
     <div 
-      className="absolute sm:left-[50%] left-[60%] top-[70%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute sm:left-[50%] left-[60%] top-[70%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg 
+      kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -105,7 +116,7 @@ const Scattered = () => (
     </div>
 
     <div 
-      className="absolute sm:left-[54%] left-[68%] top-[60%] sm:top-[52%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute sm:left-[54%] left-[68%] top-[60%] sm:top-[52%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -115,7 +126,7 @@ const Scattered = () => (
 
     {/* 🌸 KELOMPOK SISI TENGAH-KIRI (25% - 50%) */}
     <div 
-      className="absolute left-[23%] top-[30%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute left-[23%] top-[30%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -126,7 +137,7 @@ const Scattered = () => (
   
 
     <div 
-      className="absolute left-[1%] top-[49%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute left-[1%] top-[49%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -136,7 +147,7 @@ const Scattered = () => (
 
     {/* 🌸 KELOMPOK SISI TENGAH-KANAN (50% - 75%) */}
     <div 
-      className="absolute left-[25%] sm:left-[20%] sm:top-[53%] top-[42%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute left-[25%] sm:left-[20%] sm:top-[53%] top-[42%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -145,7 +156,7 @@ const Scattered = () => (
     </div>
 
     <div 
-      className="absolute sm:left-[35%] left-[60%] top-[44%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute sm:left-[35%] left-[60%] top-[44%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -154,7 +165,7 @@ const Scattered = () => (
     </div>
 
     <div 
-      className="absolute sm:left-[30%] left-[48%] sm:top-[12%] top-[35%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute sm:left-[30%] left-[48%] sm:top-[12%] top-[35%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -163,7 +174,7 @@ const Scattered = () => (
     </div>
 
      <div 
-      className="absolute  sm:left-[65%] left-[60%] top-[27%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute  sm:left-[65%] left-[60%] top-[27%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -173,7 +184,7 @@ const Scattered = () => (
 
     {/* 🌸 KELOMPOK SISI KANAN UJUNG (75% - 90%) */}
     <div 
-      className="absolute left-[35%] top-[62%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute left-[35%] top-[62%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -182,7 +193,7 @@ const Scattered = () => (
     </div>
 
     <div 
-      className="absolute left-[10%] top-[70%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute left-[10%] top-[70%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -191,7 +202,7 @@ const Scattered = () => (
     </div>
 
     <div 
-      className="absolute sm:left-[15%] left-[9%] sm:top-[10%] top-[58%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute sm:left-[15%] left-[9%] sm:top-[10%] top-[58%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -200,7 +211,7 @@ const Scattered = () => (
     </div>
 
     <div 
-      className="absolute sm:hide left-[41%] sm:top-[30%] top-[52%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute sm:hide left-[41%] sm:top-[30%] top-[52%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -209,7 +220,7 @@ const Scattered = () => (
     </div>
 
     <div 
-      className="absolute sm:-left-[8%] -left-[17%] top-[68%] w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute sm:-left-[8%] -left-[17%] top-[68%] w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -218,7 +229,7 @@ const Scattered = () => (
     </div>
 
     <div 
-      className="absolute sm:-left-[4%] -left-[17%] top-[68%] sm:top-[8%]   w-max px-6 py-1 md:px-10 md:py-6 backdrop-blur-md rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="absolute sm:-left-[4%] -left-[17%] top-[68%] sm:top-[8%]   w-max px-6 py-1 md:px-10 md:py-6  rounded-lg sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg kolam-card cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       <p className="text-[#124747] font-bold text-center leading-snug whitespace-nowrap">
@@ -233,12 +244,12 @@ const ScatteredCards = () => (
 
 
   <div className="w-[2200px] h-[600px] relative shrink-0">
-    <div className="w-[180px] sm:w-[320px] absolute left-[50px] top-[10%] px-2 py-4 backdrop-blur-md rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105" style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}>
+    <div className="w-[180px] sm:w-[320px] absolute left-[50px] top-[10%] px-2 py-4  rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointe kolam-cardr transition-transform hover:scale-105" style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}>
       <p className="text-[#124747] font-bold text-center"><span className="text-xl md:text-4xl font-normal">Gaya Kupu-Kupu <br/> 100m Putra</span></p>
         </div>
         <div 
       /* 🛠️ PERBAIKAN: Mengubah w-[18px] menjadi w-[190px] agar pas dengan teks mobile */
-      className="w-[190px] sm:w-[320px] absolute left-[10%] top-[50%] px-4 py-4 sm:px-6 sm:py-6 backdrop-blur-md rounded-[20px] sm:rounded-[26px] flex items-center justify-center border border-white/20 shadow-lg cursor-pointer transition-transform hover:scale-105 z-10" 
+      className="w-[190px] sm:w-[320px] absolute left-[10%] top-[50%] px-4 py-4 sm:px-6 sm:py-6  rounded-[20px] sm:rounded-[26px] flex items-center justify-center border border-white/20 shado kolam-cardw-lg cursor-pointer transition-transform hover:scale-105 z-10" 
       style={{ background: 'linear-gradient(159deg, rgba(236, 145, 60, 0.30) 56.04%, rgba(176, 100, 30, 0.30) 87.81%)' }}
     >
       {/* Ukuran font dibuat dinamis: text-sm di mobile, text-2xl di desktop */}
@@ -600,7 +611,7 @@ export default function LandingPage() {
   
         {/* 🌸 Kartu 1: Competition */}
         {/* Menggunakan left-[5%] sampai left-[15%] untuk mengatur seberapa menjorok ke kiri */}
-        <div className="absolute top-[15%] md:top-[7%] lg:top-[20%] xl:top-[30%] left-[40%] md:left-[35%] lg:left-[40%] xl:left-[45%] w-[85%] max-w-[724px] pointer-events-auto transition-all duration-300">
+        <div className="absolute top-[10%] md:top-[7%] lg:top-[20%] xl:top-[30%] left-[40%] md:left-[35%] lg:left-[40%] xl:left-[45%] w-[85%] max-w-[724px] pointer-events-auto transition-all duration-300">
           <Image
             src="/main/card-GSC.png"
             alt="description gsc"
@@ -664,7 +675,7 @@ export default function LandingPage() {
       </section>
 
       {/* SECTION */}
-      <section id="competition" className="relative z-40 w-full -mt-[20%] sm:-mt-[200px] md:-mt-[280px]">
+      <section id="competition" className="relative z-40 w-full -mt-[25%] sm:-mt-[200px] md:-mt-[30%]">
         <div className="absolute  inset-x-0 z-10 pointer-events-none w-full">
           <Image
             src="/main/transition.png"
@@ -690,12 +701,42 @@ export default function LandingPage() {
         <div className="absolute top-[25%] sm:top-[0%] md:top-[25%] inset-x-0 z-30 pointer-events-auto w-full overflow-hidden">
           
           <style>{`
+            .kolam-card {
+              
+              backdrop-filter: blur(6px);
+              -webkit-backdrop-filter: blur(6px);
+              border: 1px solid rgba(255, 255, 255, 0.3);
+              box-shadow: 0 1px 69.5px -14px rgba(0, 0, 0, 0.25);
+              position: relative;
+              overflow: hidden;
+            }
+
+            .kolam-card::before {
+              content: '';
+              position: absolute;
+              top: 0;
+              left: 0;
+              right: 0;
+              height: 1px;
+             
+            }
+
+            .kolam-card::after {
+              content: '';
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 1px;
+              height: 100%;
+             
+            }
+
             @keyframes marquee {
               0% { transform: translateX(0); }
               100% { transform: translateX(-50%); }
             }
             .animate-marquee {
-              animation: marquee 30s linear infinite;
+              animation: marquee 25s linear infinite;
             }
             .animate-marquee:hover {
               animation-play-state: paused;
@@ -711,56 +752,56 @@ export default function LandingPage() {
         );
   
   /* ✨ EFEK KACA: Ditambahkan blur agar gradient di belakangnya menyatu menjadi glassmorphic */
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  
-  /* 📐 RADIUS: Diubah menjadi 50px sesuai spek Figma */
-  border-radius: 30px;
-  
-  /* ⚡ SHADOW OUTSIDE: Diambil dari box-shadow Figma Anda (0 4px 4px 0 rgba(0, 0, 0, 0.25)) */
-  /* ⚡ SHADOW INSIDE (Opsional): Ditambahkan inset halus di awal untuk memunculkan efek kilauan rim kaca */
-  box-shadow: 
-    inset 0 1px 1px rgba(255, 255, 255, 0.4),
-    0 4px 4px 0 rgba(0, 0, 0, 0.25);
-    
-  /* 🧵 BORDER: Menggunakan warna putih transparan tipis agar tepian kaca terlihat tegas */
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  
-  position: relative;
-  overflow: hidden;
-}
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        
+        /* 📐 RADIUS: Diubah menjadi 50px sesuai spek Figma */
+        border-radius: 30px;
+        
+        /* ⚡ SHADOW OUTSIDE: Diambil dari box-shadow Figma Anda (0 4px 4px 0 rgba(0, 0, 0, 0.25)) */
+        /* ⚡ SHADOW INSIDE (Opsional): Ditambahkan inset halus di awal untuk memunculkan efek kilauan rim kaca */
+        box-shadow: 
+          inset 0 1px 1px rgba(255, 255, 255, 0.4),
+          0 4px 4px 0 rgba(0, 0, 0, 0.25);
+          
+        /* 🧵 BORDER: Menggunakan warna putih transparan tipis agar tepian kaca terlihat tegas */
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        
+        position: relative;
+        overflow: hidden;
+      }
 
-/* 🧊 EFEK KILAUAN ATAS (Glow Efek Kaca) */
-.glass-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.6),
-    transparent
-  );
-}
+          /* 🧊 EFEK KILAUAN ATAS (Glow Efek Kaca) */
+          .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(
+              90deg,
+              transparent,
+              rgba(255, 255, 255, 0.6),
+              transparent
+            );
+          }
 
-/* 🧊 EFEK KILAUAN KIRI (Glow Efek Kaca) */
-.glass-card::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 100%;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.8),
-    transparent,
-    rgba(255, 255, 255, 0.1)
-  );
-}
+          /* 🧊 EFEK KILAUAN KIRI (Glow Efek Kaca) */
+          .glass-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(
+              180deg,
+              rgba(255, 255, 255, 0.8),
+              transparent,
+              rgba(255, 255, 255, 0.1)
+            );
+          }
             }
           `}</style>
 
