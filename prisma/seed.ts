@@ -42,7 +42,7 @@ async function main() {
         name: 'Manager Tim',
         username: 'managergsc',
         email: 'manager@gsc.com',
-        password_hash: bcrypt.hash('azwaTinggi10*', 10),
+        password_hash: await bcrypt.hash('azwaTinggi10*', 10),
         role: 'MANAGER',
         is_active: true,
         phone: '081234567890'
