@@ -22,29 +22,20 @@ async function main() {
   console.log('Menyemai data Users...')
   const usersToSeed = [
     {
-      name: 'Super Admin',
+      name: 'Azwa Superadmin',
       username: 'superadmin',
-      email: 'superadmin@gsc.com',
-      password_hash: hash,
+      email: 'azwanarindra@gmail.com',
+      password_hash: await bcrypt.hash('azwatambahtingg1', 10),
       role: 'SUPER_ADMIN' as const,
       is_active: true,
     },
     {
       name: 'Admin',
-      username: 'admingsc001',
-      email: 'admin@gsc.com',
-      password_hash: hash,
+      username: 'Admin',
+      email: 'gadjahmadasc@gmail.com',
+      password_hash: await bcrypt.hash('gsc1000nomer', 10),
       role: 'ADMIN' as const,
       is_active: true,
-    },
-    {
-      name: 'Manager Tim',
-      username: 'managergsc',
-      email: 'manager@gsc.com',
-      password_hash: await bcrypt.hash('azwaTinggi10*', 10),
-      role: 'MANAGER' as const,
-      is_active: true,
-      phone: '081234567890'
     },
     {
       name: 'Wasit Satu',
