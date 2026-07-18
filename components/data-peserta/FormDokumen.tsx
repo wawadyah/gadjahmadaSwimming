@@ -118,6 +118,12 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
       alert('Harap lengkapi nama, umur, dan NIS/NIM setiap atlet!')
       return
     }
+
+    const hasMissingFiles = athletes.some(a => a.files.some(f => !f.file))
+    if (hasMissingFiles) {
+      alert('Harap unggah seluruh dokumen persyaratan (Surat Keterangan & Akta Kelahiran) untuk setiap atlet!')
+      return
+    }
     onSubmit(athletes)
   }
 
