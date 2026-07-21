@@ -17,7 +17,7 @@ export default function MountainCarousel() {
   const startXRef = useRef<number | null>(null)
   const [isDragging, setIsDragging] = useState(false)
 
-  // ── 🎛️ LOGIK KENDALI GESER (HP & DESKTOP COMBINED) ──
+  //  LOGIK KENDALI GESER (HP & DESKTOP COMBINED) 
   const startDrag = (clientX: number) => {
     startXRef.current = clientX
     setIsDragging(true)
@@ -42,7 +42,6 @@ export default function MountainCarousel() {
   }
 
   return (
-    /* Mengubah absolute induk menjadi relatif terkendali agar posisinya stabil di section 5 */
     <div className="relative w-full flex flex-col items-center justify-center pointer-events-auto mt-12 md:mt-24 select-none">
       <div
         className={`relative flex items-center justify-center w-full max-w-5xl h-[320px] sm:h-[420px] ${
