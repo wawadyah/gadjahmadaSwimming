@@ -40,24 +40,12 @@ function CardTimer() {
   const [isLoading, setIsLoading] = useState(true)
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
 
-  // Fetch deadline dari API
+  // Gunakan hardcode date yang sama dengan landing page
   useEffect(() => {
-    const fetchConfig = async () => {
-      try {
-        const res = await fetchWithAuth(`/api/event-config?_t=${Date.now()}`, { method: 'GET', cache: 'no-store' })
-        if (res.ok) {
-          const result = await res.json()
-          const dl = new Date(result.data.registration_close)
-          setDeadline(dl)
-          setTimeLeft(calculateTimeLeft(dl))
-        }
-      } catch (err) {
-        console.error('Gagal fetch event config:', err)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-    fetchConfig()
+    const dl = new Date('2026-08-20T23:59:00+07:00')
+    setDeadline(dl)
+    setTimeLeft(calculateTimeLeft(dl))
+    setIsLoading(false)
   }, [])
 
   // Countdown tick setiap detik
