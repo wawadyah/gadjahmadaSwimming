@@ -42,8 +42,17 @@ export default function TambahAtletPage() {
     })
 
     if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.message || 'Gagal upload file')
+      const isJson = res.headers.get('content-type')?.includes('application/json')
+      if (isJson) {
+        const err = await res.json()
+        throw new Error(err.message || 'Gagal upload file')
+      } else {
+        const text = await res.text()
+        if (text.includes('413') || text.toLowerCase().includes('too large')) {
+          throw new Error('Gagal upload: Ukuran file terlalu besar (Maksimal 5MB/file dan ditolak oleh server).')
+        }
+        throw new Error(`Gagal upload file (Server Error ${res.status}).`)
+      }
     }
 
     const result = await res.json()
@@ -94,8 +103,13 @@ export default function TambahAtletPage() {
         body: JSON.stringify(payload),
       })
 
-      const result = await res.json()
-      if (!res.ok) throw new Error(result.message || 'Gagal menyimpan data')
+      const isJson = res.headers.get('content-type')?.includes('application/json')
+      if (isJson) {
+        const result = await res.json()
+        if (!res.ok) throw new Error(result.message || 'Gagal menyimpan data')
+      } else {
+        if (!res.ok) throw new Error(`Gagal menyimpan data (Server Error ${res.status})`)
+      }
 
       router.push('/data-peserta')
     } catch (error: any) {
