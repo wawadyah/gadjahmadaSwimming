@@ -44,7 +44,7 @@ function CardTimer() {
   useEffect(() => {
     const fetchConfig = async () => {
       try {
-        const res = await fetchWithAuth('/api/event-config', { method: 'GET' })
+        const res = await fetchWithAuth(`/api/event-config?_t=${Date.now()}`, { method: 'GET', cache: 'no-store' })
         if (res.ok) {
           const result = await res.json()
           const dl = new Date(result.data.registration_close)
