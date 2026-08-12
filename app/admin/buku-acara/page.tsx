@@ -40,6 +40,8 @@ export default function AdminBukuAcaraPage() {
 
   const [mounted, setMounted] = useState(false)
   const [now, setNow] = useState(0)
+  const [deadlineTime, setDeadlineTime] = useState(new Date("2026-08-20T23:59:59+07:00").getTime())
+  const [displayDeadline, setDisplayDeadline] = useState("20 Agustus 2026, 23:59")
 
   useEffect(() => {
     setMounted(true)
@@ -48,7 +50,25 @@ export default function AdminBukuAcaraPage() {
     return () => clearInterval(timer)
   }, [])
 
-  const deadlineTime = new Date("2026-08-20T23:59:59+07:00").getTime()
+  useEffect(() => {
+    const fetchConfig = async () => {
+      try {
+        const res = await fetchWithAuth(`/api/event-config?_t=${Date.now()}`, { method: 'GET', cache: 'no-store' })
+        if (res.ok) {
+          const result = await res.json()
+          const dl = new Date(result.data.registration_close)
+          setDeadlineTime(dl.getTime())
+          
+          // Format ke dalam bahasa Indonesia (contoh: 20 Agustus 2026, 23:59)
+          const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+          setDisplayDeadline(dl.toLocaleDateString('id-ID', options).replace(' pukul', ','))
+        }
+      } catch (err) {
+        console.error('Gagal fetch event config:', err)
+      }
+    }
+    fetchConfig()
+  }, [])
   const diff = deadlineTime - now
   const isClosed = diff <= 0
   
@@ -264,7 +284,7 @@ export default function AdminBukuAcaraPage() {
                 <div className='flex items-center gap-x-8'>
                   <div className='flex flex-col gap-y-2'>
                     <span className='text-[13px] text-gray-500 font-medium'>Deadline Pendaftaran</span>
-                    <p className='text-[16px] font-bold text-gray-900'>20 Agustus 2026, 23:59</p>
+                    <p className='text-[16px] font-bold text-gray-900'>{mounted ? displayDeadline : 'Memuat...'}</p>
                   </div>
                   <div className='w-px h-12 bg-gray-200'></div>
                   <div className='flex flex-col gap-y-2'>
@@ -368,7 +388,7 @@ export default function AdminBukuAcaraPage() {
               <div className='flex items-center gap-x-8'>
                 <div className='flex flex-col gap-y-2'>
                   <span className='text-[13px] text-gray-500 font-medium'>Terakhir dilihat</span>
-                  <p className='text-[16px] font-bold text-gray-900'>20 Agustus 2026, 23:59</p>
+                  <p className='text-[16px] font-bold text-gray-900'>{mounted ? displayDeadline : 'Memuat...'}</p>
                 </div>
                 <div className='w-px h-12 bg-gray-200'></div>
                 <div className='flex flex-col gap-y-2'>

@@ -412,8 +412,29 @@ export default function LandingPage() {
     minutes: '00',
   });
 
+  const [targetDateStr, setTargetDateStr] = useState('2026-08-20T23:59:00+07:00');
+  const [isClient, setIsClient] = useState(false);
+
   useEffect(() => {
-    const targetDate = new Date('2026-08-20T23:59:00+07:00').getTime();
+    setIsClient(true);
+    const fetchConfig = async () => {
+      try {
+        const res = await fetch(`/api/event-config?_t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const result = await res.json();
+          if (result.data?.registration_close) {
+            setTargetDateStr(result.data.registration_close);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to fetch event config:', err);
+      }
+    };
+    fetchConfig();
+  }, []);
+
+  useEffect(() => {
+    const targetDate = new Date(targetDateStr).getTime();
 
     const interval = setInterval(() => {
       const now = new Date().getTime();
@@ -436,7 +457,7 @@ export default function LandingPage() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [targetDateStr]);
 
   const toggleFaq = (index: number) => {
     setOpenFaqIndex(openFaqIndex === index ? null : index)
@@ -519,8 +540,16 @@ export default function LandingPage() {
               <div className="flex items-center gap-3 justify-center md:justify-start">
                 <Icon icon="lets-icons:clock-fill" className="text-4xl md:text-5xl text-[#124747]" />
                 <div className="flex flex-col">
-                  <span className="font-extrabold text-sm md:text-base whitespace-nowrap">20 Agustus 2026</span>
-                  <span className="font-bold text-xs md:text-sm">23.59 WIB</span>
+                  <span className="font-extrabold text-sm md:text-base whitespace-nowrap">
+                    {isClient 
+                      ? new Date(targetDateStr).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+                      : '20 Agustus 2026'}
+                  </span>
+                  <span className="font-bold text-xs md:text-sm">
+                    {isClient 
+                      ? new Date(targetDateStr).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB'
+                      : '23.59 WIB'}
+                  </span>
                 </div>
               </div>
             </div>
