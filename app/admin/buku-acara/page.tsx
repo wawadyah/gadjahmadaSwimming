@@ -48,7 +48,7 @@ export default function AdminBukuAcaraPage() {
     return () => clearInterval(timer)
   }, [])
 
-  const deadlineTime = new Date("2026-07-30T23:59:59").getTime()
+  const deadlineTime = new Date("2026-08-20T23:59:59+07:00").getTime()
   const diff = deadlineTime - now
   const isClosed = diff <= 0
   
@@ -264,7 +264,7 @@ export default function AdminBukuAcaraPage() {
                 <div className='flex items-center gap-x-8'>
                   <div className='flex flex-col gap-y-2'>
                     <span className='text-[13px] text-gray-500 font-medium'>Deadline Pendaftaran</span>
-                    <p className='text-[16px] font-bold text-gray-900'>30 Juli 2026, 23:59</p>
+                    <p className='text-[16px] font-bold text-gray-900'>20 Agustus 2026, 23:59</p>
                   </div>
                   <div className='w-px h-12 bg-gray-200'></div>
                   <div className='flex flex-col gap-y-2'>
@@ -368,7 +368,7 @@ export default function AdminBukuAcaraPage() {
               <div className='flex items-center gap-x-8'>
                 <div className='flex flex-col gap-y-2'>
                   <span className='text-[13px] text-gray-500 font-medium'>Terakhir dilihat</span>
-                  <p className='text-[16px] font-bold text-gray-900'>30 Juli 2026, 23:59</p>
+                  <p className='text-[16px] font-bold text-gray-900'>20 Agustus 2026, 23:59</p>
                 </div>
                 <div className='w-px h-12 bg-gray-200'></div>
                 <div className='flex flex-col gap-y-2'>
