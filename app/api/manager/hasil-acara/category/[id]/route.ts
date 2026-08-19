@@ -103,7 +103,11 @@ export async function GET(
 
     // ---------- Bentuk 1: Hasil Sementara (flat, campur jenjang) ----------
     const sementara = [...allResults]
-      .sort((a, b) => compareTime(a.finish_time, b.finish_time))
+      .sort((a, b) => {
+        if (a.is_disqualified && !b.is_disqualified) return 1
+        if (!a.is_disqualified && b.is_disqualified) return -1
+        return compareTime(a.finish_time, b.finish_time)
+      })
       .map((r, idx) => ({
         rank: idx + 1,
         lintasan: r.lane_number,
@@ -128,7 +132,11 @@ export async function GET(
     const final = Array.from(groupMap.entries()).map(([jenjang, rows]) => ({
       kategori: jenjang,
       rows: [...rows]
-        .sort((a, b) => compareTime(a.finish_time, b.finish_time))
+        .sort((a, b) => {
+          if (a.is_disqualified && !b.is_disqualified) return 1
+          if (!a.is_disqualified && b.is_disqualified) return -1
+          return compareTime(a.finish_time, b.finish_time)
+        })
         .map((r, idx) => ({
           rank: idx + 1,
           nama: r.athlete_name,
