@@ -103,6 +103,10 @@ export default function HasilAcaraPage() {
   // Modal Final state
   const [isModalFinalOpen, setIsModalFinalOpen] = useState(false)
 
+  // Pagination for Sementara Detail
+  const [sementaraPage, setSementaraPage] = useState(1)
+  const itemsPerSementaraPage = 8
+
   // --- Fetches ---
   const fetchMainData = useCallback(async () => {
     try {
@@ -124,6 +128,7 @@ export default function HasilAcaraPage() {
       } else if (activeTab !== 'menunggu' && result.terkurasi.length > 0 && !selectedCategoryId) {
         const cat = result.terkurasi[0]
         setSelectedCategoryId(cat.id)
+        setSementaraPage(1)
       }
     } catch (error) {
       console.error(error)
@@ -338,7 +343,7 @@ export default function HasilAcaraPage() {
                     const isSelected = isMenunggu ? selectedMenungguId === id : selectedCategoryId === id;
                     const it = item as any; // Cast for generic access
                     return (
-                      <button key={id} onClick={() => isMenunggu ? setSelectedMenungguId(id as string) : setSelectedCategoryId(id as string)} className={`w-full text-left p-3 rounded-xl border transition-all ${isSelected ? 'bg-[#E8F8F0]/40 border-[#2ECC71]' : 'bg-white border-gray-100 hover:border-gray-200'}`}>
+                      <button key={id} onClick={() => isMenunggu ? setSelectedMenungguId(id as string) : setSelectedCategoryId(id as string)} className={`w-full text-left p-3 rounded-xl border transition-all flex items-center ${isSelected ? 'bg-[#E8F8F0]/40 border-[#2ECC71]' : 'bg-white border-gray-100 hover:border-gray-200'}`}>
                          <div className='flex flex-col gap-y-1'>
                            <span className={`text-[11px] font-bold ${isSelected ? 'text-[#198182]' : 'text-gray-800'}`}>
                              {it.distance_meters}m {it.stroke} {GENDER_LABEL[it.gender]}
@@ -347,6 +352,16 @@ export default function HasilAcaraPage() {
                              {isMenunggu ? `Heat ${it.heat_number} dari ${it.total_heats} | Wasit ${it.wasit}` : `Heat ${it.finished_heats} dari ${it.total_heats} selesai`}
                            </span>
                          </div>
+                         {!isMenunggu && (
+                           <div className='flex flex-col items-end gap-y-1 ml-auto'>
+                             <span className='text-[8px] font-bold bg-green-100 text-green-600 px-2 py-0.5 rounded-full'>
+                               Sedang Dimulai
+                             </span>
+                             <span className='text-[10px] font-bold bg-[#198182] text-white px-2 py-1 rounded-md'>
+                               15:00
+                             </span>
+                           </div>
+                         )}
                       </button>
                     )
                   })
@@ -466,7 +481,7 @@ export default function HasilAcaraPage() {
                           </tr>
                         </thead>
                         <tbody className='divide-y divide-gray-200'>
-                          {detailData.sementara.map((r, i) => (
+                          {detailData.sementara.slice((sementaraPage - 1) * itemsPerSementaraPage, sementaraPage * itemsPerSementaraPage).map((r, i) => (
                             <tr key={r.id} className='bg-white'>
                               <td className='py-3 px-4 text-center'>
                                  {renderMedal(r.rank, false)}
@@ -520,6 +535,23 @@ export default function HasilAcaraPage() {
                         <Icon icon={isEditing ? "mdi:close" : "mdi:arrow-right"} />
                       </button>
                     </div>
+
+                    {/* Pagination Arrows for Sementara */}
+                    <div className='flex justify-end gap-x-2 mt-4 text-[#198182]'>
+                      <button 
+                        onClick={() => setSementaraPage(p => Math.max(1, p - 1))} 
+                        disabled={sementaraPage === 1} 
+                        className='disabled:opacity-30 disabled:cursor-not-allowed hover:text-[#124747] transition-colors'>
+                        <Icon icon="mdi:chevron-left" className='text-xl' />
+                      </button>
+                      <button 
+                        onClick={() => setSementaraPage(p => Math.min(Math.ceil(detailData.sementara.length / itemsPerSementaraPage), p + 1))} 
+                        disabled={sementaraPage >= Math.ceil(detailData.sementara.length / itemsPerSementaraPage)} 
+                        className='disabled:opacity-30 disabled:cursor-not-allowed hover:text-[#124747] transition-colors'>
+                        <Icon icon="mdi:chevron-right" className='text-xl' />
+                      </button>
+                    </div>
+
                   </div>
                 </>
               )}
