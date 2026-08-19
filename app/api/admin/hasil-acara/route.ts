@@ -27,12 +27,8 @@ export async function GET(req: NextRequest) {
     if (!decoded) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
     // 1. Ambil kategori yang sudah dikurasi (untuk Hasil Sementara dan Final)
+    // 1. Ambil SEMUA kategori (untuk Hasil Sementara dan Final)
     const curatedCategories = await prisma.swimmingCategory.findMany({
-      where: {
-        event_books: {
-          some: { type: 'RESULT_BOOK', is_curated: true },
-        },
-      },
       include: {
         race_heats: { 
           select: { 

@@ -397,14 +397,13 @@ export default function HasilAcaraPage() {
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className='flex items-center gap-x-6 border-b border-gray-200'>
-          <button onClick={() => { setActiveTab('sementara'); setCurrentPage(1); }} className={`text-[15px] font-bold pb-3 border-b-[3px] ${activeTab === 'sementara' ? 'text-[#198182] border-[#198182]' : 'text-gray-400 border-transparent hover:text-gray-600'}`}>Hasil Sementara</button>
-          <button onClick={() => { setActiveTab('final'); setCurrentPage(1); }} className={`text-[15px] font-bold pb-3 border-b-[3px] ${activeTab === 'final' ? 'text-[#198182] border-[#198182]' : 'text-gray-400 border-transparent hover:text-gray-600'}`}>Hasil Final</button>
-        </div>
-
         {/* Content Section */}
         <div className='bg-white rounded-2xl drop-shadow-gsc border border-gray-100 p-6 flex flex-col gap-y-4 flex-1'>
+          {/* Tabs */}
+          <div className='flex items-center gap-x-6 border-b border-gray-200'>
+            <button onClick={() => { setActiveTab('sementara'); setCurrentPage(1); }} className={`text-[15px] font-bold pb-3 border-b-[3px] ${activeTab === 'sementara' ? 'text-[#198182] border-[#198182]' : 'text-gray-400 border-transparent hover:text-gray-600'}`}>Hasil Sementara</button>
+            <button onClick={() => { setActiveTab('final'); setCurrentPage(1); }} className={`text-[15px] font-bold pb-3 border-b-[3px] ${activeTab === 'final' ? 'text-[#198182] border-[#198182]' : 'text-gray-400 border-transparent hover:text-gray-600'}`}>Hasil Final</button>
+          </div>
 
           <div className='flex gap-x-6 items-start h-full'>
             {/* Left Column: List */}
@@ -459,11 +458,18 @@ export default function HasilAcaraPage() {
                            </span>
                          </div>
                          <div className='flex flex-col items-end gap-y-2 ml-auto'>
-                           <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full ${it.is_final ? 'bg-gray-200 text-gray-500' : 'bg-green-100 text-green-600'}`}>
-                             {it.is_final ? 'Belum Dimulai' : 'Sedang Dimulai'}
-                           </span>
+                           {it.is_final ? (
+                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-gray-200 text-gray-500'>Selesai</span>
+                           ) : it.curated_at ? (
+                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-600'>Sedang Dimulai</span>
+                           ) : (
+                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-gray-200 text-gray-500'>Belum Dimulai</span>
+                           )}
+                           
                            <div className='flex items-center gap-2'>
-                             {it.curated_at && !it.is_final ? (
+                             {it.is_final ? (
+                               <span className='text-[9px] font-bold bg-gray-200 text-gray-500 px-2 py-0.5 rounded'>-</span>
+                             ) : it.curated_at ? (
                                <CountdownBadge 
                                  curatedAt={it.curated_at} 
                                  onExpire={() => {
@@ -472,7 +478,7 @@ export default function HasilAcaraPage() {
                                  }} 
                                />
                              ) : (
-                               <span className='text-[9px] font-bold bg-gray-200 text-gray-500 px-2 py-0.5 rounded'>15:00</span>
+                               <span className='text-[10px] font-bold bg-gray-200 text-gray-500 px-2 py-0.5 rounded'>15:00</span>
                              )}
                              <Icon icon="mdi:chevron-right" className={`text-lg ${isSelected ? 'text-[#198182]' : 'text-gray-400'}`} />
                            </div>
