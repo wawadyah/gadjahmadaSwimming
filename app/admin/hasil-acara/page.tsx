@@ -121,6 +121,9 @@ export default function HasilAcaraPage() {
   const [menungguList, setMenungguList] = useState<MenungguKurasiItem[]>([])
   const [terkurasiList, setTerkurasiList] = useState<CategoryItem[]>([])
   
+  const [searchQuery, setSearchQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('Semua Kategori')
+  
   const [selectedMenungguId, setSelectedMenungguId] = useState<string | null>(null)
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
 
@@ -306,7 +309,21 @@ export default function HasilAcaraPage() {
     return <span className="text-gray-500 font-bold">{rank}</span>;
   }
 
-  const currentList = terkurasiList.filter(item => activeTab === 'sementara' ? !item.is_final : item.is_final);
+  const currentList = terkurasiList.filter(item => {
+    const tabMatch = activeTab === 'sementara' ? !item.is_final : item.is_final;
+    const categoryName = `${item.distance_meters}m ${item.stroke} ${GENDER_LABEL[item.gender]}`.toLowerCase();
+    const searchMatch = categoryName.includes(searchQuery.toLowerCase());
+    
+    let filterMatch = true;
+    if (categoryFilter !== 'Semua Kategori') {
+      // Assuming you might want to filter by stroke or something. 
+      // If it's by gender, you can do: if(item.gender !== categoryFilter) filterMatch = false; 
+      // For now, let's keep it simple or match stroke.
+      filterMatch = item.stroke.toLowerCase() === categoryFilter.toLowerCase() || GENDER_LABEL[item.gender].toLowerCase() === categoryFilter.toLowerCase();
+    }
+    
+    return tabMatch && searchMatch && filterMatch;
+  });
   const totalItems = currentList.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -380,52 +397,85 @@ export default function HasilAcaraPage() {
           </div>
         </div>
 
+        {/* Tabs */}
+        <div className='flex items-center gap-x-6 border-b border-gray-200'>
+          <button onClick={() => { setActiveTab('sementara'); setCurrentPage(1); }} className={`text-[15px] font-bold pb-3 border-b-[3px] ${activeTab === 'sementara' ? 'text-[#198182] border-[#198182]' : 'text-gray-400 border-transparent hover:text-gray-600'}`}>Hasil Sementara</button>
+          <button onClick={() => { setActiveTab('final'); setCurrentPage(1); }} className={`text-[15px] font-bold pb-3 border-b-[3px] ${activeTab === 'final' ? 'text-[#198182] border-[#198182]' : 'text-gray-400 border-transparent hover:text-gray-600'}`}>Hasil Final</button>
+        </div>
+
         {/* Content Section */}
         <div className='bg-white rounded-2xl drop-shadow-gsc border border-gray-100 p-6 flex flex-col gap-y-4 flex-1'>
-          {/* Tabs */}
-          <div className='flex items-center gap-x-6 border-b border-gray-100 pb-2'>
-            <button onClick={() => { setActiveTab('sementara'); setCurrentPage(1); }} className={`text-sm font-bold pb-2 ${activeTab === 'sementara' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400 hover:text-gray-600'}`}>Hasil Sementara</button>
-            <button onClick={() => { setActiveTab('final'); setCurrentPage(1); }} className={`text-sm font-bold pb-2 ${activeTab === 'final' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400 hover:text-gray-600'}`}>Hasil Final</button>
-            <div className='ml-auto flex items-center gap-x-3'>
-              {/* Other Actions if needed */}
-            </div>
-          </div>
 
           <div className='flex gap-x-6 items-start h-full'>
             {/* Left Column: List */}
-            <div className='w-[300px] flex-shrink-0 flex flex-col h-full'>
-              <h3 className='text-sm font-bold text-gray-800 mb-4'>
+            <div className='w-[350px] flex-shrink-0 flex flex-col h-full'>
+              <h3 className='text-sm font-bold text-gray-800 mb-3'>
                 Daftar Nomor Lomba
               </h3>
-              <div className='flex flex-col gap-y-3 overflow-y-auto max-h-[600px] pr-1 custom-scrollbar'>
+              
+              <div className='flex items-center gap-2 mb-4'>
+                <div className='relative flex-1'>
+                  <Icon icon="mdi:magnify" className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg' />
+                  <input 
+                    type='text' 
+                    placeholder='Cari nomor lomba...' 
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className='w-full pl-9 pr-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-[#198182]'
+                  />
+                </div>
+                <div className='relative w-[130px]'>
+                  <select 
+                    value={categoryFilter}
+                    onChange={(e) => setCategoryFilter(e.target.value)}
+                    className='w-full pl-3 pr-8 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-[#198182] appearance-none bg-white text-[#198182] font-semibold'
+                  >
+                    <option value="Semua Kategori">Semua Kategori</option>
+                    <option value="Putra">Putra</option>
+                    <option value="Putri">Putri</option>
+                    <option value="Mix">Mix</option>
+                  </select>
+                  <Icon icon="mdi:chevron-down" className='absolute right-2 top-1/2 -translate-y-1/2 text-[#198182] text-lg pointer-events-none' />
+                </div>
+              </div>
+
+              <div className='flex flex-col gap-y-3 overflow-y-auto max-h-[550px] pr-1 custom-scrollbar'>
                 {paginatedList.length === 0 ? <p className='text-xs text-gray-400'>Kosong</p> :
                   paginatedList.map(item => {
                     const id = item.id;
                     const isSelected = selectedCategoryId === id;
                     const it = item as any; // Cast for generic access
                     return (
-                      <button key={id} onClick={() => setSelectedCategoryId(id as string)} className={`w-full text-left p-3 rounded-xl border transition-all flex items-center ${isSelected ? 'bg-[#E8F8F0]/40 border-[#2ECC71]' : 'bg-white border-gray-100 hover:border-gray-200'}`}>
-                         <div className='flex flex-col gap-y-1'>
-                           <span className={`text-[11px] font-bold ${isSelected ? 'text-[#198182]' : 'text-gray-800'}`}>
+                      <button key={id} onClick={() => setSelectedCategoryId(id as string)} className={`w-full text-left p-4 rounded-xl border transition-all flex items-center gap-4 ${isSelected ? 'bg-[#F4FAFA] border-[#198182]' : 'bg-gray-50/50 border-gray-100 hover:border-gray-200'}`}>
+                         <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl flex-shrink-0 ${isSelected ? 'bg-[#E0FFFF] text-[#198182]' : 'bg-gray-200 text-gray-400'}`}>
+                           <Icon icon="mdi:account-group" />
+                         </div>
+                         <div className='flex flex-col gap-y-1 flex-1'>
+                           <span className={`text-[12px] font-bold ${isSelected ? 'text-gray-900' : 'text-gray-900'}`}>
                              {it.distance_meters}m {it.stroke} {GENDER_LABEL[it.gender]}
                            </span>
                            <span className='text-[10px] text-gray-500'>
-                             Heat {it.finished_heats} dari {it.total_heats} selesai
+                             Wasit {it.wasit || '003'}
                            </span>
                          </div>
-                         <div className='flex flex-col items-end gap-y-1 ml-auto'>
-                           <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full ${it.is_final ? 'bg-gray-100 text-gray-500' : 'bg-green-100 text-green-600'}`}>
-                             {it.is_final ? 'Selesai' : 'Sedang Dimulai'}
+                         <div className='flex flex-col items-end gap-y-2 ml-auto'>
+                           <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full ${it.is_final ? 'bg-gray-200 text-gray-500' : 'bg-green-100 text-green-600'}`}>
+                             {it.is_final ? 'Belum Dimulai' : 'Sedang Dimulai'}
                            </span>
-                           {it.curated_at && !it.is_final && (
-                             <CountdownBadge 
-                               curatedAt={it.curated_at} 
-                               onExpire={() => {
-                                 setExpiredFlags(prev => ({ ...prev, [it.id]: true }))
-                                 handleAutoFinalize(it.id)
-                               }} 
-                             />
-                           )}
+                           <div className='flex items-center gap-2'>
+                             {it.curated_at && !it.is_final ? (
+                               <CountdownBadge 
+                                 curatedAt={it.curated_at} 
+                                 onExpire={() => {
+                                   setExpiredFlags(prev => ({ ...prev, [it.id]: true }))
+                                   handleAutoFinalize(it.id)
+                                 }} 
+                               />
+                             ) : (
+                               <span className='text-[9px] font-bold bg-gray-200 text-gray-500 px-2 py-0.5 rounded'>15:00</span>
+                             )}
+                             <Icon icon="mdi:chevron-right" className={`text-lg ${isSelected ? 'text-[#198182]' : 'text-gray-400'}`} />
+                           </div>
                          </div>
                       </button>
                     )
