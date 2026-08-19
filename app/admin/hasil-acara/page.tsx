@@ -294,13 +294,15 @@ export default function HasilAcaraPage() {
   const selectedCategoryMeta = terkurasiList.find(c => c.id === selectedCategoryId)
 
   const isRevisiExpired = useMemo(() => {
-    if (!selectedCategoryId || !selectedCategoryMeta?.curated_at) return false
+    if (!selectedCategoryId || !selectedCategoryMeta) return false
+    if (selectedCategoryMeta.is_final) return true
+    if (!selectedCategoryMeta.curated_at) return false
     if (expiredFlags[selectedCategoryId]) return true
     
     const now = new Date().getTime()
     const curatedTime = new Date(selectedCategoryMeta.curated_at).getTime()
     return (now - curatedTime) >= 15 * 60 * 1000
-  }, [selectedCategoryId, selectedCategoryMeta?.curated_at, expiredFlags])
+  }, [selectedCategoryId, selectedCategoryMeta, expiredFlags])
 
   const renderMedal = (rank: number, inModal: boolean = false) => {
     if (rank === 1) return <span className="font-bold text-[#C98C07]">1</span>;
@@ -310,19 +312,15 @@ export default function HasilAcaraPage() {
   }
 
   const currentList = terkurasiList.filter(item => {
-    const tabMatch = activeTab === 'sementara' ? !item.is_final : item.is_final;
     const categoryName = `${item.distance_meters}m ${item.stroke} ${GENDER_LABEL[item.gender]}`.toLowerCase();
     const searchMatch = categoryName.includes(searchQuery.toLowerCase());
     
     let filterMatch = true;
     if (categoryFilter !== 'Semua Kategori') {
-      // Assuming you might want to filter by stroke or something. 
-      // If it's by gender, you can do: if(item.gender !== categoryFilter) filterMatch = false; 
-      // For now, let's keep it simple or match stroke.
       filterMatch = item.stroke.toLowerCase() === categoryFilter.toLowerCase() || GENDER_LABEL[item.gender].toLowerCase() === categoryFilter.toLowerCase();
     }
     
-    return tabMatch && searchMatch && filterMatch;
+    return searchMatch && filterMatch;
   });
   const totalItems = currentList.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
@@ -459,7 +457,7 @@ export default function HasilAcaraPage() {
                          </div>
                          <div className='flex flex-col items-end gap-y-2 ml-auto'>
                            {it.is_final ? (
-                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-gray-200 text-gray-500'>Selesai</span>
+                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-600'>Sudah Selesai</span>
                            ) : it.curated_at ? (
                              <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-600'>Sedang Dimulai</span>
                            ) : (
@@ -468,7 +466,7 @@ export default function HasilAcaraPage() {
                            
                            <div className='flex items-center gap-2'>
                              {it.is_final ? (
-                               <span className='text-[9px] font-bold bg-gray-200 text-gray-500 px-2 py-0.5 rounded'>-</span>
+                               <span className='text-[10px] font-bold bg-red-600 text-white px-2 py-0.5 rounded'>00:00</span>
                              ) : it.curated_at ? (
                                <CountdownBadge 
                                  curatedAt={it.curated_at} 
