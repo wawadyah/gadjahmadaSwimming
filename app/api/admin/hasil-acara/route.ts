@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
         race_heats: { select: { id: true, status: true } },
         event_books: {
           where: { type: 'RESULT_BOOK' },
-          select: { is_curated: true, is_final: true },
+          select: { is_curated: true, is_final: true, curated_at: true },
         },
       },
       orderBy: [{ gender: 'asc' }, { distance_meters: 'asc' }],
@@ -87,6 +87,7 @@ export async function GET(req: NextRequest) {
       total_heats: cat.race_heats.length,
       finished_heats: cat.race_heats.filter((h) => h.status === 'FINISHED').length,
       is_final: cat.event_books[0]?.is_final ?? false,
+      curated_at: cat.event_books[0]?.curated_at?.toISOString() ?? null,
     }))
 
     // Hitung Stats

@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
@@ -15,6 +15,46 @@ interface CategoryItem {
   total_heats: number
   finished_heats: number
   is_final: boolean
+  curated_at?: string | null
+}
+
+const CountdownBadge = ({ curatedAt, onExpire }: { curatedAt: string, onExpire?: () => void }) => {
+  const [timeLeft, setTimeLeft] = useState('');
+  const [isExpired, setIsExpired] = useState(false);
+
+  useEffect(() => {
+    const calculateTime = () => {
+      const now = new Date().getTime();
+      const curatedTime = new Date(curatedAt).getTime();
+      const endTime = curatedTime + 15 * 60 * 1000;
+      const diff = endTime - now;
+
+      if (diff <= 0) {
+        setTimeLeft('00:00');
+        if (!isExpired) {
+          setIsExpired(true);
+          onExpire?.();
+        }
+        return true;
+      }
+      const m = Math.floor(diff / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      setTimeLeft(`${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`);
+      return false;
+    };
+
+    if (calculateTime()) return;
+    
+    const interval = setInterval(() => {
+      if (calculateTime()) clearInterval(interval);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [curatedAt, isExpired, onExpire]);
+
+  if (isExpired) {
+    return <span className='text-[10px] font-bold bg-red-500 text-white px-2 py-1 rounded-md'>00:00</span>
+  }
+  return <span className='text-[10px] font-bold bg-[#198182] text-white px-2 py-1 rounded-md'>{timeLeft || '15:00'}</span>
 }
 
 interface MenungguKurasiItem {
@@ -106,6 +146,8 @@ export default function HasilAcaraPage() {
   // Pagination for Sementara Detail
   const [sementaraPage, setSementaraPage] = useState(1)
   const itemsPerSementaraPage = 8
+
+  const [expiredFlags, setExpiredFlags] = useState<Record<string, boolean>>({})
 
   // --- Fetches ---
   const fetchMainData = useCallback(async () => {
@@ -236,6 +278,15 @@ export default function HasilAcaraPage() {
   const selectedMenunggu = menungguList.find(m => m.id === selectedMenungguId)
   const selectedCategoryMeta = terkurasiList.find(c => c.id === selectedCategoryId)
 
+  const isRevisiExpired = useMemo(() => {
+    if (!selectedCategoryId || !selectedCategoryMeta?.curated_at) return false
+    if (expiredFlags[selectedCategoryId]) return true
+    
+    const now = new Date().getTime()
+    const curatedTime = new Date(selectedCategoryMeta.curated_at).getTime()
+    return (now - curatedTime) >= 15 * 60 * 1000
+  }, [selectedCategoryId, selectedCategoryMeta?.curated_at, expiredFlags])
+
   const renderMedal = (rank: number, inModal: boolean = false) => {
     if (rank === 1) return <span className="font-bold text-[#C98C07]">1</span>;
     if (rank === 2) return <span className="font-bold text-[#A5A5A5]">2</span>;
@@ -354,12 +405,15 @@ export default function HasilAcaraPage() {
                          </div>
                          {!isMenunggu && (
                            <div className='flex flex-col items-end gap-y-1 ml-auto'>
-                             <span className='text-[8px] font-bold bg-green-100 text-green-600 px-2 py-0.5 rounded-full'>
-                               Sedang Dimulai
+                             <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full ${it.is_final ? 'bg-gray-100 text-gray-500' : 'bg-green-100 text-green-600'}`}>
+                               {it.is_final ? 'Selesai' : 'Sedang Dimulai'}
                              </span>
-                             <span className='text-[10px] font-bold bg-[#198182] text-white px-2 py-1 rounded-md'>
-                               15:00
-                             </span>
+                             {it.curated_at && !it.is_final && (
+                               <CountdownBadge 
+                                 curatedAt={it.curated_at} 
+                                 onExpire={() => setExpiredFlags(prev => ({ ...prev, [it.id]: true }))} 
+                               />
+                             )}
                            </div>
                          )}
                       </button>
@@ -529,7 +583,10 @@ export default function HasilAcaraPage() {
                           }
                           setIsEditing(!isEditing)
                         }} 
-                        className='flex items-center gap-x-2 bg-[#198182] hover:bg-[#14696a] text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors'
+                        disabled={isRevisiExpired && !isEditing}
+                        className={`flex items-center gap-x-2 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors ${
+                          isRevisiExpired && !isEditing ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#198182] hover:bg-[#14696a]'
+                        }`}
                       >
                         {isEditing ? 'Batal Revisi' : 'Revisi Hasil Waktu'}
                         <Icon icon={isEditing ? "mdi:close" : "mdi:arrow-right"} />
