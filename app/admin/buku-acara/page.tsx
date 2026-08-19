@@ -36,6 +36,7 @@ export default function AdminBukuAcaraPage() {
   const [categories, setCategories] = useState<CategoryBukuAcara[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isExporting, setIsExporting] = useState(false) 
+  const [isPublishing, setIsPublishing] = useState(false)
   const [stats, setStats] = useState({ total_atlet: 0, total_heats: 0, total_kategori: 0 })
 
   const [mounted, setMounted] = useState(false)
@@ -79,6 +80,9 @@ export default function AdminBukuAcaraPage() {
 
   const isGenerated = categories.some(cat => (cat._count?.race_heats || 0) > 0)
   const derivedPageState: PageState = isGenerated ? 'generated' : (isClosed ? 'ditutup' : 'dibuka')
+
+  // Semua kategori harus sudah di-approve (is_curated=true) agar bisa publish
+  const allApproved = categories.length > 0 && categories.every(cat => cat.is_curated === true)
 
   const [currentPage, setCurrentPage] = useState(1)
   const [pagination, setPagination] = useState<Pagination>({
@@ -148,6 +152,27 @@ export default function AdminBukuAcaraPage() {
     )
   )
 }
+
+  const handlePublish = async () => {
+    if (!allApproved) return
+    const confirmed = window.confirm('Tampilkan semua data buku acara ke manajer? Tindakan ini tidak dapat dibatalkan.')
+    if (!confirmed) return
+    try {
+      setIsPublishing(true)
+      const res = await fetchWithAuth('/api/admin/buku-acara/publish', { method: 'POST' })
+      if (res.ok) {
+        alert('Buku acara berhasil dipublikasikan ke manajer!')
+        fetchBukuAcaraData(currentPage)
+      } else {
+        const err = await res.json()
+        alert(err.message || 'Gagal mempublikasikan buku acara.')
+      }
+    } catch (e) {
+      alert('Terjadi kesalahan.')
+    } finally {
+      setIsPublishing(false)
+    }
+  }
 
   // ─── FUNGSI EKSPOR DATA PDF (HANYA YANG TERVERIFIKASI & AMAN DARI CRASH 404) ───
   const downloadAllBukuAcaraPdf = async () => {
@@ -412,8 +437,16 @@ export default function AdminBukuAcaraPage() {
               </div>
               <div className='flex items-center gap-x-3 mt-3'>
                 <button 
-                  className='flex-1 bg-[#124747] hover:bg-[#198182] text-white text-[12px] font-bold py-2.5 rounded-xl cursor-pointer transition-colors shadow-sm'>
-                  Tampilkan Data ke Publik
+                  onClick={handlePublish}
+                  disabled={!allApproved || isPublishing}
+                  title={!allApproved ? 'Semua nomor lomba harus disetujui terlebih dahulu' : ''}
+                  className={`flex-1 text-[12px] font-bold py-2.5 rounded-xl cursor-pointer transition-colors shadow-sm ${
+                    allApproved && !isPublishing
+                      ? 'bg-[#124747] hover:bg-[#198182] text-white'
+                      : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                  }`}
+                >
+                  {isPublishing ? 'Mempublikasikan...' : 'Tampilkan Data ke Publik'}
                 </button>
                 <button 
                   type="button"
