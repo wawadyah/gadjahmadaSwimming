@@ -28,11 +28,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
-    // Ambil semua kategori beserta event_book SCHEDULE_BOOK
+    // Ambil semua kategori beserta event_book PROGRAM_BOOK
     const allCategories = await prisma.swimmingCategory.findMany({
       include: {
         event_books: {
-          where: { type: 'SCHEDULE_BOOK' },
+          where: { type: 'PROGRAM_BOOK' },
           select: { id: true, is_curated: true },
         },
         race_heats: { select: { id: true } },
@@ -52,9 +52,9 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Tandai semua SCHEDULE_BOOK sebagai visible_to_manager
+    // Tandai semua PROGRAM_BOOK sebagai visible_to_manager
     await prisma.eventBook.updateMany({
-      where: { type: 'SCHEDULE_BOOK', is_curated: true },
+      where: { type: 'PROGRAM_BOOK', is_curated: true },
       data: { is_visible_to_manager: true },
     })
 
