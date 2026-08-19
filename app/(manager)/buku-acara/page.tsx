@@ -17,6 +17,7 @@ interface CategoryItem {
   gender: string
   heat_count: number
   is_curated: boolean
+  is_published: boolean
 }
 
 interface AthleteRow {
@@ -50,6 +51,7 @@ export default function BukuAcaraPage() {
   const [isLoadingCategories, setIsLoadingCategories] = useState(true)
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
   const [isExporting, setIsExporting] = useState(false) // State indikator unduh PDF
+  const [isPublished, setIsPublished] = useState(false) // apakah sudah dipublikasi admin
 
   // Pagination untuk daftar nomor lomba
   const [currentPage, setCurrentPage] = useState(1)
@@ -69,6 +71,7 @@ export default function BukuAcaraPage() {
         const result = await res.json()
         const data: CategoryItem[] = result.data || []
         setCategories(data)
+        setIsPublished(result.is_published === true)
         if (result.pagination) setPagination(result.pagination)
 
         if (data.length > 0 && !activeCategory) {
@@ -321,26 +324,30 @@ export default function BukuAcaraPage() {
               <div className='flex flex-col gap-y-2 overflow-y-auto max-h-[600px] pr-1 custom-scrollbar'>
                 {categories.map((cat) => {
                   const isActive = activeCategory?.id === cat.id
+                  const isDisabled = !isPublished
                   return (
                     <button
                       key={cat.id}
-                      onClick={() => handleSelectCategory(cat)}
-                      className={`w-full flex items-center justify-between p-4 rounded-xl border transition-all cursor-pointer text-left ${
-                        isActive
-                          ? 'bg-[#E8F8F0]/60 border-[#C5EAD5] shadow-sm'
-                          : 'bg-white border-gray-100 hover:border-gray-200 hover:bg-gray-50/50'
+                      onClick={() => !isDisabled && handleSelectCategory(cat)}
+                      disabled={isDisabled}
+                      className={`w-full flex items-center justify-between p-4 rounded-xl border transition-all text-left ${
+                        isDisabled
+                          ? 'bg-gray-50 border-gray-100 cursor-not-allowed opacity-60'
+                          : isActive
+                          ? 'bg-[#E8F8F0]/60 border-[#C5EAD5] shadow-sm cursor-pointer'
+                          : 'bg-white border-gray-100 hover:border-gray-200 hover:bg-gray-50/50 cursor-pointer'
                       }`}>
                       <div className='flex flex-col gap-y-1'>
-                        <span className={`text-[11px] font-bold ${isActive ? 'text-[#198182]' : 'text-gray-800'}`}>
+                        <span className={`text-[11px] font-bold ${isDisabled ? 'text-gray-400' : isActive ? 'text-[#198182]' : 'text-gray-800'}`}>
                           {cat.distance_meters}m {cat.stroke}
                         </span>
-                        <span className={`text-[10px] font-semibold ${isActive ? 'text-[#198182]/80' : 'text-gray-500'}`}>
+                        <span className={`text-[10px] font-semibold ${isDisabled ? 'text-gray-300' : isActive ? 'text-[#198182]/80' : 'text-gray-500'}`}>
                           {genderLabel(cat.gender)} • {cat.heat_count} Heat
                         </span>
                       </div>
                       <Icon
                         icon="mdi:chevron-right"
-                        className={`text-lg ${isActive ? 'text-[#198182]' : 'text-gray-400'}`}
+                        className={`text-lg ${isDisabled ? 'text-gray-200' : isActive ? 'text-[#198182]' : 'text-gray-400'}`}
                       />
                     </button>
                   )
@@ -378,7 +385,12 @@ export default function BukuAcaraPage() {
 
           {/* ── Kanan: Detail Heat & Lintasan ───────────────────────────── */}
           <div className='flex-1 w-full min-w-0 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col'>
-            {activeCategory ? (
+            {/* Header */}
+            {(!isPublished || !activeCategory) ? (
+              <div className='bg-[#198182] px-6 py-4'>
+                <p className='text-white/60 text-xs'>Pilih nomor lomba di sebelah kiri</p>
+              </div>
+            ) : (
               <div className='bg-[#198182] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between flex-shrink-0 gap-2'>
                 <div className='flex items-center gap-x-4'>
                   <h2 className='text-sm font-bold text-white'>
@@ -392,14 +404,23 @@ export default function BukuAcaraPage() {
                   {activeCategory.heat_count} Heat
                 </span>
               </div>
-            ) : (
-              <div className='bg-[#198182] px-6 py-4'>
-                <p className='text-white/60 text-xs'>Pilih nomor lomba di sebelah kiri</p>
-              </div>
             )}
 
             <div className='flex flex-col flex-1 overflow-y-auto max-h-[660px] custom-scrollbar'>
-              {isLoadingDetail ? (
+              {/* Belum dipublikasi */}
+              {!isPublished ? (
+                <div className='py-20 text-center flex flex-col items-center gap-y-4'>
+                  <div className='w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center'>
+                    <Icon icon="mdi:lock-clock" className='text-gray-300 text-4xl' />
+                  </div>
+                  <div className='flex flex-col gap-y-1'>
+                    <p className='text-sm font-bold text-gray-500'>Data Belum Dipublikasikan</p>
+                    <p className='text-xs text-gray-400 font-medium max-w-[260px] text-center leading-relaxed'>
+                      Admin belum mempublikasikan buku acara. Silakan tunggu konfirmasi dari panitia.
+                    </p>
+                  </div>
+                </div>
+              ) : isLoadingDetail ? (
                 <div className='py-16 text-center text-xs text-gray-400'>
                   Memuat lintasan...
                 </div>
