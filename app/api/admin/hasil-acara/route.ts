@@ -26,29 +26,7 @@ export async function GET(req: NextRequest) {
     const decoded = getDecoded(req)
     if (!decoded) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
-    // 1. Ambil data Heat yang berstatus FINISHED tetapi is_curated masih false
-    const uncuratedHeats = await prisma.raceHeat.findMany({
-      where: {
-        status: 'FINISHED',
-        is_curated: false,
-      },
-      include: {
-        category: true,
-        assigned_referee: true,
-      },
-      orderBy: { finished_at: 'desc' }
-    })
-    
-    // Perlu ambil total heats per kategori untuk menampilkan "Heat X dari Y"
-    const catIds = [...new Set(uncuratedHeats.map(h => h.category_id))]
-    const catHeatCounts = await prisma.raceHeat.groupBy({
-      by: ['category_id'],
-      where: { category_id: { in: catIds } },
-      _count: { _all: true }
-    })
-    const countMap = new Map(catHeatCounts.map(c => [c.category_id, c._count._all]))
-
-    // 2. Ambil kategori yang sudah dikurasi (untuk Hasil Sementara dan Final)
+    // 1. Ambil kategori yang sudah dikurasi (untuk Hasil Sementara dan Final)
     const curatedCategories = await prisma.swimmingCategory.findMany({
       where: {
         event_books: {
@@ -65,19 +43,6 @@ export async function GET(req: NextRequest) {
       orderBy: [{ gender: 'asc' }, { distance_meters: 'asc' }],
     })
 
-    const dataMenungguKurasi = uncuratedHeats.map((heat) => ({
-      id: heat.id,
-      category_id: heat.category_id,
-      category_name: heat.category.name,
-      stroke: heat.category.stroke,
-      distance_meters: heat.category.distance_meters,
-      gender: heat.category.gender,
-      heat_number: heat.heat_number,
-      total_heats: countMap.get(heat.category_id) || 1,
-      finished_at: heat.finished_at,
-      wasit: heat.assigned_referee?.name || 'Wasit'
-    }))
-
     const dataTerkurasi = curatedCategories.map((cat) => ({
       id: cat.id,
       name: cat.name,
@@ -92,7 +57,7 @@ export async function GET(req: NextRequest) {
 
     // Hitung Stats
     const stats = {
-      menunggu_kurasi_count: uncuratedHeats.length,
+      menunggu_kurasi_count: 0,
       telah_terkurasi_count: dataTerkurasi.filter(c => !c.is_final).length,
       telah_selesai_count: dataTerkurasi.filter(c => c.is_final).length
     }
@@ -100,7 +65,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       stats,
-      menungguKurasi: dataMenungguKurasi,
+      menungguKurasi: [],
       terkurasi: dataTerkurasi
     })
   } catch (error: any) {

@@ -116,7 +116,7 @@ interface DetailData {
 const GENDER_LABEL: Record<string, string> = { MALE: 'Putra', FEMALE: 'Putri', MIXED: 'Mix' }
 
 export default function HasilAcaraPage() {
-  const [activeTab, setActiveTab] = useState<'menunggu' | 'sementara' | 'final'>('menunggu')
+  const [activeTab, setActiveTab] = useState<'sementara' | 'final'>('sementara')
   const [stats, setStats] = useState({ menunggu: 0, sementara: 0, final: 0 })
   const [menungguList, setMenungguList] = useState<MenungguKurasiItem[]>([])
   const [terkurasiList, setTerkurasiList] = useState<CategoryItem[]>([])
@@ -310,7 +310,7 @@ export default function HasilAcaraPage() {
     return <span className="text-gray-500 font-bold">{rank}</span>;
   }
 
-  const currentList = activeTab === 'menunggu' ? menungguList : terkurasiList;
+  const currentList = terkurasiList.filter(item => activeTab === 'sementara' ? !item.is_final : item.is_final);
   const totalItems = currentList.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -388,7 +388,6 @@ export default function HasilAcaraPage() {
         <div className='bg-white rounded-2xl drop-shadow-gsc border border-gray-100 p-6 flex flex-col gap-y-4 flex-1'>
           {/* Tabs */}
           <div className='flex items-center gap-x-6 border-b border-gray-100 pb-2'>
-            <button onClick={() => { setActiveTab('menunggu'); setCurrentPage(1); }} className={`text-sm font-bold pb-2 ${activeTab === 'menunggu' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400 hover:text-gray-600'}`}>Menunggu Kurasi</button>
             <button onClick={() => { setActiveTab('sementara'); setCurrentPage(1); }} className={`text-sm font-bold pb-2 ${activeTab === 'sementara' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400 hover:text-gray-600'}`}>Hasil Sementara</button>
             <button onClick={() => { setActiveTab('final'); setCurrentPage(1); }} className={`text-sm font-bold pb-2 ${activeTab === 'final' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400 hover:text-gray-600'}`}>Hasil Final</button>
             <div className='ml-auto flex items-center gap-x-3'>
@@ -400,41 +399,38 @@ export default function HasilAcaraPage() {
             {/* Left Column: List */}
             <div className='w-[300px] flex-shrink-0 flex flex-col h-full'>
               <h3 className='text-sm font-bold text-gray-800 mb-4'>
-                {activeTab === 'menunggu' ? 'Daftar Nomor Lomba' : 'Daftar Nomor Lomba'}
+                Daftar Nomor Lomba
               </h3>
               <div className='flex flex-col gap-y-3 overflow-y-auto max-h-[600px] pr-1 custom-scrollbar'>
                 {paginatedList.length === 0 ? <p className='text-xs text-gray-400'>Kosong</p> :
                   paginatedList.map(item => {
-                    const isMenunggu = activeTab === 'menunggu';
                     const id = item.id;
-                    const isSelected = isMenunggu ? selectedMenungguId === id : selectedCategoryId === id;
+                    const isSelected = selectedCategoryId === id;
                     const it = item as any; // Cast for generic access
                     return (
-                      <button key={id} onClick={() => isMenunggu ? setSelectedMenungguId(id as string) : setSelectedCategoryId(id as string)} className={`w-full text-left p-3 rounded-xl border transition-all flex items-center ${isSelected ? 'bg-[#E8F8F0]/40 border-[#2ECC71]' : 'bg-white border-gray-100 hover:border-gray-200'}`}>
+                      <button key={id} onClick={() => setSelectedCategoryId(id as string)} className={`w-full text-left p-3 rounded-xl border transition-all flex items-center ${isSelected ? 'bg-[#E8F8F0]/40 border-[#2ECC71]' : 'bg-white border-gray-100 hover:border-gray-200'}`}>
                          <div className='flex flex-col gap-y-1'>
                            <span className={`text-[11px] font-bold ${isSelected ? 'text-[#198182]' : 'text-gray-800'}`}>
                              {it.distance_meters}m {it.stroke} {GENDER_LABEL[it.gender]}
                            </span>
                            <span className='text-[10px] text-gray-500'>
-                             {isMenunggu ? `Heat ${it.heat_number} dari ${it.total_heats} | Wasit ${it.wasit}` : `Heat ${it.finished_heats} dari ${it.total_heats} selesai`}
+                             Heat {it.finished_heats} dari {it.total_heats} selesai
                            </span>
                          </div>
-                         {!isMenunggu && (
-                           <div className='flex flex-col items-end gap-y-1 ml-auto'>
-                             <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full ${it.is_final ? 'bg-gray-100 text-gray-500' : 'bg-green-100 text-green-600'}`}>
-                               {it.is_final ? 'Selesai' : 'Sedang Dimulai'}
-                             </span>
-                             {it.curated_at && !it.is_final && (
-                               <CountdownBadge 
-                                 curatedAt={it.curated_at} 
-                                 onExpire={() => {
-                                   setExpiredFlags(prev => ({ ...prev, [it.id]: true }))
-                                   handleAutoFinalize(it.id)
-                                 }} 
-                               />
-                             )}
-                           </div>
-                         )}
+                         <div className='flex flex-col items-end gap-y-1 ml-auto'>
+                           <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full ${it.is_final ? 'bg-gray-100 text-gray-500' : 'bg-green-100 text-green-600'}`}>
+                             {it.is_final ? 'Selesai' : 'Sedang Dimulai'}
+                           </span>
+                           {it.curated_at && !it.is_final && (
+                             <CountdownBadge 
+                               curatedAt={it.curated_at} 
+                               onExpire={() => {
+                                 setExpiredFlags(prev => ({ ...prev, [it.id]: true }))
+                                 handleAutoFinalize(it.id)
+                               }} 
+                             />
+                           )}
+                         </div>
                       </button>
                     )
                   })
@@ -455,62 +451,7 @@ export default function HasilAcaraPage() {
 
             {/* Right Column: Detail */}
             <div className='flex-1 border border-gray-100 rounded-xl bg-white shadow-sm flex flex-col p-6 min-h-[400px]'>
-              {/* Menunggu Kurasi Detail */}
-              {activeTab === 'menunggu' && selectedMenunggu && (
-                <>
-                  <div className='flex items-center justify-between mb-6'>
-                     <div className='flex items-center gap-x-3'>
-                       <div className='w-10 h-10 bg-teal-50 rounded-full flex items-center justify-center text-teal-500'><Icon icon="mdi:swim" className="text-xl"/></div>
-                       <div>
-                         <h2 className='text-lg font-bold text-gray-900'>{selectedMenunggu.distance_meters}m {selectedMenunggu.stroke} {GENDER_LABEL[selectedMenunggu.gender]}</h2>
-                         <p className='text-xs text-gray-500'>Wasit {selectedMenunggu.wasit} | Heat {selectedMenunggu.heat_number} dari {selectedMenunggu.total_heats}</p>
-                       </div>
-                     </div>
-                     <span className='px-3 py-1 bg-yellow-50 text-yellow-600 text-[10px] font-bold rounded-lg border border-yellow-200 flex items-center gap-x-1'><Icon icon="mdi:clock-outline" /> Menunggu Kurasi</span>
-                  </div>
 
-                  <div className='border border-gray-200 rounded-lg overflow-hidden'>
-                    <table className='w-full text-left border-collapse'>
-                      <thead>
-                        <tr className='text-xs font-bold text-gray-800 bg-gray-100 border-b border-gray-200'>
-                          <th className='py-3 px-4 w-16 text-center'>Rank</th>
-                          <th className='py-3 px-4'>Atlet</th>
-                          <th className='py-3 px-4 border-r border-gray-200'>Asal Institusi</th>
-                          <th className='py-3 px-4 border-r border-gray-200'>Jenjang</th>
-                          <th className='py-3 px-4 text-center border-r border-gray-200'>Posisi</th>
-                          <th className='py-3 px-4 text-center'>Waktu</th>
-                        </tr>
-                      </thead>
-                      <tbody className='divide-y divide-gray-200'>
-                        {heatResults.length === 0 ? (
-                          <tr><td colSpan={6} className='py-8 text-center text-xs text-gray-400'>Tidak ada hasil</td></tr>
-                        ) : (
-                          sortedHeatResults.map((r, i) => (
-                            <tr key={r.id} className='bg-white'>
-                              <td className='py-3 px-4 text-center'>
-                                {renderMedal(i + 1, false)}
-                              </td>
-                              <td className='py-3 px-4 text-xs font-bold text-gray-800'>{r.athlete_name}</td>
-                              <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.institution}</td>
-                              <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.institution_type}</td>
-                              <td className='py-3 px-4 text-center text-xs font-bold text-gray-800 border-r border-gray-200'>{r.lane_number}</td>
-                              <td className='py-3 px-4 text-center text-xs font-bold text-teal-600 font-mono'>{r.is_disqualified ? 'DSQ' : r.finish_time}</td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className='mt-auto pt-6 flex justify-between items-center'>
-                    <p className='text-[10px] text-gray-400 flex items-center gap-x-1'><Icon icon="mdi:information-outline" className="text-teal-500"/> Pastikan waktu yang diinput sudah benar</p>
-                    <div className='flex gap-x-3'>
-                      <button className='text-red-500 text-xs font-bold border border-red-500 px-4 py-2 rounded-lg hover:bg-red-50'>Ajukan Perbaikan Heat</button>
-                      <button onClick={handleApproveHeat} disabled={isApproving} className='bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-x-1'>Setujui Hasil Heat <Icon icon="mdi:check" /></button>
-                    </div>
-                  </div>
-                </>
-              )}
 
               {/* Hasil Sementara Detail */}
               {activeTab === 'sementara' && selectedCategoryMeta && detailData && (
