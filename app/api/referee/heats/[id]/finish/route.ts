@@ -69,7 +69,7 @@ export async function PATCH(
       data: { 
         status: 'FINISHED', 
         finished_at: new Date(),
-        is_curated: true
+        is_curated: false
       },
     })
 
@@ -79,18 +79,17 @@ export async function PATCH(
         category_id_type: { category_id: heat.category_id, type: 'RESULT_BOOK' },
       },
       update: {
-        is_curated: true,
-        curated_by: decoded.id, // wasit
-        curated_at: new Date(),
-        // Keep is_final as is. 
+        is_curated: false,
+        curated_by: null, 
+        curated_at: null,
       },
       create: {
         category_id: heat.category_id,
         type: 'RESULT_BOOK',
-        is_curated: true,
+        is_curated: false,
         is_final: false,
-        curated_by: decoded.id,
-        curated_at: new Date(),
+        curated_by: null,
+        curated_at: null,
         is_visible_to_manager: false,
       },
     })

@@ -64,12 +64,7 @@ export async function GET(
     if (!category) {
       return NextResponse.json({ message: 'Kategori tidak ditemukan' }, { status: 404 })
     }
-    if (!category.event_books[0]?.is_curated) {
-      return NextResponse.json(
-        { message: 'Hasil untuk kategori ini belum dikurasi oleh admin' },
-        { status: 403 }
-      )
-    }
+    // Removed the curation check so Admin can view details to curate it
  
     const heats = await prisma.raceHeat.findMany({
       where: { category_id: categoryId },

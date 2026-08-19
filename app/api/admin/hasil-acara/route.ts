@@ -54,7 +54,11 @@ export async function GET(req: NextRequest) {
       total_heats: cat.race_heats.length,
       finished_heats: cat.race_heats.filter((h) => h.status === 'FINISHED').length,
       is_final: cat.event_books[0]?.is_final ?? false,
-      curated_at: cat.event_books[0]?.curated_at?.toISOString() ?? null,
+      is_curated: cat.event_books[0]?.is_curated ?? false,
+      curated_at: (cat.event_books[0]?.is_curated && cat.event_books[0]?.curated_at)
+        ? cat.event_books[0].curated_at.toISOString()
+        : null,
+      has_result: cat.event_books.length > 0,
       wasit: cat.race_heats[0]?.assigned_referee?.name || 'Wasit',
     }))
 

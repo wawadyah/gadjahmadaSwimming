@@ -15,6 +15,8 @@ interface CategoryItem {
   total_heats: number
   finished_heats: number
   is_final: boolean
+  is_curated?: boolean
+  has_result?: boolean
   curated_at?: string | null
 }
 
@@ -230,6 +232,27 @@ export default function HasilAcaraPage() {
       if (!res.ok) throw new Error('Gagal menyetujui heat')
       await fetchMainData()
       setSelectedMenungguId(null)
+    } catch (e) {
+      alert('Gagal menyetujui heat')
+    } finally {
+      setIsApproving(false)
+    }
+  }
+
+  // Approve heat from Hasil Sementara view — starts the 15-minute countdown
+  const handleApproveHeatFromSementara = async () => {
+    if (!selectedCategoryId) return
+    try {
+      setIsApproving(true)
+      const res = await fetchWithAuth(`/api/admin/hasil-acara/category/${selectedCategoryId}/curate`, {
+        method: 'PATCH',
+        body: JSON.stringify({ action: 'CURATE' })
+      })
+      if (!res.ok) throw new Error('Gagal menyetujui heat')
+      await fetchMainData()
+      // Also refresh detail data so curated_at updates
+      const res2 = await fetchWithAuth(`/api/admin/hasil-acara/category/${selectedCategoryId}`, { method: 'GET' })
+      if (res2.ok) setDetailData(await res2.json())
     } catch (e) {
       alert('Gagal menyetujui heat')
     } finally {
@@ -459,7 +482,9 @@ export default function HasilAcaraPage() {
                            {it.is_final ? (
                              <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-600'>Sudah Selesai</span>
                            ) : it.curated_at ? (
-                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-600'>Sedang Dimulai</span>
+                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-600'>Sedang Revisi</span>
+                           ) : it.has_result ? (
+                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700'>Menunggu Persetujuan</span>
                            ) : (
                              <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-gray-200 text-gray-500'>Belum Dimulai</span>
                            )}
@@ -592,29 +617,48 @@ export default function HasilAcaraPage() {
                     
                     {(!isRevisiExpired || isEditing) && (
                       <div className='flex justify-end gap-x-3 mt-6'>
-                        <button 
-                          onClick={handleSaveEdits} 
-                          disabled={!isEditing || isSavingEdit} 
-                          className={`flex items-center gap-x-2 border border-gray-200 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${isEditing ? 'bg-gray-100 hover:bg-gray-200 text-gray-800' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
-                        >
-                          {isSavingEdit ? 'Menyimpan...' : 'Simpan Hasil Perubahan'}
-                          <Icon icon="mdi:content-save-outline" />
-                        </button>
+                        {!selectedCategoryMeta.curated_at && detailData.sementara.length > 0 && (
+                          <button 
+                            onClick={handleApproveHeatFromSementara}
+                            disabled={isApproving}
+                            className='flex items-center gap-x-2 bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors'
+                          >
+                            {isApproving ? 'Menyetujui...' : 'Setujui Hasil Heat'}
+                            <Icon icon="mdi:check-circle" />
+                          </button>
+                        )}
+                        
+                        {selectedCategoryMeta.curated_at && (
+                          <button 
+                            onClick={handleSaveEdits} 
+                            disabled={!isEditing || isSavingEdit} 
+                            className={`flex items-center gap-x-2 border border-gray-200 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${isEditing ? 'bg-gray-100 hover:bg-gray-200 text-gray-800' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
+                          >
+                            {isSavingEdit ? 'Menyimpan...' : 'Simpan Hasil Perubahan'}
+                            <Icon icon="mdi:content-save-outline" />
+                          </button>
+                        )}
+                        
                         <button 
                           onClick={() => {
                             if (!isEditing) {
-                            const initTimes: Record<string, string> = {}
-                            const initDqs: Record<string, boolean> = {}
-                            detailData.sementara.forEach(x => { 
-                              if(x.waktu) initTimes[x.id] = x.waktu 
-                              initDqs[x.id] = x.is_disqualified || false
-                            })
-                            setEditTimes(initTimes)
-                            setEditDqs(initDqs)
-                          }
-                          setIsEditing(!isEditing)
+                              const initTimes: Record<string, string> = {}
+                              const initDqs: Record<string, boolean> = {}
+                              detailData.sementara.forEach(x => { 
+                                if(x.waktu) initTimes[x.id] = x.waktu 
+                                initDqs[x.id] = x.is_disqualified || false
+                              })
+                              setEditTimes(initTimes)
+                              setEditDqs(initDqs)
+                            }
+                            setIsEditing(!isEditing)
                           }} 
-                          className='flex items-center gap-x-2 bg-[#198182] hover:bg-[#14696a] text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors'
+                          disabled={!selectedCategoryMeta.curated_at || detailData.sementara.length === 0}
+                          className={`flex items-center gap-x-2 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${
+                            !selectedCategoryMeta.curated_at || detailData.sementara.length === 0
+                              ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                              : 'bg-[#198182] hover:bg-[#14696a] text-white'
+                          }`}
                         >
                           {isEditing ? 'Batal Revisi' : 'Revisi Hasil Waktu'}
                           <Icon icon={isEditing ? "mdi:close" : "mdi:arrow-right"} />
