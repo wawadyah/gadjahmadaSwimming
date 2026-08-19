@@ -151,7 +151,7 @@ export default function HasilAcaraPage() {
                   return (
                     <div
                       key={item.id}
-                      className={`w-full flex flex-col p-4 rounded-xl border transition-all ${isActiveMenu && activeTab === 'final' ? 'bg-white border-[#F39C12] shadow-sm' : isActiveMenu && activeTab === 'sementara' ? 'bg-[#E8F8F0]/40 border-[#2ECC71]' : 'bg-white border-gray-100'}`}
+                      className={`w-full flex flex-col p-4 rounded-xl border transition-all ${isActiveMenu && activeTab === 'final' ? 'bg-white border-[#F39C12] shadow-sm' : 'bg-white border-gray-100'}`}
                     >
                       <div className='flex items-center justify-between'>
                         <div className='flex flex-col gap-y-1 text-left'>
