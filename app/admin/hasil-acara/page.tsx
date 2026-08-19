@@ -237,6 +237,18 @@ export default function HasilAcaraPage() {
     }
   }
 
+  const handleAutoFinalize = useCallback(async (categoryId: string) => {
+    try {
+      await fetchWithAuth(`/api/admin/hasil-acara/category/${categoryId}/curate`, {
+        method: 'PATCH',
+        body: JSON.stringify({ action: 'FINALIZE' })
+      })
+      await fetchMainData()
+    } catch (e) {
+      console.error('Auto finalize failed', e)
+    }
+  }, [fetchMainData])
+
   const handleEditTimeChange = (id: string, val: string) => {
     let digits = val.replace(/\D/g, '').slice(0, 6)
     if (digits.length >= 1 && parseInt(digits[0], 10) >= 6) digits = '5' + digits.slice(1)
@@ -411,7 +423,10 @@ export default function HasilAcaraPage() {
                              {it.curated_at && !it.is_final && (
                                <CountdownBadge 
                                  curatedAt={it.curated_at} 
-                                 onExpire={() => setExpiredFlags(prev => ({ ...prev, [it.id]: true }))} 
+                                 onExpire={() => {
+                                   setExpiredFlags(prev => ({ ...prev, [it.id]: true }))
+                                   handleAutoFinalize(it.id)
+                                 }} 
                                />
                              )}
                            </div>
@@ -565,33 +580,32 @@ export default function HasilAcaraPage() {
                       </table>
                     </div>
                     
-                    <div className='flex justify-end gap-x-3 mt-6'>
-                      <button 
-                        onClick={handleSaveEdits} 
-                        disabled={!isEditing || isSavingEdit} 
-                        className={`flex items-center gap-x-2 border border-gray-200 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${isEditing ? 'bg-gray-100 hover:bg-gray-200 text-gray-800' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
-                      >
-                        {isSavingEdit ? 'Menyimpan...' : 'Simpan Hasil Perubahan'}
-                        <Icon icon="mdi:content-save-outline" />
-                      </button>
-                      <button 
-                        onClick={() => {
-                          if (!isEditing) {
-                            const initTimes: Record<string, string> = {}
-                            detailData.sementara.forEach(x => { if(x.waktu) initTimes[x.id] = x.waktu })
-                            setEditTimes(initTimes)
-                          }
-                          setIsEditing(!isEditing)
-                        }} 
-                        disabled={isRevisiExpired && !isEditing}
-                        className={`flex items-center gap-x-2 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors ${
-                          isRevisiExpired && !isEditing ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#198182] hover:bg-[#14696a]'
-                        }`}
-                      >
-                        {isEditing ? 'Batal Revisi' : 'Revisi Hasil Waktu'}
-                        <Icon icon={isEditing ? "mdi:close" : "mdi:arrow-right"} />
-                      </button>
-                    </div>
+                    {(!isRevisiExpired || isEditing) && (
+                      <div className='flex justify-end gap-x-3 mt-6'>
+                        <button 
+                          onClick={handleSaveEdits} 
+                          disabled={!isEditing || isSavingEdit} 
+                          className={`flex items-center gap-x-2 border border-gray-200 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${isEditing ? 'bg-gray-100 hover:bg-gray-200 text-gray-800' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
+                        >
+                          {isSavingEdit ? 'Menyimpan...' : 'Simpan Hasil Perubahan'}
+                          <Icon icon="mdi:content-save-outline" />
+                        </button>
+                        <button 
+                          onClick={() => {
+                            if (!isEditing) {
+                              const initTimes: Record<string, string> = {}
+                              detailData.sementara.forEach(x => { if(x.waktu) initTimes[x.id] = x.waktu })
+                              setEditTimes(initTimes)
+                            }
+                            setIsEditing(!isEditing)
+                          }} 
+                          className='flex items-center gap-x-2 bg-[#198182] hover:bg-[#14696a] text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors'
+                        >
+                          {isEditing ? 'Batal Revisi' : 'Revisi Hasil Waktu'}
+                          <Icon icon={isEditing ? "mdi:close" : "mdi:arrow-right"} />
+                        </button>
+                      </div>
+                    )}
 
                     {/* Pagination Arrows for Sementara */}
                     <div className='flex justify-end gap-x-2 mt-4 text-[#198182]'>
