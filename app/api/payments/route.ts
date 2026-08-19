@@ -366,18 +366,23 @@ export async function POST(req: NextRequest) {
 
     // Hitung nominal per item (pastikan dikonversi ke tipe data Number/Float untuk Prisma)
     const totalAmount = amount ? Number(amount) : 0
-    const itemAmount = totalAmount / registration_ids.length
+    const baseItemAmount = Math.floor(totalAmount / registration_ids.length)
+    const remainder = totalAmount % registration_ids.length
 
     // Jalankan database transaction
     await prisma.$transaction(async (tx) => {
       // 1. Create rows di tabel Payment
-      for (const regId of registration_ids) {
+      for (let i = 0; i < registration_ids.length; i++) {
+        const regId = registration_ids[i]
+        // Tambahkan sisa bagi (remainder) ke item pertama agar total_amount presisi 100%
+        const finalAmount = i === 0 ? baseItemAmount + remainder : baseItemAmount
+
         await tx.payment.create({
           data: {
             registration_id: regId,
             manager_id: decoded.id,
             invoice_number: invoiceNumber,
-            amount: itemAmount, // Prisma Decimal/Float menerima format Number JS
+            amount: finalAmount, // Prisma Decimal/Float menerima format Number JS
             screenshot_path: screenshot_path,
             status: 'PENDING',
             submitted_at: new Date(),
