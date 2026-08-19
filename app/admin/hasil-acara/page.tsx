@@ -166,9 +166,7 @@ export default function HasilAcaraPage() {
       setMenungguList(result.menungguKurasi)
       setTerkurasiList(result.terkurasi)
 
-      if (activeTab === 'menunggu' && result.menungguKurasi.length > 0 && !selectedMenungguId) {
-        setSelectedMenungguId(result.menungguKurasi[0].id)
-      } else if (activeTab !== 'menunggu' && result.terkurasi.length > 0 && !selectedCategoryId) {
+      if (result.terkurasi.length > 0 && !selectedCategoryId) {
         const cat = result.terkurasi[0]
         setSelectedCategoryId(cat.id)
         setSementaraPage(1)
@@ -178,22 +176,20 @@ export default function HasilAcaraPage() {
     } finally {
       setIsLoadingMain(false)
     }
-  }, [activeTab, selectedMenungguId, selectedCategoryId])
+  }, [selectedMenungguId, selectedCategoryId])
 
   useEffect(() => { fetchMainData() }, [fetchMainData])
 
-  // Fetch heat details for Menunggu Kurasi
+  // Fetch Heat Results (Menunggu) - NOW UNUSED but let's just make it safely return or remove it.
   useEffect(() => {
     async function fetchHeatResults() {
-      if (!selectedMenungguId || activeTab !== 'menunggu') return
+      if (!selectedMenungguId) return
       try {
         setIsLoadingDetail(true)
-        // Use the new admin API endpoint to fetch heat details
-        const res = await fetchWithAuth(`/api/admin/hasil-acara/heat/${selectedMenungguId}`, { method: 'GET' })
-        const result = await res.json()
-        if (result.success) {
-          setHeatResults(result.data)
-        }
+        const res = await fetchWithAuth(`/api/admin/hasil-acara/heat/${selectedMenungguId}/results`, { method: 'GET' })
+        if (!res.ok) throw new Error('Gagal memuat detail hasil')
+        const data = await res.json()
+        setHeatResults(data.data)
       } catch (error) {
         console.error(error)
       } finally {
@@ -201,12 +197,12 @@ export default function HasilAcaraPage() {
       }
     }
     fetchHeatResults()
-  }, [selectedMenungguId, activeTab])
+  }, [selectedMenungguId])
 
   // Fetch Category Details for Sementara & Final
   useEffect(() => {
     async function fetchCategoryDetail() {
-      if (!selectedCategoryId || activeTab === 'menunggu') return
+      if (!selectedCategoryId) return
       try {
         setIsLoadingDetail(true)
         const res = await fetchWithAuth(`/api/admin/hasil-acara/category/${selectedCategoryId}`, { method: 'GET' })
