@@ -138,6 +138,7 @@ export default function HasilAcaraPage() {
   // Edit Mode state
   const [isEditing, setIsEditing] = useState(false)
   const [editTimes, setEditTimes] = useState<Record<string, string>>({})
+  const [editDqs, setEditDqs] = useState<Record<string, boolean>>({})
   const [isSavingEdit, setIsSavingEdit] = useState(false)
 
   // Modal Final state
@@ -266,7 +267,10 @@ export default function HasilAcaraPage() {
       const promises = Object.entries(editTimes).map(([id, time]) => 
         fetchWithAuth(`/api/admin/hasil-acara/result/${id}`, {
           method: 'PATCH',
-          body: JSON.stringify({ finish_time: time })
+          body: JSON.stringify({ 
+            finish_time: time,
+            is_disqualified: editDqs[id] || false
+          })
         })
       )
       await Promise.all(promises)
@@ -562,13 +566,28 @@ export default function HasilAcaraPage() {
                               <td className='py-3 px-4 text-center'>
                                 <div className='flex items-center justify-center gap-x-2 relative group'>
                                   {isEditing ? (
-                                    <input 
-                                      value={editTimes[r.id] ?? (r.waktu || '')}
-                                      onChange={e => handleEditTimeChange(r.id, e.target.value)}
-                                      className='w-20 px-2 py-1 text-xs border rounded font-mono text-center focus:outline-none focus:border-teal-500'
-                                    />
+                                    <>
+                                      <input 
+                                        value={editTimes[r.id] ?? (r.waktu || '')}
+                                        onChange={e => handleEditTimeChange(r.id, e.target.value)}
+                                        className='w-20 px-2 py-1 text-xs border rounded font-mono text-center focus:outline-none focus:border-teal-500'
+                                      />
+                                      <select
+                                        value={editDqs[r.id] ? 'DQ' : 'No'}
+                                        onChange={(e) => setEditDqs(prev => ({ ...prev, [r.id]: e.target.value === 'DQ' }))}
+                                        className={`w-14 text-[10px] font-bold px-1 py-1 border rounded focus:outline-none transition-colors ${editDqs[r.id] ? 'border-red-400 text-red-600' : 'border-gray-200 text-gray-500'}`}
+                                      >
+                                        <option value="No">No</option>
+                                        <option value="DQ">DQ</option>
+                                      </select>
+                                    </>
                                   ) : (
-                                    <span className='text-xs font-bold text-teal-600 font-mono'>{r.is_disqualified ? 'DSQ' : r.waktu}</span>
+                                    <>
+                                      <span className='text-xs font-bold text-teal-600 font-mono'>{r.waktu}</span>
+                                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${r.is_disqualified ? 'border-red-400 text-red-600' : 'border-gray-300 text-gray-500'}`}>
+                                        {r.is_disqualified ? 'DQ' : 'No'}
+                                      </span>
+                                    </>
                                   )}
                                   
                                   {!isEditing && <Icon icon="mdi:pencil" className='text-gray-400 text-xs' />}
@@ -593,11 +612,16 @@ export default function HasilAcaraPage() {
                         <button 
                           onClick={() => {
                             if (!isEditing) {
-                              const initTimes: Record<string, string> = {}
-                              detailData.sementara.forEach(x => { if(x.waktu) initTimes[x.id] = x.waktu })
-                              setEditTimes(initTimes)
-                            }
-                            setIsEditing(!isEditing)
+                            const initTimes: Record<string, string> = {}
+                            const initDqs: Record<string, boolean> = {}
+                            detailData.sementara.forEach(x => { 
+                              if(x.waktu) initTimes[x.id] = x.waktu 
+                              initDqs[x.id] = x.is_disqualified || false
+                            })
+                            setEditTimes(initTimes)
+                            setEditDqs(initDqs)
+                          }
+                          setIsEditing(!isEditing)
                           }} 
                           className='flex items-center gap-x-2 bg-[#198182] hover:bg-[#14696a] text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors'
                         >

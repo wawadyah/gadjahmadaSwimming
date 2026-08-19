@@ -32,11 +32,7 @@ export async function PATCH(
     }
 
     const { id: resultId } = await params
-    const { finish_time } = await req.json()
-
-    if (!finish_time) {
-      return NextResponse.json({ message: 'finish_time harus diisi' }, { status: 400 })
-    }
+    const { finish_time, is_disqualified } = await req.json()
 
     const result = await prisma.raceResult.findUnique({ where: { id: resultId } })
     if (!result) {
@@ -46,12 +42,18 @@ export async function PATCH(
     // Jika original_time belum ada, simpan finish_time yang lama
     const originalTime = result.original_time ?? result.finish_time
 
+    const dataToUpdate: any = {}
+    if (finish_time !== undefined) {
+      dataToUpdate.finish_time = finish_time
+      dataToUpdate.original_time = originalTime
+    }
+    if (is_disqualified !== undefined) {
+      dataToUpdate.is_disqualified = is_disqualified
+    }
+
     const updated = await prisma.raceResult.update({
       where: { id: resultId },
-      data: {
-        finish_time,
-        original_time: originalTime
-      }
+      data: dataToUpdate
     })
 
     return NextResponse.json({
