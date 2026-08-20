@@ -413,6 +413,7 @@ export default function LandingPage() {
   });
 
   const [targetDateStr, setTargetDateStr] = useState('2026-08-20T23:59:00+07:00');
+  const [eventConfig, setEventConfig] = useState<any>(null);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -422,8 +423,11 @@ export default function LandingPage() {
         const res = await fetch(`/api/event-config?_t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const result = await res.json();
-          if (result.data?.registration_close) {
-            setTargetDateStr(result.data.registration_close);
+          if (result.data) {
+            setEventConfig(result.data);
+            if (result.data.registration_close) {
+              setTargetDateStr(result.data.registration_close);
+            }
           }
         }
       } catch (err) {
@@ -875,7 +879,11 @@ export default function LandingPage() {
                     }} 
                   >
                     <p className="text-[#0D6768] font-semibold text-[10px] sm:text-sm md:text-2xl tracking-wide">Pendaftaran</p>
-                    <p className="text-[#124747] font-bold text-xs sm:text-base md:text-2xl leading-tight">5 Juli - 20 Agustus<br/> 2026</p>
+                    <p className="text-[#124747] font-bold text-xs sm:text-base md:text-2xl leading-tight">
+                      {isClient && eventConfig?.registration_open && eventConfig?.registration_close
+                        ? `${new Date(eventConfig.registration_open).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })} - ${new Date(eventConfig.registration_close).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`
+                        : '5 Juli - 20 Agustus 2026'}
+                    </p>
                   </div>
                 </div>
                 
@@ -893,7 +901,15 @@ export default function LandingPage() {
                   >
                     {/* Mengubah text-2xl bawaan mobile menjadi text-[10px] agar pas */}
                     <p className="text-[#0D6768] font-semibold text-[10px] sm:text-sm md:text-2xl tracking-wide">Tutup pendaftaran</p>
-                    <p className="text-[#124747] font-bold text-xs sm:text-base md:text-2xl leading-tight">20 Agustus 2026<br/> 23.59 WIB</p>
+                    <p className="text-[#124747] font-bold text-xs sm:text-base md:text-2xl leading-tight">
+                      {isClient && eventConfig?.registration_close
+                        ? `${new Date(eventConfig.registration_close).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`
+                        : '20 Agustus 2026'}
+                      <br/> 
+                      {isClient && eventConfig?.registration_close
+                        ? `${new Date(eventConfig.registration_close).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':')} WIB`
+                        : '23.59 WIB'}
+                    </p>
                   </div>
                 </div>
 
