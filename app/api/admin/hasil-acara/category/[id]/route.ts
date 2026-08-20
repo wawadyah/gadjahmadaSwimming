@@ -64,12 +64,7 @@ export async function GET(
     if (!category) {
       return NextResponse.json({ message: 'Kategori tidak ditemukan' }, { status: 404 })
     }
-    if (!category.event_books[0]?.is_curated) {
-      return NextResponse.json(
-        { message: 'Hasil untuk kategori ini belum dikurasi oleh admin' },
-        { status: 403 }
-      )
-    }
+    // Removed the curation check so Admin can view details to curate it
  
     const heats = await prisma.raceHeat.findMany({
       where: { category_id: categoryId },
@@ -104,7 +99,11 @@ export async function GET(
  
     // ---------- Bentuk 1: Hasil Sementara (flat, campur jenjang) ----------
     const sementara = [...allResults]
-      .sort((a, b) => compareTime(a.finish_time, b.finish_time))
+      .sort((a, b) => {
+        if (a.is_disqualified && !b.is_disqualified) return 1
+        if (!a.is_disqualified && b.is_disqualified) return -1
+        return compareTime(a.finish_time, b.finish_time)
+      })
       .map((r, idx) => ({
         id: r.id,
         rank: idx + 1,
@@ -131,7 +130,11 @@ export async function GET(
     const final = Array.from(groupMap.entries()).map(([jenjang, rows]) => ({
       kategori: jenjang,
       rows: [...rows]
-        .sort((a, b) => compareTime(a.finish_time, b.finish_time))
+        .sort((a, b) => {
+          if (a.is_disqualified && !b.is_disqualified) return 1
+          if (!a.is_disqualified && b.is_disqualified) return -1
+          return compareTime(a.finish_time, b.finish_time)
+        })
         .map((r, idx) => ({
           id: r.id,
           rank: idx + 1,

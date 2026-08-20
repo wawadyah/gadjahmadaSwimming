@@ -58,7 +58,7 @@ export default function HasilAcaraPage() {
   const [isUnduhOpen, setIsUnduhOpen] = useState(false)
   const [categories, setCategories] = useState<CategoryItem[]>([])
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<'sementara' | 'final'>('sementara')
+  const [activeTab, setActiveTab] = useState<'final'>('final')
   const [detail, setDetail] = useState<DetailData | null>(null)
   const [isLoadingList, setIsLoadingList] = useState(true)
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
@@ -73,7 +73,7 @@ export default function HasilAcaraPage() {
       setCategories(list)
       if (list.length > 0) {
         setSelectedCategoryId(list[0].id)
-        setActiveTab(list[0].is_final ? 'final' : 'sementara')
+        setActiveTab('final')
       }
     } catch (error) {
       console.error('Gagal memuat hasil acara manager:', error)
@@ -103,9 +103,9 @@ export default function HasilAcaraPage() {
     if (selectedCategoryId) fetchDetail(selectedCategoryId)
   }, [selectedCategoryId, fetchDetail])
 
-  const handleSelectCategory = (cat: CategoryItem, tab: 'sementara' | 'final') => {
+  const handleSelectCategory = (cat: CategoryItem) => {
     setSelectedCategoryId(cat.id)
-    setActiveTab(tab)
+    setActiveTab('final')
   }
 
   const selectedCategoryMeta = categories.find((c) => c.id === selectedCategoryId)
@@ -151,7 +151,7 @@ export default function HasilAcaraPage() {
                   return (
                     <div
                       key={item.id}
-                      className={`w-full flex flex-col p-4 rounded-xl border transition-all ${isActiveMenu && activeTab === 'final' ? 'bg-white border-[#F39C12] shadow-sm' : isActiveMenu && activeTab === 'sementara' ? 'bg-[#E8F8F0]/40 border-[#2ECC71]' : 'bg-white border-gray-100'}`}
+                      className={`w-full flex flex-col p-4 rounded-xl border transition-all ${isActiveMenu && activeTab === 'final' ? 'bg-white border-[#F39C12] shadow-sm' : 'bg-white border-gray-100'}`}
                     >
                       <div className='flex items-center justify-between'>
                         <div className='flex flex-col gap-y-1 text-left'>
@@ -165,17 +165,9 @@ export default function HasilAcaraPage() {
                       </div>
 
                       <div className='flex flex-col gap-y-2 mt-3'>
-                        {/* Hasil Sementara — selalu enabled (prasyaratnya cuma is_curated, yang sudah pasti true karena kategori ini muncul di list) */}
-                        <button
-                          onClick={() => handleSelectCategory(item, 'sementara')}
-                          className={`flex justify-between items-center px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${isActiveMenu && activeTab === 'sementara' ? 'bg-[#2ECC71] text-white' : 'bg-[#E8F8F0] text-[#2ECC71] hover:bg-[#D1F2DF]'}`}
-                        >
-                          Hasil Sementara <Icon icon="mdi:chevron-right" className="text-sm" />
-                        </button>
-
                         {/* Hasil Final — disabled kalau belum is_final */}
                         <button
-                          onClick={() => item.is_final && handleSelectCategory(item, 'final')}
+                          onClick={() => item.is_final && handleSelectCategory(item)}
                           disabled={!item.is_final}
                           className={`flex justify-between items-center px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
                             !item.is_final
@@ -225,8 +217,7 @@ export default function HasilAcaraPage() {
                 <div className='py-16 text-center text-xs text-gray-400'>Pilih nomor lomba dari daftar di sebelah kiri.</div>
               ) : !detail ? (
                 <div className='py-16 text-center text-xs text-gray-400'>Gagal memuat data hasil.</div>
-              ) : activeTab === 'final' ? (
-
+              ) : (
                 detail.final.length === 0 ? (
                   <div className='py-16 text-center text-xs text-gray-400'>Belum ada data hasil final.</div>
                 ) : (
@@ -274,55 +265,6 @@ export default function HasilAcaraPage() {
                   </div>
                   ))
                 )
-
-              ) : (
-
-                <div className='flex flex-col w-full'>
-                  <div className='bg-[#E8F8F0] px-6 py-2.5 border-y border-[#D1F2DF] flex items-center justify-between'>
-                    <h4 className='text-[11px] font-bold text-[#198182]'>Seluruh Lintasan</h4>
-                    <span className='text-[9px] font-bold text-[#F39C12] bg-[#FFF9E6] px-2 py-0.5 rounded-md'>
-                      Hasil sementara, dapat direvisi admin
-                    </span>
-                  </div>
-                  {detail.sementara.length === 0 ? (
-                    <div className='py-16 text-center text-xs text-gray-400'>Belum ada data hasil.</div>
-                  ) : (
-                    <div className='w-full overflow-x-auto'>
-                      <table className='w-full min-w-[600px] text-left border-collapse'>
-                        <thead>
-                        <tr className='text-[10px] font-bold text-gray-500 border-b border-gray-100'>
-                          <th className='py-3 px-6 w-16 text-center'>Rank</th>
-                          <th className='py-3 px-4 w-16 text-center'>Lintasan</th>
-                          <th className='py-3 px-4'>Nama Atlet</th>
-                          <th className='py-3 px-4'>Kategori</th>
-                          <th className='py-3 px-4'>Institusi</th>
-                          <th className='py-3 px-6 w-32'>Waktu</th>
-                        </tr>
-                      </thead>
-                      <tbody className='divide-y divide-gray-100/50'>
-                        {detail.sementara.map((row, idx) => (
-                          <tr key={idx} className='hover:bg-gray-50/50 transition-colors'>
-                            <td className='py-3 px-6 text-center text-xs font-bold text-gray-700'>{row.rank}</td>
-                            <td className='py-3 px-4 text-center'>
-                              <span className='text-xs font-bold text-[#2ECC71]'>{row.lintasan}</span>
-                            </td>
-                            <td className='py-3 px-4 text-xs font-bold text-gray-800'>{row.nama}</td>
-                            <td className='py-3 px-4'>
-                              <span className='text-[10px] font-bold text-[#2ECC71] bg-[#E8F8F0] px-2 py-1 rounded-md'>
-                                {row.kategori}
-                              </span>
-                            </td>
-                            <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>{row.institusi}</td>
-                            <td className='py-3 px-6 text-[11px] font-bold text-gray-700 tabular-nums'>
-                              {row.is_disqualified ? <span className='text-red-500'>DSQ</span> : (row.waktu ?? '—')}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
               )}
 
             </div>

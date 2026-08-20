@@ -65,10 +65,10 @@ interface LaneResult {
     const [heats, setHeats]               = useState<HeatItem[]>([])
     const [selectedHeat, setSelectedHeat] = useState<HeatItem | null>(null)
     const [times, setTimes]               = useState<Record<string, string>>({})
+    const [dqs, setDqs]                   = useState<Record<string, boolean>>({})
     const [errors, setErrors]             = useState<Record<string, boolean>>({})
     const [isLoading, setIsLoading]       = useState(true)
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [isFinishing, setIsFinishing]   = useState(false)
 
     // ── Fetch daftar heat ──────────────────────────────────────────────────────
     const fetchHeats = useCallback(async () => {
@@ -95,9 +95,14 @@ interface LaneResult {
     // ── Pilih heat ─────────────────────────────────────────────────────────────
     function selectHeat(heat: HeatItem) {
       setSelectedHeat(heat)
-      const init: Record<string, string> = {}
-      heat.results.forEach(r => { init[r.registration_id] = r.finish_time ?? '' })
-      setTimes(init)
+      const initTimes: Record<string, string> = {}
+      const initDqs: Record<string, boolean> = {}
+      heat.results.forEach(r => {
+        initTimes[r.registration_id] = r.finish_time ?? ''
+        initDqs[r.registration_id] = r.is_disqualified
+      })
+      setTimes(initTimes)
+      setDqs(initDqs)
       setErrors({})
     }
 
@@ -140,6 +145,7 @@ interface LaneResult {
       let hasError = false
       selectedHeat.results.forEach(r => {
         const val = times[r.registration_id] ?? ''
+        // If DQ is selected, we might not strictly require valid time, but let's just validate if not empty
         if (val && !isValidTime(val)) { newErrors[r.registration_id] = true; hasError = true }
       })
       if (hasError) { setErrors(newErrors); return }
@@ -153,6 +159,7 @@ interface LaneResult {
             results: selectedHeat.results.map(r => ({
               registration_id: r.registration_id,
               finish_time: times[r.registration_id]?.trim().replace(/:(\d{2})$/, '.$1') || null,
+              is_disqualified: dqs[r.registration_id] || false,
             })),
           }),
         })
@@ -160,39 +167,21 @@ interface LaneResult {
         const result = await res.json()
         if (!res.ok) { alert(result.message || 'Gagal mengirim data'); return }
 
+        // Automatically finish heat after saving results
+        const resFinish = await fetchWithAuth(`/api/referee/heats/${selectedHeat.id}/finish`, {
+          method: 'PATCH',
+        })
+        if (!resFinish.ok) {
+           alert('Berhasil menyimpan, tetapi gagal menandai heat selesai.')
+           return
+        }
+
         alert('Data berhasil dikirim ke Admin!')
         fetchHeats()
       } catch {
         alert('Terjadi kesalahan saat mengirim data.')
       } finally {
         setIsSubmitting(false)
-      }
-    }
-
-    // ── Tandai heat selesai (aksi TERPISAH dari submit hasil) ──────────────────
-    async function handleFinishHeat() {
-      if (!selectedHeat) return
-
-      const confirmed = window.confirm(
-        'Tandai heat ini sebagai SELESAI? Setelah ditandai selesai, data tidak dapat diubah lagi.'
-      )
-      if (!confirmed) return
-
-      try {
-        setIsFinishing(true)
-        const res = await fetchWithAuth(`/api/referee/heats/${selectedHeat.id}/finish`, {
-          method: 'PATCH',
-        })
-        if (res.status === 401) { localStorage.removeItem('token'); router.push('/login'); return }
-        const result = await res.json()
-        if (!res.ok) { alert(result.message || 'Gagal menandai heat selesai'); return }
-
-        alert('Heat berhasil ditandai selesai.')
-        fetchHeats()
-      } catch {
-        alert('Terjadi kesalahan saat menandai heat selesai.')
-      } finally {
-        setIsFinishing(false)
       }
     }
 
@@ -336,7 +325,7 @@ interface LaneResult {
                                   {result.institution}
                                 </td>
                                 <td className="py-3 px-4">
-                                  <div className="flex items-center justify-center">
+                                  <div className="flex items-center justify-center gap-x-2">
                                     <input
                                       type="text"
                                       value={times[result.registration_id] ?? ''}
@@ -344,16 +333,27 @@ interface LaneResult {
                                       placeholder="mm:ss.cc"
                                       maxLength={8}
                                       disabled={isFinished}
-                                      className={`w-28 text-center text-xs font-mono px-2 py-1.5 border rounded-lg focus:outline-none transition-colors
+                                      className={`w-24 text-center text-xs font-mono px-2 py-1.5 border rounded-lg focus:outline-none transition-colors
                                         ${hasError
                                           ? 'border-red-400 bg-red-50 text-red-600 focus:border-red-500'
                                           : 'border-gray-200 focus:border-[#198182] bg-white'}
                                         ${isFinished ? 'bg-gray-50 text-gray-400 cursor-not-allowed' : ''}`}
                                     />
+                                    <select
+                                      value={dqs[result.registration_id] ? 'DQ' : 'No'}
+                                      onChange={(e) => setDqs(prev => ({ ...prev, [result.registration_id]: e.target.value === 'DQ' }))}
+                                      disabled={isFinished}
+                                      className={`w-16 text-xs px-1 py-1.5 border rounded-lg focus:outline-none transition-colors
+                                        ${dqs[result.registration_id] ? 'border-red-400 text-red-600 font-bold' : 'border-gray-200 text-gray-600'}
+                                        ${isFinished ? 'bg-gray-50 cursor-not-allowed' : 'bg-white cursor-pointer hover:border-[#198182]'}`}
+                                    >
+                                      <option value="No">No</option>
+                                      <option value="DQ">DQ</option>
+                                    </select>
                                     {hasError && (
                                       <Icon
                                         icon="mdi:alert-circle"
-                                        className="text-red-500 text-base ml-1.5 flex-shrink-0"
+                                        className="text-red-500 text-base flex-shrink-0"
                                       />
                                     )}
                                   </div>
@@ -370,38 +370,23 @@ interface LaneResult {
                 {selectedHeat.status !== 'FINISHED' && (
                   <>
                     <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-4 py-3.5 flex items-start gap-x-3">
-                      <Icon icon="mdi:alert-outline" className="text-[#F59E0B] text-lg mt-0.5 flex-shrink-0" />
                       <div className="flex flex-col gap-y-1">
-                        <p className="text-[11px] font-extrabold text-gray-800">Pastikan data sudah benar sebelum dikirim</p>
-                        <ul className="text-[10px] text-gray-600 list-disc list-inside space-y-0.5">
-                          <li>Periksa kembali waktu di setiap lane</li>
-                          <li>Pastikan tidak ada lane yang kosong</li>
-                          <li>"Kirim ke Admin" bisa dilakukan berkali-kali untuk perbaikan data</li>
-                          <li>Setelah ditandai "Selesai", data tidak dapat diubah lagi</li>
+                        <ul className="text-[11px] text-gray-800 list-disc list-inside space-y-0.5">
+                          <li>Setelah dikirim, data akan menunggu kurasi admin</li>
                         </ul>
+                        <p className="text-[10px] text-gray-600 font-medium">*Data yang sudah dikirim tidak dapat diubah. Jika ada kesalahan, hubungi admin.</p>
                       </div>
                     </div>
 
                     <div className="flex justify-end gap-x-3">
                       <button
                         onClick={handleSubmit}
-                        disabled={isSubmitting || isFinishing || selectedHeat.results.length === 0}
-                        className="bg-[#124747] hover:bg-[#198182] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-bold px-7 py-3 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer shadow-sm"
+                        disabled={isSubmitting || selectedHeat.results.length === 0}
+                        className="bg-[#198182] hover:bg-[#124747] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-bold px-7 py-3 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer shadow-sm"
                       >
                         {isSubmitting
                           ? <><Icon icon="mdi:loading" className="animate-spin text-base" /> Mengirim...</>
                           : <><span>Kirim ke Admin</span><Icon icon="mdi:send" className="text-base" /></>
-                        }
-                      </button>
-
-                      <button
-                        onClick={handleFinishHeat}
-                        disabled={isSubmitting || isFinishing || selectedHeat.results.length === 0}
-                        className="bg-white border border-[#2ECC71] text-[#2ECC71] hover:bg-[#E8F8F0] disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold px-7 py-3 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer shadow-sm"
-                      >
-                        {isFinishing
-                          ? <><Icon icon="mdi:loading" className="animate-spin text-base" /> Menandai...</>
-                          : <><Icon icon="mdi:check-circle-outline" className="text-base" /><span>Tandai Heat Selesai</span></>
                         }
                       </button>
                     </div>

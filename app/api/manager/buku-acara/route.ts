@@ -38,28 +38,28 @@ export async function GET(req: NextRequest) {
     const limit = Math.max(1, parseInt(searchParams.get('limit') || '8'))
     const skip = (page - 1) * limit
 
-    const whereClause = {
-      event_books: {
-        some: {
-          type: 'PROGRAM_BOOK' as const,
-          is_curated: true,
-          is_visible_to_manager: true,
-        },
-      },
-    }
-
+    // Ambil semua kategori (termasuk yang belum dipublikasi)
     const [categories, totalItems] = await Promise.all([
       prisma.swimmingCategory.findMany({
-        where: whereClause,
         skip,
         take: limit,
         orderBy: { created_at: 'asc' },
         include: {
           _count: { select: { race_heats: true } },
+          event_books: {
+            where: { type: 'PROGRAM_BOOK' },
+            select: { is_curated: true, is_visible_to_manager: true },
+          },
         },
       }),
-      prisma.swimmingCategory.count({ where: whereClause }),
+      prisma.swimmingCategory.count(),
     ])
+
+    // Cek apakah sudah ada yang dipublikasikan ke manager
+    const publishedCount = await prisma.eventBook.count({
+      where: { type: 'PROGRAM_BOOK', is_visible_to_manager: true },
+    })
+    const isPublished = publishedCount > 0
 
     const data = categories.map((cat) => ({
       id: cat.id,
@@ -68,12 +68,14 @@ export async function GET(req: NextRequest) {
       distance_meters: cat.distance_meters,
       gender: cat.gender,
       heat_count: cat._count.race_heats,
-      is_curated: true,
+      is_curated: cat.event_books[0]?.is_curated ?? false,
+      is_published: cat.event_books[0]?.is_visible_to_manager ?? false,
     }))
 
     return NextResponse.json({
       success: true,
       data,
+      is_published: isPublished,
       pagination: {
         page,
         limit,

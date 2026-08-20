@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
@@ -15,6 +15,48 @@ interface CategoryItem {
   total_heats: number
   finished_heats: number
   is_final: boolean
+  is_curated?: boolean
+  has_result?: boolean
+  curated_at?: string | null
+}
+
+const CountdownBadge = ({ curatedAt, onExpire }: { curatedAt: string, onExpire?: () => void }) => {
+  const [timeLeft, setTimeLeft] = useState('');
+  const [isExpired, setIsExpired] = useState(false);
+
+  useEffect(() => {
+    const calculateTime = () => {
+      const now = new Date().getTime();
+      const curatedTime = new Date(curatedAt).getTime();
+      const endTime = curatedTime + 15 * 60 * 1000;
+      const diff = endTime - now;
+
+      if (diff <= 0) {
+        setTimeLeft('00:00');
+        if (!isExpired) {
+          setIsExpired(true);
+          onExpire?.();
+        }
+        return true;
+      }
+      const m = Math.floor(diff / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      setTimeLeft(`${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`);
+      return false;
+    };
+
+    if (calculateTime()) return;
+    
+    const interval = setInterval(() => {
+      if (calculateTime()) clearInterval(interval);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [curatedAt, isExpired, onExpire]);
+
+  if (isExpired) {
+    return <span className='text-[10px] font-bold bg-red-500 text-white px-2 py-1 rounded-md'>00:00</span>
+  }
+  return <span className='text-[10px] font-bold bg-[#198182] text-white px-2 py-1 rounded-md'>{timeLeft || '15:00'}</span>
 }
 
 interface MenungguKurasiItem {
@@ -76,10 +118,13 @@ interface DetailData {
 const GENDER_LABEL: Record<string, string> = { MALE: 'Putra', FEMALE: 'Putri', MIXED: 'Mix' }
 
 export default function HasilAcaraPage() {
-  const [activeTab, setActiveTab] = useState<'menunggu' | 'sementara' | 'final'>('menunggu')
+  const [activeTab, setActiveTab] = useState<'sementara' | 'final'>('sementara')
   const [stats, setStats] = useState({ menunggu: 0, sementara: 0, final: 0 })
   const [menungguList, setMenungguList] = useState<MenungguKurasiItem[]>([])
   const [terkurasiList, setTerkurasiList] = useState<CategoryItem[]>([])
+  
+  const [searchQuery, setSearchQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('Semua Kategori')
   
   const [selectedMenungguId, setSelectedMenungguId] = useState<string | null>(null)
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
@@ -98,10 +143,17 @@ export default function HasilAcaraPage() {
   // Edit Mode state
   const [isEditing, setIsEditing] = useState(false)
   const [editTimes, setEditTimes] = useState<Record<string, string>>({})
+  const [editDqs, setEditDqs] = useState<Record<string, boolean>>({})
   const [isSavingEdit, setIsSavingEdit] = useState(false)
 
   // Modal Final state
   const [isModalFinalOpen, setIsModalFinalOpen] = useState(false)
+
+  // Pagination for Sementara Detail
+  const [sementaraPage, setSementaraPage] = useState(1)
+  const itemsPerSementaraPage = 8
+
+  const [expiredFlags, setExpiredFlags] = useState<Record<string, boolean>>({})
 
   // --- Fetches ---
   const fetchMainData = useCallback(async () => {
@@ -119,33 +171,30 @@ export default function HasilAcaraPage() {
       setMenungguList(result.menungguKurasi)
       setTerkurasiList(result.terkurasi)
 
-      if (activeTab === 'menunggu' && result.menungguKurasi.length > 0 && !selectedMenungguId) {
-        setSelectedMenungguId(result.menungguKurasi[0].id)
-      } else if (activeTab !== 'menunggu' && result.terkurasi.length > 0 && !selectedCategoryId) {
+      if (result.terkurasi.length > 0 && !selectedCategoryId) {
         const cat = result.terkurasi[0]
         setSelectedCategoryId(cat.id)
+        setSementaraPage(1)
       }
     } catch (error) {
       console.error(error)
     } finally {
       setIsLoadingMain(false)
     }
-  }, [activeTab, selectedMenungguId, selectedCategoryId])
+  }, [selectedMenungguId, selectedCategoryId])
 
   useEffect(() => { fetchMainData() }, [fetchMainData])
 
-  // Fetch heat details for Menunggu Kurasi
+  // Fetch Heat Results (Menunggu) - NOW UNUSED but let's just make it safely return or remove it.
   useEffect(() => {
     async function fetchHeatResults() {
-      if (!selectedMenungguId || activeTab !== 'menunggu') return
+      if (!selectedMenungguId) return
       try {
         setIsLoadingDetail(true)
-        // Use the new admin API endpoint to fetch heat details
-        const res = await fetchWithAuth(`/api/admin/hasil-acara/heat/${selectedMenungguId}`, { method: 'GET' })
-        const result = await res.json()
-        if (result.success) {
-          setHeatResults(result.data)
-        }
+        const res = await fetchWithAuth(`/api/admin/hasil-acara/heat/${selectedMenungguId}/results`, { method: 'GET' })
+        if (!res.ok) throw new Error('Gagal memuat detail hasil')
+        const data = await res.json()
+        setHeatResults(data.data)
       } catch (error) {
         console.error(error)
       } finally {
@@ -153,12 +202,12 @@ export default function HasilAcaraPage() {
       }
     }
     fetchHeatResults()
-  }, [selectedMenungguId, activeTab])
+  }, [selectedMenungguId])
 
   // Fetch Category Details for Sementara & Final
   useEffect(() => {
     async function fetchCategoryDetail() {
-      if (!selectedCategoryId || activeTab === 'menunggu') return
+      if (!selectedCategoryId) return
       try {
         setIsLoadingDetail(true)
         const res = await fetchWithAuth(`/api/admin/hasil-acara/category/${selectedCategoryId}`, { method: 'GET' })
@@ -190,6 +239,39 @@ export default function HasilAcaraPage() {
     }
   }
 
+  // Approve heat from Hasil Sementara view — starts the 15-minute countdown
+  const handleApproveHeatFromSementara = async () => {
+    if (!selectedCategoryId) return
+    try {
+      setIsApproving(true)
+      const res = await fetchWithAuth(`/api/admin/hasil-acara/category/${selectedCategoryId}/curate`, {
+        method: 'PATCH',
+        body: JSON.stringify({ action: 'CURATE' })
+      })
+      if (!res.ok) throw new Error('Gagal menyetujui heat')
+      await fetchMainData()
+      // Also refresh detail data so curated_at updates
+      const res2 = await fetchWithAuth(`/api/admin/hasil-acara/category/${selectedCategoryId}`, { method: 'GET' })
+      if (res2.ok) setDetailData(await res2.json())
+    } catch (e) {
+      alert('Gagal menyetujui heat')
+    } finally {
+      setIsApproving(false)
+    }
+  }
+
+  const handleAutoFinalize = useCallback(async (categoryId: string) => {
+    try {
+      await fetchWithAuth(`/api/admin/hasil-acara/category/${categoryId}/curate`, {
+        method: 'PATCH',
+        body: JSON.stringify({ action: 'FINALIZE' })
+      })
+      await fetchMainData()
+    } catch (e) {
+      console.error('Auto finalize failed', e)
+    }
+  }, [fetchMainData])
+
   const handleEditTimeChange = (id: string, val: string) => {
     let digits = val.replace(/\D/g, '').slice(0, 6)
     if (digits.length >= 1 && parseInt(digits[0], 10) >= 6) digits = '5' + digits.slice(1)
@@ -207,7 +289,10 @@ export default function HasilAcaraPage() {
       const promises = Object.entries(editTimes).map(([id, time]) => 
         fetchWithAuth(`/api/admin/hasil-acara/result/${id}`, {
           method: 'PATCH',
-          body: JSON.stringify({ finish_time: time })
+          body: JSON.stringify({ 
+            finish_time: time,
+            is_disqualified: editDqs[id] || false
+          })
         })
       )
       await Promise.all(promises)
@@ -231,6 +316,17 @@ export default function HasilAcaraPage() {
   const selectedMenunggu = menungguList.find(m => m.id === selectedMenungguId)
   const selectedCategoryMeta = terkurasiList.find(c => c.id === selectedCategoryId)
 
+  const isRevisiExpired = useMemo(() => {
+    if (!selectedCategoryId || !selectedCategoryMeta) return false
+    if (selectedCategoryMeta.is_final) return true
+    if (!selectedCategoryMeta.curated_at) return false
+    if (expiredFlags[selectedCategoryId]) return true
+    
+    const now = new Date().getTime()
+    const curatedTime = new Date(selectedCategoryMeta.curated_at).getTime()
+    return (now - curatedTime) >= 15 * 60 * 1000
+  }, [selectedCategoryId, selectedCategoryMeta, expiredFlags])
+
   const renderMedal = (rank: number, inModal: boolean = false) => {
     if (rank === 1) return <span className="font-bold text-[#C98C07]">1</span>;
     if (rank === 2) return <span className="font-bold text-[#A5A5A5]">2</span>;
@@ -238,7 +334,17 @@ export default function HasilAcaraPage() {
     return <span className="text-gray-500 font-bold">{rank}</span>;
   }
 
-  const currentList = activeTab === 'menunggu' ? menungguList : terkurasiList;
+  const currentList = terkurasiList.filter(item => {
+    const categoryName = `${item.distance_meters}m ${item.stroke} ${GENDER_LABEL[item.gender]}`.toLowerCase();
+    const searchMatch = categoryName.includes(searchQuery.toLowerCase());
+    
+    let filterMatch = true;
+    if (categoryFilter !== 'Semua Kategori') {
+      filterMatch = item.stroke.toLowerCase() === categoryFilter.toLowerCase() || GENDER_LABEL[item.gender].toLowerCase() === categoryFilter.toLowerCase();
+    }
+    
+    return searchMatch && filterMatch;
+  });
   const totalItems = currentList.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -315,37 +421,90 @@ export default function HasilAcaraPage() {
         {/* Content Section */}
         <div className='bg-white rounded-2xl drop-shadow-gsc border border-gray-100 p-6 flex flex-col gap-y-4 flex-1'>
           {/* Tabs */}
-          <div className='flex items-center gap-x-6 border-b border-gray-100 pb-2'>
-            <button onClick={() => { setActiveTab('menunggu'); setCurrentPage(1); }} className={`text-sm font-bold pb-2 ${activeTab === 'menunggu' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400 hover:text-gray-600'}`}>Menunggu Kurasi</button>
-            <button onClick={() => { setActiveTab('sementara'); setCurrentPage(1); }} className={`text-sm font-bold pb-2 ${activeTab === 'sementara' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400 hover:text-gray-600'}`}>Hasil Sementara</button>
-            <button onClick={() => { setActiveTab('final'); setCurrentPage(1); }} className={`text-sm font-bold pb-2 ${activeTab === 'final' ? 'text-[#198182] border-b-2 border-[#198182]' : 'text-gray-400 hover:text-gray-600'}`}>Hasil Final</button>
-            <div className='ml-auto flex items-center gap-x-3'>
-              {/* Other Actions if needed */}
-            </div>
+          <div className='flex items-center gap-x-6 border-b border-gray-200'>
+            <button onClick={() => { setActiveTab('sementara'); setCurrentPage(1); }} className={`text-[15px] font-bold pb-3 border-b-[3px] ${activeTab === 'sementara' ? 'text-[#198182] border-[#198182]' : 'text-gray-400 border-transparent hover:text-gray-600'}`}>Hasil Sementara</button>
+            <button onClick={() => { setActiveTab('final'); setCurrentPage(1); }} className={`text-[15px] font-bold pb-3 border-b-[3px] ${activeTab === 'final' ? 'text-[#198182] border-[#198182]' : 'text-gray-400 border-transparent hover:text-gray-600'}`}>Hasil Final</button>
           </div>
 
           <div className='flex gap-x-6 items-start h-full'>
             {/* Left Column: List */}
-            <div className='w-[300px] flex-shrink-0 flex flex-col h-full'>
-              <h3 className='text-sm font-bold text-gray-800 mb-4'>
-                {activeTab === 'menunggu' ? 'Daftar Nomor Lomba' : 'Daftar Nomor Lomba'}
+            <div className='w-[350px] flex-shrink-0 flex flex-col h-full'>
+              <h3 className='text-sm font-bold text-gray-800 mb-3'>
+                Daftar Nomor Lomba
               </h3>
-              <div className='flex flex-col gap-y-3 overflow-y-auto max-h-[600px] pr-1 custom-scrollbar'>
+              
+              <div className='flex items-center gap-2 mb-4'>
+                <div className='relative flex-1'>
+                  <Icon icon="mdi:magnify" className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg' />
+                  <input 
+                    type='text' 
+                    placeholder='Cari nomor lomba...' 
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className='w-full pl-9 pr-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-[#198182]'
+                  />
+                </div>
+                <div className='relative w-[130px]'>
+                  <select 
+                    value={categoryFilter}
+                    onChange={(e) => setCategoryFilter(e.target.value)}
+                    className='w-full pl-3 pr-8 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-[#198182] appearance-none bg-white text-[#198182] font-semibold'
+                  >
+                    <option value="Semua Kategori">Semua Kategori</option>
+                    <option value="Putra">Putra</option>
+                    <option value="Putri">Putri</option>
+                    <option value="Mix">Mix</option>
+                  </select>
+                  <Icon icon="mdi:chevron-down" className='absolute right-2 top-1/2 -translate-y-1/2 text-[#198182] text-lg pointer-events-none' />
+                </div>
+              </div>
+
+              <div className='flex flex-col gap-y-3 overflow-y-auto max-h-[550px] pr-1 custom-scrollbar'>
                 {paginatedList.length === 0 ? <p className='text-xs text-gray-400'>Kosong</p> :
                   paginatedList.map(item => {
-                    const isMenunggu = activeTab === 'menunggu';
                     const id = item.id;
-                    const isSelected = isMenunggu ? selectedMenungguId === id : selectedCategoryId === id;
+                    const isSelected = selectedCategoryId === id;
                     const it = item as any; // Cast for generic access
                     return (
-                      <button key={id} onClick={() => isMenunggu ? setSelectedMenungguId(id as string) : setSelectedCategoryId(id as string)} className={`w-full text-left p-3 rounded-xl border transition-all ${isSelected ? 'bg-[#E8F8F0]/40 border-[#2ECC71]' : 'bg-white border-gray-100 hover:border-gray-200'}`}>
-                         <div className='flex flex-col gap-y-1'>
-                           <span className={`text-[11px] font-bold ${isSelected ? 'text-[#198182]' : 'text-gray-800'}`}>
+                      <button key={id} onClick={() => setSelectedCategoryId(id as string)} className={`w-full text-left p-4 rounded-xl border transition-all flex items-center gap-4 ${isSelected ? 'bg-[#F4FAFA] border-[#198182]' : 'bg-gray-50/50 border-gray-100 hover:border-gray-200'}`}>
+                         <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl flex-shrink-0 ${isSelected ? 'bg-[#E0FFFF] text-[#198182]' : 'bg-gray-200 text-gray-400'}`}>
+                           <Icon icon="mdi:account-group" />
+                         </div>
+                         <div className='flex flex-col gap-y-1 flex-1'>
+                           <span className={`text-[12px] font-bold ${isSelected ? 'text-gray-900' : 'text-gray-900'}`}>
                              {it.distance_meters}m {it.stroke} {GENDER_LABEL[it.gender]}
                            </span>
                            <span className='text-[10px] text-gray-500'>
-                             {isMenunggu ? `Heat ${it.heat_number} dari ${it.total_heats} | Wasit ${it.wasit}` : `Heat ${it.finished_heats} dari ${it.total_heats} selesai`}
+                             Wasit {it.wasit || '003'}
                            </span>
+                         </div>
+                         <div className='flex flex-col items-end gap-y-2 ml-auto'>
+                           {it.is_final ? (
+                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-600'>Sudah Selesai</span>
+                           ) : it.curated_at ? (
+                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-600'>Sedang Revisi</span>
+                           ) : it.has_result ? (
+                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700'>Menunggu Persetujuan</span>
+                           ) : (
+                             <span className='text-[8px] font-bold px-2 py-0.5 rounded-full bg-gray-200 text-gray-500'>Belum Dimulai</span>
+                           )}
+                           
+                           <div className='flex items-center gap-2'>
+                             {it.is_final ? (
+                               <span className='text-[10px] font-bold bg-red-600 text-white px-2 py-0.5 rounded'>00:00</span>
+                             ) : it.curated_at ? (
+                               <CountdownBadge 
+                                 curatedAt={it.curated_at} 
+                                 onExpire={() => {
+                                   setExpiredFlags(prev => ({ ...prev, [it.id]: true }))
+                                   handleAutoFinalize(it.id)
+                                 }} 
+                               />
+                             ) : (
+                               <span className='text-[10px] font-bold bg-gray-200 text-gray-500 px-2 py-0.5 rounded'>15:00</span>
+                             )}
+                             <Icon icon="mdi:chevron-right" className={`text-lg ${isSelected ? 'text-[#198182]' : 'text-gray-400'}`} />
+                           </div>
                          </div>
                       </button>
                     )
@@ -367,62 +526,7 @@ export default function HasilAcaraPage() {
 
             {/* Right Column: Detail */}
             <div className='flex-1 border border-gray-100 rounded-xl bg-white shadow-sm flex flex-col p-6 min-h-[400px]'>
-              {/* Menunggu Kurasi Detail */}
-              {activeTab === 'menunggu' && selectedMenunggu && (
-                <>
-                  <div className='flex items-center justify-between mb-6'>
-                     <div className='flex items-center gap-x-3'>
-                       <div className='w-10 h-10 bg-teal-50 rounded-full flex items-center justify-center text-teal-500'><Icon icon="mdi:swim" className="text-xl"/></div>
-                       <div>
-                         <h2 className='text-lg font-bold text-gray-900'>{selectedMenunggu.distance_meters}m {selectedMenunggu.stroke} {GENDER_LABEL[selectedMenunggu.gender]}</h2>
-                         <p className='text-xs text-gray-500'>Wasit {selectedMenunggu.wasit} | Heat {selectedMenunggu.heat_number} dari {selectedMenunggu.total_heats}</p>
-                       </div>
-                     </div>
-                     <span className='px-3 py-1 bg-yellow-50 text-yellow-600 text-[10px] font-bold rounded-lg border border-yellow-200 flex items-center gap-x-1'><Icon icon="mdi:clock-outline" /> Menunggu Kurasi</span>
-                  </div>
 
-                  <div className='border border-gray-200 rounded-lg overflow-hidden'>
-                    <table className='w-full text-left border-collapse'>
-                      <thead>
-                        <tr className='text-xs font-bold text-gray-800 bg-gray-100 border-b border-gray-200'>
-                          <th className='py-3 px-4 w-16 text-center'>Rank</th>
-                          <th className='py-3 px-4'>Atlet</th>
-                          <th className='py-3 px-4 border-r border-gray-200'>Asal Institusi</th>
-                          <th className='py-3 px-4 border-r border-gray-200'>Jenjang</th>
-                          <th className='py-3 px-4 text-center border-r border-gray-200'>Posisi</th>
-                          <th className='py-3 px-4 text-center'>Waktu</th>
-                        </tr>
-                      </thead>
-                      <tbody className='divide-y divide-gray-200'>
-                        {heatResults.length === 0 ? (
-                          <tr><td colSpan={6} className='py-8 text-center text-xs text-gray-400'>Tidak ada hasil</td></tr>
-                        ) : (
-                          sortedHeatResults.map((r, i) => (
-                            <tr key={r.id} className='bg-white'>
-                              <td className='py-3 px-4 text-center'>
-                                {renderMedal(i + 1, false)}
-                              </td>
-                              <td className='py-3 px-4 text-xs font-bold text-gray-800'>{r.athlete_name}</td>
-                              <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.institution}</td>
-                              <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.institution_type}</td>
-                              <td className='py-3 px-4 text-center text-xs font-bold text-gray-800 border-r border-gray-200'>{r.lane_number}</td>
-                              <td className='py-3 px-4 text-center text-xs font-bold text-teal-600 font-mono'>{r.is_disqualified ? 'DSQ' : r.finish_time}</td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className='mt-auto pt-6 flex justify-between items-center'>
-                    <p className='text-[10px] text-gray-400 flex items-center gap-x-1'><Icon icon="mdi:information-outline" className="text-teal-500"/> Pastikan waktu yang diinput sudah benar</p>
-                    <div className='flex gap-x-3'>
-                      <button className='text-red-500 text-xs font-bold border border-red-500 px-4 py-2 rounded-lg hover:bg-red-50'>Ajukan Perbaikan Heat</button>
-                      <button onClick={handleApproveHeat} disabled={isApproving} className='bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-x-1'>Setujui Hasil Heat <Icon icon="mdi:check" /></button>
-                    </div>
-                  </div>
-                </>
-              )}
 
               {/* Hasil Sementara Detail */}
               {activeTab === 'sementara' && selectedCategoryMeta && detailData && (
@@ -466,7 +570,7 @@ export default function HasilAcaraPage() {
                           </tr>
                         </thead>
                         <tbody className='divide-y divide-gray-200'>
-                          {detailData.sementara.map((r, i) => (
+                          {detailData.sementara.slice((sementaraPage - 1) * itemsPerSementaraPage, sementaraPage * itemsPerSementaraPage).map((r, i) => (
                             <tr key={r.id} className='bg-white'>
                               <td className='py-3 px-4 text-center'>
                                  {renderMedal(r.rank, false)}
@@ -478,13 +582,28 @@ export default function HasilAcaraPage() {
                               <td className='py-3 px-4 text-center'>
                                 <div className='flex items-center justify-center gap-x-2 relative group'>
                                   {isEditing ? (
-                                    <input 
-                                      value={editTimes[r.id] ?? (r.waktu || '')}
-                                      onChange={e => handleEditTimeChange(r.id, e.target.value)}
-                                      className='w-20 px-2 py-1 text-xs border rounded font-mono text-center focus:outline-none focus:border-teal-500'
-                                    />
+                                    <>
+                                      <input 
+                                        value={editTimes[r.id] ?? (r.waktu || '')}
+                                        onChange={e => handleEditTimeChange(r.id, e.target.value)}
+                                        className='w-20 px-2 py-1 text-xs border rounded font-mono text-center focus:outline-none focus:border-teal-500'
+                                      />
+                                      <select
+                                        value={editDqs[r.id] ? 'DQ' : 'No'}
+                                        onChange={(e) => setEditDqs(prev => ({ ...prev, [r.id]: e.target.value === 'DQ' }))}
+                                        className={`w-14 text-[10px] font-bold px-1 py-1 border rounded focus:outline-none transition-colors ${editDqs[r.id] ? 'border-red-400 text-red-600' : 'border-gray-200 text-gray-500'}`}
+                                      >
+                                        <option value="No">No</option>
+                                        <option value="DQ">DQ</option>
+                                      </select>
+                                    </>
                                   ) : (
-                                    <span className='text-xs font-bold text-teal-600 font-mono'>{r.is_disqualified ? 'DSQ' : r.waktu}</span>
+                                    <>
+                                      <span className='text-xs font-bold text-teal-600 font-mono'>{r.waktu}</span>
+                                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${r.is_disqualified ? 'border-red-400 text-red-600' : 'border-gray-300 text-gray-500'}`}>
+                                        {r.is_disqualified ? 'DQ' : 'No'}
+                                      </span>
+                                    </>
                                   )}
                                   
                                   {!isEditing && <Icon icon="mdi:pencil" className='text-gray-400 text-xs' />}
@@ -496,30 +615,73 @@ export default function HasilAcaraPage() {
                       </table>
                     </div>
                     
-                    <div className='flex justify-end gap-x-3 mt-6'>
+                    {(!isRevisiExpired || isEditing) && (
+                      <div className='flex justify-end gap-x-3 mt-6'>
+                        {!selectedCategoryMeta.curated_at && detailData.sementara.length > 0 && (
+                          <button 
+                            onClick={handleApproveHeatFromSementara}
+                            disabled={isApproving}
+                            className='flex items-center gap-x-2 bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors'
+                          >
+                            {isApproving ? 'Menyetujui...' : 'Setujui Hasil Heat'}
+                            <Icon icon="mdi:check-circle" />
+                          </button>
+                        )}
+                        
+                        {selectedCategoryMeta.curated_at && (
+                          <button 
+                            onClick={handleSaveEdits} 
+                            disabled={!isEditing || isSavingEdit} 
+                            className={`flex items-center gap-x-2 border border-gray-200 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${isEditing ? 'bg-gray-100 hover:bg-gray-200 text-gray-800' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
+                          >
+                            {isSavingEdit ? 'Menyimpan...' : 'Simpan Hasil Perubahan'}
+                            <Icon icon="mdi:content-save-outline" />
+                          </button>
+                        )}
+                        
+                        <button 
+                          onClick={() => {
+                            if (!isEditing) {
+                              const initTimes: Record<string, string> = {}
+                              const initDqs: Record<string, boolean> = {}
+                              detailData.sementara.forEach(x => { 
+                                if(x.waktu) initTimes[x.id] = x.waktu 
+                                initDqs[x.id] = x.is_disqualified || false
+                              })
+                              setEditTimes(initTimes)
+                              setEditDqs(initDqs)
+                            }
+                            setIsEditing(!isEditing)
+                          }} 
+                          disabled={!selectedCategoryMeta.curated_at || detailData.sementara.length === 0}
+                          className={`flex items-center gap-x-2 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${
+                            !selectedCategoryMeta.curated_at || detailData.sementara.length === 0
+                              ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                              : 'bg-[#198182] hover:bg-[#14696a] text-white'
+                          }`}
+                        >
+                          {isEditing ? 'Batal Revisi' : 'Revisi Hasil Waktu'}
+                          <Icon icon={isEditing ? "mdi:close" : "mdi:arrow-right"} />
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Pagination Arrows for Sementara */}
+                    <div className='flex justify-end gap-x-2 mt-4 text-[#198182]'>
                       <button 
-                        onClick={handleSaveEdits} 
-                        disabled={!isEditing || isSavingEdit} 
-                        className={`flex items-center gap-x-2 border border-gray-200 text-xs font-bold px-4 py-2 rounded-lg transition-colors ${isEditing ? 'bg-gray-100 hover:bg-gray-200 text-gray-800' : 'bg-gray-50 text-gray-400 cursor-not-allowed'}`}
-                      >
-                        {isSavingEdit ? 'Menyimpan...' : 'Simpan Hasil Perubahan'}
-                        <Icon icon="mdi:content-save-outline" />
+                        onClick={() => setSementaraPage(p => Math.max(1, p - 1))} 
+                        disabled={sementaraPage === 1} 
+                        className='disabled:opacity-30 disabled:cursor-not-allowed hover:text-[#124747] transition-colors'>
+                        <Icon icon="mdi:chevron-left" className='text-xl' />
                       </button>
                       <button 
-                        onClick={() => {
-                          if (!isEditing) {
-                            const initTimes: Record<string, string> = {}
-                            detailData.sementara.forEach(x => { if(x.waktu) initTimes[x.id] = x.waktu })
-                            setEditTimes(initTimes)
-                          }
-                          setIsEditing(!isEditing)
-                        }} 
-                        className='flex items-center gap-x-2 bg-[#198182] hover:bg-[#14696a] text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors'
-                      >
-                        {isEditing ? 'Batal Revisi' : 'Revisi Hasil Waktu'}
-                        <Icon icon={isEditing ? "mdi:close" : "mdi:arrow-right"} />
+                        onClick={() => setSementaraPage(p => Math.min(Math.ceil(detailData.sementara.length / itemsPerSementaraPage), p + 1))} 
+                        disabled={sementaraPage >= Math.ceil(detailData.sementara.length / itemsPerSementaraPage)} 
+                        className='disabled:opacity-30 disabled:cursor-not-allowed hover:text-[#124747] transition-colors'>
+                        <Icon icon="mdi:chevron-right" className='text-xl' />
                       </button>
                     </div>
+
                   </div>
                 </>
               )}

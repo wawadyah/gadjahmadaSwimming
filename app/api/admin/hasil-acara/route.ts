@@ -26,57 +26,24 @@ export async function GET(req: NextRequest) {
     const decoded = getDecoded(req)
     if (!decoded) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
-    // 1. Ambil data Heat yang berstatus FINISHED tetapi is_curated masih false
-    const uncuratedHeats = await prisma.raceHeat.findMany({
-      where: {
-        status: 'FINISHED',
-        is_curated: false,
-      },
-      include: {
-        category: true,
-        assigned_referee: true,
-      },
-      orderBy: { finished_at: 'desc' }
-    })
-    
-    // Perlu ambil total heats per kategori untuk menampilkan "Heat X dari Y"
-    const catIds = [...new Set(uncuratedHeats.map(h => h.category_id))]
-    const catHeatCounts = await prisma.raceHeat.groupBy({
-      by: ['category_id'],
-      where: { category_id: { in: catIds } },
-      _count: { _all: true }
-    })
-    const countMap = new Map(catHeatCounts.map(c => [c.category_id, c._count._all]))
-
-    // 2. Ambil kategori yang sudah dikurasi (untuk Hasil Sementara dan Final)
+    // 1. Ambil kategori yang sudah dikurasi (untuk Hasil Sementara dan Final)
+    // 1. Ambil SEMUA kategori (untuk Hasil Sementara dan Final)
     const curatedCategories = await prisma.swimmingCategory.findMany({
-      where: {
-        event_books: {
-          some: { type: 'RESULT_BOOK', is_curated: true },
-        },
-      },
       include: {
-        race_heats: { select: { id: true, status: true } },
+        race_heats: { 
+          select: { 
+            id: true, 
+            status: true,
+            assigned_referee: { select: { name: true } }
+          } 
+        },
         event_books: {
           where: { type: 'RESULT_BOOK' },
-          select: { is_curated: true, is_final: true },
+          select: { is_curated: true, is_final: true, curated_at: true },
         },
       },
       orderBy: [{ gender: 'asc' }, { distance_meters: 'asc' }],
     })
-
-    const dataMenungguKurasi = uncuratedHeats.map((heat) => ({
-      id: heat.id,
-      category_id: heat.category_id,
-      category_name: heat.category.name,
-      stroke: heat.category.stroke,
-      distance_meters: heat.category.distance_meters,
-      gender: heat.category.gender,
-      heat_number: heat.heat_number,
-      total_heats: countMap.get(heat.category_id) || 1,
-      finished_at: heat.finished_at,
-      wasit: heat.assigned_referee?.name || 'Wasit'
-    }))
 
     const dataTerkurasi = curatedCategories.map((cat) => ({
       id: cat.id,
@@ -87,11 +54,17 @@ export async function GET(req: NextRequest) {
       total_heats: cat.race_heats.length,
       finished_heats: cat.race_heats.filter((h) => h.status === 'FINISHED').length,
       is_final: cat.event_books[0]?.is_final ?? false,
+      is_curated: cat.event_books[0]?.is_curated ?? false,
+      curated_at: (cat.event_books[0]?.is_curated && cat.event_books[0]?.curated_at)
+        ? cat.event_books[0].curated_at.toISOString()
+        : null,
+      has_result: cat.event_books.length > 0,
+      wasit: cat.race_heats[0]?.assigned_referee?.name || 'Wasit',
     }))
 
     // Hitung Stats
     const stats = {
-      menunggu_kurasi_count: uncuratedHeats.length,
+      menunggu_kurasi_count: 0,
       telah_terkurasi_count: dataTerkurasi.filter(c => !c.is_final).length,
       telah_selesai_count: dataTerkurasi.filter(c => c.is_final).length
     }
@@ -99,7 +72,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       stats,
-      menungguKurasi: dataMenungguKurasi,
+      menungguKurasi: [],
       terkurasi: dataTerkurasi
     })
   } catch (error: any) {

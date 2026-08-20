@@ -21,6 +21,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
 interface ResultPayload {
   registration_id: string
   finish_time: string | null
+  is_disqualified?: boolean
 }
 
 // POST /api/referee/results
@@ -109,27 +110,26 @@ export async function POST(req: NextRequest) {
       for (const r of results) {
         const existingId = existingByRegId.get(r.registration_id)
         const trimmedTime = r.finish_time?.trim() || null
+        const isDq = r.is_disqualified === true
 
         if (existingId) {
           await tx.raceResult.update({
             where: { id: existingId },
             data: {
               finish_time: trimmedTime,
+              is_disqualified: isDq,
               recorded_by: decoded.id,
               recorded_at: new Date(),
             },
           })
         } else {
-          // Baris belum ada (misal lane assignment belum sempat dibuat saat
-          // generate buku acara) — buat baru. lane_number di-default 0 karena
-          // tidak ada informasi lane dari payload ini; sebaiknya tetap
-          // di-generate lewat Buku Acara terlebih dahulu agar lane akurat.
           await tx.raceResult.create({
             data: {
               heat_id,
               registration_id: r.registration_id,
               lane_number: 0,
               finish_time: trimmedTime,
+              is_disqualified: isDq,
               recorded_by: decoded.id,
               recorded_at: new Date(),
             },

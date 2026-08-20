@@ -66,7 +66,32 @@ export async function PATCH(
 
     await prisma.raceHeat.update({
       where: { id: heatId },
-      data: { status: 'FINISHED', finished_at: new Date() },
+      data: { 
+        status: 'FINISHED', 
+        finished_at: new Date(),
+        is_curated: false
+      },
+    })
+
+    // Upsert RESULT_BOOK to make it appear in Hasil Sementara immediately
+    await prisma.eventBook.upsert({
+      where: {
+        category_id_type: { category_id: heat.category_id, type: 'RESULT_BOOK' },
+      },
+      update: {
+        is_curated: false,
+        curated_by: null, 
+        curated_at: null,
+      },
+      create: {
+        category_id: heat.category_id,
+        type: 'RESULT_BOOK',
+        is_curated: false,
+        is_final: false,
+        curated_by: null,
+        curated_at: null,
+        is_visible_to_manager: false,
+      },
     })
 
     return NextResponse.json({
