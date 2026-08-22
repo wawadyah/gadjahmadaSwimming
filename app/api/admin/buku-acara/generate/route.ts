@@ -36,8 +36,8 @@ function getLaneOrder(maxLane: number): number[] {
   
   order.push(center)
   while (order.length < maxLane) {
-    if (left >= 1) order.push(left--)
-    if (right <= maxLane && order.length < maxLane) order.push(right++)
+    if (right <= maxLane) order.push(right++)
+    if (left >= 1 && order.length < maxLane) order.push(left--)
   }
   return order
 }
@@ -165,8 +165,17 @@ export async function POST(req: NextRequest) {
         }
 
         // Urutkan semua peserta gabungan berdasarkan seed_time ASC
+        const getSortTime = (t: string) => {
+          if (!t || !t.trim()) return '99:59:59.99'
+          const numericValue = t.replace(/[^0-9]/g, '')
+          if (numericValue === '' || Number(numericValue) === 0) {
+            return '99:59:59.99'
+          }
+          return t
+        }
+
         const sorted = [...group.registrations].sort((a, b) =>
-          a.seed_time.localeCompare(b.seed_time)
+          getSortTime(a.seed_time).localeCompare(getSortTime(b.seed_time))
         )
 
         const assignments = assignHeatsAndLanes(sorted, MAX_LANE_PER_HEAT)
