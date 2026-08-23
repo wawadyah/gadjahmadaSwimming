@@ -14,6 +14,63 @@ interface CategoryItem {
   total_heats: number
   finished_heats: number
   is_final: boolean
+  curated_at: string | null
+}
+
+const DISPLAY_DURATION_MS = 30 * 60 * 1000  // 30 menit — waktu yang ditampilkan di UI
+const SYSTEM_DURATION_MS  = 45 * 60 * 1000  // 45 menit — waktu sebenarnya di sistem
+
+const CountdownBadge = ({ curatedAt, onExpire }: { curatedAt: string, onExpire?: () => void }) => {
+  const [timeLeft, setTimeLeft] = useState('');
+  const [isDisplayExpired, setIsDisplayExpired] = useState(false);
+  const [isSystemExpired, setIsSystemExpired] = useState(false);
+
+  useEffect(() => {
+    const curatedTime = new Date(curatedAt).getTime();
+    const displayEnd = curatedTime + DISPLAY_DURATION_MS;
+    const systemEnd  = curatedTime + SYSTEM_DURATION_MS;
+
+    const calculateTime = () => {
+      const now = new Date().getTime();
+
+      // Cek apakah 45 menit sudah habis (sistem)
+      if (now >= systemEnd) {
+        setTimeLeft('00:00');
+        if (!isSystemExpired) {
+          setIsSystemExpired(true);
+          setIsDisplayExpired(true);
+          onExpire?.();
+        }
+        return true; // stop interval
+      }
+
+      // Cek apakah 30 menit sudah habis (tampilan)
+      if (now >= displayEnd) {
+        setTimeLeft('00:00');
+        setIsDisplayExpired(true);
+        return false; // masih lanjut interval sampai 45 menit
+      }
+
+      // Hitung sisa waktu tampilan (30 menit)
+      const diff = displayEnd - now;
+      const m = Math.floor(diff / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      setTimeLeft(`${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`);
+      return false;
+    };
+
+    if (calculateTime()) return;
+    
+    const interval = setInterval(() => {
+      if (calculateTime()) clearInterval(interval);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [curatedAt, isSystemExpired, onExpire]);
+
+  if (isDisplayExpired) {
+    return <span className='text-[10px] font-bold bg-red-500 text-white px-2 py-1 rounded-md'>00:00</span>
+  }
+  return <span className='text-[10px] font-bold bg-[#198182] text-white px-2 py-1 rounded-md'>{timeLeft || '30:00'}</span>
 }
 
 interface SementaraRow {
@@ -162,6 +219,13 @@ export default function HasilAcaraPage() {
                             {item.finished_heats}/{item.total_heats} Heat
                           </span>
                         </div>
+                        {/* Countdown Badge for Revision Time */}
+                        {!item.is_final && item.curated_at && (
+                          <div className='flex flex-col items-end gap-1'>
+                            <span className='text-[8px] text-gray-500 font-medium'>Sisa Waktu Revisi</span>
+                            <CountdownBadge curatedAt={item.curated_at} onExpire={fetchCategories} />
+                          </div>
+                        )}
                       </div>
 
                       <div className='flex flex-col gap-y-2 mt-3'>

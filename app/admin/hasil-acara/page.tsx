@@ -20,25 +20,42 @@ interface CategoryItem {
   curated_at?: string | null
 }
 
+const DISPLAY_DURATION_MS = 30 * 60 * 1000  // 30 menit — waktu yang ditampilkan di UI
+const SYSTEM_DURATION_MS  = 45 * 60 * 1000  // 45 menit — waktu sebenarnya di sistem
+
 const CountdownBadge = ({ curatedAt, onExpire }: { curatedAt: string, onExpire?: () => void }) => {
   const [timeLeft, setTimeLeft] = useState('');
-  const [isExpired, setIsExpired] = useState(false);
+  const [isDisplayExpired, setIsDisplayExpired] = useState(false);
+  const [isSystemExpired, setIsSystemExpired] = useState(false);
 
   useEffect(() => {
+    const curatedTime = new Date(curatedAt).getTime();
+    const displayEnd = curatedTime + DISPLAY_DURATION_MS;
+    const systemEnd  = curatedTime + SYSTEM_DURATION_MS;
+
     const calculateTime = () => {
       const now = new Date().getTime();
-      const curatedTime = new Date(curatedAt).getTime();
-      const endTime = curatedTime + 15 * 60 * 1000;
-      const diff = endTime - now;
 
-      if (diff <= 0) {
+      // Cek apakah 45 menit sudah habis (sistem)
+      if (now >= systemEnd) {
         setTimeLeft('00:00');
-        if (!isExpired) {
-          setIsExpired(true);
+        if (!isSystemExpired) {
+          setIsSystemExpired(true);
+          setIsDisplayExpired(true);
           onExpire?.();
         }
-        return true;
+        return true; // stop interval
       }
+
+      // Cek apakah 30 menit sudah habis (tampilan)
+      if (now >= displayEnd) {
+        setTimeLeft('00:00');
+        setIsDisplayExpired(true);
+        return false; // masih lanjut interval sampai 45 menit
+      }
+
+      // Hitung sisa waktu tampilan (30 menit)
+      const diff = displayEnd - now;
       const m = Math.floor(diff / 60000);
       const s = Math.floor((diff % 60000) / 1000);
       setTimeLeft(`${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`);
@@ -51,12 +68,12 @@ const CountdownBadge = ({ curatedAt, onExpire }: { curatedAt: string, onExpire?:
       if (calculateTime()) clearInterval(interval);
     }, 1000);
     return () => clearInterval(interval);
-  }, [curatedAt, isExpired, onExpire]);
+  }, [curatedAt, isSystemExpired, onExpire]);
 
-  if (isExpired) {
+  if (isDisplayExpired) {
     return <span className='text-[10px] font-bold bg-red-500 text-white px-2 py-1 rounded-md'>00:00</span>
   }
-  return <span className='text-[10px] font-bold bg-[#198182] text-white px-2 py-1 rounded-md'>{timeLeft || '15:00'}</span>
+  return <span className='text-[10px] font-bold bg-[#198182] text-white px-2 py-1 rounded-md'>{timeLeft || '30:00'}</span>
 }
 
 interface MenungguKurasiItem {
@@ -261,6 +278,9 @@ export default function HasilAcaraPage() {
   }
 
   const handleAutoFinalize = useCallback(async (categoryId: string) => {
+    // Jika admin sedang mengedit, jangan auto-finalize
+    // Admin bisa simpan dulu, baru setelah itu tombol revisi hilang
+    if (isEditing) return
     try {
       await fetchWithAuth(`/api/admin/hasil-acara/category/${categoryId}/curate`, {
         method: 'PATCH',
@@ -270,7 +290,7 @@ export default function HasilAcaraPage() {
     } catch (e) {
       console.error('Auto finalize failed', e)
     }
-  }, [fetchMainData])
+  }, [fetchMainData, isEditing])
 
   const handleEditTimeChange = (id: string, val: string) => {
     let digits = val.replace(/\D/g, '').slice(0, 6)
@@ -305,6 +325,16 @@ export default function HasilAcaraPage() {
       }
       setIsEditing(false)
       setEditTimes({})
+
+      // Setelah simpan, cek apakah waktu 45 menit sudah lewat
+      // Jika sudah, auto-finalize karena grace period editing sudah selesai
+      if (selectedCategoryMeta?.curated_at && selectedCategoryId) {
+        const now = new Date().getTime()
+        const curatedTime = new Date(selectedCategoryMeta.curated_at).getTime()
+        if ((now - curatedTime) >= SYSTEM_DURATION_MS) {
+          await handleAutoFinalize(selectedCategoryId)
+        }
+      }
     } catch (error) {
       alert('Gagal menyimpan revisi')
     } finally {
@@ -324,7 +354,7 @@ export default function HasilAcaraPage() {
     
     const now = new Date().getTime()
     const curatedTime = new Date(selectedCategoryMeta.curated_at).getTime()
-    return (now - curatedTime) >= 15 * 60 * 1000
+    return (now - curatedTime) >= SYSTEM_DURATION_MS
   }, [selectedCategoryId, selectedCategoryMeta, expiredFlags])
 
   const renderMedal = (rank: number, inModal: boolean = false) => {
@@ -501,7 +531,7 @@ export default function HasilAcaraPage() {
                                  }} 
                                />
                              ) : (
-                               <span className='text-[10px] font-bold bg-gray-200 text-gray-500 px-2 py-0.5 rounded'>15:00</span>
+                               <span className='text-[10px] font-bold bg-gray-200 text-gray-500 px-2 py-0.5 rounded'>30:00</span>
                              )}
                              <Icon icon="mdi:chevron-right" className={`text-lg ${isSelected ? 'text-[#198182]' : 'text-gray-400'}`} />
                            </div>
@@ -553,7 +583,7 @@ export default function HasilAcaraPage() {
                          <Icon icon="mdi:information" className='text-[14px]' />
                       </div>
                       <p className='text-[10px] text-teal-800 font-medium leading-relaxed'>
-                        Waktu untuk revisi hanya berlaku 15 menit sejak data ditampilkan ke manajer
+                        Waktu untuk revisi hanya berlaku 30 menit sejak data ditampilkan ke manajer
                       </p>
                     </div>
 
