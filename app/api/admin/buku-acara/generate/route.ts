@@ -36,8 +36,8 @@ function getLaneOrder(maxLane: number): number[] {
   
   order.push(center)
   while (order.length < maxLane) {
-    if (left >= 1) order.push(left--)
-    if (right <= maxLane && order.length < maxLane) order.push(right++)
+    if (right <= maxLane) order.push(right++)
+    if (left >= 1 && order.length < maxLane) order.push(left--)
   }
   return order
 }
@@ -54,7 +54,7 @@ function getLaneOrder(maxLane: number): number[] {
  * Dalam satu heat, atlet tercepat di heat tersebut ditempatkan di lane
  * tengah sesuai LANE_ORDER_BY_SPEED.
  */
-function assignHeatsAndLanes<T extends { id: string }>(
+function assignHeatsAndLanes<T>(
   sortedBySeedAsc: T[],
   maxLanePerHeat: number
 ): { heatNumber: number; lane: number; registration: T }[] {
@@ -110,7 +110,13 @@ export async function POST(req: NextRequest) {
       include: {
         registrations: {
           where: { status: { in: ['PENDING', 'APPROVED'] } },
-          select: { id: true, seed_time: true, bib_number: true },
+          select: { 
+            id: true, 
+            seed_time: true, 
+            bib_number: true,
+            manager_id: true,
+            athlete: { select: { institution: true } }
+          },
         },
       },
     })
@@ -126,6 +132,7 @@ export async function POST(req: NextRequest) {
     const groupedMap = new Map<string, {
       primaryCategoryId: string,
       allCategoryIds: string[],
+      stroke: string,
       registrations: any[]
     }>()
 
@@ -135,6 +142,7 @@ export async function POST(req: NextRequest) {
         groupedMap.set(key, {
           primaryCategoryId: cat.id,
           allCategoryIds: [cat.id],
+          stroke: cat.stroke,
           registrations: [...cat.registrations]
         })
       } else {
@@ -165,12 +173,64 @@ export async function POST(req: NextRequest) {
         }
 
         // Urutkan semua peserta gabungan berdasarkan seed_time ASC
-        const sorted = [...group.registrations].sort((a, b) =>
-          a.seed_time.localeCompare(b.seed_time)
-        )
+        const getSortTime = (t: string) => {
+          if (!t || !t.trim()) return '99:59:59.99'
+          const numericValue = t.replace(/[^0-9]/g, '')
+          if (numericValue === '' || Number(numericValue) === 0) {
+            return '99:59:59.99'
+          }
+          return t
+        }
 
-        const assignments = assignHeatsAndLanes(sorted, MAX_LANE_PER_HEAT)
-        const totalHeatsForGroup = Math.max(...assignments.map((a) => a.heatNumber))
+        const isEstafet = group.stroke.toLowerCase().includes('estafet')
+
+        let assignments: { heatNumber: number; lane: number; registration: any }[] = []
+
+        if (isEstafet) {
+          // Kelompokkan atlet berdasarkan manager_id
+          const managerGroups = new Map<string, any[]>()
+          for (const reg of group.registrations) {
+            if (!managerGroups.has(reg.manager_id)) managerGroups.set(reg.manager_id, [])
+            managerGroups.get(reg.manager_id)!.push(reg)
+          }
+
+          // Buat tim beranggotakan 4 orang
+          const teams: { seed_time: string; members: any[] }[] = []
+          for (const [managerId, regs] of managerGroups.entries()) {
+            for (let i = 0; i < regs.length; i += 4) {
+              const members = regs.slice(i, i + 4)
+              teams.push({
+                seed_time: members[0]?.seed_time || '99:59:59.99',
+                members
+              })
+            }
+          }
+
+          // Urutkan tim berdasarkan seed_time
+          const sortedTeams = teams.sort((a, b) =>
+            getSortTime(a.seed_time).localeCompare(getSortTime(b.seed_time))
+          )
+
+          const teamAssignments = assignHeatsAndLanes(sortedTeams, MAX_LANE_PER_HEAT)
+
+          // Flatten ke individual registration assignments
+          teamAssignments.forEach(ta => {
+            ta.registration.members.forEach((member: any) => {
+              assignments.push({
+                heatNumber: ta.heatNumber,
+                lane: ta.lane,
+                registration: member
+              })
+            })
+          })
+        } else {
+          const sorted = [...group.registrations].sort((a, b) =>
+            getSortTime(a.seed_time).localeCompare(getSortTime(b.seed_time))
+          )
+          assignments = assignHeatsAndLanes(sorted, MAX_LANE_PER_HEAT)
+        }
+
+        const totalHeatsForGroup = assignments.length > 0 ? Math.max(...assignments.map((a) => a.heatNumber)) : 0
 
         // Buat RaceHeat dan assign ke primaryCategoryId
         const heatIdByNumber = new Map<number, string>()
