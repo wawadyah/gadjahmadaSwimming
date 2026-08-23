@@ -29,6 +29,7 @@ interface LaneResult {
   lane_number: number
   finish_time: string | null
   is_disqualified: boolean
+  is_sparing: boolean
   athlete_name: string
   institution: string
 }
@@ -65,7 +66,7 @@ interface LaneResult {
     const [heats, setHeats]               = useState<HeatItem[]>([])
     const [selectedHeat, setSelectedHeat] = useState<HeatItem | null>(null)
     const [times, setTimes]               = useState<Record<string, string>>({})
-    const [dqs, setDqs]                   = useState<Record<string, boolean>>({})
+    const [statuses, setStatuses]         = useState<Record<string, string>>({})
     const [errors, setErrors]             = useState<Record<string, boolean>>({})
     const [isLoading, setIsLoading]       = useState(true)
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -96,10 +97,10 @@ interface LaneResult {
     function selectHeat(heat: HeatItem) {
       setSelectedHeat(heat)
       const initTimes: Record<string, string> = {}
-      const initDqs: Record<string, boolean> = {}
+      const initStatuses: Record<string, string> = {}
       heat.results.forEach(r => {
         initTimes[r.registration_id] = r.finish_time ?? ''
-        initDqs[r.registration_id] = r.is_disqualified
+        initStatuses[r.registration_id] = r.is_disqualified ? 'DQ' : (r.is_sparing ? 'SP' : 'No')
       })
       setTimes(initTimes)
       setStatuses(initStatuses)

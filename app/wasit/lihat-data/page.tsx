@@ -31,6 +31,7 @@ interface LaneResult {
   finish_time: string | null
   finish_position: number | null
   is_disqualified: boolean
+  is_sparing: boolean
   disqualification_reason: string | null
   athlete_name: string
   institution: string
