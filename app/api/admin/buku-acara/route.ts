@@ -79,7 +79,8 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    const groupedCategories = Array.from(groupedMap.values())
+    // Filter only categories that have participants
+    const groupedCategories = Array.from(groupedMap.values()).filter(c => c._count.registrations > 0)
     const totalItems = groupedCategories.length
 
     const total_atlet = await prisma.athlete.count()

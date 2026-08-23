@@ -38,9 +38,10 @@ export async function GET(req: NextRequest) {
     const limit = Math.max(1, parseInt(searchParams.get('limit') || '8'))
     const skip = (page - 1) * limit
 
-    // Ambil semua kategori (termasuk yang belum dipublikasi)
+    // Ambil semua kategori yang memiliki peserta
     const [categories, totalItems] = await Promise.all([
       prisma.swimmingCategory.findMany({
+        where: { registrations: { some: {} } },
         skip,
         take: limit,
         orderBy: { created_at: 'asc' },
@@ -52,7 +53,9 @@ export async function GET(req: NextRequest) {
           },
         },
       }),
-      prisma.swimmingCategory.count(),
+      prisma.swimmingCategory.count({
+        where: { registrations: { some: {} } }
+      }),
     ])
 
     // Cek apakah sudah ada yang dipublikasikan ke manager
