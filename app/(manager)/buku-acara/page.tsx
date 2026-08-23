@@ -244,6 +244,82 @@ export default function BukuAcaraPage() {
     rows: AthleteRow[]
   }) => {
     if (!rows || rows.length === 0) return null
+
+    // Cek apakah ada lintasan yang digunakan lebih dari 1 orang (indikasi Estafet)
+    const isRelay = rows.some((row, i, arr) => arr.indexOf(arr.find(r => r.lane_number === row.lane_number)!) !== i)
+
+    if (isRelay) {
+      // Group berdasarkan lane_number
+      const grouped = new Map<number, AthleteRow[]>()
+      rows.forEach(r => {
+        if (!grouped.has(r.lane_number)) grouped.set(r.lane_number, [])
+        grouped.get(r.lane_number)!.push(r)
+      })
+
+      // Hitung urutan _001, _002 per institusi
+      const instCount = new Map<string, number>()
+      const getTeamName = (institution: string, lane: number) => {
+        // Kita gunakan lane_number sebagai basis, karena semua anggota tim punya lane yang sama
+        // Tapi kita hitung urutannya saat map, hmm lebih aman gunakan array groups
+      }
+
+      return (
+        <div className='w-full overflow-x-auto'>
+          <table className='w-full min-w-[600px] text-left border-collapse'>
+            <thead>
+              <tr className='text-[10px] font-bold text-gray-500 border-b border-gray-100 bg-gray-50/50'>
+                <th className='py-2.5 px-6 w-20 text-center'>Lintasan</th>
+                <th className='py-2.5 px-4'>Nama Atlet</th>
+                <th className='py-2.5 px-4'>Institusi</th>
+                <th className='py-2.5 px-6 w-32'>Waktu</th>
+              </tr>
+            </thead>
+            <tbody className='divide-y divide-gray-100/50'>
+              {Array.from(grouped.entries()).map(([lane, members]) => {
+                const institution = members[0]?.institution || 'Lainnya'
+                // Karena kita tidak menyimpan '_001' di db, kita buat random/sequence sederhana
+                // Atau cukup '{institution} (Tim {lane})'
+                const teamName = `${institution} - Tim ${lane}`
+                const seedTime = members[0]?.seed_time || '—'
+
+                return (
+                  <React.Fragment key={lane}>
+                    {/* Header Tim */}
+                    <tr className='bg-[#E8F8F0] border-y border-[#D1F2DF]'>
+                      <td colSpan={3} className='py-2 px-6 text-[11px] font-bold text-[#198182]'>
+                        {teamName}
+                      </td>
+                      <td className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left tabular-nums font-mono'>
+                        {seedTime}
+                      </td>
+                    </tr>
+                    {/* Daftar Anggota */}
+                    {members.map((row, idx) => (
+                      <tr key={idx} className='hover:bg-gray-50/50 transition-colors'>
+                        <td className='py-3 px-6 text-center'>
+                          <span className='text-xs font-bold text-[#2ECC71]'>{row.lane_number}</span>
+                        </td>
+                        <td className='py-3 px-4'>
+                          <p className='text-xs font-bold text-gray-800'>{row.athlete_name}</p>
+                          <p className='text-[9px] text-gray-400'>{row.student_id}</p>
+                        </td>
+                        <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>
+                          {row.institution}
+                        </td>
+                        <td className='py-3 px-6 text-[11px] font-bold text-gray-700 tabular-nums font-mono'>
+                          
+                        </td>
+                      </tr>
+                    ))}
+                  </React.Fragment>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+
     return (
       <div className='w-full overflow-x-auto'>
         <table className='w-full min-w-[600px] text-left border-collapse'>

@@ -232,8 +232,57 @@ export default function ModalApprovalBukuAcara({
                         Belum ada atlet yang di-assign ke heat ini.
                       </td>
                     </tr>
-                  ) : (
-                    sortedResults.map((row, idx) => (
+                  ) : (() => {
+                    const isRelay = sortedResults.some((r, i, arr) => arr.indexOf(arr.find(x => x.lane_number === r.lane_number)!) !== i)
+                    
+                    if (isRelay) {
+                      const grouped = new Map<number, typeof sortedResults>()
+                      sortedResults.forEach(r => {
+                        if (!grouped.has(r.lane_number)) grouped.set(r.lane_number, [])
+                        grouped.get(r.lane_number)!.push(r)
+                      })
+                      return Array.from(grouped.entries()).map(([lane, members]) => (
+                        <React.Fragment key={lane}>
+                          <tr className='bg-[#E8F8F0] border-y border-[#D1F2DF]'>
+                            <td colSpan={5} className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left'>
+                              {members[0]?.institution || 'Lainnya'} - Tim {lane}
+                            </td>
+                            <td className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left tabular-nums font-mono'>
+                              {members[0]?.seed_time || '—'}
+                            </td>
+                          </tr>
+                          {members.map((row, idx) => (
+                            <tr key={`${lane}-${idx}`} className="hover:bg-gray-50/70 transition-colors">
+                              <td className="py-3 px-4">
+                                <div className="w-7 h-7 rounded-full flex items-center justify-center mx-auto text-[11px] font-extrabold bg-[#E6F3F3] text-[#198182]">
+                                  {row.lane_number}
+                                </div>
+                              </td>
+                              <td className="py-3 px-4 text-left">
+                                <p className="text-xs font-bold text-gray-800">{row.athlete_name}</p>
+                                <p className="text-[9px] text-gray-400">{row.student_id}</p>
+                              </td>
+                              <td className="py-3 px-4">
+                                <span className="text-[10px] font-bold text-[#198182] bg-[#E6F3F3] px-2 py-0.5 rounded-md">
+                                  {row.bib_number || '—'}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-[11px] font-medium text-gray-500 max-w-[140px]">
+                                <span className="block truncate">{row.institution}</span>
+                              </td>
+                              <td className="py-3 px-4 text-[11px] font-medium text-gray-600">
+                                {row.age ? `${row.age} th` : '—'}
+                              </td>
+                              <td className="py-3 px-4 text-[11px] font-extrabold text-gray-800 font-mono">
+                                
+                              </td>
+                            </tr>
+                          ))}
+                        </React.Fragment>
+                      ))
+                    }
+
+                    return sortedResults.map((row, idx) => (
                       <tr key={idx} className="hover:bg-gray-50/70 transition-colors">
                         <td className="py-4 px-4">
                           <div className="w-7 h-7 rounded-full flex items-center justify-center mx-auto text-[11px] font-extrabold bg-[#E6F3F3] text-[#198182]">
@@ -260,7 +309,7 @@ export default function ModalApprovalBukuAcara({
                         </td>
                       </tr>
                     ))
-                  )}
+                  })()}
                 </tbody>
               </table>
             )
