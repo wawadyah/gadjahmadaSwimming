@@ -207,6 +207,17 @@ export default function ModalPickEstafet({
   }
 
   const addEntry = () => {
+    // Hitung total tim estafet yang sudah ada di database dari profil atlet
+    const dbEstafetRegs = athletes.reduce((acc, a) => 
+      acc + (a.registrations ? a.registrations.filter(r => categories.some(c => c.id === r.category?.id || c.id === r.category_id)).length : 0)
+    , 0)
+    const existingTeams = Math.floor(dbEstafetRegs / TEAM_SIZE)
+
+    if (existingTeams + entries.length >= 4) {
+      alert("Sistem membatasi maksimal 4 tim estafet per manager.")
+      return
+    }
+
     const newId = Math.max(...entries.map(e => e.id)) + 1
     setEntries(prev => [
       ...prev,
@@ -245,10 +256,11 @@ export default function ModalPickEstafet({
          }
       }
     }
-    // Cek duplikasi kategori antar entry
-    const catIds = entries.map(e => e.category_id)
-    if (new Set(catIds).size !== catIds.length)
-      return 'Tidak boleh mendaftarkan nomor estafet yang sama lebih dari sekali.'
+    // Cek duplikasi kategori antar entry (Dihapus agar bisa mendaftar >1 tim untuk kategori yang sama)
+    // const catIds = entries.map(e => e.category_id)
+    // if (new Set(catIds).size !== catIds.length)
+    //   return 'Tidak boleh mendaftarkan nomor estafet yang sama lebih dari sekali.'
+    
     return null
   }
 
@@ -257,6 +269,16 @@ export default function ModalPickEstafet({
   async function handleSubmit() {
     const err = validate()
     if (err) { alert(err); return }
+
+    const dbEstafetRegs = athletes.reduce((acc, a) => 
+      acc + (a.registrations ? a.registrations.filter(r => categories.some(c => c.id === r.category?.id || c.id === r.category_id)).length : 0)
+    , 0)
+    const existingTeams = Math.floor(dbEstafetRegs / TEAM_SIZE)
+
+    if (existingTeams + entries.length > 4) {
+      alert("Sistem membatasi maksimal 4 tim estafet per manager.")
+      return
+    }
 
     try {
       setIsSubmitting(true)
@@ -498,6 +520,14 @@ export default function ModalPickEstafet({
                             const availableAthletes = athletes.filter(a => {
                               // Sudah terdaftar di nomor ini?
                               if (a.registrations.some(r => r.category?.id === entry.category_id)) return false
+
+                              // Cek apakah atlet ini sudah dipilih di entri lain yang kategorinya sama dalam modal ini
+                              const isSelectedInOtherEntry = entries.some(other => 
+                                other.id !== entry.id && 
+                                other.category_id === entry.category_id && 
+                                other.selectedAthleteIds.includes(a.id)
+                              )
+                              if (isSelectedInOtherEntry) return false
                               
                               // Harus sudah mendaftar minimal 1 nomor lomba apa pun
                               if (!a.registrations || a.registrations.length === 0) return false
@@ -614,7 +644,7 @@ export default function ModalPickEstafet({
 
               <button
                 onClick={handleSubmit}
-                disabled={isSubmitting || entries.some(e => e.selectedAthleteIds.length !== TEAM_SIZE || !e.category_id) || new Set(entries.map(e => e.category_id)).size !== entries.length}
+                disabled={isSubmitting || entries.some(e => e.selectedAthleteIds.length !== TEAM_SIZE || !e.category_id)}
                 className="flex-1 bg-white text-[#124747] border border-[#124747] disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed font-bold text-[11px] py-3 rounded-lg flex items-center justify-center gap-x-2 transition-all cursor-pointer hover:bg-gray-50"
               >
                 {isSubmitting ? (
