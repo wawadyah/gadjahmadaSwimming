@@ -318,7 +318,12 @@ export default function HasilAcaraPage() {
                                 <td className='py-3 px-4 text-xs font-bold text-gray-800'>{row.nama}</td>
                                 <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>{row.institusi}</td>
                                 <td className='py-3 px-6 text-[11px] font-bold text-gray-700 tabular-nums'>
-                                  {row.is_disqualified ? <span className='text-red-500'>DSQ</span> : (row.waktu ?? '—')}
+                                  <div className="flex items-center gap-x-2">
+                                    <span>{row.waktu ?? '—'}</span>
+                                    {row.is_disqualified && (
+                                      <span className='px-1.5 py-0.5 border border-[#198182] text-[#198182] rounded text-[9px] font-extrabold'>DQ</span>
+                                    )}
+                                  </div>
                                 </td>
                               </tr>
                             )
