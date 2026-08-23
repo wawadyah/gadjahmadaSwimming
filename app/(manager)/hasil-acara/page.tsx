@@ -81,6 +81,7 @@ interface SementaraRow {
   institusi: string
   waktu: string | null
   is_disqualified: boolean
+  is_sparing: boolean
 }
 
 interface FinalRow {
@@ -89,6 +90,7 @@ interface FinalRow {
   institusi: string
   waktu: string | null
   is_disqualified: boolean
+  is_sparing: boolean
 }
 
 interface FinalGroup {
@@ -322,6 +324,9 @@ export default function HasilAcaraPage() {
                                     <span>{row.waktu ?? '—'}</span>
                                     {row.is_disqualified && (
                                       <span className='px-1.5 py-0.5 border border-[#198182] text-[#198182] rounded text-[9px] font-extrabold'>DQ</span>
+                                    )}
+                                    {row.is_sparing && (
+                                      <span className='px-1.5 py-0.5 border border-orange-500 text-orange-500 rounded text-[9px] font-extrabold'>SP</span>
                                     )}
                                   </div>
                                 </td>

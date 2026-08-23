@@ -91,6 +91,7 @@ export async function GET(
         finish_time: r.finish_time,
         original_time: r.original_time,
         is_disqualified: r.is_disqualified,
+        is_sparing: r.is_sparing,
         athlete_name: r.registration.athlete.full_name,
         institution: r.registration.athlete.institution,
         institution_type: r.registration.athlete.institution_type, // "SMA" / "PERGURUAN TINGGI" / dll, apa adanya dari data
@@ -100,8 +101,10 @@ export async function GET(
     // ---------- Bentuk 1: Hasil Sementara (flat, campur jenjang) ----------
     const sementara = [...allResults]
       .sort((a, b) => {
-        if (a.is_disqualified && !b.is_disqualified) return 1
-        if (!a.is_disqualified && b.is_disqualified) return -1
+        const aLast = a.is_disqualified || a.is_sparing;
+        const bLast = b.is_disqualified || b.is_sparing;
+        if (aLast && !bLast) return 1
+        if (!aLast && bLast) return -1
         return compareTime(a.finish_time, b.finish_time)
       })
       .map((r, idx) => ({
@@ -114,6 +117,7 @@ export async function GET(
         waktu: r.finish_time,
         original_waktu: r.original_time,
         is_disqualified: r.is_disqualified,
+        is_sparing: r.is_sparing,
       }))
  
     // ---------- Bentuk 2: Hasil Final (dikelompokkan per jenjang) ----------
@@ -131,8 +135,10 @@ export async function GET(
       kategori: jenjang,
       rows: [...rows]
         .sort((a, b) => {
-          if (a.is_disqualified && !b.is_disqualified) return 1
-          if (!a.is_disqualified && b.is_disqualified) return -1
+          const aLast = a.is_disqualified || a.is_sparing;
+          const bLast = b.is_disqualified || b.is_sparing;
+          if (aLast && !bLast) return 1
+          if (!aLast && bLast) return -1
           return compareTime(a.finish_time, b.finish_time)
         })
         .map((r, idx) => ({
@@ -143,6 +149,7 @@ export async function GET(
           waktu: r.finish_time,
           original_waktu: r.original_time,
           is_disqualified: r.is_disqualified,
+          is_sparing: r.is_sparing,
         })),
     }))
  

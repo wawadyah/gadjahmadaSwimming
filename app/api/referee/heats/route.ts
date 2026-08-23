@@ -99,6 +99,7 @@ export async function GET(req: NextRequest) {
         finish_time: r.finish_time,
         finish_position: r.finish_position,
         is_disqualified: r.is_disqualified,
+        is_sparing: r.is_sparing,
         disqualification_reason: r.disqualification_reason,
         athlete_name: r.registration.athlete.full_name,
         institution: r.registration.athlete.institution,

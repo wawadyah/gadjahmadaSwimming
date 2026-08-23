@@ -102,7 +102,7 @@ interface LaneResult {
         initDqs[r.registration_id] = r.is_disqualified
       })
       setTimes(initTimes)
-      setDqs(initDqs)
+      setStatuses(initStatuses)
       setErrors({})
     }
 
@@ -145,8 +145,8 @@ interface LaneResult {
       let hasError = false
       selectedHeat.results.forEach(r => {
         const val = times[r.registration_id] ?? ''
-        // If DQ is selected, we might not strictly require valid time, but let's just validate if not empty
-        if (val && !isValidTime(val)) { newErrors[r.registration_id] = true; hasError = true }
+        const st = statuses[r.registration_id] || 'No'
+        if (st === 'No' && val && !isValidTime(val)) { newErrors[r.registration_id] = true; hasError = true }
       })
       if (hasError) { setErrors(newErrors); return }
 
@@ -159,7 +159,8 @@ interface LaneResult {
             results: selectedHeat.results.map(r => ({
               registration_id: r.registration_id,
               finish_time: times[r.registration_id]?.trim().replace(/:(\d{2})$/, '.$1') || null,
-              is_disqualified: dqs[r.registration_id] || false,
+              is_disqualified: statuses[r.registration_id] === 'DQ',
+              is_sparing: statuses[r.registration_id] === 'SP',
             })),
           }),
         })
@@ -340,15 +341,16 @@ interface LaneResult {
                                         ${isFinished ? 'bg-gray-50 text-gray-400 cursor-not-allowed' : ''}`}
                                     />
                                     <select
-                                      value={dqs[result.registration_id] ? 'DQ' : 'No'}
-                                      onChange={(e) => setDqs(prev => ({ ...prev, [result.registration_id]: e.target.value === 'DQ' }))}
+                                      value={statuses[result.registration_id] || 'No'}
+                                      onChange={(e) => setStatuses(prev => ({ ...prev, [result.registration_id]: e.target.value }))}
                                       disabled={isFinished}
                                       className={`w-16 text-xs px-1 py-1.5 border rounded-lg focus:outline-none transition-colors
-                                        ${dqs[result.registration_id] ? 'border-red-400 text-red-600 font-bold' : 'border-gray-200 text-gray-600'}
+                                        ${(statuses[result.registration_id] === 'DQ' || statuses[result.registration_id] === 'SP') ? 'border-red-400 text-red-600 font-bold' : 'border-gray-200 text-gray-600'}
                                         ${isFinished ? 'bg-gray-50 cursor-not-allowed' : 'bg-white cursor-pointer hover:border-[#198182]'}`}
                                     >
                                       <option value="No">No</option>
                                       <option value="DQ">DQ</option>
+                                      <option value="SP">SP</option>
                                     </select>
                                     {hasError && (
                                       <Icon
