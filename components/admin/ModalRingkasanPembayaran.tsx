@@ -119,9 +119,20 @@ export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice, onV
 
               {group.items.map((item) => (
                 <div key={item.id} className="flex justify-between items-center">
-                  <span className="text-[11px] font-bold text-gray-900">
-                    {item.distance_meters}m {item.stroke}
-                  </span>
+                  <div className="flex flex-col">
+                    <span className="text-[11px] font-bold text-gray-900">
+                      {item.distance_meters}m {item.stroke}
+                    </span>
+                    <span className={`text-[8px] font-bold mt-0.5 px-1.5 py-0.5 rounded w-fit ${
+                      item.status === 'SUCCESS' ? 'bg-[#E8F8F0] text-[#2ECC71]' :
+                      item.status === 'REJECTED' || item.status === 'FAILED' ? 'bg-[#FCE8E6] text-[#E63946]' :
+                      'bg-[#FFF9E6] text-[#F39C12]'
+                    }`}>
+                      {item.status === 'SUCCESS' ? 'Terverifikasi' :
+                       item.status === 'REJECTED' || item.status === 'FAILED' ? 'Ditolak' :
+                       'Menunggu Verifikasi'}
+                    </span>
+                  </div>
                   <span className="text-[11px] font-medium text-gray-600">{formatCurrency(item.amount)}</span>
                 </div>
               ))}

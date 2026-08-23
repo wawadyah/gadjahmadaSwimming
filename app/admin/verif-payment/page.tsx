@@ -94,6 +94,8 @@ export default function VerifPaymentPage() {
 
   const [activeTab, setActiveTab] = useState<TabKey>('PENDING')
   const [searchQuery, setSearchQuery] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
+  const ROWS_PER_PAGE = 12
 
   const [isRingkasanOpen, setIsRingkasanOpen] = useState(false)
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceData | null>(null)
@@ -114,8 +116,8 @@ export default function VerifPaymentPage() {
 
       if (activeTab === 'REVISI') {
         const [resR, resF] = await Promise.all([
-          fetchWithAuth('/api/payments?limit=100&status=REJECTED', { method: 'GET' }),
-          fetchWithAuth('/api/payments?limit=100&status=FAILED',   { method: 'GET' }),
+          fetchWithAuth('/api/payments?limit=9999&status=REJECTED', { method: 'GET' }),
+          fetchWithAuth('/api/payments?limit=9999&status=FAILED',   { method: 'GET' }),
         ])
 
         if (resR.status === 401 || resF.status === 401) {
@@ -137,7 +139,7 @@ export default function VerifPaymentPage() {
         if (dataR.summary) setSummary(dataR.summary)
       } else {
         const statusQuery = TAB_STATUS_MAP[activeTab]
-        const url = `/api/payments?limit=100${statusQuery ? `&status=${statusQuery}` : ''}`
+        const url = `/api/payments?limit=9999${statusQuery ? `&status=${statusQuery}` : ''}`
         const res = await fetchWithAuth(url, { method: 'GET' })
 
         if (res.status === 401) {
@@ -246,6 +248,17 @@ export default function VerifPaymentPage() {
     )
   })
 
+  const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / ROWS_PER_PAGE))
+  
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages)
+  }, [totalPages, currentPage])
+
+  const paginatedInvoices = filteredInvoices.slice(
+    (currentPage - 1) * ROWS_PER_PAGE,
+    currentPage * ROWS_PER_PAGE
+  )
+
   // ── Summary cards ───────────────────────────────────────────────────────────
   // PENTING: summary TIDAK dihitung dari `invoices` (yang isinya berubah
   // sesuai tab aktif) — diambil langsung dari field `summary` response server,
@@ -344,7 +357,7 @@ export default function VerifPaymentPage() {
                 { key: 'ALL',      label: 'Semua' },
               ] as { key: TabKey; label: string }[]).map(tab => (
                 <button key={tab.key}
-                  onClick={() => { setActiveTab(tab.key); setSearchQuery('') }}
+                  onClick={() => { setActiveTab(tab.key); setSearchQuery(''); setCurrentPage(1); }}
                   className={`text-xs font-bold pb-3 px-1 whitespace-nowrap transition-all ${
                     activeTab === tab.key
                       ? 'text-[#198182] border-b-2 border-[#198182]'
@@ -359,7 +372,7 @@ export default function VerifPaymentPage() {
               <div className='relative flex-1 sm:flex-none'>
                 <Icon icon="mdi:magnify" className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg' />
                 <input type="text" value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                   placeholder="Cari atlet, manager, invoice..."
                   className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182] w-full sm:w-56' />
               </div>
@@ -392,7 +405,7 @@ export default function VerifPaymentPage() {
               </div>
             ) : (
               <div className='grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5'>
-                {filteredInvoices.map((invoice) => {
+                {paginatedInvoices.map((invoice) => {
                 const isProcessing = processingKey === invoice.invoice_key
                 const pendingCount = invoice.payments.filter((p) => p.status === 'PENDING').length
 
@@ -498,6 +511,33 @@ export default function VerifPaymentPage() {
               </div>
             )}
           </div>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && !loading && filteredInvoices.length > 0 && (
+            <div className='flex items-center justify-between pt-4 border-t border-gray-100 mt-4'>
+              <span className='text-[11px] font-medium text-gray-500'>
+                Menampilkan {(currentPage - 1) * ROWS_PER_PAGE + 1} - {Math.min(currentPage * ROWS_PER_PAGE, filteredInvoices.length)} dari {filteredInvoices.length} tagihan
+              </span>
+              <div className='flex items-center gap-x-2'>
+                <button
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                  className='w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:text-[#198182] hover:border-[#198182] disabled:opacity-30 disabled:cursor-not-allowed transition-colors'
+                >
+                  <Icon icon="mdi:chevron-left" className='text-xl' />
+                </button>
+                <span className='text-xs font-bold text-gray-700 w-10 text-center'>{currentPage} / {totalPages}</span>
+                <button
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                  className='w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:text-[#198182] hover:border-[#198182] disabled:opacity-30 disabled:cursor-not-allowed transition-colors'
+                >
+                  <Icon icon="mdi:chevron-right" className='text-xl' />
+                </button>
+              </div>
+            </div>
+          )}
+
         </div>
       </main>
 
