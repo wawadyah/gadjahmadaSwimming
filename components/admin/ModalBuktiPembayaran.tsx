@@ -33,7 +33,7 @@
 
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-        <div className="bg-white w-full max-w-[420px] rounded-3xl p-7 shadow-2xl relative flex flex-col gap-y-4 animate-in fade-in zoom-in-95 duration-200">
+        <div className="bg-white w-full max-w-[420px] rounded-3xl p-7 shadow-2xl relative flex flex-col gap-y-4 animate-in fade-in zoom-in-95 duration-200 max-h-[95vh] overflow-y-auto custom-scrollbar">
 
           {/* Header Modal */}
           <div className="flex items-center justify-between pb-1">
@@ -70,8 +70,7 @@
           {/* Gambar Bukti */}
           <div className="flex flex-col gap-y-2">
             <div
-              className="relative w-full rounded-xl overflow-hidden border border-gray-200 bg-gray-50 flex items-center justify-center cursor-zoom-in group"
-              style={{ minHeight: '280px', maxHeight: '420px' }}
+              className="relative w-full h-[360px] rounded-xl overflow-hidden border border-gray-200 bg-gray-50 flex items-center justify-center cursor-zoom-in group shrink-0"
               onClick={() => !imgError && setIsZoomed(true)}
             >
               {!imgError ? (
@@ -87,7 +86,6 @@
                     src={screenshotUrl}
                     alt={`Bukti pembayaran ${invoiceNumber}`}
                     className={`w-full h-full object-contain ${isImgLoading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}
-                    style={{ maxHeight: '420px' }}
                     onLoad={() => setIsImgLoading(false)}
                     onError={() => { setImgError(true); setIsImgLoading(false); }}
                   />

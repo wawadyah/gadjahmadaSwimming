@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Hanya Referee yang bisa input hasil' }, { status: 403 })
     }
 
-    const { heat_id, registration_id, lane_number, finish_position, finish_time, is_disqualified, disqualification_reason } = await req.json()
+    const { heat_id, registration_id, lane_number, finish_position, finish_time, is_disqualified, is_sparing, disqualification_reason } = await req.json()
 
     if (!heat_id || !registration_id || !lane_number) {
       return NextResponse.json(
@@ -78,6 +78,7 @@ export async function POST(req: NextRequest) {
           finish_position: finish_position ? parseInt(finish_position) : null,
           finish_time,
           is_disqualified: is_disqualified ?? false,
+          is_sparing: is_sparing ?? false,
           disqualification_reason: is_disqualified ? disqualification_reason : null,
           recorded_by: refereeId,
           recorded_at: new Date(),
@@ -93,6 +94,7 @@ export async function POST(req: NextRequest) {
           finish_position: finish_position ? parseInt(finish_position) : null,
           finish_time,
           is_disqualified: is_disqualified ?? false,
+          is_sparing: is_sparing ?? false,
           disqualification_reason: is_disqualified ? disqualification_reason : null,
           recorded_by: refereeId,
         },

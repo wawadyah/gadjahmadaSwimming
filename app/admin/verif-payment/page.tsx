@@ -425,12 +425,12 @@ export default function VerifPaymentPage() {
                     </div>
 
                     <div className='flex items-start gap-x-3'>
-                      <div className='flex-1 flex flex-col gap-y-2'>
+                      <div className='flex-1 flex flex-col gap-y-2 min-w-0'>
                         <div>
                           <span className='text-[9px] font-medium text-gray-500'>Manager</span>
-                          <p className='text-[11px] font-bold text-[#198182] flex items-center gap-x-1 truncate'>
+                          <p className='text-[11px] font-bold text-[#198182] flex items-center gap-x-1'>
                             <Icon icon="mdi:account" className="flex-shrink-0" />
-                            {invoice.manager?.name ?? '-'}
+                            <span className="truncate">{invoice.manager?.name ?? '-'}</span>
                           </p>
                         </div>
                         <div className='flex items-center gap-x-4'>

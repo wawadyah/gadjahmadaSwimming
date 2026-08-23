@@ -94,6 +94,7 @@ interface HeatResultItem {
   lane_number: number
   finish_time: string | null
   is_disqualified: boolean
+  is_sparing: boolean
   athlete_name: string
   institution: string
   institution_type: string
@@ -109,6 +110,7 @@ interface SementaraRow {
   waktu: string | null
   original_waktu: string | null
   is_disqualified: boolean
+  is_sparing: boolean
 }
 
 interface FinalRow {
@@ -119,6 +121,7 @@ interface FinalRow {
   waktu: string | null
   original_waktu: string | null
   is_disqualified: boolean
+  is_sparing: boolean
 }
 
 interface FinalGroup {
@@ -160,7 +163,7 @@ export default function HasilAcaraPage() {
   // Edit Mode state
   const [isEditing, setIsEditing] = useState(false)
   const [editTimes, setEditTimes] = useState<Record<string, string>>({})
-  const [editDqs, setEditDqs] = useState<Record<string, boolean>>({})
+  const [editStatuses, setEditStatuses] = useState<Record<string, string>>({})
   const [isSavingEdit, setIsSavingEdit] = useState(false)
 
   // Modal Final state
@@ -311,7 +314,8 @@ export default function HasilAcaraPage() {
           method: 'PATCH',
           body: JSON.stringify({ 
             finish_time: time,
-            is_disqualified: editDqs[id] || false
+            is_disqualified: editStatuses[id] === 'DQ',
+            is_sparing: editStatuses[id] === 'SP'
           })
         })
       )
@@ -382,8 +386,10 @@ export default function HasilAcaraPage() {
   const paginatedList = currentList.slice(startIndex, endIndex);
 
   const sortedHeatResults = [...heatResults].sort((a, b) => {
-    if (a.is_disqualified) return 1;
-    if (b.is_disqualified) return -1;
+    const aLast = a.is_disqualified || a.is_sparing;
+    const bLast = b.is_disqualified || b.is_sparing;
+    if (aLast && !bLast) return 1;
+    if (!aLast && bLast) return -1;
     if (!a.finish_time && !b.finish_time) return 0;
     if (!a.finish_time) return 1;
     if (!b.finish_time) return -1;
@@ -619,19 +625,20 @@ export default function HasilAcaraPage() {
                                         className='w-20 px-2 py-1 text-xs border rounded font-mono text-center focus:outline-none focus:border-teal-500'
                                       />
                                       <select
-                                        value={editDqs[r.id] ? 'DQ' : 'No'}
-                                        onChange={(e) => setEditDqs(prev => ({ ...prev, [r.id]: e.target.value === 'DQ' }))}
-                                        className={`w-14 text-[10px] font-bold px-1 py-1 border rounded focus:outline-none transition-colors ${editDqs[r.id] ? 'border-red-400 text-red-600' : 'border-gray-200 text-gray-500'}`}
+                                        value={editStatuses[r.id] || 'No'}
+                                        onChange={(e) => setEditStatuses(prev => ({ ...prev, [r.id]: e.target.value }))}
+                                        className={`w-14 text-[10px] font-bold px-1 py-1 border rounded focus:outline-none transition-colors ${(editStatuses[r.id] === 'DQ' || editStatuses[r.id] === 'SP') ? 'border-red-400 text-red-600' : 'border-gray-200 text-gray-500'}`}
                                       >
                                         <option value="No">No</option>
                                         <option value="DQ">DQ</option>
+                                        <option value="SP">SP</option>
                                       </select>
                                     </>
                                   ) : (
                                     <>
                                       <span className='text-xs font-bold text-teal-600 font-mono'>{r.waktu}</span>
-                                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${r.is_disqualified ? 'border-red-400 text-red-600' : 'border-gray-300 text-gray-500'}`}>
-                                        {r.is_disqualified ? 'DQ' : 'No'}
+                                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${r.is_disqualified ? 'border-red-400 text-red-600' : r.is_sparing ? 'border-orange-400 text-orange-600' : 'border-gray-300 text-gray-500'}`}>
+                                        {r.is_disqualified ? 'DQ' : r.is_sparing ? 'SP' : 'No'}
                                       </span>
                                     </>
                                   )}
@@ -673,13 +680,13 @@ export default function HasilAcaraPage() {
                           onClick={() => {
                             if (!isEditing) {
                               const initTimes: Record<string, string> = {}
-                              const initDqs: Record<string, boolean> = {}
+                              const initStatuses: Record<string, string> = {}
                               detailData.sementara.forEach(x => { 
                                 if(x.waktu) initTimes[x.id] = x.waktu 
-                                initDqs[x.id] = x.is_disqualified || false
+                                initStatuses[x.id] = x.is_disqualified ? 'DQ' : (x.is_sparing ? 'SP' : 'No')
                               })
                               setEditTimes(initTimes)
-                              setEditDqs(initDqs)
+                              setEditStatuses(initStatuses)
                             }
                             setIsEditing(!isEditing)
                           }} 
@@ -753,7 +760,7 @@ export default function HasilAcaraPage() {
                                 </td>
                                 <td className='py-3 px-4 text-xs font-bold text-gray-800'>{r.nama}</td>
                                 <td className='py-3 px-4 text-[11px] text-gray-500'>{r.institusi}</td>
-                                <td className='py-3 px-4 text-center text-xs font-bold text-teal-600 font-mono'>{r.is_disqualified ? 'DSQ' : r.waktu}</td>
+                                <td className='py-3 px-4 text-center text-xs font-bold text-teal-600 font-mono'>{r.is_disqualified ? 'DSQ' : r.is_sparing ? 'SP' : r.waktu}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -826,7 +833,7 @@ export default function HasilAcaraPage() {
                               </td>
                               <td className={`py-3 px-6 text-[11px] font-bold ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.nama}</td>
                               <td className={`py-3 px-6 text-[11px] text-center font-medium ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.institusi}</td>
-                              <td className={`py-3 px-6 text-center text-[11px] font-bold font-mono ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.is_disqualified ? 'DSQ' : r.waktu}</td>
+                              <td className={`py-3 px-6 text-center text-[11px] font-bold font-mono ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.is_disqualified ? 'DSQ' : r.is_sparing ? 'SP' : r.waktu}</td>
                             </tr>
                           )
                         })}

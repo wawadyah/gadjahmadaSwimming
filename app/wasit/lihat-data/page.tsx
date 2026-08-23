@@ -31,6 +31,7 @@ interface LaneResult {
   finish_time: string | null
   finish_position: number | null
   is_disqualified: boolean
+  is_sparing: boolean
   disqualification_reason: string | null
   athlete_name: string
   institution: string
@@ -289,6 +290,11 @@ export default function WasitLihatDataPage() {
                                     DQ
                                   </span>
                                 )}
+                                {result.is_sparing && (
+                                  <span className="ml-2 text-[9px] font-bold text-orange-500 bg-orange-50 px-1.5 py-0.5 rounded">
+                                    SP
+                                  </span>
+                                )}
                               </td>
                               <td className="py-3 px-4 text-xs text-gray-500">
                                 {result.institution}
@@ -297,6 +303,10 @@ export default function WasitLihatDataPage() {
                                 {result.is_disqualified ? (
                                   <span className="text-[10px] font-bold text-red-400 bg-red-50 px-3 py-1.5 rounded-lg">
                                     Diskualifikasi
+                                  </span>
+                                ) : result.is_sparing ? (
+                                  <span className="text-[10px] font-bold text-orange-400 bg-orange-50 px-3 py-1.5 rounded-lg">
+                                    Sparing
                                   </span>
                                 ) : result.finish_time ? (
                                   <span className="text-[11px] font-extrabold text-[#198182] bg-[#E8F8F0] px-3 py-1.5 rounded-lg font-mono">

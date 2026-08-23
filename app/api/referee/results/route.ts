@@ -20,8 +20,9 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
 
 interface ResultPayload {
   registration_id: string
-  finish_time: string | null
+  finish_time?: string | null
   is_disqualified?: boolean
+  is_sparing?: boolean
 }
 
 // POST /api/referee/results
@@ -111,6 +112,7 @@ export async function POST(req: NextRequest) {
         const existingId = existingByRegId.get(r.registration_id)
         const trimmedTime = r.finish_time?.trim() || null
         const isDq = r.is_disqualified === true
+        const isSp = r.is_sparing === true
 
         if (existingId) {
           await tx.raceResult.update({
@@ -118,6 +120,7 @@ export async function POST(req: NextRequest) {
             data: {
               finish_time: trimmedTime,
               is_disqualified: isDq,
+              is_sparing: isSp,
               recorded_by: decoded.id,
               recorded_at: new Date(),
             },
@@ -130,6 +133,7 @@ export async function POST(req: NextRequest) {
               lane_number: 0,
               finish_time: trimmedTime,
               is_disqualified: isDq,
+              is_sparing: isSp,
               recorded_by: decoded.id,
               recorded_at: new Date(),
             },

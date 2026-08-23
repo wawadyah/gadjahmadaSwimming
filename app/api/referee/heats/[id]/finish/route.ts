@@ -41,7 +41,7 @@ export async function PATCH(
 
     const heat = await prisma.raceHeat.findUnique({
       where: { id: heatId },
-      include: { results: { select: { finish_time: true, is_disqualified: true } } },
+      include: { results: { select: { finish_time: true, is_disqualified: true, is_sparing: true } } },
     })
 
     if (!heat) {
@@ -54,9 +54,9 @@ export async function PATCH(
       return NextResponse.json({ message: 'Heat ini belum memiliki data atlet/lane' }, { status: 400 })
     }
 
-    // Lane yang didiskualifikasi boleh tidak punya finish_time;
-    // lane yang TIDAK didiskualifikasi wajib punya finish_time.
-    const incompleteLanes = heat.results.filter((r) => !r.is_disqualified && !r.finish_time)
+    // Lane yang didiskualifikasi atau sparing boleh tidak punya finish_time;
+    // lane yang TIDAK didiskualifikasi & TIDAK sparing wajib punya finish_time.
+    const incompleteLanes = heat.results.filter((r) => !r.is_disqualified && !r.is_sparing && !r.finish_time)
     if (incompleteLanes.length > 0) {
       return NextResponse.json(
         { message: `Masih ada ${incompleteLanes.length} lane yang belum diisi waktunya. Lengkapi atau tandai diskualifikasi terlebih dahulu.` },
