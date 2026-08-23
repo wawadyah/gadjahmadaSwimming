@@ -81,9 +81,7 @@ export default function AdminBukuAcaraPage() {
   const isGenerated = categories.some(cat => (cat._count?.race_heats || 0) > 0)
   const derivedPageState: PageState = isGenerated ? 'generated' : (isClosed ? 'ditutup' : 'dibuka')
 
-  // Semua kategori harus sudah di-approve (is_curated=true) agar bisa publish
-  const allApproved = categories.length > 0 && categories.every(cat => cat.is_curated === true)
-
+  const [isAllApproved, setIsAllApproved] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [pagination, setPagination] = useState<Pagination>({
     page: 1, limit: 5, totalItems: 0, totalPages: 1,
@@ -99,6 +97,7 @@ export default function AdminBukuAcaraPage() {
       if (res.ok) {
         const result = await res.json()
         setCategories(result.data || [])
+        setIsAllApproved(result.all_approved || false)
         if (result.stats) setStats(result.stats)
         if (result.pagination) setPagination(result.pagination)
       }
@@ -154,7 +153,7 @@ export default function AdminBukuAcaraPage() {
 }
 
   const handlePublish = async () => {
-    if (!allApproved) return
+    if (!isAllApproved) return
     const confirmed = window.confirm('Tampilkan semua data buku acara ke manajer? Tindakan ini tidak dapat dibatalkan.')
     if (!confirmed) return
     try {
@@ -438,10 +437,10 @@ export default function AdminBukuAcaraPage() {
               <div className='flex items-center gap-x-3 mt-3'>
                 <button 
                   onClick={handlePublish}
-                  disabled={!allApproved || isPublishing}
-                  title={!allApproved ? 'Semua nomor lomba harus disetujui terlebih dahulu' : ''}
+                  disabled={!isAllApproved || isPublishing}
+                  title={!isAllApproved ? 'Semua nomor lomba harus disetujui terlebih dahulu' : ''}
                   className={`flex-1 text-[12px] font-bold py-2.5 rounded-xl cursor-pointer transition-colors shadow-sm ${
-                    allApproved && !isPublishing
+                    isAllApproved && !isPublishing
                       ? 'bg-[#124747] hover:bg-[#198182] text-white'
                       : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   }`}

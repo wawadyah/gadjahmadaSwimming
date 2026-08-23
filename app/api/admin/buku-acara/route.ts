@@ -87,6 +87,9 @@ export async function GET(req: NextRequest) {
     const total_heats = groupedCategories.reduce((sum, c) => sum + c._count.race_heats, 0)
     const total_kategori = groupedCategories.length
 
+    // Cek apakah SEMUA kategori yang memiliki peserta sudah di-approve
+    const all_approved = groupedCategories.length > 0 && groupedCategories.every(c => c.is_curated === true)
+
     // Paginate in memory
     const skip = (page - 1) * limit
     const paginatedData = groupedCategories.slice(skip, skip + limit)
@@ -94,6 +97,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       data: paginatedData,
+      all_approved,
       stats: {
         total_atlet,
         total_heats,
