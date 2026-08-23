@@ -213,8 +213,8 @@ export default function ModalPickEstafet({
     , 0)
     const existingTeams = Math.floor(dbEstafetRegs / TEAM_SIZE)
 
-    if (existingTeams + entries.length >= 4) {
-      alert("Sistem membatasi maksimal 4 tim estafet per manager.")
+    if (existingTeams + entries.length >= 10) {
+      alert("Sistem membatasi maksimal 10 tim estafet per manager.")
       return
     }
 
@@ -275,8 +275,8 @@ export default function ModalPickEstafet({
     , 0)
     const existingTeams = Math.floor(dbEstafetRegs / TEAM_SIZE)
 
-    if (existingTeams + entries.length > 4) {
-      alert("Sistem membatasi maksimal 4 tim estafet per manager.")
+    if (existingTeams + entries.length > 10) {
+      alert("Sistem membatasi maksimal 10 tim estafet per manager.")
       return
     }
 
