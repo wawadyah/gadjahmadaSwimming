@@ -207,17 +207,6 @@ export default function ModalPickEstafet({
   }
 
   const addEntry = () => {
-    // Hitung total tim estafet yang sudah ada di database dari profil atlet
-    const dbEstafetRegs = athletes.reduce((acc, a) => 
-      acc + (a.registrations ? a.registrations.filter(r => categories.some(c => c.id === r.category?.id || c.id === r.category_id)).length : 0)
-    , 0)
-    const existingTeams = Math.floor(dbEstafetRegs / TEAM_SIZE)
-
-    if (existingTeams + entries.length >= 10) {
-      alert("Sistem membatasi maksimal 10 tim estafet per manager.")
-      return
-    }
-
     const newId = Math.max(...entries.map(e => e.id)) + 1
     setEntries(prev => [
       ...prev,
@@ -356,7 +345,6 @@ export default function ModalPickEstafet({
                 const isFull   = count === TEAM_SIZE
                 const isEmpty  = count === 0
                 const progress = count / TEAM_SIZE
-                const isDuplicateCategory = entries.filter(e => e.category_id === entry.category_id).length > 1 && entry.category_id !== ''
 
                 return (
                   <div
@@ -385,7 +373,7 @@ export default function ModalPickEstafet({
                         <select
                           value={entry.category_id}
                           onChange={e => updateEntry(entry.id, { category_id: e.target.value, selectedAthleteIds: [] })}
-                          className={`w-full bg-white border ${isDuplicateCategory ? 'border-red-500' : 'border-gray-200'} rounded-lg px-4 py-3 text-[11px] font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors appearance-none cursor-pointer`}
+                          className={`w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-[11px] font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors appearance-none cursor-pointer`}
                         >
                           <option value="" disabled>Pilih Nomor Lomba</option>
                           {categories.map(cat => (
