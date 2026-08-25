@@ -64,29 +64,40 @@ function assignHeatsAndLanes<T>(
   const totalHeats = Math.ceil(total / maxLanePerHeat)
   const laneOrder = getLaneOrder(maxLanePerHeat)
 
-  // Urutan dari paling lambat ke tercepat, untuk mengisi heat dari belakang
-  const slowestFirst = [...sortedBySeedAsc].reverse()
-
-  // chunks[0] = isi heat TERAKHIR (paling lambat), dst mundur
-  const chunks: T[][] = []
-  for (let i = 0; i < slowestFirst.length; i += maxLanePerHeat) {
-    chunks.push(slowestFirst.slice(i, i + maxLanePerHeat))
+  const remainder = total % maxLanePerHeat
+  const sizes = new Array(totalHeats).fill(maxLanePerHeat)
+  if (remainder > 0) {
+    sizes[0] = remainder // Heat 1 (paling lambat) menerima sisa peserta
   }
-  // chunks sekarang: chunks[0] = grup paling lambat, chunks[last] = grup tercepat (final)
-  // heat_number harus dari 1 (final/tercepat) sampai totalHeats (paling lambat)
-  // jadi kita reverse urutan chunk, lalu heat_number = index+1
-  const orderedChunks = [...chunks].reverse() // index 0 = heat 1 (tercepat)
 
+  // Aturan standar: jika heat pertama kurang dari 3 peserta, pinjam dari heat berikutnya
+  // Contoh: 49 peserta (7 heat) -> sisa 1 di heat pertama. Pinjam 2 dari heat 2 -> 3 dan 6.
+  if (totalHeats > 1 && sizes[0] < 3) {
+    const needed = 3 - sizes[0]
+    sizes[0] += needed
+    sizes[1] -= needed
+  }
+
+  // sizes saat ini urutannya dari heat paling lambat ke paling cepat
+  // misal: [3, 6, 8, 8, 8, 8, 8]
+  const sizesFastestToSlowest = [...sizes].reverse()
+  
+  const chunksFastestToSlowest: T[][] = []
+  let offset = 0
+  for (const size of sizesFastestToSlowest) {
+    // slice dari yang tercepat ke yang paling lambat
+    chunksFastestToSlowest.push(sortedBySeedAsc.slice(offset, offset + size))
+    offset += size
+  }
+
+  // Urutkan ulang chunk dari yang paling lambat (Heat 1) sampai tercepat (Heat Terakhir)
+  const orderedChunks = [...chunksFastestToSlowest].reverse()
   const assignments: { heatNumber: number; lane: number; registration: T }[] = []
 
   orderedChunks.forEach((chunk, chunkIdx) => {
     const heatNumber = chunkIdx + 1
-    // Di dalam chunk, urutan saat ini masih "paling lambat -> tercepat"
-    // (karena berasal dari slowestFirst), maka untuk pengisian lane
-    // tengah-keluar berdasarkan kecepatan, kita balik agar tercepat dulu:
-    const chunkFastestFirst = [...chunk].reverse()
-
-    chunkFastestFirst.forEach((reg, idxInHeat) => {
+    // chunk saat ini urutannya sudah [tercepat_di_heat_ini, ..., paling_lambat_di_heat_ini]
+    chunk.forEach((reg, idxInHeat) => {
       const lane = laneOrder[idxInHeat] ?? idxInHeat + 1
       assignments.push({ heatNumber, lane, registration: reg })
     })
