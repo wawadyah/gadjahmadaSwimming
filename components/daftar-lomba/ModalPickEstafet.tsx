@@ -385,11 +385,6 @@ export default function ModalPickEstafet({
                           <Icon icon="mdi:chevron-down" className="text-base" />
                         </div>
                       </div>
-                      {isDuplicateCategory && (
-                        <p className="text-[10px] text-red-500 font-medium flex items-center gap-x-1">
-                          <Icon icon="mdi:alert-circle-outline" className="text-xs" /> Nomor lomba sudah dipilih!
-                        </p>
-                      )}
                     </div>
 
                     {/* Input Seed Time */}
