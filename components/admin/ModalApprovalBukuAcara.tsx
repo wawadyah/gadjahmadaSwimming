@@ -179,7 +179,7 @@ export default function ModalApprovalBukuAcara({
           </div>
           <div className="flex items-center gap-x-3 flex-shrink-0">
             <span className="text-white/60 text-xs whitespace-nowrap">
-              {totalRegistrations} peserta terdaftar
+              {totalRegistrations} {lombaData?.nomor?.toLowerCase().includes('estafet') ? 'tim' : 'peserta'} terdaftar
             </span>
             <button onClick={onClose}
               className="text-white/60 hover:text-white transition-colors cursor-pointer">
@@ -208,7 +208,7 @@ export default function ModalApprovalBukuAcara({
                   ? 'bg-[#198182] text-white'
                   : 'text-[#198182] hover:bg-[#198182]/10'
               }`}>
-              Semua Peserta
+              Semua {lombaData?.nomor?.toLowerCase().includes('estafet') ? 'Tim' : 'Peserta'}
               {totalRegistrations > 0 && (
                 <span className="ml-1.5 text-[9px]">({totalRegistrations})</span>
               )}

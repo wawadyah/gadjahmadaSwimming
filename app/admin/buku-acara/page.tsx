@@ -540,16 +540,18 @@ export default function AdminBukuAcaraPage() {
                       </td>
                     </tr>
                   ) : (
-                    categories.map((lomba) => (
+                    categories.map((lomba) => {
+                      const isEstafet = lomba.stroke.toLowerCase().includes('estafet') || lomba.name.toLowerCase().includes('estafet');
+                      return (
                       <tr key={lomba.id} className='bg-white hover:bg-gray-50 transition-colors'>
                         <td className='py-4 px-6 text-center font-bold text-gray-800 text-[11px]'>
                           {lomba.distance_meters}m {lomba.stroke} {lomba.gender === 'MALE' ? 'Putra' : lomba.gender === 'FEMALE' ? 'Putri' : 'Campuran'}
                         </td>
                         <td className='py-4 px-6 text-center text-[11px] text-gray-800 font-bold'>
-                          Individu — {lomba.gender === 'MALE' ? 'Putra' : lomba.gender === 'FEMALE' ? 'Putri' : 'Campuran'}
+                          {isEstafet ? 'Estafet' : 'Individu'} — {lomba.gender === 'MALE' ? 'Putra' : lomba.gender === 'FEMALE' ? 'Putri' : 'Campuran'}
                         </td>
                         <td className='py-4 px-6 text-center text-[11px] font-bold text-gray-800'>
-                          {lomba._count?.registrations || 0} Peserta
+                          {lomba._count?.registrations || 0} {isEstafet ? 'Tim' : 'Peserta'}
                         </td>
                         <td className='py-4 px-6 text-center text-[11px] font-bold text-gray-800'>
                           {lomba._count?.race_heats || 0} Heat
@@ -567,7 +569,8 @@ export default function AdminBukuAcaraPage() {
                           </button>
                         </td>
                       </tr>
-                    ))
+                    );
+                    })
                   )}
                 </tbody>
               </table>
