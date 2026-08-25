@@ -120,7 +120,7 @@ export async function GET(
     const registrations = await prisma.registration.findMany({
       where: {
         category_id: { in: relatedCategoryIds },
-        status: { in: ['PENDING', 'APPROVED'] },
+        status: 'APPROVED',
       },
       orderBy: { registered_at: 'asc' },
       include: {

@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
       include: {
         _count: {
           select: { 
-            registrations: { where: { status: { in: ['PENDING', 'APPROVED'] } } }, 
+            registrations: { where: { status: 'APPROVED' } }, 
             race_heats: true 
           },
         },
