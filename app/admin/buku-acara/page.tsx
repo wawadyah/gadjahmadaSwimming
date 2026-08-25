@@ -86,11 +86,16 @@ export default function AdminBukuAcaraPage() {
     page: 1, limit: 5, totalItems: 0, totalPages: 1,
   })
 
+  // Filter states
+  const [filterGaya, setFilterGaya] = useState('')
+  const [filterNomor, setFilterNomor] = useState('')
+  const [filterGender, setFilterGender] = useState('')
+
   const fetchBukuAcaraData = useCallback(async (page = 1) => {
     try {
       setIsLoading(true)
       const res = await fetchWithAuth(
-        `/api/admin/buku-acara?page=${page}`,
+        `/api/admin/buku-acara?page=${page}&gaya=${encodeURIComponent(filterGaya)}&nomor=${encodeURIComponent(filterNomor)}&gender=${encodeURIComponent(filterGender)}`,
         { method: 'GET' }
       )
       if (res.ok) {
@@ -105,7 +110,7 @@ export default function AdminBukuAcaraPage() {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [filterGaya, filterNomor, filterGender])
 
   useEffect(() => {
     fetchBukuAcaraData(currentPage)
@@ -470,20 +475,46 @@ export default function AdminBukuAcaraPage() {
               )}
               <div className='flex items-center gap-x-3 mb-2'>
                 <div className="relative">
-                  <select className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
-                    <option>Semua Gaya</option>
+                  <select 
+                    value={filterGaya} 
+                    onChange={e => {setFilterGaya(e.target.value); setCurrentPage(1)}}
+                    className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
+                    <option value="">Semua Gaya</option>
+                    <option value="Bebas">Gaya Bebas</option>
+                    <option value="Dada">Gaya Dada</option>
+                    <option value="Punggung">Gaya Punggung</option>
+                    <option value="Kupu-kupu">Gaya Kupu-kupu</option>
+                    <option value="Ganti">Gaya Ganti</option>
                   </select>
                   <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 </div>
                 <div className="relative">
-                  <select className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
-                    <option>Semua Kategori Nomor</option>
+                  <select 
+                    value={filterNomor} 
+                    onChange={e => {setFilterNomor(e.target.value); setCurrentPage(1)}}
+                    className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
+                    <option value="">Semua Kategori Nomor</option>
+                    <option value="25">25m</option>
+                    <option value="50">50m</option>
+                    <option value="100">100m</option>
+                    <option value="200">200m</option>
+                    <option value="400">400m</option>
+                    <option value="800">800m</option>
+                    <option value="1500">1500m</option>
+                    <option value="Individu">Individu</option>
+                    <option value="Estafet">Estafet</option>
                   </select>
                   <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 </div>
                 <div className="relative">
-                  <select className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
-                    <option>Semua Jenis Kelamin</option>
+                  <select 
+                    value={filterGender} 
+                    onChange={e => {setFilterGender(e.target.value); setCurrentPage(1)}}
+                    className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
+                    <option value="">Semua Jenis Kelamin</option>
+                    <option value="MALE">Putra</option>
+                    <option value="FEMALE">Putri</option>
+                    <option value="MIXED">Campuran</option>
                   </select>
                   <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 </div>
