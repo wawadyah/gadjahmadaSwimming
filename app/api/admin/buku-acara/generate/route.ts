@@ -106,7 +106,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
+    const body = await req.json().catch(() => ({}))
+    const targetCategoryId = body.categoryId
+
+    let whereClause = {}
+    if (targetCategoryId) {
+      const targetCat = await prisma.swimmingCategory.findUnique({ where: { id: targetCategoryId } })
+      if (targetCat) {
+        whereClause = {
+          distance_meters: targetCat.distance_meters,
+          stroke: targetCat.stroke,
+          gender: targetCat.gender,
+        }
+      } else {
+        whereClause = { id: targetCategoryId } // Fallback, walau kemungkinan tidak valid
+      }
+    }
+
     const categories = await prisma.swimmingCategory.findMany({
+      where: whereClause,
       include: {
         registrations: {
           where: { status: { in: ['PENDING', 'APPROVED'] } },

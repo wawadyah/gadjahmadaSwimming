@@ -65,6 +65,36 @@ export default function ModalApprovalBukuAcara({
   // Tab: 'heat' = tampilkan heat, 'peserta' = tampilkan semua peserta terdaftar
   const [activeTab, setActiveTab] = useState<'heat' | 'peserta'>('heat')
   const [isVerifying, setIsVerifying] = useState(false)
+  const [isGenerating, setIsGenerating] = useState(false)
+
+  const handleGenerateUlang = async () => {
+    if (!lombaData?.id) return
+    setIsGenerating(true)
+    try {
+      const res = await fetchWithAuth(`/api/admin/buku-acara/generate`, {
+        method: 'POST',
+        body: JSON.stringify({ categoryId: lombaData.id })
+      })
+      if (res.ok) {
+        alert('Berhasil meng-generate ulang heat untuk nomor lomba ini!')
+        const updatedRes = await fetchWithAuth(`/api/admin/buku-acara/category/${lombaData.id}`)
+        if (updatedRes.ok) {
+           const result = await updatedRes.json()
+           setHeats(result.data || [])
+           setRegistrations(result.registrations || [])
+           setTotalRegistrations(result.totalRegistrations || 0)
+        }
+      } else {
+        const errorData = await res.json()
+        alert(`Gagal: ${errorData.message || 'Terjadi kesalahan'}`)
+      }
+    } catch (e) {
+      console.error(e)
+      alert('Terjadi kesalahan jaringan')
+    } finally {
+      setIsGenerating(false)
+    }
+  }
 
   const handleVerify = async () => {
     if (!lombaData?.id) return
@@ -398,6 +428,12 @@ export default function ModalApprovalBukuAcara({
             <button onClick={onClose}
               className="border border-gray-300 text-gray-600 hover:bg-gray-50 text-xs font-bold px-5 py-2.5 rounded-xl transition-colors cursor-pointer">
               Tutup
+            </button>
+            <button
+              onClick={handleGenerateUlang}
+              disabled={isGenerating}
+              className={`bg-[#124747] text-white hover:bg-[#198182] text-xs font-bold px-5 py-2.5 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}>
+              {isGenerating ? 'Memproses...' : 'Generate Ulang'} <Icon icon="mdi:refresh" className="text-base" />
             </button>
             <button
               onClick={handleVerify}
