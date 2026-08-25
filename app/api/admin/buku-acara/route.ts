@@ -38,6 +38,10 @@ export async function GET(req: NextRequest) {
     const page = Math.max(1, parseInt(searchParams.get('page') || '1'))
     const limit = Math.max(1, parseInt(searchParams.get('limit') || '5'))
     
+    const filterGaya = searchParams.get('gaya') || ''
+    const filterNomor = searchParams.get('nomor') || '' // Distance or Estafet
+    const filterGender = searchParams.get('gender') || ''
+
     // Fetch SEMUA kategori lalu group secara manual di memori karena kita mau merge SMA & PT
     const allCategories = await prisma.swimmingCategory.findMany({
       orderBy: { created_at: 'asc' },
@@ -76,14 +80,29 @@ export async function GET(req: NextRequest) {
         const existing = groupedMap.get(key)
         existing._count.registrations += cat._count.registrations
         existing._count.race_heats += cat._count.race_heats
-        // Jika salah satu belum di-curate, maka gabungan dianggap belum (atau sebaliknya, ambil policy yang aman)
-        // Kita anggap is_curated true jika *semua* sudah true, atau ambil dari primary saja.
-        // Untuk aman, kita ikuti primary category.
       }
     }
 
     // Filter only categories that have participants
-    const groupedCategories = Array.from(groupedMap.values()).filter(c => c._count.registrations > 0)
+    let groupedCategories = Array.from(groupedMap.values()).filter(c => c._count.registrations > 0)
+    
+    // Apply filters
+    if (filterGaya) {
+      groupedCategories = groupedCategories.filter(c => c.stroke.toLowerCase().includes(filterGaya.toLowerCase()))
+    }
+    if (filterNomor) {
+      if (filterNomor === 'Estafet') {
+        groupedCategories = groupedCategories.filter(c => c.stroke.toLowerCase().includes('estafet') || c.name.toLowerCase().includes('estafet'))
+      } else if (filterNomor === 'Individu') {
+        groupedCategories = groupedCategories.filter(c => !c.stroke.toLowerCase().includes('estafet') && !c.name.toLowerCase().includes('estafet'))
+      } else {
+        groupedCategories = groupedCategories.filter(c => c.distance_meters.toString() === filterNomor.toString())
+      }
+    }
+    if (filterGender) {
+      groupedCategories = groupedCategories.filter(c => c.gender.toUpperCase() === filterGender.toUpperCase())
+    }
+
     const totalItems = groupedCategories.length
 
     const total_atlet = await prisma.athlete.count()
