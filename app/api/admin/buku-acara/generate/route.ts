@@ -138,7 +138,7 @@ export async function POST(req: NextRequest) {
       where: whereClause,
       include: {
         registrations: {
-          where: { status: { in: ['PENDING', 'APPROVED'] } },
+          where: { status: 'APPROVED' },
           select: { 
             id: true, 
             seed_time: true, 
