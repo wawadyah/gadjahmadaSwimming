@@ -207,7 +207,7 @@ export default function AdminBukuAcaraPage() {
       // Iterasi data kategori terverifikasi
       for (const cat of verifiedCategories) {
         try {
-          const resDetail = await fetchWithAuth(`/api/admin/buku-acara/${cat.id}`, { method: 'GET' })
+          const resDetail = await fetchWithAuth(`/api/admin/buku-acara/category/${cat.id}`, { method: 'GET' })
           
           // Jika backend melempar 404 atau error lainnya, lewati item ini (mencegah aplikasi crash)
           if (!resDetail.ok) {

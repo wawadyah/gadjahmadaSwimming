@@ -43,7 +43,10 @@ export async function GET(req: NextRequest) {
       orderBy: { created_at: 'asc' },
       include: {
         _count: {
-          select: { registrations: true, race_heats: true },
+          select: { 
+            registrations: { where: { status: { in: ['PENDING', 'APPROVED'] } } }, 
+            race_heats: true 
+          },
         },
         event_books: {
           where: { type: 'PROGRAM_BOOK' },
