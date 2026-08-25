@@ -378,6 +378,14 @@ export default function HasilAcaraPage() {
     }
     
     return searchMatch && filterMatch;
+  }).sort((a, b) => {
+    const getPriority = (it: CategoryItem) => {
+      if (it.has_result && !it.curated_at && !it.is_final) return 0; // Menunggu Persetujuan
+      if (it.curated_at && !it.is_final) return 1; // Sedang Revisi
+      if (it.is_final) return 2; // Sudah Selesai
+      return 3; // Belum Dimulai
+    };
+    return getPriority(a) - getPriority(b);
   });
   const totalItems = currentList.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
