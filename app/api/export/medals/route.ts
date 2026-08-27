@@ -55,9 +55,11 @@ export async function GET() {
       for (const [jenjang, results] of jenjangMap.entries()) {
         if (jenjang !== 'SMA' && jenjang !== 'PERGURUAN TINGGI') continue;
 
-        if (results.length < 3) continue;
+        // Valid participants are those who are not sparring and not DNS
+        const validParticipants = results.filter(r => !r.is_sparing && !r.is_dns);
+        if (validParticipants.length <= 3) continue;
 
-        const validResults = results.filter(r => !r.is_disqualified && !r.is_sparing && !r.is_dns && r.finish_time);
+        const validResults = validParticipants.filter(r => !r.is_disqualified && r.finish_time);
         validResults.sort((a, b) => compareTime(a.finish_time, b.finish_time));
 
         const medalWinners = validResults.slice(0, 3);
