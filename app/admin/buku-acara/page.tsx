@@ -232,7 +232,8 @@ export default function AdminBukuAcaraPage() {
           // Judul Sub-Bab Perlombaan
           doc.setFont("helvetica", "bold").setFontSize(12).setTextColor(25, 129, 130)
           const genderLabel = cat.gender === 'MALE' ? 'Putra' : cat.gender === 'FEMALE' ? 'Putri' : 'Campuran'
-          doc.text(`${cat.distance_meters}m ${cat.stroke} (${genderLabel})`, 14, currentY)
+          const catNum = getCategoryNumber(cat.distance_meters, cat.stroke, cat.gender)
+          doc.text(`#${catNum} - ${cat.distance_meters}m ${cat.stroke} (${genderLabel})`, 14, currentY)
           currentY += 5
 
           const heats = rawHeats.map((heat: any) => ({
@@ -243,11 +244,12 @@ export default function AdminBukuAcaraPage() {
           heats.forEach((h: any) => {
             autoTable(doc, {
               startY: currentY,
-              head: [[`Heat ${h.num}`, 'Nama Atlet / ID', 'Institusi', 'Seed Time']],
+              head: [[`Heat ${h.num}`, 'Nama Atlet', 'Institusi', 'Usia', 'Seed Time']],
               body: h.results.map((r: any) => [
                 r.lane_number.toString(), 
-                `${r.athlete_name}\n(${r.student_id || '-'})`, 
+                r.athlete_name || '-', 
                 r.institution || '-', 
+                (r.age !== null && r.age !== undefined) ? r.age.toString() : '-',
                 r.seed_time || '-'
               ]),
               theme: 'striped',
