@@ -1,0 +1,141 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+
+function compareTime(a: string | null, b: string | null): number {
+  if (!a && !b) return 0;
+  if (!a) return 1;
+  if (!b) return -1;
+  return a.localeCompare(b);
+}
+
+export async function GET() {
+  try {
+    const allCategories = await prisma.swimmingCategory.findMany({
+      include: {
+        race_heats: {
+          where: { status: 'FINISHED' },
+          include: {
+            results: {
+              include: {
+                registration: {
+                  include: {
+                    athlete: true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    const bestSwimmer: any = {
+      'SMA': { 'MALE': {}, 'FEMALE': {} },
+      'PERGURUAN TINGGI': { 'MALE': {}, 'FEMALE': {} }
+    };
+
+    const bestInstitution: any = {
+      'SMA': {},
+      'PERGURUAN TINGGI': {}
+    };
+
+    for (const category of allCategories) {
+      const isEstafet = category.stroke.toLowerCase().includes('estafet') || category.name.toLowerCase().includes('estafet');
+      const categoryResults = category.race_heats.flatMap(h => h.results);
+      
+      const jenjangMap = new Map<string, typeof categoryResults>();
+      for (const r of categoryResults) {
+        if (!r.registration || !r.registration.athlete) continue;
+        const jenjang = r.registration.athlete.institution_type?.toUpperCase() || 'LAINNYA';
+        if (!jenjangMap.has(jenjang)) jenjangMap.set(jenjang, []);
+        jenjangMap.get(jenjang)!.push(r);
+      }
+
+      for (const [jenjang, results] of jenjangMap.entries()) {
+        if (jenjang !== 'SMA' && jenjang !== 'PERGURUAN TINGGI') continue;
+
+        if (results.length < 3) continue;
+
+        const validResults = results.filter(r => !r.is_disqualified && !r.is_sparing && !r.is_dns && r.finish_time);
+        validResults.sort((a, b) => compareTime(a.finish_time, b.finish_time));
+
+        const medalWinners = validResults.slice(0, 3);
+        const medals = ['emas', 'silver', 'perunggu'];
+
+        medalWinners.forEach((r, idx) => {
+          const medalType = medals[idx];
+          const athlete = r.registration.athlete;
+          const gender = athlete.gender === 'MALE' ? 'MALE' : 'FEMALE';
+          const inst = athlete.institution || 'Unknown';
+
+          if (!bestInstitution[jenjang][inst]) {
+            bestInstitution[jenjang][inst] = { name: inst, emas: 0, silver: 0, perunggu: 0, total: 0 };
+          }
+          bestInstitution[jenjang][inst][medalType]++;
+          bestInstitution[jenjang][inst].total++;
+
+          if (!isEstafet) {
+            const athleteId = athlete.id;
+            if (!bestSwimmer[jenjang][gender][athleteId]) {
+              bestSwimmer[jenjang][gender][athleteId] = {
+                name: athlete.full_name,
+                institution: inst,
+                emas: 0, silver: 0, perunggu: 0, total: 0
+              };
+            }
+            bestSwimmer[jenjang][gender][athleteId][medalType]++;
+            bestSwimmer[jenjang][gender][athleteId].total++;
+          }
+        });
+      }
+    }
+
+    const objToCSV = (obj: any, isInst: boolean) => {
+      let rows = isInst 
+        ? ['institusi | medali emas | silver | perunggu | total perolehan medali']
+        : ['nama atlet | institusi | medali emas | silver | perunggu | total perolehan medali'];
+      
+      const arr = Object.values(obj) as any[];
+      arr.sort((a, b) => {
+        if (b.emas !== a.emas) return b.emas - a.emas;
+        if (b.silver !== a.silver) return b.silver - a.silver;
+        if (b.perunggu !== a.perunggu) return b.perunggu - a.perunggu;
+        return 0;
+      });
+
+      for (const r of arr) {
+        if (isInst) {
+          rows.push(`${r.name} | ${r.emas} | ${r.silver} | ${r.perunggu} | ${r.total}`);
+        } else {
+          rows.push(`${r.name} | ${r.institution} | ${r.emas} | ${r.silver} | ${r.perunggu} | ${r.total}`);
+        }
+      }
+      return rows.join('\n');
+    };
+
+    const output = [
+      '=== PERENANG TERBAIK SMA PUTRA ===',
+      objToCSV(bestSwimmer['SMA']['MALE'], false),
+      '\n=== PERENANG TERBAIK SMA PUTRI ===',
+      objToCSV(bestSwimmer['SMA']['FEMALE'], false),
+      '\n=== PERENANG TERBAIK PT PUTRA ===',
+      objToCSV(bestSwimmer['PERGURUAN TINGGI']['MALE'], false),
+      '\n=== PERENANG TERBAIK PT PUTRI ===',
+      objToCSV(bestSwimmer['PERGURUAN TINGGI']['FEMALE'], false),
+      '\n=== SMA TERBAIK ===',
+      objToCSV(bestInstitution['SMA'], true),
+      '\n=== PT TERBAIK ===',
+      objToCSV(bestInstitution['PERGURUAN TINGGI'], true)
+    ].join('\n');
+
+    return new NextResponse(output, {
+      headers: {
+        'Content-Type': 'text/plain',
+        'Content-Disposition': 'attachment; filename="Rekap_Medali_GSC.txt"',
+      },
+    });
+
+  } catch (error: any) {
+    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  }
+}

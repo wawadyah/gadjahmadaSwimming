@@ -474,9 +474,30 @@ export default function HasilAcaraPage() {
           <div className='flex gap-x-6 items-start h-full'>
             {/* Left Column: List */}
             <div className='w-[350px] flex-shrink-0 flex flex-col h-full'>
-              <h3 className='text-sm font-bold text-gray-800 mb-3'>
-                Daftar Nomor Lomba
-              </h3>
+              <div className='flex items-center justify-between mb-3'>
+                <h3 className='text-sm font-bold text-gray-800'>
+                  Daftar Nomor Lomba
+                </h3>
+                <button
+                  onClick={async () => {
+                    try {
+                      const res = await fetchWithAuth('/api/export/medals');
+                      const blob = await res.blob();
+                      const url = window.URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'Rekap_Medali_GSC.txt';
+                      a.click();
+                    } catch (e) {
+                      alert('Gagal mendownload rekap medali');
+                    }
+                  }}
+                  className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer'
+                  title="Unduh Rekap Medali"
+                >
+                  <Icon icon="material-symbols:upload-rounded" className='text-xl' />
+                </button>
+              </div>
               
               <div className='flex items-center gap-2 mb-4'>
                 <div className='relative flex-1'>

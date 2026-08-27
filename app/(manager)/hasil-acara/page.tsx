@@ -190,8 +190,21 @@ export default function HasilAcaraPage() {
             <div className='flex items-center justify-between mb-5'>
               <h3 className='text-[13px] font-bold text-gray-900'>Daftar Hasil Lomba</h3>
               <button
-                onClick={() => setIsUnduhOpen(true)}
+                onClick={async () => {
+                  try {
+                    const res = await fetchWithAuth('/api/export/medals');
+                    const blob = await res.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'Rekap_Medali_GSC.txt';
+                    a.click();
+                  } catch (e) {
+                    alert('Gagal mendownload rekap medali');
+                  }
+                }}
                 className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer'
+                title="Unduh Rekap Medali"
               >
                 <Icon icon="material-symbols:upload-rounded" className='text-xl' />
               </button>
