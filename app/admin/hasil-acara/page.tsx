@@ -315,7 +315,8 @@ export default function HasilAcaraPage() {
           body: JSON.stringify({ 
             finish_time: time,
             is_disqualified: editStatuses[id] === 'DQ',
-            is_sparing: editStatuses[id] === 'SP'
+            is_sparing: editStatuses[id] === 'SP',
+            is_dns: editStatuses[id] === 'DNS'
           })
         })
       )
@@ -635,18 +636,19 @@ export default function HasilAcaraPage() {
                                       <select
                                         value={editStatuses[r.id] || 'No'}
                                         onChange={(e) => setEditStatuses(prev => ({ ...prev, [r.id]: e.target.value }))}
-                                        className={`w-14 text-[10px] font-bold px-1 py-1 border rounded focus:outline-none transition-colors ${(editStatuses[r.id] === 'DQ' || editStatuses[r.id] === 'SP') ? 'border-red-400 text-red-600' : 'border-gray-200 text-gray-500'}`}
+                                        className={`w-14 text-[10px] font-bold px-1 py-1 border rounded focus:outline-none transition-colors ${(editStatuses[r.id] === 'DQ' || editStatuses[r.id] === 'SP' || editStatuses[r.id] === 'DNS') ? 'border-red-400 text-red-600' : 'border-gray-200 text-gray-500'}`}
                                       >
                                         <option value="No">No</option>
                                         <option value="DQ">DQ</option>
                                         <option value="SP">SP</option>
+                                        <option value="DNS">DNS</option>
                                       </select>
                                     </>
                                   ) : (
                                     <>
                                       <span className='text-xs font-bold text-teal-600 font-mono'>{r.waktu}</span>
-                                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${r.is_disqualified ? 'border-red-400 text-red-600' : r.is_sparing ? 'border-orange-400 text-orange-600' : 'border-gray-300 text-gray-500'}`}>
-                                        {r.is_disqualified ? 'DQ' : r.is_sparing ? 'SP' : 'No'}
+                                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${r.is_disqualified ? 'border-red-400 text-red-600' : r.is_sparing ? 'border-orange-400 text-orange-600' : r.is_dns ? 'border-gray-400 text-gray-600' : 'border-gray-300 text-gray-500'}`}>
+                                        {r.is_disqualified ? 'DQ' : r.is_sparing ? 'SP' : r.is_dns ? 'DNS' : 'No'}
                                       </span>
                                     </>
                                   )}

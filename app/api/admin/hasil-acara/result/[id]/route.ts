@@ -32,7 +32,7 @@ export async function PATCH(
     }
 
     const { id: resultId } = await params
-    const { finish_time, is_disqualified, is_sparing } = await req.json()
+    const { finish_time, is_disqualified, is_sparing, is_dns } = await req.json()
 
     const result = await prisma.raceResult.findUnique({ where: { id: resultId } })
     if (!result) {
@@ -52,6 +52,9 @@ export async function PATCH(
     }
     if (is_sparing !== undefined) {
       dataToUpdate.is_sparing = is_sparing
+    }
+    if (is_dns !== undefined) {
+      dataToUpdate.is_dns = is_dns
     }
 
     const updated = await prisma.raceResult.update({
