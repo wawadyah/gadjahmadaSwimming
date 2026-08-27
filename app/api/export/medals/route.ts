@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import * as XLSX from 'xlsx';
 import { normalizeInstitutionName } from '@/lib/formatInstitution';
+import { toTitleCase } from '@/lib/formatName';
 
 function compareTime(a: string | null, b: string | null): number {
   if (!a && !b) return 0;
@@ -82,7 +83,7 @@ export async function GET() {
             const athleteId = athlete.id;
             if (!bestSwimmer[jenjang][gender][athleteId]) {
               bestSwimmer[jenjang][gender][athleteId] = {
-                name: athlete.full_name,
+                name: toTitleCase(athlete.full_name),
                 institution: inst,
                 emas: 0, silver: 0, perunggu: 0, total: 0
               };

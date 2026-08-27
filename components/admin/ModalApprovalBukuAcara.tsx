@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { normalizeInstitutionName } from '@/lib/formatInstitution'
+import { toTitleCase } from '@/lib/formatName'
 
 interface ModalApprovalBukuAcaraProps {
   isOpen: boolean
@@ -290,8 +291,7 @@ export default function ModalApprovalBukuAcara({
                                 </div>
                               </td>
                               <td className="py-3 px-4 text-left">
-                                <p className="text-xs font-bold text-gray-800">{row.athlete_name}</p>
-                                <p className="text-[9px] text-gray-400">{row.athlete_id}</p>
+                                <p className="text-xs font-bold text-gray-800">{toTitleCase(row.athlete_name)}</p>
                               </td>
                               <td className="py-3 px-4">
                                 <span className="text-[10px] font-bold text-[#198182] bg-[#E6F3F3] px-2 py-0.5 rounded-md">
@@ -321,8 +321,7 @@ export default function ModalApprovalBukuAcara({
                           </div>
                         </td>
                         <td className="py-4 px-4 text-left">
-                          <p className="text-xs font-bold text-gray-800">{row.athlete_name}</p>
-                          <p className="text-[9px] text-gray-400">{row.athlete_id}</p>
+                          <p className="text-xs font-bold text-gray-800">{toTitleCase(row.athlete_name)}</p>
                         </td>
                         <td className="py-4 px-4">
                           <span className="text-[10px] font-bold text-[#198182] bg-[#E6F3F3] px-2 py-0.5 rounded-md">
@@ -375,8 +374,7 @@ export default function ModalApprovalBukuAcara({
                             {reg.athlete_name.substring(0, 2).toUpperCase()}
                           </div>
                           <div>
-                            <p className="text-xs font-bold text-gray-800">{reg.athlete_name}</p>
-                            <p className="text-[9px] text-gray-400">{reg.athlete_id}</p>
+                            <p className="text-xs font-bold text-gray-800">{toTitleCase(reg.athlete_name)}</p>
                           </div>
                         </div>
                       </td>

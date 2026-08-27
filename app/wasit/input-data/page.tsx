@@ -8,6 +8,7 @@ import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import SidebarWasit from '@/components/SidebarWasit'
 import { getCategorySortWeight } from '@/lib/sortRundown'
 import { normalizeInstitutionName } from '@/lib/formatInstitution'
+import { toTitleCase } from '@/lib/formatName'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -394,7 +395,7 @@ interface LaneResult {
                                   {result.lane_number}
                                 </td>
                                 <td className="py-3 px-4 text-xs font-semibold text-gray-800">
-                                  {result.athlete_name}
+                                  {toTitleCase(result.athlete_name)}
                                 </td>
                                 <td className="py-3 px-4 text-xs text-gray-500">
                                   {normalizeInstitutionName(result.institution)}
