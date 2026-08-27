@@ -467,7 +467,10 @@ export default function AdminBukuAcaraPage() {
             </div>
           </div>
 
-            {/* Tabel Daftar Kategori (Hanya Tampil Saat Generated) */}
+                      </div>
+        )}
+
+{/* Tabel Daftar Kategori */}
             <div className='w-full drop-shadow-gsc bg-white rounded-2xl p-6 border border-gray-100 flex flex-col gap-y-4 relative'>
               {isLoading && (
                 <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-2xl">
@@ -601,8 +604,6 @@ export default function AdminBukuAcaraPage() {
                 </div>
               )}
             </div>
-          </div>
-        )}
       </main>
 
       {selectedLomba && (

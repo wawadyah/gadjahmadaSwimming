@@ -433,7 +433,7 @@ export default function ModalApprovalBukuAcara({
               onClick={handleGenerateUlang}
               disabled={isGenerating}
               className={`bg-[#124747] text-white hover:bg-[#198182] text-xs font-bold px-5 py-2.5 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}>
-              {isGenerating ? 'Memproses...' : 'Generate Ulang'} <Icon icon="mdi:refresh" className="text-base" />
+              {isGenerating ? 'Memproses...' : (heats.length === 0 ? 'Generate Buku Acara' : 'Generate Ulang')} <Icon icon="mdi:refresh" className="text-base" />
             </button>
             <button
               onClick={handleVerify}
