@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import * as XLSX from 'xlsx';
 
 function compareTime(a: string | null, b: string | null): number {
   if (!a && !b) return 0;
@@ -90,11 +91,16 @@ export async function GET() {
       }
     }
 
-    const objToCSV = (obj: any, isInst: boolean) => {
-      let rows = isInst 
-        ? ['institusi | medali emas | silver | perunggu | total perolehan medali']
-        : ['nama atlet | institusi | medali emas | silver | perunggu | total perolehan medali'];
-      
+    const excelData: any[][] = [];
+
+    const appendSection = (title: string, obj: any, isInst: boolean) => {
+      excelData.push([title]);
+      if (isInst) {
+        excelData.push(['institusi', 'medali gold', 'medali silver', 'medali bronze', 'total']);
+      } else {
+        excelData.push(['nama atlet', 'institusi', 'medali gold', 'medali silver', 'medali bronze', 'total']);
+      }
+
       const arr = Object.values(obj) as any[];
       arr.sort((a, b) => {
         if (b.emas !== a.emas) return b.emas - a.emas;
@@ -105,34 +111,46 @@ export async function GET() {
 
       for (const r of arr) {
         if (isInst) {
-          rows.push(`${r.name} | ${r.emas} | ${r.silver} | ${r.perunggu} | ${r.total}`);
+          excelData.push([r.name, r.emas, r.silver, r.perunggu, r.total]);
         } else {
-          rows.push(`${r.name} | ${r.institution} | ${r.emas} | ${r.silver} | ${r.perunggu} | ${r.total}`);
+          excelData.push([r.name, r.institution, r.emas, r.silver, r.perunggu, r.total]);
         }
       }
-      return rows.join('\n');
+      
+      // Blank row separator
+      excelData.push([]);
+      excelData.push([]);
     };
 
-    const output = [
-      '=== PERENANG TERBAIK SMA PUTRA ===',
-      objToCSV(bestSwimmer['SMA']['MALE'], false),
-      '\n=== PERENANG TERBAIK SMA PUTRI ===',
-      objToCSV(bestSwimmer['SMA']['FEMALE'], false),
-      '\n=== PERENANG TERBAIK PT PUTRA ===',
-      objToCSV(bestSwimmer['PERGURUAN TINGGI']['MALE'], false),
-      '\n=== PERENANG TERBAIK PT PUTRI ===',
-      objToCSV(bestSwimmer['PERGURUAN TINGGI']['FEMALE'], false),
-      '\n=== SMA TERBAIK ===',
-      objToCSV(bestInstitution['SMA'], true),
-      '\n=== PT TERBAIK ===',
-      objToCSV(bestInstitution['PERGURUAN TINGGI'], true)
-    ].join('\n');
+    appendSection('Perenang Terbaik Putra - SMA', bestSwimmer['SMA']['MALE'], false);
+    appendSection('Perenang Terbaik Putri - SMA', bestSwimmer['SMA']['FEMALE'], false);
+    appendSection('Perenang Terbaik Putra - Universitas', bestSwimmer['PERGURUAN TINGGI']['MALE'], false);
+    appendSection('Perenang Terbaik Putri - Universitas', bestSwimmer['PERGURUAN TINGGI']['FEMALE'], false);
+    appendSection('SMA TERBAIK', bestInstitution['SMA'], true);
+    appendSection('UNIVERSITAS TERBAIK', bestInstitution['PERGURUAN TINGGI'], true);
 
-    return new NextResponse(output, {
+    const workbook = XLSX.utils.book_new();
+    const worksheet = XLSX.utils.aoa_to_sheet(excelData);
+
+    worksheet['!cols'] = [
+      { wch: 30 }, // A: nama atlet / institusi
+      { wch: 35 }, // B: institusi / medali gold
+      { wch: 15 }, // C: medali gold / medali silver
+      { wch: 15 }, // D: medali silver / medali bronze
+      { wch: 15 }, // E: medali bronze / total
+      { wch: 10 }, // F: total
+    ];
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Rekap Medali');
+
+    const buf = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+    return new NextResponse(buf, {
+      status: 200,
       headers: {
-        'Content-Type': 'text/plain',
-        'Content-Disposition': 'attachment; filename="Rekap_Medali_GSC.txt"',
-      },
+        'Content-Disposition': 'attachment; filename="Rekap_Medali_GSC.xlsx"',
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      }
     });
 
   } catch (error: any) {
