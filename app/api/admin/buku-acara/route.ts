@@ -83,8 +83,8 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Filter only categories that have participants
-    let groupedCategories = Array.from(groupedMap.values()).filter(c => c._count.registrations > 0)
+    // Filter only categories that have participants OR already have generated heats
+    let groupedCategories = Array.from(groupedMap.values()).filter(c => c._count.registrations > 0 || c._count.race_heats > 0)
     
     // Apply filters
     if (filterGaya) {
