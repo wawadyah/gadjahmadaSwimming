@@ -23,6 +23,7 @@ interface ResultPayload {
   finish_time?: string | null
   is_disqualified?: boolean
   is_sparing?: boolean
+  is_dns?: boolean
 }
 
 // POST /api/referee/results

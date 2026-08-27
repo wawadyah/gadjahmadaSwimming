@@ -82,6 +82,7 @@ interface SementaraRow {
   waktu: string | null
   is_disqualified: boolean
   is_sparing: boolean
+  is_dns: boolean
 }
 
 interface FinalRow {
@@ -91,6 +92,7 @@ interface FinalRow {
   waktu: string | null
   is_disqualified: boolean
   is_sparing: boolean
+  is_dns: boolean
 }
 
 interface FinalGroup {
