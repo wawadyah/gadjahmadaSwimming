@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import * as XLSX from 'xlsx';
+import { normalizeInstitutionName } from '@/lib/formatInstitution';
+import { toTitleCase } from '@/lib/formatName';
 
 function compareTime(a: string | null, b: string | null): number {
   if (!a && !b) return 0;
@@ -69,7 +71,7 @@ export async function GET() {
           const medalType = medals[idx];
           const athlete = r.registration.athlete;
           const gender = athlete.gender === 'MALE' ? 'MALE' : 'FEMALE';
-          const inst = athlete.institution || 'Unknown';
+          const inst = normalizeInstitutionName(athlete.institution) || 'Unknown';
 
           if (!bestInstitution[jenjang][inst]) {
             bestInstitution[jenjang][inst] = { name: inst, emas: 0, silver: 0, perunggu: 0, total: 0 };
@@ -81,7 +83,7 @@ export async function GET() {
             const athleteId = athlete.id;
             if (!bestSwimmer[jenjang][gender][athleteId]) {
               bestSwimmer[jenjang][gender][athleteId] = {
-                name: athlete.full_name,
+                name: toTitleCase(athlete.full_name),
                 institution: inst,
                 emas: 0, silver: 0, perunggu: 0, total: 0
               };

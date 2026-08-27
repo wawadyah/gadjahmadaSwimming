@@ -5,6 +5,8 @@ import { Icon } from '@iconify/react'
 import Image from 'next/image'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { getCategoryNumber } from '@/lib/sortRundown'
+import { normalizeInstitutionName } from '@/lib/formatInstitution'
+import { toTitleCase } from '@/lib/formatName'
 import ModalApprovalBukuAcara from '@/components/admin/ModalApprovalBukuAcara'
 import jsPDF from 'jspdf' // Menggunakan huruf kecil 'jspdf' agar tidak error module ts(2306)
 import autoTable from 'jspdf-autotable'
@@ -247,8 +249,8 @@ export default function AdminBukuAcaraPage() {
               head: [[`Heat ${h.num}`, 'Nama Atlet', 'Institusi', 'Usia', 'Seed Time']],
               body: h.results.map((r: any) => [
                 r.lane_number.toString(), 
-                r.athlete_name || '-', 
-                r.institution || '-', 
+                toTitleCase(r.athlete_name), 
+                normalizeInstitutionName(r.institution), 
                 (r.age !== null && r.age !== undefined) ? r.age.toString() : '-',
                 r.seed_time || '-'
               ]),
@@ -256,8 +258,11 @@ export default function AdminBukuAcaraPage() {
               headStyles: { fillColor: [25, 129, 130] },
               styles: { fontSize: 8, cellPadding: 2 },
               columnStyles: { 
-                0: { halign: 'center', cellWidth: 18 }, // Menggunakan cellWidth yang aman bagi ts(2353)
-                3: { font: 'courier', fontStyle: 'bold', cellWidth: 25 } 
+                0: { halign: 'center', cellWidth: 15 },
+                1: { cellWidth: 60 },
+                2: { cellWidth: 65 },
+                3: { halign: 'center', cellWidth: 15 },
+                4: { font: 'courier', fontStyle: 'bold', halign: 'center', cellWidth: 27 } 
               }
             })
             currentY = (doc as any).lastAutoTable.finalY + 8

@@ -6,6 +6,9 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import SidebarWasit from '@/components/SidebarWasit'
+import { getCategorySortWeight } from '@/lib/sortRundown'
+import { normalizeInstitutionName } from '@/lib/formatInstitution'
+import { toTitleCase } from '@/lib/formatName'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -70,6 +73,50 @@ interface LaneResult {
     const [errors, setErrors]             = useState<Record<string, boolean>>({})
     const [isLoading, setIsLoading]       = useState(true)
     const [isSubmitting, setIsSubmitting] = useState(false)
+
+    const groupedHeats = React.useMemo(() => {
+      const groups: Record<string, HeatItem[]> = {}
+      heats.forEach(h => {
+        const key = `${h.category.distance_meters}-${h.category.stroke}-${h.category.gender}`
+        if (!groups[key]) groups[key] = []
+        groups[key].push(h)
+      })
+      const result = Object.values(groups)
+      result.forEach(group => {
+        group.sort((a, b) => a.heat_number - b.heat_number)
+      })
+      return result.sort((a, b) => {
+        const wA = getCategorySortWeight(a[0].category.distance_meters, a[0].category.stroke, a[0].category.gender)
+        const wB = getCategorySortWeight(b[0].category.distance_meters, b[0].category.stroke, b[0].category.gender)
+        return wA - wB
+      })
+    }, [heats])
+
+    const handlePrevHeat = () => {
+      if (!selectedHeat) return
+      const group = groupedHeats.find(g => g.some(h => h.id === selectedHeat.id))
+      if (!group) return
+      const idx = group.findIndex(h => h.id === selectedHeat.id)
+      if (idx > 0) selectHeat(group[idx - 1])
+    }
+
+    const handleNextHeat = () => {
+      if (!selectedHeat) return
+      const group = groupedHeats.find(g => g.some(h => h.id === selectedHeat.id))
+      if (!group) return
+      const idx = group.findIndex(h => h.id === selectedHeat.id)
+      if (idx < group.length - 1) selectHeat(group[idx + 1])
+    }
+
+    const hasPrev = selectedHeat ? groupedHeats.some(g => {
+      const idx = g.findIndex(h => h.id === selectedHeat.id)
+      return idx > 0
+    }) : false
+
+    const hasNext = selectedHeat ? groupedHeats.some(g => {
+      const idx = g.findIndex(h => h.id === selectedHeat.id)
+      return idx > -1 && idx < g.length - 1
+    }) : false
 
     // ── Fetch daftar heat ──────────────────────────────────────────────────────
     const fetchHeats = useCallback(async () => {
@@ -230,13 +277,20 @@ interface LaneResult {
                 <p className="text-[10px] text-gray-400 text-center py-6">Belum ada heat yang ditugaskan.</p>
               ) : (
                 <div className="flex flex-col gap-y-2">
-                  {heats.map((heat) => {
-                    const sl     = statusLabel(heat.status)
-                    const active = selectedHeat?.id === heat.id
+                  {groupedHeats.map((group) => {
+                    const firstHeat = group[0]
+                    const active = group.some(h => h.id === selectedHeat?.id)
+                    const anyOnGoing = group.some(h => h.status === 'ON_GOING')
+                    const allFinished = group.every(h => h.status === 'FINISHED')
+                    const sl = anyOnGoing ? statusLabel('ON_GOING') : (allFinished ? statusLabel('FINISHED') : statusLabel('SCHEDULED'))
+
                     return (
                       <button
-                        key={heat.id}
-                        onClick={() => selectHeat(heat)}
+                        key={firstHeat.id}
+                        onClick={() => {
+                          const target = group.find(h => h.status === 'ON_GOING') || group.find(h => h.status === 'SCHEDULED') || group[0]
+                          selectHeat(target)
+                        }}
                         className={`w-full text-left bg-white rounded-xl border px-3 py-3 flex items-center justify-between gap-x-2 transition-all cursor-pointer
                           ${active
                             ? 'border-[#198182] shadow-sm ring-1 ring-[#198182]/20'
@@ -244,14 +298,14 @@ interface LaneResult {
                       >
                         <div className="flex flex-col gap-y-1 min-w-0">
                           <span className="text-[11px] font-bold text-gray-800 leading-tight truncate">
-                            {heat.category.distance_meters}m {heat.category.stroke} ({genderLabel(heat.category.gender)})
+                            {firstHeat.category.distance_meters}m {firstHeat.category.stroke} ({genderLabel(firstHeat.category.gender)})
                           </span>
                           <span className="text-[9px] text-gray-400 font-medium">
-                            Heat {heat.heat_number} dari {heat.total_heats_in_category}
+                            {group.length} Heat
                           </span>
                           <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md w-fit mt-0.5 ${sl.color}`}>
                             {sl.text}
-                            {heat.status === 'ON_GOING' && (
+                            {anyOnGoing && (
                               <Icon icon="mdi:clock-fast" className="inline ml-1 text-[10px]" />
                             )}
                           </span>
@@ -277,9 +331,28 @@ interface LaneResult {
                     <h2 className="text-lg font-extrabold text-gray-900">
                       {selectedHeat.category.distance_meters}m {selectedHeat.category.stroke} ({genderLabel(selectedHeat.category.gender)})
                     </h2>
-                    <span className="bg-[#E8F8F0] text-[#198182] text-[11px] font-extrabold px-4 py-1.5 rounded-full">
-                      Heat {selectedHeat.heat_number} dari {selectedHeat.total_heats_in_category}
-                    </span>
+                    
+                    <div className="flex items-center gap-x-2">
+                      <button 
+                        onClick={handlePrevHeat} 
+                        disabled={!hasPrev} 
+                        className="w-8 h-8 flex items-center justify-center rounded-lg border border-[#198182]/20 text-[#198182] hover:bg-[#E8F8F0] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      >
+                        <Icon icon="mdi:chevron-left" className="text-lg" />
+                      </button>
+                      
+                      <span className="bg-[#E8F8F0] text-[#198182] text-[11px] font-extrabold px-4 py-1.5 rounded-lg">
+                        Heat {selectedHeat.heat_number} dari {selectedHeat.total_heats_in_category}
+                      </span>
+                      
+                      <button 
+                        onClick={handleNextHeat} 
+                        disabled={!hasNext} 
+                        className="w-8 h-8 flex items-center justify-center rounded-lg border border-[#198182]/20 text-[#198182] hover:bg-[#E8F8F0] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      >
+                        <Icon icon="mdi:chevron-right" className="text-lg" />
+                      </button>
+                    </div>
                   </div>
 
                 {/* Info banner */}
@@ -322,10 +395,10 @@ interface LaneResult {
                                   {result.lane_number}
                                 </td>
                                 <td className="py-3 px-4 text-xs font-semibold text-gray-800">
-                                  {result.athlete_name}
+                                  {toTitleCase(result.athlete_name)}
                                 </td>
                                 <td className="py-3 px-4 text-xs text-gray-500">
-                                  {result.institution}
+                                  {normalizeInstitutionName(result.institution)}
                                 </td>
                                 <td className="py-3 px-4">
                                   <div className="flex items-center justify-center gap-x-2">
