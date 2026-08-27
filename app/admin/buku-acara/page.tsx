@@ -73,7 +73,6 @@ export default function AdminBukuAcaraPage() {
     }
     fetchConfig()
   }, [])
-
   const diff = deadlineTime - now
   const isClosed = diff <= 0
   
@@ -566,7 +565,8 @@ export default function AdminBukuAcaraPage() {
                       const isEstafet = lomba.stroke.toLowerCase().includes('estafet') || lomba.name.toLowerCase().includes('estafet');
                       return (
                       <tr key={lomba.id} className='bg-white hover:bg-gray-50 transition-colors'>
-                        <td className='py-4 px-6 text-center font-bold text-gray-800 text-[11px]'>
+                        <td className='py-4 px-6 text-center font-bold text-gray-800 text-[11px] whitespace-nowrap'>
+                          <span className="text-[#198182] font-black mr-2 text-xs">#{getCategoryNumber(lomba.distance_meters, lomba.stroke, lomba.gender)}</span>
                           {lomba.distance_meters}m {lomba.stroke} {lomba.gender === 'MALE' ? 'Putra' : lomba.gender === 'FEMALE' ? 'Putri' : 'Campuran'}
                         </td>
                         <td className='py-4 px-6 text-center text-[11px] text-gray-800 font-bold'>

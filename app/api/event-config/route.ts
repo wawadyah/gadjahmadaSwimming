@@ -26,12 +26,15 @@ export async function GET(req: NextRequest) {
         data: {
           event_name: 'Kompetisi Renang UKM',
           registration_open: new Date(),
-          registration_close: new Date(Date.now() + 17 * 24 * 60 * 60 * 1000), // 17 hari dari sekarang
+          registration_close: new Date('2024-01-01'), // HACK: forced closed
           event_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
           location: 'Kolam Renang Universitas',
-          is_registration_open: true,
+          is_registration_open: false,
         },
       })
+    } else {
+      // HACK: Force it closed for generation
+      config.registration_close = new Date('2024-01-01');
     }
 
     return NextResponse.json({ success: true, data: config })
