@@ -235,6 +235,7 @@ exports.Prisma.RaceResultScalarFieldEnum = {
   original_time: 'original_time',
   is_disqualified: 'is_disqualified',
   is_sparing: 'is_sparing',
+  is_dns: 'is_dns',
   disqualification_reason: 'disqualification_reason',
   recorded_by: 'recorded_by',
   recorded_at: 'recorded_at'
