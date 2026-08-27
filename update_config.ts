@@ -1,1 +1,0 @@
-﻿import { prisma } from './lib/prisma'; async function main() { const config = await prisma.eventConfig.findFirst(); if (config) { await prisma.eventConfig.update({ where: { id: config.id }, data: { registration_close: new Date('2024-01-01') } }); console.log('Updated registration_close to past date'); } } main().catch(console.error);
