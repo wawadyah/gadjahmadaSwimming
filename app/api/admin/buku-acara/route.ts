@@ -1,6 +1,7 @@
 // app/api/admin/buku-acara/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { sortCategories } from '@/lib/sortRundown'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -102,6 +103,9 @@ export async function GET(req: NextRequest) {
     if (filterGender) {
       groupedCategories = groupedCategories.filter(c => c.gender.toUpperCase() === filterGender.toUpperCase())
     }
+
+    // Sort categories based on rundown order
+    groupedCategories = sortCategories(groupedCategories);
 
     const totalItems = groupedCategories.length
 

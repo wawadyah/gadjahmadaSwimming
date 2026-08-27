@@ -1,6 +1,7 @@
 // app/api/manager/hasil-acara/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { sortCategories } from '@/lib/sortRundown'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -46,7 +47,7 @@ export async function GET(req: NextRequest) {
       orderBy: [{ gender: 'asc' }, { distance_meters: 'asc' }],
     })
 
-    const data = categories.map((cat) => ({
+    let data = categories.map((cat) => ({
       id: cat.id,
       name: cat.name,
       stroke: cat.stroke,
@@ -58,7 +59,13 @@ export async function GET(req: NextRequest) {
       curated_at: cat.event_books[0]?.curated_at ?? null,
     }))
 
-    return NextResponse.json({ success: true, data })
+    // Sort based on rundown
+    data = sortCategories(data)
+
+    return NextResponse.json({
+      success: true,
+      data
+    })
   } catch (error: any) {
     console.error('❌ GET manager/hasil-acara error:', error)
     return NextResponse.json(

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { sortCategories } from '@/lib/sortRundown'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -45,7 +46,7 @@ export async function GET(req: NextRequest) {
       orderBy: [{ gender: 'asc' }, { distance_meters: 'asc' }],
     })
 
-    const dataTerkurasi = curatedCategories.map((cat) => ({
+    let dataTerkurasi = curatedCategories.map((cat) => ({
       id: cat.id,
       name: cat.name,
       stroke: cat.stroke,
@@ -61,6 +62,9 @@ export async function GET(req: NextRequest) {
       has_result: cat.event_books.length > 0,
       wasit: cat.race_heats[0]?.assigned_referee?.name || 'Wasit',
     }))
+
+    // Sort categories based on rundown order
+    dataTerkurasi = sortCategories(dataTerkurasi)
 
     // Hitung Stats
     const stats = {
