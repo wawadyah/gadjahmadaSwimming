@@ -380,6 +380,10 @@ export default function VerifPaymentPage() {
                 className='border border-gray-200 justify-center text-gray-600 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-x-1.5 hover:border-[#198182] hover:text-[#198182] transition-colors cursor-pointer flex-shrink-0'>
                 <Icon icon="mdi:refresh" /> Muat Ulang
               </button>
+              <a href="/api/export-excel/payments"
+                className='bg-white text-[#198182] border border-[#198182] text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-x-1.5 hover:bg-[#E8F8F0] transition-colors cursor-pointer flex-shrink-0'>
+                <Icon icon="mdi:export-variant" /> Ekspor Transfer
+              </a>
             </div>
           </div>
 
