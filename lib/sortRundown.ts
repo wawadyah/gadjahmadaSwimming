@@ -1,5 +1,5 @@
 export function getCategorySortWeight(distance: number, stroke: string, gender: string): number {
-  const name = \m \.toLowerCase().replace('kupu-kupu', 'kupu').replace('kupu kupu', 'kupu').trim();
+  const name = (distance + 'm ' + stroke).toLowerCase().replace('kupu-kupu', 'kupu').replace('kupu kupu', 'kupu').trim();
   
   const rundown = [
     '200m gaya bebas',
@@ -53,7 +53,7 @@ export function sortCategories<T extends { distance_meters: number; stroke: stri
 }
 
 export function getCategoryNumber(distance: number, stroke: string, gender: string): number {
-  const name = \m \.toLowerCase().replace('kupu-kupu', 'kupu').replace('kupu kupu', 'kupu').trim();
+  const name = (distance + 'm ' + stroke).toLowerCase().replace('kupu-kupu', 'kupu').replace('kupu kupu', 'kupu').trim();
   
   const rundown = [
     '200m gaya bebas',       // 0 -> 101, 102
