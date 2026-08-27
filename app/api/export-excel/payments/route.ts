@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import * as XLSX from 'xlsx';
 
@@ -39,8 +39,7 @@ export async function GET() {
     return new NextResponse(buf, {
       status: 200,
       headers: {
-        'Content-Disposition': 'attachment; filename=\
-Data_Transfer_Manager.xlsx\',
+        'Content-Disposition': 'attachment; filename="Data_Transfer_Manager.xlsx"',
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       }
     });
