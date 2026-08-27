@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { normalizeInstitutionName } from '@/lib/formatInstitution'
 
 interface ModalApprovalBukuAcaraProps {
   isOpen: boolean
@@ -274,9 +275,9 @@ export default function ModalApprovalBukuAcara({
                       return Array.from(grouped.entries()).map(([lane, members]) => (
                         <React.Fragment key={lane}>
                           <tr className='bg-[#E8F8F0] border-y border-[#D1F2DF]'>
-                            <td colSpan={5} className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left'>
-                              {members[0]?.institution || 'Lainnya'} - Tim {lane}
-                            </td>
+                              <td colSpan={5} className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left'>
+                                {normalizeInstitutionName(members[0]?.institution)} - Tim {lane}
+                              </td>
                             <td className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left tabular-nums font-mono'>
                               {members[0]?.seed_time || '—'}
                             </td>
@@ -298,7 +299,7 @@ export default function ModalApprovalBukuAcara({
                                 </span>
                               </td>
                               <td className="py-3 px-4 text-[11px] font-medium text-gray-500 max-w-[140px]">
-                                <span className="block truncate">{row.institution}</span>
+                                <span className="block truncate">{normalizeInstitutionName(row.institution)}</span>
                               </td>
                               <td className="py-3 px-4 text-[11px] font-medium text-gray-600">
                                 {row.age ? `${row.age} th` : '—'}
@@ -329,7 +330,7 @@ export default function ModalApprovalBukuAcara({
                           </span>
                         </td>
                         <td className="py-4 px-4 text-[11px] font-medium text-gray-500 max-w-[140px]">
-                          <span className="block truncate">{row.institution}</span>
+                          <span className="block truncate">{normalizeInstitutionName(row.institution)}</span>
                         </td>
                         <td className="py-4 px-4 text-[11px] font-medium text-gray-600">
                           {row.age ? `${row.age} th` : '—'}
@@ -384,9 +385,9 @@ export default function ModalApprovalBukuAcara({
                           {reg.bib_number || '—'}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-[11px] text-gray-500 max-w-[140px]">
-                        <span className="block truncate">{reg.institution}</span>
-                      </td>
+                        <td className="py-4 px-4 text-[11px] text-gray-500 max-w-[140px]">
+                          <span className="block truncate">{normalizeInstitutionName(reg.institution)}</span>
+                        </td>
                       <td className="py-4 px-4 text-[11px] text-gray-600">
                         {reg.age ? `${reg.age} th` : '—'}
                       </td>

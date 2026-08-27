@@ -5,6 +5,7 @@ import { Icon } from '@iconify/react'
 import Image from 'next/image'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { getCategoryNumber } from '@/lib/sortRundown'
+import { normalizeInstitutionName } from '@/lib/formatInstitution'
 import ModalApprovalBukuAcara from '@/components/admin/ModalApprovalBukuAcara'
 import jsPDF from 'jspdf' // Menggunakan huruf kecil 'jspdf' agar tidak error module ts(2306)
 import autoTable from 'jspdf-autotable'
@@ -249,7 +250,7 @@ export default function AdminBukuAcaraPage() {
               body: h.results.map((r: any) => [
                 r.lane_number.toString(), 
                 r.athlete_name || '-', 
-                r.institution || '-', 
+                normalizeInstitutionName(r.institution), 
                 (r.age !== null && r.age !== undefined) ? r.age.toString() : '-',
                 r.seed_time || '-'
               ]),

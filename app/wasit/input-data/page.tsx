@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import SidebarWasit from '@/components/SidebarWasit'
 import { getCategorySortWeight } from '@/lib/sortRundown'
+import { normalizeInstitutionName } from '@/lib/formatInstitution'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -396,7 +397,7 @@ interface LaneResult {
                                   {result.athlete_name}
                                 </td>
                                 <td className="py-3 px-4 text-xs text-gray-500">
-                                  {result.institution}
+                                  {normalizeInstitutionName(result.institution)}
                                 </td>
                                 <td className="py-3 px-4">
                                   <div className="flex items-center justify-center gap-x-2">
