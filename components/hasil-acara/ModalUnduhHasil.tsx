@@ -13,6 +13,8 @@ interface SementaraRow {
   institusi: string
   waktu: string | null
   is_disqualified: boolean
+  is_sparing: boolean
+  is_dns: boolean
 }
 
 interface FinalRow {
@@ -21,6 +23,8 @@ interface FinalRow {
   institusi: string
   waktu: string | null
   is_disqualified: boolean
+  is_sparing: boolean
+  is_dns: boolean
 }
 
 interface FinalGroup {
