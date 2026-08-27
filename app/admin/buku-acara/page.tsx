@@ -452,24 +452,35 @@ export default function AdminBukuAcaraPage() {
                   onClick={handlePublish}
                   disabled={!isAllApproved || isPublishing}
                   title={!isAllApproved ? 'Semua nomor lomba harus disetujui terlebih dahulu' : ''}
-                  className={`flex-1 text-[12px] font-bold py-2.5 rounded-xl cursor-pointer transition-colors shadow-sm ${
+                  className={`flex-[2] text-[12px] font-bold py-2.5 rounded-xl cursor-pointer transition-colors shadow-sm ${
                     isAllApproved && !isPublishing
                       ? 'bg-[#124747] hover:bg-[#198182] text-white'
                       : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                   }`}
                 >
-                  {isPublishing ? 'Mempublikasikan...' : 'Tampilkan Data ke Publik'}
+                  {isPublishing ? 'Proses...' : 'Tampilkan Publik'}
+                </button>
+                <button 
+                  type="button"
+                  onClick={handleGenerateBukuAcara}
+                  disabled={isLoading}
+                  className={`flex-1 bg-white text-[#F39C12] border border-[#F39C12] text-[12px] font-bold py-2.5 rounded-xl flex items-center justify-center gap-x-1 transition-colors shadow-sm ${
+                    isLoading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#FFF9E6] cursor-pointer'
+                  }`}
+                >
+                  <Icon icon="mdi:refresh" className='text-sm' />
+                  <span>{isLoading ? 'Loading...' : 'Generate Ulang'}</span>
                 </button>
                 <button 
                   type="button"
                   onClick={downloadAllBukuAcaraPdf}
                   disabled={isExporting}
-                  className={`flex-1 bg-white text-[#198182] border border-[#198182] text-[12px] font-bold py-2.5 rounded-xl flex items-center justify-center gap-x-2 transition-colors shadow-sm ${
+                  className={`flex-1 bg-white text-[#198182] border border-[#198182] text-[12px] font-bold py-2.5 rounded-xl flex items-center justify-center gap-x-1 transition-colors shadow-sm ${
                     isExporting ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#E8F8F0] cursor-pointer'
                   }`}
                 >
-                  <span>{isExporting ? 'Mengekspor...' : 'Ekspor Data'}</span>
                   <Icon icon="mdi:export-variant" className='text-sm' />
+                  <span>{isExporting ? 'Proses...' : 'Ekspor'}</span>
                 </button>
               </div>
             </div>
