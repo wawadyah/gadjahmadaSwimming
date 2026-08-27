@@ -207,6 +207,17 @@ export default function ModalPickEstafet({
   }
 
   const addEntry = () => {
+    // Hitung total tim estafet yang sudah ada di database dari profil atlet
+    const dbEstafetRegs = athletes.reduce((acc, a) => 
+      acc + (a.registrations ? a.registrations.filter(r => categories.some(c => c.id === r.category?.id || c.id === r.category_id)).length : 0)
+    , 0)
+    const existingTeams = Math.floor(dbEstafetRegs / TEAM_SIZE)
+
+    if (existingTeams + entries.length >= 10) {
+      alert("Sistem membatasi maksimal 10 tim estafet per manager.")
+      return
+    }
+
     const newId = Math.max(...entries.map(e => e.id)) + 1
     setEntries(prev => [
       ...prev,
