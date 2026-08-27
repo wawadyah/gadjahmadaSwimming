@@ -254,6 +254,7 @@ model RaceResult {
   original_time           String?  @db.VarChar
   is_disqualified         Boolean  @default(false)
   is_sparing              Boolean  @default(false)
+  is_dns                  Boolean  @default(false)
   disqualification_reason String?  @db.VarChar
   recorded_by             String?  @db.Uuid
   recorded_at             DateTime @default(now())

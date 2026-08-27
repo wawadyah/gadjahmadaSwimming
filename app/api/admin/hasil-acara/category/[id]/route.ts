@@ -92,19 +92,26 @@ export async function GET(
         original_time: r.original_time,
         is_disqualified: r.is_disqualified,
         is_sparing: r.is_sparing,
+        is_dns: r.is_dns,
         athlete_name: r.registration.athlete.full_name,
         institution: r.registration.athlete.institution,
         institution_type: r.registration.athlete.institution_type, // "SMA" / "PERGURUAN TINGGI" / dll, apa adanya dari data
       }))
     )
  
+    const getSortRank = (r: any) => {
+      if (r.is_dns) return 3;
+      if (r.is_sparing) return 2;
+      if (r.is_disqualified) return 1;
+      return 0;
+    };
+
     // ---------- Bentuk 1: Hasil Sementara (flat, campur jenjang) ----------
     const sementara = [...allResults]
       .sort((a, b) => {
-        const aLast = a.is_disqualified || a.is_sparing;
-        const bLast = b.is_disqualified || b.is_sparing;
-        if (aLast && !bLast) return 1
-        if (!aLast && bLast) return -1
+        const rankA = getSortRank(a);
+        const rankB = getSortRank(b);
+        if (rankA !== rankB) return rankA - rankB;
         return compareTime(a.finish_time, b.finish_time)
       })
       .map((r, idx) => ({
@@ -118,6 +125,7 @@ export async function GET(
         original_waktu: r.original_time,
         is_disqualified: r.is_disqualified,
         is_sparing: r.is_sparing,
+        is_dns: r.is_dns,
       }))
  
     // ---------- Bentuk 2: Hasil Final (dikelompokkan per jenjang) ----------
@@ -135,10 +143,9 @@ export async function GET(
       kategori: jenjang,
       rows: [...rows]
         .sort((a, b) => {
-          const aLast = a.is_disqualified || a.is_sparing;
-          const bLast = b.is_disqualified || b.is_sparing;
-          if (aLast && !bLast) return 1
-          if (!aLast && bLast) return -1
+          const rankA = getSortRank(a);
+          const rankB = getSortRank(b);
+          if (rankA !== rankB) return rankA - rankB;
           return compareTime(a.finish_time, b.finish_time)
         })
         .map((r, idx) => ({
@@ -150,6 +157,7 @@ export async function GET(
           original_waktu: r.original_time,
           is_disqualified: r.is_disqualified,
           is_sparing: r.is_sparing,
+          is_dns: r.is_dns,
         })),
     }))
  

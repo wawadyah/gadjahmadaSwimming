@@ -162,6 +162,7 @@ interface LaneResult {
               finish_time: times[r.registration_id]?.trim().replace(/:(\d{2})$/, '.$1') || null,
               is_disqualified: statuses[r.registration_id] === 'DQ',
               is_sparing: statuses[r.registration_id] === 'SP',
+              is_dns: statuses[r.registration_id] === 'DNS'
             })),
           }),
         })
@@ -346,12 +347,13 @@ interface LaneResult {
                                       onChange={(e) => setStatuses(prev => ({ ...prev, [result.registration_id]: e.target.value }))}
                                       disabled={isFinished}
                                       className={`w-16 text-xs px-1 py-1.5 border rounded-lg focus:outline-none transition-colors
-                                        ${(statuses[result.registration_id] === 'DQ' || statuses[result.registration_id] === 'SP') ? 'border-red-400 text-red-600 font-bold' : 'border-gray-200 text-gray-600'}
+                                        ${(statuses[result.registration_id] === 'DQ' || statuses[result.registration_id] === 'SP' || statuses[result.registration_id] === 'DNS') ? 'border-red-400 text-red-600 font-bold' : 'border-gray-200 text-gray-600'}
                                         ${isFinished ? 'bg-gray-50 cursor-not-allowed' : 'bg-white cursor-pointer hover:border-[#198182]'}`}
                                     >
                                       <option value="No">No</option>
                                       <option value="DQ">DQ</option>
                                       <option value="SP">SP</option>
+                                      <option value="DNS">DNS</option>
                                     </select>
                                     {hasError && (
                                       <Icon

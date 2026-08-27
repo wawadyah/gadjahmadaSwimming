@@ -113,6 +113,7 @@ export async function POST(req: NextRequest) {
         const trimmedTime = r.finish_time?.trim() || null
         const isDq = r.is_disqualified === true
         const isSp = r.is_sparing === true
+        const isDns = r.is_dns === true
 
         if (existingId) {
           await tx.raceResult.update({
@@ -121,6 +122,7 @@ export async function POST(req: NextRequest) {
               finish_time: trimmedTime,
               is_disqualified: isDq,
               is_sparing: isSp,
+              is_dns: isDns,
               recorded_by: decoded.id,
               recorded_at: new Date(),
             },
@@ -134,6 +136,7 @@ export async function POST(req: NextRequest) {
               finish_time: trimmedTime,
               is_disqualified: isDq,
               is_sparing: isSp,
+              is_dns: isDns,
               recorded_by: decoded.id,
               recorded_at: new Date(),
             },
