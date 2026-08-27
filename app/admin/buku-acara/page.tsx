@@ -259,8 +259,11 @@ export default function AdminBukuAcaraPage() {
               headStyles: { fillColor: [25, 129, 130] },
               styles: { fontSize: 8, cellPadding: 2 },
               columnStyles: { 
-                0: { halign: 'center', cellWidth: 18 }, // Menggunakan cellWidth yang aman bagi ts(2353)
-                3: { font: 'courier', fontStyle: 'bold', cellWidth: 25 } 
+                0: { halign: 'center', cellWidth: 15 },
+                1: { cellWidth: 60 },
+                2: { cellWidth: 65 },
+                3: { halign: 'center', cellWidth: 15 },
+                4: { font: 'courier', fontStyle: 'bold', halign: 'center', cellWidth: 27 } 
               }
             })
             currentY = (doc as any).lastAutoTable.finalY + 8
