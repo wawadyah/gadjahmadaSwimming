@@ -12386,6 +12386,7 @@ export namespace Prisma {
     original_time: string | null
     is_disqualified: boolean | null
     is_sparing: boolean | null
+    is_dns: boolean | null
     disqualification_reason: string | null
     recorded_by: string | null
     recorded_at: Date | null
@@ -12401,6 +12402,7 @@ export namespace Prisma {
     original_time: string | null
     is_disqualified: boolean | null
     is_sparing: boolean | null
+    is_dns: boolean | null
     disqualification_reason: string | null
     recorded_by: string | null
     recorded_at: Date | null
@@ -12416,6 +12418,7 @@ export namespace Prisma {
     original_time: number
     is_disqualified: number
     is_sparing: number
+    is_dns: number
     disqualification_reason: number
     recorded_by: number
     recorded_at: number
@@ -12443,6 +12446,7 @@ export namespace Prisma {
     original_time?: true
     is_disqualified?: true
     is_sparing?: true
+    is_dns?: true
     disqualification_reason?: true
     recorded_by?: true
     recorded_at?: true
@@ -12458,6 +12462,7 @@ export namespace Prisma {
     original_time?: true
     is_disqualified?: true
     is_sparing?: true
+    is_dns?: true
     disqualification_reason?: true
     recorded_by?: true
     recorded_at?: true
@@ -12473,6 +12478,7 @@ export namespace Prisma {
     original_time?: true
     is_disqualified?: true
     is_sparing?: true
+    is_dns?: true
     disqualification_reason?: true
     recorded_by?: true
     recorded_at?: true
@@ -12575,6 +12581,7 @@ export namespace Prisma {
     original_time: string | null
     is_disqualified: boolean
     is_sparing: boolean
+    is_dns: boolean
     disqualification_reason: string | null
     recorded_by: string | null
     recorded_at: Date
@@ -12609,6 +12616,7 @@ export namespace Prisma {
     original_time?: boolean
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: boolean
     recorded_by?: boolean
     recorded_at?: boolean
@@ -12627,6 +12635,7 @@ export namespace Prisma {
     original_time?: boolean
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: boolean
     recorded_by?: boolean
     recorded_at?: boolean
@@ -12645,6 +12654,7 @@ export namespace Prisma {
     original_time?: boolean
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: boolean
     recorded_by?: boolean
     recorded_at?: boolean
@@ -12663,12 +12673,13 @@ export namespace Prisma {
     original_time?: boolean
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: boolean
     recorded_by?: boolean
     recorded_at?: boolean
   }
 
-  export type RaceResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "heat_id" | "registration_id" | "lane_number" | "finish_position" | "finish_time" | "original_time" | "is_disqualified" | "is_sparing" | "disqualification_reason" | "recorded_by" | "recorded_at", ExtArgs["result"]["raceResult"]>
+  export type RaceResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "heat_id" | "registration_id" | "lane_number" | "finish_position" | "finish_time" | "original_time" | "is_disqualified" | "is_sparing" | "is_dns" | "disqualification_reason" | "recorded_by" | "recorded_at", ExtArgs["result"]["raceResult"]>
   export type RaceResultInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     heat?: boolean | RaceHeatDefaultArgs<ExtArgs>
     registration?: boolean | RegistrationDefaultArgs<ExtArgs>
@@ -12702,6 +12713,7 @@ export namespace Prisma {
       original_time: string | null
       is_disqualified: boolean
       is_sparing: boolean
+      is_dns: boolean
       disqualification_reason: string | null
       recorded_by: string | null
       recorded_at: Date
@@ -13140,6 +13152,7 @@ export namespace Prisma {
     readonly original_time: FieldRef<"RaceResult", 'String'>
     readonly is_disqualified: FieldRef<"RaceResult", 'Boolean'>
     readonly is_sparing: FieldRef<"RaceResult", 'Boolean'>
+    readonly is_dns: FieldRef<"RaceResult", 'Boolean'>
     readonly disqualification_reason: FieldRef<"RaceResult", 'String'>
     readonly recorded_by: FieldRef<"RaceResult", 'String'>
     readonly recorded_at: FieldRef<"RaceResult", 'DateTime'>
@@ -18083,6 +18096,7 @@ export namespace Prisma {
     original_time: 'original_time',
     is_disqualified: 'is_disqualified',
     is_sparing: 'is_sparing',
+    is_dns: 'is_dns',
     disqualification_reason: 'disqualification_reason',
     recorded_by: 'recorded_by',
     recorded_at: 'recorded_at'
@@ -19160,6 +19174,7 @@ export namespace Prisma {
     original_time?: StringNullableFilter<"RaceResult"> | string | null
     is_disqualified?: BoolFilter<"RaceResult"> | boolean
     is_sparing?: BoolFilter<"RaceResult"> | boolean
+    is_dns?: BoolFilter<"RaceResult"> | boolean
     disqualification_reason?: StringNullableFilter<"RaceResult"> | string | null
     recorded_by?: UuidNullableFilter<"RaceResult"> | string | null
     recorded_at?: DateTimeFilter<"RaceResult"> | Date | string
@@ -19178,6 +19193,7 @@ export namespace Prisma {
     original_time?: SortOrderInput | SortOrder
     is_disqualified?: SortOrder
     is_sparing?: SortOrder
+    is_dns?: SortOrder
     disqualification_reason?: SortOrderInput | SortOrder
     recorded_by?: SortOrderInput | SortOrder
     recorded_at?: SortOrder
@@ -19199,6 +19215,7 @@ export namespace Prisma {
     original_time?: StringNullableFilter<"RaceResult"> | string | null
     is_disqualified?: BoolFilter<"RaceResult"> | boolean
     is_sparing?: BoolFilter<"RaceResult"> | boolean
+    is_dns?: BoolFilter<"RaceResult"> | boolean
     disqualification_reason?: StringNullableFilter<"RaceResult"> | string | null
     recorded_by?: UuidNullableFilter<"RaceResult"> | string | null
     recorded_at?: DateTimeFilter<"RaceResult"> | Date | string
@@ -19217,6 +19234,7 @@ export namespace Prisma {
     original_time?: SortOrderInput | SortOrder
     is_disqualified?: SortOrder
     is_sparing?: SortOrder
+    is_dns?: SortOrder
     disqualification_reason?: SortOrderInput | SortOrder
     recorded_by?: SortOrderInput | SortOrder
     recorded_at?: SortOrder
@@ -19240,6 +19258,7 @@ export namespace Prisma {
     original_time?: StringNullableWithAggregatesFilter<"RaceResult"> | string | null
     is_disqualified?: BoolWithAggregatesFilter<"RaceResult"> | boolean
     is_sparing?: BoolWithAggregatesFilter<"RaceResult"> | boolean
+    is_dns?: BoolWithAggregatesFilter<"RaceResult"> | boolean
     disqualification_reason?: StringNullableWithAggregatesFilter<"RaceResult"> | string | null
     recorded_by?: UuidNullableWithAggregatesFilter<"RaceResult"> | string | null
     recorded_at?: DateTimeWithAggregatesFilter<"RaceResult"> | Date | string
@@ -20344,6 +20363,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
     heat: RaceHeatCreateNestedOneWithoutResultsInput
@@ -20361,6 +20381,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
     recorded_at?: Date | string
@@ -20374,6 +20395,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
     heat?: RaceHeatUpdateOneRequiredWithoutResultsNestedInput
@@ -20391,6 +20413,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20406,6 +20429,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
     recorded_at?: Date | string
@@ -20419,6 +20443,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -20433,6 +20458,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21675,6 +21701,7 @@ export namespace Prisma {
     original_time?: SortOrder
     is_disqualified?: SortOrder
     is_sparing?: SortOrder
+    is_dns?: SortOrder
     disqualification_reason?: SortOrder
     recorded_by?: SortOrder
     recorded_at?: SortOrder
@@ -21695,6 +21722,7 @@ export namespace Prisma {
     original_time?: SortOrder
     is_disqualified?: SortOrder
     is_sparing?: SortOrder
+    is_dns?: SortOrder
     disqualification_reason?: SortOrder
     recorded_by?: SortOrder
     recorded_at?: SortOrder
@@ -21710,6 +21738,7 @@ export namespace Prisma {
     original_time?: SortOrder
     is_disqualified?: SortOrder
     is_sparing?: SortOrder
+    is_dns?: SortOrder
     disqualification_reason?: SortOrder
     recorded_by?: SortOrder
     recorded_at?: SortOrder
@@ -23936,6 +23965,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
     heat: RaceHeatCreateNestedOneWithoutResultsInput
@@ -23952,6 +23982,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
   }
@@ -24471,6 +24502,7 @@ export namespace Prisma {
     original_time?: StringNullableFilter<"RaceResult"> | string | null
     is_disqualified?: BoolFilter<"RaceResult"> | boolean
     is_sparing?: BoolFilter<"RaceResult"> | boolean
+    is_dns?: BoolFilter<"RaceResult"> | boolean
     disqualification_reason?: StringNullableFilter<"RaceResult"> | string | null
     recorded_by?: UuidNullableFilter<"RaceResult"> | string | null
     recorded_at?: DateTimeFilter<"RaceResult"> | Date | string
@@ -25631,6 +25663,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
     heat: RaceHeatCreateNestedOneWithoutResultsInput
@@ -25646,6 +25679,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
     recorded_at?: Date | string
@@ -26279,6 +26313,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
     registration: RegistrationCreateNestedOneWithoutRace_resultsInput
@@ -26294,6 +26329,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
     recorded_at?: Date | string
@@ -27200,6 +27236,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_at?: Date | string
   }
@@ -27545,6 +27582,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
     heat?: RaceHeatUpdateOneRequiredWithoutResultsNestedInput
@@ -27561,6 +27599,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -27575,6 +27614,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -28064,6 +28104,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
     recorded_at?: Date | string
@@ -28077,6 +28118,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
     heat?: RaceHeatUpdateOneRequiredWithoutResultsNestedInput
@@ -28092,6 +28134,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -28106,6 +28149,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -28120,6 +28164,7 @@ export namespace Prisma {
     original_time?: string | null
     is_disqualified?: boolean
     is_sparing?: boolean
+    is_dns?: boolean
     disqualification_reason?: string | null
     recorded_by?: string | null
     recorded_at?: Date | string
@@ -28133,6 +28178,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
     registration?: RegistrationUpdateOneRequiredWithoutRace_resultsNestedInput
@@ -28148,6 +28194,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -28162,6 +28209,7 @@ export namespace Prisma {
     original_time?: NullableStringFieldUpdateOperationsInput | string | null
     is_disqualified?: BoolFieldUpdateOperationsInput | boolean
     is_sparing?: BoolFieldUpdateOperationsInput | boolean
+    is_dns?: BoolFieldUpdateOperationsInput | boolean
     disqualification_reason?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_by?: NullableStringFieldUpdateOperationsInput | string | null
     recorded_at?: DateTimeFieldUpdateOperationsInput | Date | string
