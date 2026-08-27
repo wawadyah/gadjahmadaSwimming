@@ -303,7 +303,7 @@ interface LaneResult {
                           </span>
                           <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md w-fit mt-0.5 ${sl.color}`}>
                             {sl.text}
-                            {heat.status === 'ON_GOING' && (
+                            {anyOnGoing && (
                               <Icon icon="mdi:clock-fast" className="inline ml-1 text-[10px]" />
                             )}
                           </span>
