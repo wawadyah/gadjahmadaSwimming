@@ -139,6 +139,7 @@ export async function POST(req: NextRequest) {
       include: {
         registrations: {
           where: { status: 'APPROVED' },
+          orderBy: { registered_at: 'asc' },
           select: { 
             id: true, 
             seed_time: true, 
@@ -225,43 +226,15 @@ export async function POST(req: NextRequest) {
             managerGroups.get(reg.manager_id)!.push(reg)
           }
 
-          // Buat tim beranggotakan 4 orang
+          // Buat tim beranggotakan 4 orang sesuai urutan pendaftaran manajer
           const teams: { seed_time: string; members: any[] }[] = []
           for (const [managerId, regs] of managerGroups.entries()) {
-            if (group.gender === 'MIXED') {
-              const males = regs.filter(r => r.athlete.gender === 'MALE');
-              const females = regs.filter(r => r.athlete.gender === 'FEMALE');
-              
-              let mIdx = 0;
-              let fIdx = 0;
-              
-              while (mIdx + 1 < males.length && fIdx + 1 < females.length) {
-                const teamMembers = [males[mIdx], males[mIdx + 1], females[fIdx], females[fIdx + 1]];
-                teams.push({
-                  seed_time: teamMembers[0]?.seed_time || '99:59:59.99',
-                  members: teamMembers
-                });
-                mIdx += 2;
-                fIdx += 2;
-              }
-              
-              // Sisa atlet dimasukkan sembarangan jika manajer tidak mendaftar genap (fallback)
-              const remaining = [...males.slice(mIdx), ...females.slice(fIdx)];
-              for (let i = 0; i < remaining.length; i += 4) {
-                const members = remaining.slice(i, i + 4);
-                teams.push({
-                  seed_time: members[0]?.seed_time || '99:59:59.99',
-                  members
-                });
-              }
-            } else {
-              for (let i = 0; i < regs.length; i += 4) {
-                const members = regs.slice(i, i + 4)
-                teams.push({
-                  seed_time: members[0]?.seed_time || '99:59:59.99',
-                  members
-                })
-              }
+            for (let i = 0; i < regs.length; i += 4) {
+              const members = regs.slice(i, i + 4)
+              teams.push({
+                seed_time: members[0]?.seed_time || '99:59:59.99',
+                members
+              })
             }
           }
 
