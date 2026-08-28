@@ -302,6 +302,76 @@ export default function HasilAcaraPage() {
     }
   }
 
+  const handleDownloadSinglePdf = async () => {
+    if (!detailData || !selectedCategoryMeta) return
+    try {
+      const { jsPDF } = await import('jspdf')
+      const autoTable = (await import('jspdf-autotable')).default
+      
+      const doc = new jsPDF('p', 'mm', 'a4')
+      const pageWidth = doc.internal.pageSize.getWidth()
+      let currentY = 15
+
+      // Header Lomba
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(16)
+      doc.setTextColor(25, 129, 130)
+      const title = `${selectedCategoryMeta.distance_meters}m ${selectedCategoryMeta.stroke} ${GENDER_LABEL[selectedCategoryMeta.gender]}`
+      doc.text(title, pageWidth / 2, currentY, { align: 'center' })
+      currentY += 8
+      doc.setFontSize(11)
+      doc.setTextColor(100, 100, 100)
+      doc.text('Hasil Akhir Perlombaan', pageWidth / 2, currentY, { align: 'center' })
+      currentY += 15
+
+      // Gambar setiap jenjang
+      detailData.final.forEach((group: any) => {
+        if (currentY > 260) {
+          doc.addPage()
+          currentY = 15
+        }
+
+        // Judul Jenjang (misal: SMA, PT)
+        doc.setFontSize(12)
+        doc.setFont('helvetica', 'bold')
+        doc.setTextColor(25, 129, 130)
+        doc.text(`Kategori: ${group.kategori}`, 14, currentY)
+        currentY += 5
+
+        const tableData = group.rows.map((r: any) => {
+          return [
+            r.rank.toString(),
+            r.nama,
+            r.institusi,
+            r.is_disqualified ? 'DSQ' : r.is_sparing ? 'SP' : (r.waktu || '-')
+          ]
+        })
+
+        autoTable(doc, {
+          startY: currentY,
+          head: [['Rank', 'Nama Atlet', 'Asal Institusi', 'Waktu']],
+          body: tableData,
+          theme: 'striped',
+          headStyles: { fillColor: [25, 129, 130] },
+          styles: { fontSize: 9, cellPadding: 3 },
+          columnStyles: { 
+            0: { halign: 'center', cellWidth: 20 },
+            1: { cellWidth: 70 },
+            2: { cellWidth: 60 },
+            3: { halign: 'center', cellWidth: 30, fontStyle: 'bold', textColor: [25, 129, 130] } 
+          }
+        })
+        currentY = (doc as any).lastAutoTable.finalY + 15
+      })
+
+      const fileName = `Hasil_Final_${title.replace(/\s+/g, '_')}.pdf`
+      doc.save(fileName)
+    } catch (e) {
+      console.error(e)
+      alert('Gagal mengekspor PDF Hasil Lomba')
+    }
+  }
+
   const handleApproveHeat = async () => {
     if (!selectedMenungguId) return
     try {
@@ -879,8 +949,11 @@ export default function HasilAcaraPage() {
                   <h2 className="text-white font-bold text-base">{selectedCategoryMeta.stroke} {selectedCategoryMeta.distance_meters}m</h2>
                   <span className="text-white/90 text-sm font-medium">{GENDER_LABEL[selectedCategoryMeta.gender]}</span>
                 </div>
-                <div className="flex items-center">
+                <div className="flex items-center gap-x-4">
                   <span className="text-[#F39C12] font-bold text-sm">Hasil Final</span>
+                  <button onClick={handleDownloadSinglePdf} className="bg-white/20 hover:bg-white/30 text-white rounded-full p-1.5 transition-colors" title="Unduh PDF per Jenjang">
+                    <Icon icon="mdi:download" className="text-xl" />
+                  </button>
                 </div>
               </div>
 
