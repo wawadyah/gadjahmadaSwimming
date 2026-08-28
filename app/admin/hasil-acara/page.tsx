@@ -328,14 +328,14 @@ export default function HasilAcaraPage() {
       sheets.forEach(sheet => {
         wsData.push([sheet.title.toUpperCase()])
         if (sheet.type === 'athlete') {
-          wsData.push(['Peringkat', 'Nama Atlet', 'Institusi', 'Medali Emas', 'Silver', 'Perunggu', 'Total Poin'])
+          wsData.push(['Peringkat', 'Nama Atlet', 'Institusi', 'Medali Emas', 'Silver', 'Perunggu'])
           sheet.data.forEach((r, idx) => {
-            wsData.push([idx + 1, r.name, r.institution, r.emas, r.perak, r.perunggu, r.poin])
+            wsData.push([idx + 1, r.name, r.institution, r.emas, r.perak, r.perunggu])
           })
         } else {
-          wsData.push(['Peringkat', 'Nama Sekolah / Institusi', 'Medali Emas', 'Silver', 'Perunggu', 'Total Poin'])
+          wsData.push(['Peringkat', 'Nama Sekolah / Institusi', 'Medali Emas', 'Silver', 'Perunggu'])
           sheet.data.forEach((r, idx) => {
-            wsData.push([idx + 1, r.name, r.emas, r.perak, r.perunggu, r.poin])
+            wsData.push([idx + 1, r.name, r.emas, r.perak, r.perunggu])
           })
         }
         wsData.push([])
