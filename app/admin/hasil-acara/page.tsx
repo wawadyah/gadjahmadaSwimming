@@ -4,6 +4,7 @@ import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import Image from 'next/image'
+import * as XLSX from 'xlsx'
 
 // --- Interfaces ---
 interface CategoryItem {
@@ -257,8 +258,6 @@ export default function HasilAcaraPage() {
         return
       }
 
-      // Gunakan import dinamis agar xlsx tidak memperbesar bundle jika tidak dipakai
-      const XLSX = await import('xlsx')
       const wb = XLSX.utils.book_new()
       
       // Kita bisa buat 1 sheet per kategori, atau 1 sheet memanjang ke bawah.
@@ -297,9 +296,9 @@ export default function HasilAcaraPage() {
       XLSX.utils.book_append_sheet(wb, ws, "Hasil Acara")
       
       XLSX.writeFile(wb, `Hasil_Acara_GSC_${new Date().toISOString().split('T')[0]}.xlsx`)
-    } catch (e) {
+    } catch (e: any) {
       console.error(e)
-      alert('Gagal mengekspor Excel')
+      alert(`Gagal mengekspor Excel: ${e.message}`)
     }
   }
 
