@@ -422,6 +422,103 @@ export default function HasilAcaraPage() {
     }
   }
 
+  const handleDownloadAllPdf = async () => {
+    try {
+      const res = await fetchWithAuth('/api/admin/hasil-acara/export', { method: 'GET' })
+      if (!res.ok) throw new Error('Gagal memuat data ekspor')
+      const { data } = await res.json()
+      
+      if (!data || data.length === 0) {
+        alert('Belum ada nomor lomba yang berstatus final.')
+        return
+      }
+
+      const { jsPDF } = await import('jspdf')
+      const autoTable = (await import('jspdf-autotable')).default
+      
+      const doc = new jsPDF('p', 'mm', 'a4')
+      const pageWidth = doc.internal.pageSize.getWidth()
+      let currentY = 15
+
+      // Group categories by category_name (which represents Event Number/Lomba)
+      const groupedData: Record<string, any[]> = {}
+      
+      data.forEach((cat: any) => {
+        if (!groupedData[cat.category_name]) groupedData[cat.category_name] = []
+        groupedData[cat.category_name].push(cat)
+      })
+
+      let isFirst = true
+
+      Object.entries(groupedData).forEach(([catName, cats]) => {
+        if (!isFirst) {
+          doc.addPage()
+          currentY = 15
+        }
+        isFirst = false
+
+        // Header Lomba
+        doc.setFont('helvetica', 'bold')
+        doc.setFontSize(16)
+        doc.setTextColor(25, 129, 130)
+        doc.text(catName, pageWidth / 2, currentY, { align: 'center' })
+        currentY += 8
+        doc.setFontSize(11)
+        doc.setTextColor(100, 100, 100)
+        doc.text('Hasil Akhir Perlombaan', pageWidth / 2, currentY, { align: 'center' })
+        currentY += 15
+
+        // Sort jenjang
+        cats.forEach((c: any) => {
+          if (c.results.length === 0) return
+
+          if (currentY > 260) {
+            doc.addPage()
+            currentY = 15
+          }
+
+          const eduLevelLabel = c.education_level === 'PERGURUAN_TINGGI' ? 'PT' : c.education_level
+
+          doc.setFontSize(12)
+          doc.setFont('helvetica', 'bold')
+          doc.setTextColor(25, 129, 130)
+          doc.text(`Kategori: ${eduLevelLabel}`, 14, currentY)
+          currentY += 5
+
+          const tableData = c.results.map((r: any) => {
+            return [
+              r.rank.toString(),
+              r.athlete_name,
+              r.institution,
+              r.is_disqualified ? 'DSQ' : r.is_sparing ? 'SP' : (r.finish_time || '-')
+            ]
+          })
+
+          autoTable(doc, {
+            startY: currentY,
+            head: [['Rank', 'Nama Atlet', 'Asal Institusi', 'Waktu']],
+            body: tableData,
+            theme: 'striped',
+            headStyles: { fillColor: [25, 129, 130] },
+            styles: { fontSize: 9, cellPadding: 3 },
+            columnStyles: { 
+              0: { halign: 'center', cellWidth: 20 },
+              1: { cellWidth: 70 },
+              2: { cellWidth: 60 },
+              3: { halign: 'center', cellWidth: 30, fontStyle: 'bold', textColor: [25, 129, 130] } 
+            }
+          })
+          currentY = (doc as any).lastAutoTable.finalY + 15
+        })
+      })
+
+      doc.save(`Hasil_Keseluruhan_GSC_${new Date().toISOString().split('T')[0]}.pdf`)
+    } catch (e: any) {
+      console.error(e)
+      alert(`Gagal mengekspor PDF Keseluruhan: ${e.message}`)
+    }
+  }
+
   const handleApproveHeat = async () => {
     if (!selectedMenungguId) return
     try {
@@ -657,13 +754,22 @@ export default function HasilAcaraPage() {
                   Daftar Nomor Lomba
                 </h3>
                 {activeTab === 'final' && (
-                  <button
-                    onClick={handleDownloadResultExcel}
-                    className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer'
-                    title="Unduh Rekap Medali (Excel)"
-                  >
-                    <Icon icon="material-symbols:upload-rounded" className='text-xl' />
-                  </button>
+                  <div className='flex items-center gap-x-2'>
+                    <button
+                      onClick={handleDownloadResultExcel}
+                      className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer'
+                      title="Unduh Rekap Medali (Excel)"
+                    >
+                      <Icon icon="material-symbols:upload-rounded" className='text-xl' />
+                    </button>
+                    <button
+                      onClick={handleDownloadAllPdf}
+                      className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer'
+                      title="Unduh PDF Keseluruhan Lomba"
+                    >
+                      <Icon icon="mdi:file-pdf-box" className='text-xl' />
+                    </button>
+                  </div>
                 )}
               </div>
               
