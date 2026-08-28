@@ -206,9 +206,9 @@ export default function BukuAcaraPage() {
       
       // Judul Cover / Header Utama Dokumen
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(20);
+      doc.setFontSize(16);
       doc.setTextColor(25, 129, 130); // Warna Utama #198182
-      doc.text("BUKU ACARA PERLOMBAAN", 14, 20);
+      doc.text("Buku Acara Gadjah Mada Swimming Competition 2026", 14, 20);
       
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);

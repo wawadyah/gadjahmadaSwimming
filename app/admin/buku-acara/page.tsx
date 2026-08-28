@@ -204,8 +204,8 @@ export default function AdminBukuAcaraPage() {
       let currentY = 20
 
       // Desain Header Dokumen PDF
-      doc.setFont("helvetica", "bold").setFontSize(18).setTextColor(25, 129, 130)
-      doc.text("BUKU ACARA OFFICIAL (TERVERIFIKASI)", 14, currentY)
+      doc.setFont("helvetica", "bold").setFontSize(16).setTextColor(25, 129, 130)
+      doc.text("Buku Acara Gadjah Mada Swimming Competition 2026", 14, currentY)
       doc.setFontSize(10).setFont("helvetica", "normal").setTextColor(100)
       doc.text(`Tanggal Ekspor: ${new Date().toLocaleDateString('id-ID')}`, 14, currentY + 7)
       
