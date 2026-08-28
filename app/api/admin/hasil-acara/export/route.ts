@@ -59,6 +59,7 @@ export async function GET(req: NextRequest) {
         heat.results.forEach(res => {
           resultsArr.push({
             id: res.id,
+            athlete_id: res.registration.athlete.id,
             athlete_name: toTitleCase(res.registration.athlete.full_name),
             institution: normalizeInstitutionName(res.registration.athlete.institution),
             finish_time: res.finish_time,
@@ -89,6 +90,7 @@ export async function GET(req: NextRequest) {
         id: cat.id,
         category_name: `${cat.distance_meters}m ${cat.stroke} ${cat.gender === 'MALE' ? 'Putra' : cat.gender === 'FEMALE' ? 'Putri' : 'Mix'}`,
         gender: cat.gender,
+        education_level: cat.education_level,
         distance_meters: cat.distance_meters,
         stroke: cat.stroke,
         results: validResults

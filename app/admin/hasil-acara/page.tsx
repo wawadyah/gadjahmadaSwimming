@@ -260,42 +260,92 @@ export default function HasilAcaraPage() {
 
       const wb = XLSX.utils.book_new()
       
-      // Kita bisa buat 1 sheet per kategori, atau 1 sheet memanjang ke bawah.
-      // Karena sebelumnya PDF memanjang, mari buat 1 sheet memanjang
-      const wsData: any[][] = []
-      
-      wsData.push(['HASIL ACARA PERLOMBAAN'])
-      wsData.push(['Gadjah Mada Swimming Competition 2026'])
-      wsData.push([]) // baris kosong
-      
+      // Agregasi Data
+      const athletesStats: Record<string, any> = {}
+      const instStats: Record<string, any> = {}
+
       data.forEach((cat: any) => {
-        wsData.push([cat.category_name])
-        wsData.push(['Peringkat', 'Nama Atlet', 'Institusi', 'Emas', 'Perak', 'Perunggu', 'Total Poin'])
-        
         cat.results.forEach((r: any) => {
-          let emas = 0, perak = 0, perunggu = 0
-          let poin = 0
+          let emas = 0, perak = 0, perunggu = 0, poin = 0
           if (r.rank === 1) { emas = 1; poin = 4; }
           else if (r.rank === 2) { perak = 1; poin = 3; }
           else if (r.rank === 3) { perunggu = 1; poin = 1; }
+
+          if (emas === 0 && perak === 0 && perunggu === 0) return; // Hanya hitung peraih medali
           
-          wsData.push([
-            r.rank,
-            r.athlete_name,
-            r.institution,
-            emas,
-            perak,
-            perunggu,
-            poin
-          ])
+          if (cat.gender !== 'MIXED') {
+            const athKey = `${cat.education_level}_${cat.gender}_${r.athlete_id}`
+            if (!athletesStats[athKey]) {
+              athletesStats[athKey] = {
+                name: r.athlete_name,
+                institution: r.institution,
+                education_level: cat.education_level,
+                gender: cat.gender,
+                emas: 0, perak: 0, perunggu: 0, poin: 0
+              }
+            }
+            athletesStats[athKey].emas += emas
+            athletesStats[athKey].perak += perak
+            athletesStats[athKey].perunggu += perunggu
+            athletesStats[athKey].poin += poin
+          }
+
+          const instKey = `${cat.education_level}_${r.institution}`
+          if (!instStats[instKey]) {
+            instStats[instKey] = {
+              name: r.institution,
+              education_level: cat.education_level,
+              emas: 0, perak: 0, perunggu: 0, poin: 0
+            }
+          }
+          instStats[instKey].emas += emas
+          instStats[instKey].perak += perak
+          instStats[instKey].perunggu += perunggu
+          instStats[instKey].poin += poin
         })
-        wsData.push([]) // jarak antar lomba
+      })
+
+      const athList = Object.values(athletesStats)
+      const instList = Object.values(instStats)
+
+      const sortFn = (a: any, b: any) => {
+        if (b.emas !== a.emas) return b.emas - a.emas;
+        if (b.perak !== a.perak) return b.perak - a.perak;
+        return b.perunggu - a.perunggu; 
+      }
+
+      const sheets = [
+        { title: 'Perenang Terbaik SMA Putra', data: athList.filter(x => x.education_level === 'SMA' && x.gender === 'MALE').sort(sortFn), type: 'athlete' },
+        { title: 'Perenang Terbaik SMA Putri', data: athList.filter(x => x.education_level === 'SMA' && x.gender === 'FEMALE').sort(sortFn), type: 'athlete' },
+        { title: 'Perenang Terbaik Universitas Putra', data: athList.filter(x => x.education_level === 'PERGURUAN_TINGGI' && x.gender === 'MALE').sort(sortFn), type: 'athlete' },
+        { title: 'Perenang Terbaik Universitas Putri', data: athList.filter(x => x.education_level === 'PERGURUAN_TINGGI' && x.gender === 'FEMALE').sort(sortFn), type: 'athlete' },
+        { title: 'Institusi Terbaik SMA', data: instList.filter(x => x.education_level === 'SMA').sort(sortFn), type: 'institution' },
+        { title: 'Institusi Terbaik Universitas', data: instList.filter(x => x.education_level === 'PERGURUAN_TINGGI').sort(sortFn), type: 'institution' },
+      ]
+
+      const wsData: any[][] = []
+
+      sheets.forEach(sheet => {
+        wsData.push([sheet.title.toUpperCase()])
+        if (sheet.type === 'athlete') {
+          wsData.push(['Peringkat', 'Nama Atlet', 'Institusi', 'Medali Emas', 'Silver', 'Perunggu', 'Total Poin'])
+          sheet.data.forEach((r, idx) => {
+            wsData.push([idx + 1, r.name, r.institution, r.emas, r.perak, r.perunggu, r.poin])
+          })
+        } else {
+          wsData.push(['Peringkat', 'Nama Sekolah / Institusi', 'Medali Emas', 'Silver', 'Perunggu', 'Total Poin'])
+          sheet.data.forEach((r, idx) => {
+            wsData.push([idx + 1, r.name, r.emas, r.perak, r.perunggu, r.poin])
+          })
+        }
+        wsData.push([])
+        wsData.push([])
       })
 
       const ws = XLSX.utils.aoa_to_sheet(wsData)
-      XLSX.utils.book_append_sheet(wb, ws, "Hasil Acara")
+      XLSX.utils.book_append_sheet(wb, ws, "Rekap Klasemen")
       
-      XLSX.writeFile(wb, `Hasil_Acara_GSC_${new Date().toISOString().split('T')[0]}.xlsx`)
+      XLSX.writeFile(wb, `Rekap_Klasemen_GSC_${new Date().toISOString().split('T')[0]}.xlsx`)
     } catch (e: any) {
       console.error(e)
       alert(`Gagal mengekspor Excel: ${e.message}`)
