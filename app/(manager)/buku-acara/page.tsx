@@ -316,7 +316,8 @@ export default function BukuAcaraPage() {
                 const teamName = teamNamesMap.get(`${heat.heat_number}-${lane}`) || defaultTeamName;
                 
                 relayBody.push([
-                  { content: teamName.toUpperCase(), colSpan: 4, styles: { fillColor: [230, 243, 243], fontStyle: 'bold', textColor: [25, 129, 130] } }
+                  { content: teamName.toUpperCase(), colSpan: 3, styles: { fillColor: [230, 243, 243], fontStyle: 'bold', textColor: [25, 129, 130], halign: 'center' } },
+                  { content: formatSeedTime(members[0]?.seed_time), styles: { fillColor: [230, 243, 243], fontStyle: 'bold', textColor: [25, 129, 130], halign: 'center' } }
                 ]);
                 
                 members.forEach((m: any) => {
@@ -324,7 +325,7 @@ export default function BukuAcaraPage() {
                     m.lane_number.toString(),
                     toTitleCase(m.athlete_name) + `\n(${m.student_id})`,
                     normalizeInstitutionName(m.institution),
-                    formatSeedTime(m.seed_time)
+                    ""
                   ]);
                 });
               });
