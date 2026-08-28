@@ -3,6 +3,10 @@ import Image from 'next/image'
 import React, { useState, useEffect, useCallback } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { getCategoryNumber } from '@/lib/sortRundown'
+import { toTitleCase } from '@/lib/formatName'
+import { normalizeInstitutionName } from '@/lib/formatInstitution'
+import { formatSeedTime } from '@/lib/formatTime'
 // Impor pustaka untuk membuat dokumen PDF
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
@@ -208,8 +212,16 @@ export default function BukuAcaraPage() {
           currentY += 4;
 
           // Fungsi pembantu generate baris data tabel jspdf
-          const mapRowsToPdfData = (rows: AthleteRow[]) => 
-            rows.map(r => [r.lane_number.toString(), `${r.athlete_name}\n(${r.student_id})`, r.institution, r.seed_time || '—']);
+          const mapRowsToPdfData = (rows: AthleteRow[]) => {
+            const isRelay = rows.some((row, i, arr) => arr.indexOf(arr.find(r => r.lane_number === row.lane_number)!) !== i);
+            if (isRelay) return [];
+            return rows.map(r => [
+                r.lane_number.toString(),
+                toTitleCase(r.athlete_name) + `\n(${r.student_id})`,
+                normalizeInstitutionName(r.institution),
+                formatSeedTime(r.seed_time)
+            ]);
+          };
 
           // Sub Tabel Gabungan
           if (heat.results.length > 0) {
@@ -277,23 +289,20 @@ export default function BukuAcaraPage() {
             <tbody className='divide-y divide-gray-100/50'>
               {Array.from(grouped.entries()).map(([lane, members]) => {
                 const institution = members[0]?.institution || 'Lainnya'
-                // Karena kita tidak menyimpan '_001' di db, kita buat random/sequence sederhana
-                // Atau cukup '{institution} (Tim {lane})'
                 const teamName = `${institution} - Tim ${lane}`
-                const seedTime = members[0]?.seed_time || '—'
-
+                const seedTime = formatSeedTime(members[0]?.seed_time)
+  
                 return (
                   <React.Fragment key={lane}>
-                    {/* Header Tim */}
-                    <tr className='bg-[#E8F8F0] border-y border-[#D1F2DF]'>
-                      <td colSpan={3} className='py-2 px-6 text-[11px] font-bold text-[#198182]'>
+                    <tr className='bg-[#E6F3F3]/50 border-b border-white'>
+                      <td className='py-3 px-6 text-[12px] font-bold text-[#198182] text-center w-16'>{lane}</td>
+                      <td colSpan={2} className='py-3 px-6 text-[11px] font-bold text-[#198182] text-left'>
                         {teamName}
                       </td>
-                      <td className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left tabular-nums font-mono'>
+                      <td className='py-3 px-6 text-[11px] font-bold text-[#198182] text-left tabular-nums font-mono'>
                         {seedTime}
                       </td>
                     </tr>
-                    {/* Daftar Anggota */}
                     {members.map((row, idx) => (
                       <tr key={idx} className='hover:bg-gray-50/50 transition-colors'>
                         <td className='py-3 px-6 text-center'>
@@ -344,9 +353,9 @@ export default function BukuAcaraPage() {
                 <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>
                   {row.institution}
                 </td>
-                <td className='py-3 px-6 text-[11px] font-bold text-gray-700 tabular-nums font-mono'>
-                  {row.seed_time || '—'}
-                </td>
+                  <td className='py-3 px-6 text-[11px] font-bold text-gray-700 tabular-nums font-mono'>
+                    {formatSeedTime(row.seed_time)}
+                  </td>
               </tr>
             ))}
           </tbody>

@@ -5,6 +5,7 @@ import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { normalizeInstitutionName } from '@/lib/formatInstitution'
 import { toTitleCase } from '@/lib/formatName'
+import { formatSeedTime } from '@/lib/formatTime'
 
 interface ModalApprovalBukuAcaraProps {
   isOpen: boolean
@@ -279,9 +280,9 @@ export default function ModalApprovalBukuAcara({
                               <td colSpan={5} className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left'>
                                 {normalizeInstitutionName(members[0]?.institution)} - Tim {lane}
                               </td>
-                            <td className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left tabular-nums font-mono'>
-                              {members[0]?.seed_time || '—'}
-                            </td>
+                              <td className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left tabular-nums font-mono'>
+                                {formatSeedTime(members[0]?.seed_time)}
+                              </td>
                           </tr>
                           {members.map((row, idx) => (
                             <tr key={`${lane}-${idx}`} className="hover:bg-gray-50/70 transition-colors">
@@ -335,7 +336,7 @@ export default function ModalApprovalBukuAcara({
                           {row.age ? `${row.age} th` : '—'}
                         </td>
                         <td className="py-4 px-4 text-[11px] font-extrabold text-gray-800 font-mono">
-                          {row.seed_time || '—'}
+                          {formatSeedTime(row.seed_time)}
                         </td>
                       </tr>
                     ))

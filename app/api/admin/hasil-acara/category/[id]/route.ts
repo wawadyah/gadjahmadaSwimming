@@ -72,9 +72,10 @@ export async function GET(
         results: {
           include: {
             registration: {
-              include: {
+              select: {
+                seed_time: true,
                 athlete: {
-                  select: { full_name: true, institution: true, institution_type: true },
+                  select: { full_name: true, institution: true, institution_type: true, age: true },
                 },
               },
             },
@@ -95,7 +96,9 @@ export async function GET(
         is_dns: r.is_dns,
         athlete_name: r.registration.athlete.full_name,
         institution: r.registration.athlete.institution,
-        institution_type: r.registration.athlete.institution_type, // "SMA" / "PERGURUAN TINGGI" / dll, apa adanya dari data
+        institution_type: r.registration.athlete.institution_type,
+        age: r.registration.athlete.age,
+        seed_time: r.registration.seed_time
       }))
     )
  
@@ -121,6 +124,8 @@ export async function GET(
         nama: r.athlete_name,
         kategori: r.institution_type,
         institusi: r.institution,
+        usia: r.age,
+        seed_time: r.seed_time,
         waktu: r.finish_time,
         original_waktu: r.original_time,
         is_disqualified: r.is_disqualified,
@@ -153,6 +158,8 @@ export async function GET(
           rank: idx + 1,
           nama: r.athlete_name,
           institusi: r.institution,
+          usia: r.age,
+          seed_time: r.seed_time,
           waktu: r.finish_time,
           original_waktu: r.original_time,
           is_disqualified: r.is_disqualified,

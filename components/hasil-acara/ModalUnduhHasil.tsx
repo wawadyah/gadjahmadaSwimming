@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { Icon } from '@iconify/react'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import { formatSeedTime } from '@/lib/formatTime'
 
 interface SementaraRow {
   rank: number
@@ -11,6 +12,8 @@ interface SementaraRow {
   nama: string
   kategori: string
   institusi: string
+  usia?: number
+  seed_time?: string | null
   waktu: string | null
   is_disqualified: boolean
   is_sparing: boolean
@@ -21,6 +24,8 @@ interface FinalRow {
   rank: number
   nama: string
   institusi: string
+  usia?: number
+  seed_time?: string | null
   waktu: string | null
   is_disqualified: boolean
   is_sparing: boolean
@@ -118,38 +123,50 @@ export default function ModalUnduhHasil({
           doc.setTextColor(150, 150, 150)
           doc.text('Belum ada data hasil final.', 14, currentY + 10)
         } else {
-          detailData.final.forEach((group) => {
-            // Label Sub-Grup / Sub-Kategori (Misal: Heat 1, Heat 2)
-            doc.setFont('Helvetica', 'bold')
-            doc.setFontSize(11)
-            doc.setTextColor(50, 50, 50)
-            doc.text(`• ${group.kategori}`, 14, currentY + 6)
-            currentY += 10
+            detailData.final.forEach((group) => {
+              doc.setFont('Helvetica', 'bold')
+              doc.setFontSize(11)
+              doc.setTextColor(50, 50, 50)
+              doc.text(`— ${group.kategori}`, 14, currentY + 6)
+              currentY += 10
+  
+              const tableRows = group.rows.map(row => {
+                let statusStr = 'OK'
+                if (row.is_dns) statusStr = 'DNS'
+                else if (row.is_disqualified) statusStr = 'DSQ'
+                else if (row.is_sparing) statusStr = 'SP'
 
-            const tableRows = group.rows.map(row => [
-              row.rank.toString(),
-              row.nama,
-              row.institusi,
-              row.is_disqualified ? 'DSQ' : (row.waktu ?? '—')
-            ])
-
-            autoTable(doc, {
-              startY: currentY,
-              head: [['Rank', 'Nama Atlet / ID', 'Institusi', 'Waktu']],
-              body: tableRows,
-              theme: 'striped',
-              headStyles: { fillColor: [138, 43, 226], fontStyle: 'bold', halign: 'left' }, // Warna ungu sesuai gambar cetak
-              columnStyles: {
-                0: { halign: 'center', cellWidth: 20 },
-                1: { cellWidth: 65 },
-                2: { cellWidth: 60 },
-                3: { halign: 'left', cellWidth: 35 }
-              },
-              styles: { font: 'Helvetica', fontSize: 10, cellPadding: 3 },
-              didDrawPage: (data) => {
-                currentY = data.cursor ? data.cursor.y : currentY
-              }
-            })
+                return [
+                  row.rank.toString(),
+                  row.nama,
+                  row.institusi,
+                  (row.usia !== null && row.usia !== undefined) ? row.usia.toString() : '-',
+                  formatSeedTime(row.seed_time),
+                  row.waktu ?? '—',
+                  statusStr
+                ]
+              })
+  
+              autoTable(doc, {
+                startY: currentY,
+                head: [['Rank', 'Nama Atlet', 'Institusi', 'Usia', 'Seed Time', 'Finish Time', 'Status']],
+                body: tableRows,
+                theme: 'striped',
+                headStyles: { fillColor: [138, 43, 226], fontStyle: 'bold', halign: 'left' },
+                columnStyles: {
+                  0: { halign: 'center', cellWidth: 12 },
+                  1: { cellWidth: 45 },
+                  2: { cellWidth: 50 },
+                  3: { halign: 'center', cellWidth: 12 },
+                  4: { halign: 'center', cellWidth: 20 },
+                  5: { halign: 'center', cellWidth: 23 },
+                  6: { halign: 'center', cellWidth: 20 }
+                },
+                styles: { font: 'Helvetica', fontSize: 9, cellPadding: 3 },
+                didDrawPage: (data) => {
+                  currentY = data.cursor ? data.cursor.y : currentY
+                }
+              })
             currentY += 8
           })
         }
@@ -167,28 +184,37 @@ export default function ModalUnduhHasil({
           doc.text('• Seluruh Lintasan', 14, currentY + 6)
           currentY += 10
 
-          const tableRows = detailData.sementara.map(row => [
-            row.rank.toString(),
-            row.lintasan.toString(),
-            row.nama,
-            row.kategori,
-            row.institusi,
-            row.is_disqualified ? 'DSQ' : (row.waktu ?? '—')
-          ])
+          const tableRows = detailData.sementara.map(row => {
+            let statusStr = 'OK'
+            if (row.is_dns) statusStr = 'DNS'
+            else if (row.is_disqualified) statusStr = 'DSQ'
+            else if (row.is_sparing) statusStr = 'SP'
+
+            return [
+              row.lintasan.toString(),
+              row.nama,
+              row.institusi,
+              (row.usia !== null && row.usia !== undefined) ? row.usia.toString() : '-',
+              formatSeedTime(row.seed_time),
+              row.waktu ?? '—',
+              statusStr
+            ]
+          })
 
           autoTable(doc, {
             startY: currentY,
-            head: [['Rank', 'Lintasan', 'Nama Atlet', 'Kategori', 'Institusi', 'Waktu']],
+            head: [['Lintasan', 'Nama Atlet', 'Institusi', 'Usia', 'Seed Time', 'Finish Time', 'Status']],
             body: tableRows,
             theme: 'striped',
-            headStyles: { fillColor: [25, 129, 130], fontStyle: 'bold' }, // Teal untuk hasil sementara
+            headStyles: { fillColor: [25, 129, 130], fontStyle: 'bold' },
             columnStyles: {
               0: { halign: 'center', cellWidth: 15 },
-              1: { halign: 'center', cellWidth: 18 },
+              1: { cellWidth: 45 },
               2: { cellWidth: 50 },
-              3: { cellWidth: 25 },
-              4: { cellWidth: 45 },
-              5: { halign: 'left', cellWidth: 29 }
+              3: { halign: 'center', cellWidth: 12 },
+              4: { halign: 'center', cellWidth: 20 },
+              5: { halign: 'center', cellWidth: 23 },
+              6: { halign: 'center', cellWidth: 20 }
             },
             styles: { font: 'Helvetica', fontSize: 9, cellPadding: 3 },
             didDrawPage: (data) => {

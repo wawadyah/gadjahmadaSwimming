@@ -7,6 +7,7 @@ import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { getCategoryNumber } from '@/lib/sortRundown'
 import { normalizeInstitutionName } from '@/lib/formatInstitution'
 import { toTitleCase } from '@/lib/formatName'
+import { formatSeedTime } from '@/lib/formatTime'
 import ModalApprovalBukuAcara from '@/components/admin/ModalApprovalBukuAcara'
 import jsPDF from 'jspdf' // Menggunakan huruf kecil 'jspdf' agar tidak error module ts(2306)
 import autoTable from 'jspdf-autotable'
@@ -252,7 +253,7 @@ export default function AdminBukuAcaraPage() {
                 toTitleCase(r.athlete_name), 
                 normalizeInstitutionName(r.institution), 
                 (r.age !== null && r.age !== undefined) ? r.age.toString() : '-',
-                r.seed_time || '-'
+                formatSeedTime(r.seed_time)
               ]),
               theme: 'striped',
               headStyles: { fillColor: [25, 129, 130] },
