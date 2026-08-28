@@ -1,6 +1,6 @@
 'use client'
 import Image from 'next/image'
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { getCategoryNumber } from '@/lib/sortRundown'
@@ -127,6 +127,53 @@ export default function BukuAcaraPage() {
       fetchDetail(activeCategory.id)
     }
   }, [activeCategory?.id, fetchDetail])
+
+  const teamNamesMap = useMemo(() => {
+    const map = new Map<string, string>();
+    const allTeams: { institution: string, lane: number, heatNum: number }[] = [];
+    
+    heatGroups.forEach(heat => {
+      const grouped = new Map<number, any[]>();
+      heat.results.forEach(r => {
+        if (!grouped.has(r.lane_number)) grouped.set(r.lane_number, []);
+        grouped.get(r.lane_number)!.push(r);
+      });
+      
+      grouped.forEach((members, lane) => {
+        if (members.length > 1) { // Estafet
+          allTeams.push({
+            institution: normalizeInstitutionName(members[0].institution),
+            lane,
+            heatNum: heat.heat_number
+          });
+        }
+      });
+    });
+    
+    allTeams.sort((a, b) => {
+      if (a.heatNum !== b.heatNum) return a.heatNum - b.heatNum;
+      return a.lane - b.lane;
+    });
+    
+    const counts = new Map<string, number>();
+    allTeams.forEach(team => {
+      counts.set(team.institution, (counts.get(team.institution) || 0) + 1);
+    });
+    
+    const currentCounts = new Map<string, number>();
+    allTeams.forEach(team => {
+      const total = counts.get(team.institution) || 0;
+      if (total > 1) {
+        const idx = (currentCounts.get(team.institution) || 0) + 1;
+        currentCounts.set(team.institution, idx);
+        map.set(`${team.heatNum}-${team.lane}`, `${team.institution} Tim-${idx}`);
+      } else {
+        map.set(`${team.heatNum}-${team.lane}`, team.institution);
+      }
+    });
+    
+    return map;
+  }, [heatGroups]);
 
   const handleSelectCategory = (cat: CategoryItem) => {
     setActiveCategory(cat)
@@ -274,7 +321,6 @@ export default function BukuAcaraPage() {
         // Kita gunakan lane_number sebagai basis, karena semua anggota tim punya lane yang sama
         // Tapi kita hitung urutannya saat map, hmm lebih aman gunakan array groups
       }
-
       return (
         <div className='w-full overflow-x-auto'>
           <table className='w-full min-w-[600px] text-left border-collapse'>
@@ -289,14 +335,15 @@ export default function BukuAcaraPage() {
             <tbody className='divide-y divide-gray-100/50'>
               {Array.from(grouped.entries()).map(([lane, members]) => {
                 const institution = members[0]?.institution || 'Lainnya'
-                const teamName = `${institution} - Tim ${lane}`
+                const defaultTeamName = `${institution} - Tim ${lane}`
+                const teamName = teamNamesMap.get(`${heat.heat_number}-${lane}`) || defaultTeamName;
                 const seedTime = formatSeedTime(members[0]?.seed_time)
   
                 return (
                   <React.Fragment key={lane}>
                     <tr className='bg-[#E6F3F3]/50 border-b border-white'>
                       <td className='py-3 px-6 text-[12px] font-bold text-[#198182] text-center w-16'>{lane}</td>
-                      <td colSpan={2} className='py-3 px-6 text-[11px] font-bold text-[#198182] text-left'>
+                      <td colSpan={2} className='py-3 px-6 text-[11px] font-bold text-[#198182] text-left uppercase'>
                         {teamName}
                       </td>
                       <td className='py-3 px-6 text-[11px] font-bold text-[#198182] text-left tabular-nums font-mono'>

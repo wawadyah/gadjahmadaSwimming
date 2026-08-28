@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { normalizeInstitutionName } from '@/lib/formatInstitution'
@@ -69,6 +69,57 @@ export default function ModalApprovalBukuAcara({
   const [activeTab, setActiveTab] = useState<'heat' | 'peserta'>('heat')
   const [isVerifying, setIsVerifying] = useState(false)
   const [isGenerating, setIsGenerating] = useState(false)
+
+  const teamNamesMap = useMemo(() => {
+    const map = new Map<string, string>();
+    const allTeams: { institution: string, lane: number, heatNum: number, heatId: string }[] = [];
+    
+    heats.forEach(heat => {
+      const grouped = new Map<number, any[]>();
+      heat.results.forEach(r => {
+        if (!grouped.has(r.lane_number)) grouped.set(r.lane_number, []);
+        grouped.get(r.lane_number)!.push(r);
+      });
+      
+      grouped.forEach((members, lane) => {
+        if (members.length > 1) { // Estafet
+          allTeams.push({
+            institution: normalizeInstitutionName(members[0].institution),
+            lane,
+            heatNum: heat.heat_number,
+            heatId: heat.id
+          });
+        }
+      });
+    });
+    
+    // Urutkan berdasarkan urutan heat dan lane agar konsisten
+    allTeams.sort((a, b) => {
+      if (a.heatNum !== b.heatNum) return a.heatNum - b.heatNum;
+      return a.lane - b.lane;
+    });
+    
+    // Hitung jumlah tim tiap institusi
+    const counts = new Map<string, number>();
+    allTeams.forEach(team => {
+      counts.set(team.institution, (counts.get(team.institution) || 0) + 1);
+    });
+    
+    // Beri nama sesuai jumlah
+    const currentCounts = new Map<string, number>();
+    allTeams.forEach(team => {
+      const total = counts.get(team.institution) || 0;
+      if (total > 1) {
+        const idx = (currentCounts.get(team.institution) || 0) + 1;
+        currentCounts.set(team.institution, idx);
+        map.set(`${team.heatId}-${team.lane}`, `${team.institution} tim-${idx}`);
+      } else {
+        map.set(`${team.heatId}-${team.lane}`, team.institution);
+      }
+    });
+    
+    return map;
+  }, [heats]);
 
   const handleGenerateUlang = async () => {
     if (!lombaData?.id) return
@@ -274,12 +325,16 @@ export default function ModalApprovalBukuAcara({
                         if (!grouped.has(r.lane_number)) grouped.set(r.lane_number, [])
                         grouped.get(r.lane_number)!.push(r)
                       })
-                      return Array.from(grouped.entries()).map(([lane, members]) => (
-                        <React.Fragment key={lane}>
-                          <tr className='bg-[#E8F8F0] border-y border-[#D1F2DF]'>
-                              <td colSpan={5} className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left'>
-                                {normalizeInstitutionName(members[0]?.institution)} - Tim {lane}
-                              </td>
+                      return Array.from(grouped.entries()).map(([lane, members]) => {
+                        const defaultTeamName = `${normalizeInstitutionName(members[0]?.institution)} - Tim ${lane}`;
+                        const displayTeamName = teamNamesMap.get(`${currentHeat.id}-${lane}`) || defaultTeamName;
+
+                        return (
+                          <React.Fragment key={lane}>
+                            <tr className='bg-[#E8F8F0] border-y border-[#D1F2DF]'>
+                                <td colSpan={5} className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left uppercase'>
+                                  {displayTeamName}
+                                </td>
                               <td className='py-2 px-6 text-[11px] font-bold text-[#198182] text-left tabular-nums font-mono'>
                                 {formatSeedTime(members[0]?.seed_time)}
                               </td>
@@ -311,7 +366,7 @@ export default function ModalApprovalBukuAcara({
                             </tr>
                           ))}
                         </React.Fragment>
-                      ))
+                      )})
                     }
 
                     return sortedResults.map((row, idx) => (
