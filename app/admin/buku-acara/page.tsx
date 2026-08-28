@@ -561,6 +561,18 @@ export default function AdminBukuAcaraPage() {
                   <Icon icon="mdi:export-variant" className='text-sm' />
                   <span>{isExporting ? 'Proses...' : 'Ekspor'}</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const confirm = window.confirm("Perhatian! Men-generate ulang akan menghapus semua status kurasi/verifikasi yang ada. Lanjutkan?");
+                    if (confirm) handleGenerateBukuAcara();
+                  }}
+                  disabled={isLoading}
+                  className={`flex-1 bg-[#FCE8E6] text-[#E63946] border border-[#FCE8E6] text-[12px] font-bold py-2.5 rounded-xl flex items-center justify-center gap-x-1 transition-colors shadow-sm hover:bg-[#F8D7DA] cursor-pointer`}
+                >
+                  <Icon icon="mdi:refresh" className='text-sm' />
+                  <span>Generate Ulang</span>
+                </button>
               </div>
             </div>
           </div>
