@@ -299,8 +299,9 @@ export default function BukuAcaraPage() {
     }
   };
 
-  const AthleteTable = ({ rows }: {
+  const AthleteTable = ({ rows, heatNum }: {
     rows: AthleteRow[]
+    heatNum: number
   }) => {
     if (!rows || rows.length === 0) return null
 
@@ -336,7 +337,7 @@ export default function BukuAcaraPage() {
               {Array.from(grouped.entries()).map(([lane, members]) => {
                 const institution = members[0]?.institution || 'Lainnya'
                 const defaultTeamName = `${institution} - Tim ${lane}`
-                const teamName = teamNamesMap.get(`${heat.heat_number}-${lane}`) || defaultTeamName;
+                const teamName = teamNamesMap.get(`${heatNum}-${lane}`) || defaultTeamName;
                 const seedTime = formatSeedTime(members[0]?.seed_time)
   
                 return (
@@ -575,6 +576,7 @@ export default function BukuAcaraPage() {
 
                     <AthleteTable
                       rows={heat.results || []}
+                      heatNum={heat.heat_number}
                     />
 
                     {(heat.results || []).length === 0 && (
