@@ -244,28 +244,117 @@ export default function AdminBukuAcaraPage() {
             results: [...(heat.results || [])].sort((a, b) => a.lane_number - b.lane_number)
           }))
 
+          const teamNamesMap = new Map<string, string>();
+          const allTeams: { institution: string, lane: number, heatNum: number }[] = [];
+          
           heats.forEach((h: any) => {
-            autoTable(doc, {
-              startY: currentY,
-              head: [[`Heat ${h.num}`, 'Nama Atlet', 'Institusi', 'Usia', 'Seed Time']],
-              body: h.results.map((r: any) => [
-                r.lane_number.toString(), 
-                toTitleCase(r.athlete_name), 
-                normalizeInstitutionName(r.institution), 
-                (r.age !== null && r.age !== undefined) ? r.age.toString() : '-',
-                formatSeedTime(r.seed_time)
-              ]),
-              theme: 'striped',
-              headStyles: { fillColor: [25, 129, 130] },
-              styles: { fontSize: 8, cellPadding: 2 },
-              columnStyles: { 
-                0: { halign: 'center', cellWidth: 15 },
-                1: { cellWidth: 60 },
-                2: { cellWidth: 65 },
-                3: { halign: 'center', cellWidth: 15 },
-                4: { font: 'courier', fontStyle: 'bold', halign: 'center', cellWidth: 27 } 
+            const grouped = new Map<number, any[]>();
+            h.results.forEach((r: any) => {
+              if (!grouped.has(r.lane_number)) grouped.set(r.lane_number, []);
+              grouped.get(r.lane_number)!.push(r);
+            });
+            
+            grouped.forEach((members, lane) => {
+              if (members.length > 1) {
+                allTeams.push({
+                  institution: normalizeInstitutionName(members[0].institution),
+                  lane,
+                  heatNum: h.num
+                });
               }
-            })
+            });
+          });
+          
+          allTeams.sort((a, b) => {
+            if (a.heatNum !== b.heatNum) return a.heatNum - b.heatNum;
+            return a.lane - b.lane;
+          });
+          
+          const counts = new Map<string, number>();
+          allTeams.forEach(team => {
+            counts.set(team.institution, (counts.get(team.institution) || 0) + 1);
+          });
+          
+          const currentCounts = new Map<string, number>();
+          allTeams.forEach(team => {
+            const total = counts.get(team.institution) || 0;
+            if (total > 1) {
+              const idx = (currentCounts.get(team.institution) || 0) + 1;
+              currentCounts.set(team.institution, idx);
+              teamNamesMap.set(`${team.heatNum}-${team.lane}`, `${team.institution} TIM-${idx}`);
+            } else {
+              teamNamesMap.set(`${team.heatNum}-${team.lane}`, team.institution);
+            }
+          });
+
+          heats.forEach((h: any) => {
+            const isRelay = h.results.some((row: any, i: number, arr: any[]) => arr.indexOf(arr.find((r: any) => r.lane_number === row.lane_number)!) !== i);
+
+            if (isRelay) {
+              const grouped = new Map<number, any[]>();
+              h.results.forEach((r: any) => {
+                if (!grouped.has(r.lane_number)) grouped.set(r.lane_number, []);
+                grouped.get(r.lane_number)!.push(r);
+              });
+              
+              const relayBody: any[] = [];
+              Array.from(grouped.entries()).forEach(([lane, members]) => {
+                const defaultTeamName = `${normalizeInstitutionName(members[0]?.institution)} - Tim ${lane}`;
+                const teamName = teamNamesMap.get(`${h.num}-${lane}`) || defaultTeamName;
+                
+                relayBody.push([
+                  { content: teamName.toUpperCase(), colSpan: 5, styles: { fillColor: [230, 243, 243], fontStyle: 'bold', textColor: [25, 129, 130] } }
+                ]);
+                
+                members.forEach((m: any) => {
+                  relayBody.push([
+                    m.lane_number.toString(),
+                    toTitleCase(m.athlete_name),
+                    normalizeInstitutionName(m.institution),
+                    (m.age !== null && m.age !== undefined) ? m.age.toString() : '-',
+                    formatSeedTime(m.seed_time)
+                  ]);
+                });
+              });
+              
+              autoTable(doc, {
+                startY: currentY,
+                head: [[`Heat ${h.num}`, 'Nama Atlet', 'Institusi', 'Usia', 'Seed Time']],
+                body: relayBody,
+                theme: 'striped',
+                headStyles: { fillColor: [25, 129, 130] },
+                styles: { fontSize: 8, cellPadding: 2 },
+                columnStyles: { 
+                  0: { halign: 'center', cellWidth: 15 },
+                  1: { cellWidth: 60 },
+                  2: { cellWidth: 65 },
+                  3: { halign: 'center', cellWidth: 15 },
+                  4: { font: 'courier', fontStyle: 'bold', halign: 'center', cellWidth: 27 } 
+                }
+              });
+            } else {
+              autoTable(doc, {
+                startY: currentY,
+                head: [[`Heat ${h.num}`, 'Nama Atlet', 'Institusi', 'Usia', 'Seed Time']],
+                body: h.results.map((r: any) => [
+                  r.lane_number.toString(), 
+                  toTitleCase(r.athlete_name), 
+                  normalizeInstitutionName(r.institution), 
+                  (r.age !== null && r.age !== undefined) ? r.age.toString() : '-',
+                  formatSeedTime(r.seed_time)
+                ]),
+                theme: 'striped',
+                headStyles: { fillColor: [25, 129, 130] },
+                styles: { fontSize: 8, cellPadding: 2 },
+                columnStyles: { 
+                  0: { halign: 'center', cellWidth: 15 },
+                  1: { cellWidth: 60 },
+                  2: { cellWidth: 65 },
+                  3: { halign: 'center', cellWidth: 15 },
+                  4: { font: 'courier', fontStyle: 'bold', halign: 'center', cellWidth: 27 } 
+                }
+              });
+            }
             currentY = (doc as any).lastAutoTable.finalY + 8
           })
           

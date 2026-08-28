@@ -234,6 +234,49 @@ export default function BukuAcaraPage() {
             results: sorted,
           };
         });
+        
+        const teamNamesMap = new Map<string, string>();
+        const allTeams: { institution: string, lane: number, heatNum: number }[] = [];
+        
+        heats.forEach((h: any) => {
+          const grouped = new Map<number, any[]>();
+          h.results.forEach((r: any) => {
+            if (!grouped.has(r.lane_number)) grouped.set(r.lane_number, []);
+            grouped.get(r.lane_number)!.push(r);
+          });
+          
+          grouped.forEach((members, lane) => {
+            if (members.length > 1) {
+              allTeams.push({
+                institution: normalizeInstitutionName(members[0].institution),
+                lane,
+                heatNum: h.heat_number
+              });
+            }
+          });
+        });
+        
+        allTeams.sort((a, b) => {
+          if (a.heatNum !== b.heatNum) return a.heatNum - b.heatNum;
+          return a.lane - b.lane;
+        });
+        
+        const counts = new Map<string, number>();
+        allTeams.forEach(team => {
+          counts.set(team.institution, (counts.get(team.institution) || 0) + 1);
+        });
+        
+        const currentCounts = new Map<string, number>();
+        allTeams.forEach(team => {
+          const total = counts.get(team.institution) || 0;
+          if (total > 1) {
+            const idx = (currentCounts.get(team.institution) || 0) + 1;
+            currentCounts.set(team.institution, idx);
+            teamNamesMap.set(`${team.heatNum}-${team.lane}`, `${team.institution} TIM-${idx}`);
+          } else {
+            teamNamesMap.set(`${team.heatNum}-${team.lane}`, team.institution);
+          }
+        });
 
         // Cek space halaman jika sudah terlalu penuh, buat halaman baru
         if (currentY > 240) {
@@ -250,37 +293,67 @@ export default function BukuAcaraPage() {
 
         // Loop setiap Kelompok Heat
         heats.forEach((heat: any) => {
-          // Render Sub-Header Heat
           if (currentY > 250) { doc.addPage(); currentY = 20; }
           doc.setFont("helvetica", "bold");
           doc.setFontSize(10);
           doc.setTextColor(50);
-          doc.text(`• Heat ${heat.heat_number}`, 16, currentY);
+          doc.text(`— Heat ${heat.heat_number}`, 16, currentY);
           currentY += 4;
 
-          // Fungsi pembantu generate baris data tabel jspdf
-          const mapRowsToPdfData = (rows: AthleteRow[]) => {
-            const isRelay = rows.some((row, i, arr) => arr.indexOf(arr.find(r => r.lane_number === row.lane_number)!) !== i);
-            if (isRelay) return [];
-            return rows.map(r => [
-                r.lane_number.toString(),
-                toTitleCase(r.athlete_name) + `\n(${r.student_id})`,
-                normalizeInstitutionName(r.institution),
-                formatSeedTime(r.seed_time)
-            ]);
-          };
+          const isRelay = heat.results.some((row: any, i: number, arr: any[]) => arr.indexOf(arr.find((r: any) => r.lane_number === row.lane_number)!) !== i);
 
-          // Sub Tabel Gabungan
           if (heat.results.length > 0) {
-            autoTable(doc, {
-              startY: currentY,
-              head: [['Lintasan', 'Nama Atlet / ID', 'Institusi', 'Seed Time']],
-              body: mapRowsToPdfData(heat.results),
-              theme: 'striped',
-              headStyles: { fillColor: [25, 129, 130] }, // Warna utama #198182
-              styles: { fontSize: 9, cellPadding: 2 },
-              columnStyles: { 0: { halign: 'center', cellWidth: 20 }, 3: { font: 'courier', fontStyle: 'bold', cellWidth: 30 } }
-            });
+            if (isRelay) {
+              const grouped = new Map<number, any[]>();
+              heat.results.forEach((r: any) => {
+                if (!grouped.has(r.lane_number)) grouped.set(r.lane_number, []);
+                grouped.get(r.lane_number)!.push(r);
+              });
+              
+              const relayBody: any[] = [];
+              Array.from(grouped.entries()).forEach(([lane, members]) => {
+                const defaultTeamName = `${normalizeInstitutionName(members[0]?.institution)} - Tim ${lane}`;
+                const teamName = teamNamesMap.get(`${heat.heat_number}-${lane}`) || defaultTeamName;
+                
+                relayBody.push([
+                  { content: teamName.toUpperCase(), colSpan: 4, styles: { fillColor: [230, 243, 243], fontStyle: 'bold', textColor: [25, 129, 130] } }
+                ]);
+                
+                members.forEach((m: any) => {
+                  relayBody.push([
+                    m.lane_number.toString(),
+                    toTitleCase(m.athlete_name) + `\n(${m.student_id})`,
+                    normalizeInstitutionName(m.institution),
+                    formatSeedTime(m.seed_time)
+                  ]);
+                });
+              });
+              
+              autoTable(doc, {
+                startY: currentY,
+                head: [['Lintasan', 'Nama Atlet / ID', 'Institusi', 'Seed Time']],
+                body: relayBody,
+                theme: 'striped',
+                headStyles: { fillColor: [25, 129, 130] },
+                styles: { fontSize: 9, cellPadding: 2 },
+                columnStyles: { 0: { halign: 'center', cellWidth: 20 }, 3: { font: 'courier', fontStyle: 'bold', cellWidth: 30 } }
+              });
+            } else {
+              autoTable(doc, {
+                startY: currentY,
+                head: [['Lintasan', 'Nama Atlet / ID', 'Institusi', 'Seed Time']],
+                body: heat.results.map((r: any) => [
+                    r.lane_number.toString(),
+                    toTitleCase(r.athlete_name) + `\n(${r.student_id})`,
+                    normalizeInstitutionName(r.institution),
+                    formatSeedTime(r.seed_time)
+                ]),
+                theme: 'striped',
+                headStyles: { fillColor: [25, 129, 130] },
+                styles: { fontSize: 9, cellPadding: 2 },
+                columnStyles: { 0: { halign: 'center', cellWidth: 20 }, 3: { font: 'courier', fontStyle: 'bold', cellWidth: 30 } }
+              });
+            }
             currentY = (doc as any).lastAutoTable.finalY + 6;
           }
         });
