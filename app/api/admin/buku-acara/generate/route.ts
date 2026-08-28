@@ -144,7 +144,7 @@ export async function POST(req: NextRequest) {
             seed_time: true, 
             bib_number: true,
             manager_id: true,
-            athlete: { select: { institution: true } }
+            athlete: { select: { institution: true, gender: true } }
           },
         },
       },
@@ -162,6 +162,7 @@ export async function POST(req: NextRequest) {
       primaryCategoryId: string,
       allCategoryIds: string[],
       stroke: string,
+      gender: string,
       registrations: any[]
     }>()
 
@@ -172,6 +173,7 @@ export async function POST(req: NextRequest) {
           primaryCategoryId: cat.id,
           allCategoryIds: [cat.id],
           stroke: cat.stroke,
+          gender: cat.gender,
           registrations: [...cat.registrations]
         })
       } else {
@@ -226,12 +228,40 @@ export async function POST(req: NextRequest) {
           // Buat tim beranggotakan 4 orang
           const teams: { seed_time: string; members: any[] }[] = []
           for (const [managerId, regs] of managerGroups.entries()) {
-            for (let i = 0; i < regs.length; i += 4) {
-              const members = regs.slice(i, i + 4)
-              teams.push({
-                seed_time: members[0]?.seed_time || '99:59:59.99',
-                members
-              })
+            if (group.gender === 'MIXED') {
+              const males = regs.filter(r => r.athlete.gender === 'MALE');
+              const females = regs.filter(r => r.athlete.gender === 'FEMALE');
+              
+              let mIdx = 0;
+              let fIdx = 0;
+              
+              while (mIdx + 1 < males.length && fIdx + 1 < females.length) {
+                const teamMembers = [males[mIdx], males[mIdx + 1], females[fIdx], females[fIdx + 1]];
+                teams.push({
+                  seed_time: teamMembers[0]?.seed_time || '99:59:59.99',
+                  members: teamMembers
+                });
+                mIdx += 2;
+                fIdx += 2;
+              }
+              
+              // Sisa atlet dimasukkan sembarangan jika manajer tidak mendaftar genap (fallback)
+              const remaining = [...males.slice(mIdx), ...females.slice(fIdx)];
+              for (let i = 0; i < remaining.length; i += 4) {
+                const members = remaining.slice(i, i + 4);
+                teams.push({
+                  seed_time: members[0]?.seed_time || '99:59:59.99',
+                  members
+                });
+              }
+            } else {
+              for (let i = 0; i < regs.length; i += 4) {
+                const members = regs.slice(i, i + 4)
+                teams.push({
+                  seed_time: members[0]?.seed_time || '99:59:59.99',
+                  members
+                })
+              }
             }
           }
 
