@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { sortCategories } from '@/lib/sortRundown'
+import { toTitleCase } from '@/lib/formatName'
+import { normalizeInstitutionName } from '@/lib/formatInstitution'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -57,8 +59,8 @@ export async function GET(req: NextRequest) {
         heat.results.forEach(res => {
           resultsArr.push({
             id: res.id,
-            athlete_name: res.registration.athlete.full_name,
-            institution: res.registration.athlete.institution,
+            athlete_name: toTitleCase(res.registration.athlete.full_name),
+            institution: normalizeInstitutionName(res.registration.athlete.institution),
             finish_time: res.finish_time,
             is_disqualified: res.is_disqualified,
             is_sparing: res.is_sparing,
