@@ -4,6 +4,8 @@ import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import Image from 'next/image'
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
 
 // --- Interfaces ---
 interface CategoryItem {
@@ -246,6 +248,88 @@ export default function HasilAcaraPage() {
   }, [selectedCategoryId, activeTab])
 
   // --- Actions ---
+  const handleDownloadResultPdf = async () => {
+    try {
+      const res = await fetchWithAuth('/api/admin/hasil-acara/export', { method: 'GET' })
+      if (!res.ok) throw new Error('Gagal memuat data ekspor')
+      const { data } = await res.json()
+      
+      if (!data || data.length === 0) {
+        alert('Belum ada nomor lomba yang berstatus final.')
+        return
+      }
+
+      const doc = new jsPDF('p', 'mm', 'a4')
+      const pageWidth = doc.internal.pageSize.getWidth()
+      let currentY = 15
+
+      // Header
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(16)
+      doc.text('HASIL ACARA PERLOMBAAN', pageWidth / 2, currentY, { align: 'center' })
+      currentY += 8
+      doc.setFontSize(11)
+      doc.text('Gadjah Mada Swimming Competition 2026', pageWidth / 2, currentY, { align: 'center' })
+      currentY += 15
+
+      data.forEach((cat: any) => {
+        // Cek jika halaman tidak cukup
+        if (currentY > 260) {
+          doc.addPage()
+          currentY = 15
+        }
+
+        doc.setFontSize(11)
+        doc.setFont('helvetica', 'bold')
+        doc.setTextColor(25, 129, 130)
+        doc.text(cat.category_name, 14, currentY)
+        currentY += 5
+
+        const tableData = cat.results.map((r: any) => {
+          let emas = 0, perak = 0, perunggu = 0
+          let poin = 0
+          if (r.rank === 1) { emas = 1; poin = 4; }
+          else if (r.rank === 2) { perak = 1; poin = 3; }
+          else if (r.rank === 3) { perunggu = 1; poin = 1; }
+          
+          return [
+            r.rank.toString(),
+            r.athlete_name,
+            r.institution,
+            emas.toString(),
+            perak.toString(),
+            perunggu.toString(),
+            poin.toString()
+          ]
+        })
+
+        autoTable(doc, {
+          startY: currentY,
+          head: [['Peringkat', 'Nama Atlet', 'Institusi', 'Emas', 'Perak', 'Perunggu', 'Total']],
+          body: tableData,
+          theme: 'striped',
+          headStyles: { fillColor: [25, 129, 130] },
+          styles: { fontSize: 8, cellPadding: 2 },
+          columnStyles: { 
+            0: { halign: 'center', cellWidth: 18 },
+            1: { cellWidth: 60 },
+            2: { cellWidth: 50 },
+            3: { halign: 'center', cellWidth: 13 },
+            4: { halign: 'center', cellWidth: 13 },
+            5: { halign: 'center', cellWidth: 17 },
+            6: { halign: 'center', cellWidth: 15, fontStyle: 'bold' } 
+          }
+        })
+        currentY = (doc as any).lastAutoTable.finalY + 10
+      })
+
+      doc.save(`Hasil_Acara_GSC_${new Date().toISOString().split('T')[0]}.pdf`)
+    } catch (e) {
+      console.error(e)
+      alert('Gagal mengekspor PDF')
+    }
+  }
+
   const handleApproveHeat = async () => {
     if (!selectedMenungguId) return
     try {
@@ -480,25 +564,15 @@ export default function HasilAcaraPage() {
                 <h3 className='text-sm font-bold text-gray-800'>
                   Daftar Nomor Lomba
                 </h3>
-                <button
-                  onClick={async () => {
-                    try {
-                      const res = await fetchWithAuth('/api/export/medals');
-                      const blob = await res.blob();
-                      const url = window.URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = 'Rekap_Medali_GSC.txt';
-                      a.click();
-                    } catch (e) {
-                      alert('Gagal mendownload rekap medali');
-                    }
-                  }}
-                  className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer'
-                  title="Unduh Rekap Medali"
-                >
-                  <Icon icon="material-symbols:upload-rounded" className='text-xl' />
-                </button>
+                {activeTab === 'final' && (
+                  <button
+                    onClick={handleDownloadResultPdf}
+                    className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer'
+                    title="Unduh Rekap Medali (PDF)"
+                  >
+                    <Icon icon="material-symbols:upload-rounded" className='text-xl' />
+                  </button>
+                )}
               </div>
               
               <div className='flex items-center gap-2 mb-4'>
