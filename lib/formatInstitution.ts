@@ -31,6 +31,15 @@ export function normalizeInstitutionName(name: string | null | undefined): strin
   normalized = normalized.replace(/\bSMAN\s+(\d+)\b/g, 'SMA NEGERI $1');
   normalized = normalized.replace(/\bSMA\s+N\s+(\d+)\b/g, 'SMA NEGERI $1');
   
+  // SMKN 1 -> SMK NEGERI 1
+  normalized = normalized.replace(/\bSMKN\s+(\d+)\b/g, 'SMK NEGERI $1');
+  normalized = normalized.replace(/\bSMK\s+N\s+(\d+)\b/g, 'SMK NEGERI $1');
+  normalized = normalized.replace(/\bSMKN\b/g, 'SMK NEGERI');
+  
+  // Specific fix: SMA 1 GAMPING -> SMA NEGERI 1 GAMPING
+  normalized = normalized.replace(/\bSMA\s+(\d+)\s+GAMPING\b/g, 'SMA NEGERI $1 GAMPING');
+  normalized = normalized.replace(/\bSMA\s+1\s+GAMPING\b/g, 'SMA NEGERI 1 GAMPING');
+
   normalized = normalized.replace(/\bSMPN\s+(\d+)\b/g, 'SMP NEGERI $1');
   normalized = normalized.replace(/\bSMP\s+N\s+(\d+)\b/g, 'SMP NEGERI $1');
 
