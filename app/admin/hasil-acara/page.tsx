@@ -4,8 +4,6 @@ import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import Image from 'next/image'
-import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
 
 // --- Interfaces ---
 interface CategoryItem {
@@ -248,7 +246,7 @@ export default function HasilAcaraPage() {
   }, [selectedCategoryId, activeTab])
 
   // --- Actions ---
-  const handleDownloadResultPdf = async () => {
+  const handleDownloadResultExcel = async () => {
     try {
       const res = await fetchWithAuth('/api/admin/hasil-acara/export', { method: 'GET' })
       if (!res.ok) throw new Error('Gagal memuat data ekspor')
@@ -259,74 +257,49 @@ export default function HasilAcaraPage() {
         return
       }
 
-      const doc = new jsPDF('p', 'mm', 'a4')
-      const pageWidth = doc.internal.pageSize.getWidth()
-      let currentY = 15
-
-      // Header
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(16)
-      doc.text('HASIL ACARA PERLOMBAAN', pageWidth / 2, currentY, { align: 'center' })
-      currentY += 8
-      doc.setFontSize(11)
-      doc.text('Gadjah Mada Swimming Competition 2026', pageWidth / 2, currentY, { align: 'center' })
-      currentY += 15
-
+      // Gunakan import dinamis agar xlsx tidak memperbesar bundle jika tidak dipakai
+      const XLSX = await import('xlsx')
+      const wb = XLSX.utils.book_new()
+      
+      // Kita bisa buat 1 sheet per kategori, atau 1 sheet memanjang ke bawah.
+      // Karena sebelumnya PDF memanjang, mari buat 1 sheet memanjang
+      const wsData: any[][] = []
+      
+      wsData.push(['HASIL ACARA PERLOMBAAN'])
+      wsData.push(['Gadjah Mada Swimming Competition 2026'])
+      wsData.push([]) // baris kosong
+      
       data.forEach((cat: any) => {
-        // Cek jika halaman tidak cukup
-        if (currentY > 260) {
-          doc.addPage()
-          currentY = 15
-        }
-
-        doc.setFontSize(11)
-        doc.setFont('helvetica', 'bold')
-        doc.setTextColor(25, 129, 130)
-        doc.text(cat.category_name, 14, currentY)
-        currentY += 5
-
-        const tableData = cat.results.map((r: any) => {
+        wsData.push([cat.category_name])
+        wsData.push(['Peringkat', 'Nama Atlet', 'Institusi', 'Emas', 'Perak', 'Perunggu', 'Total Poin'])
+        
+        cat.results.forEach((r: any) => {
           let emas = 0, perak = 0, perunggu = 0
           let poin = 0
           if (r.rank === 1) { emas = 1; poin = 4; }
           else if (r.rank === 2) { perak = 1; poin = 3; }
           else if (r.rank === 3) { perunggu = 1; poin = 1; }
           
-          return [
-            r.rank.toString(),
+          wsData.push([
+            r.rank,
             r.athlete_name,
             r.institution,
-            emas.toString(),
-            perak.toString(),
-            perunggu.toString(),
-            poin.toString()
-          ]
+            emas,
+            perak,
+            perunggu,
+            poin
+          ])
         })
-
-        autoTable(doc, {
-          startY: currentY,
-          head: [['Peringkat', 'Nama Atlet', 'Institusi', 'Emas', 'Perak', 'Perunggu', 'Total']],
-          body: tableData,
-          theme: 'striped',
-          headStyles: { fillColor: [25, 129, 130] },
-          styles: { fontSize: 8, cellPadding: 2 },
-          columnStyles: { 
-            0: { halign: 'center', cellWidth: 18 },
-            1: { cellWidth: 60 },
-            2: { cellWidth: 50 },
-            3: { halign: 'center', cellWidth: 13 },
-            4: { halign: 'center', cellWidth: 13 },
-            5: { halign: 'center', cellWidth: 17 },
-            6: { halign: 'center', cellWidth: 15, fontStyle: 'bold' } 
-          }
-        })
-        currentY = (doc as any).lastAutoTable.finalY + 10
+        wsData.push([]) // jarak antar lomba
       })
 
-      doc.save(`Hasil_Acara_GSC_${new Date().toISOString().split('T')[0]}.pdf`)
+      const ws = XLSX.utils.aoa_to_sheet(wsData)
+      XLSX.utils.book_append_sheet(wb, ws, "Hasil Acara")
+      
+      XLSX.writeFile(wb, `Hasil_Acara_GSC_${new Date().toISOString().split('T')[0]}.xlsx`)
     } catch (e) {
       console.error(e)
-      alert('Gagal mengekspor PDF')
+      alert('Gagal mengekspor Excel')
     }
   }
 
@@ -566,9 +539,9 @@ export default function HasilAcaraPage() {
                 </h3>
                 {activeTab === 'final' && (
                   <button
-                    onClick={handleDownloadResultPdf}
+                    onClick={handleDownloadResultExcel}
                     className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer'
-                    title="Unduh Rekap Medali (PDF)"
+                    title="Unduh Rekap Medali (Excel)"
                   >
                     <Icon icon="material-symbols:upload-rounded" className='text-xl' />
                   </button>

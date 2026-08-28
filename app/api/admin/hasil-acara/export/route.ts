@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
       include: {
         race_heats: {
           include: {
-            race_results: {
+            results: {
               include: {
                 registration: {
                   include: {
@@ -52,10 +52,10 @@ export async function GET(req: NextRequest) {
     })
 
     const finalData = curatedCategories.map(cat => {
-      let results: any[] = []
+      let resultsArr: any[] = []
       cat.race_heats.forEach(heat => {
-        heat.race_results.forEach(res => {
-          results.push({
+        heat.results.forEach(res => {
+          resultsArr.push({
             id: res.id,
             athlete_name: res.registration.athlete.full_name,
             institution: res.registration.athlete.institution,
@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
         })
       })
 
-      results.sort((a, b) => {
+      resultsArr.sort((a, b) => {
         const aLast = a.is_disqualified || a.is_sparing || a.is_dns;
         const bLast = b.is_disqualified || b.is_sparing || b.is_dns;
         if (aLast && !bLast) return 1;
@@ -78,7 +78,7 @@ export async function GET(req: NextRequest) {
         return a.finish_time.localeCompare(b.finish_time);
       });
 
-      const validResults = results.filter(r => !r.is_sparing && !r.is_disqualified && !r.is_dns && r.finish_time);
+      const validResults = resultsArr.filter(r => !r.is_sparing && !r.is_disqualified && !r.is_dns && r.finish_time);
       validResults.forEach((r, idx) => {
         r.rank = idx + 1;
       });
