@@ -24,7 +24,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
 export async function GET(req: NextRequest) {
   try {
     const decoded = getDecoded(req)
-    if (!decoded || decoded.role !== 'admin') {
+    if (!decoded || (decoded.role !== 'ADMIN' && decoded.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
     }
 
