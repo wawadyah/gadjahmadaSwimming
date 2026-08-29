@@ -311,7 +311,8 @@ export default function HasilAcaraPage() {
       const sortFn = (a: any, b: any) => {
         if (b.emas !== a.emas) return b.emas - a.emas;
         if (b.perak !== a.perak) return b.perak - a.perak;
-        return b.perunggu - a.perunggu; 
+        if (b.perunggu !== a.perunggu) return b.perunggu - a.perunggu;
+        return a.name.localeCompare(b.name);
       }
 
       const sheets = [
