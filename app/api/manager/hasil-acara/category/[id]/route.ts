@@ -121,12 +121,14 @@ export async function GET(
       uniqueRows.forEach(r => {
         // Hapus embel-embel "TIM 1", "TIM-2", "Tim X" dari nama aslinya jika sudah terlanjur ada di database
         r.institution = r.institution.replace(/\s+TIM[-\s]?\d+$/i, '').trim();
-        counts.set(r.institution, (counts.get(r.institution) || 0) + 1);
+        const key = r.institution.toUpperCase();
+        counts.set(key, (counts.get(key) || 0) + 1);
       });
       uniqueRows.forEach(r => {
-        if ((counts.get(r.institution) || 0) > 1) {
-          const idx = (currCounts.get(r.institution) || 0) + 1;
-          currCounts.set(r.institution, idx);
+        const key = r.institution.toUpperCase();
+        if ((counts.get(key) || 0) > 1) {
+          const idx = (currCounts.get(key) || 0) + 1;
+          currCounts.set(key, idx);
           r.institution = `${r.institution} TIM-${idx}`;
         }
       });
