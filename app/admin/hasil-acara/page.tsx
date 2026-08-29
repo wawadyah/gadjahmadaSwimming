@@ -318,10 +318,10 @@ export default function HasilAcaraPage() {
       const sheets = [
         { title: 'Perenang Terbaik SMA Putra', data: athList.filter(x => x.education_level === 'SMA' && x.gender === 'MALE').sort(sortFn), type: 'athlete' },
         { title: 'Perenang Terbaik SMA Putri', data: athList.filter(x => x.education_level === 'SMA' && x.gender === 'FEMALE').sort(sortFn), type: 'athlete' },
-        { title: 'Perenang Terbaik Universitas Putra', data: athList.filter(x => x.education_level === 'PERGURUAN_TINGGI' && x.gender === 'MALE').sort(sortFn), type: 'athlete' },
-        { title: 'Perenang Terbaik Universitas Putri', data: athList.filter(x => x.education_level === 'PERGURUAN_TINGGI' && x.gender === 'FEMALE').sort(sortFn), type: 'athlete' },
+        { title: 'Perenang Terbaik Universitas Putra', data: athList.filter(x => (x.education_level === 'PT' || x.education_level === 'PERGURUAN_TINGGI') && x.gender === 'MALE').sort(sortFn), type: 'athlete' },
+        { title: 'Perenang Terbaik Universitas Putri', data: athList.filter(x => (x.education_level === 'PT' || x.education_level === 'PERGURUAN_TINGGI') && x.gender === 'FEMALE').sort(sortFn), type: 'athlete' },
         { title: 'Institusi Terbaik SMA', data: instList.filter(x => x.education_level === 'SMA').sort(sortFn), type: 'institution' },
-        { title: 'Institusi Terbaik Universitas', data: instList.filter(x => x.education_level === 'PERGURUAN_TINGGI').sort(sortFn), type: 'institution' },
+        { title: 'Institusi Terbaik Universitas', data: instList.filter(x => (x.education_level === 'PT' || x.education_level === 'PERGURUAN_TINGGI')).sort(sortFn), type: 'institution' },
       ]
 
       const wsData: any[][] = []
