@@ -103,6 +103,31 @@ export async function GET(
       }))
     )
  
+    const isEstafet = (category.stroke.toLowerCase().match(/estafet|4x|4 x/i) || category.name.toLowerCase().match(/estafet|4x|4 x/i));
+    
+    if (isEstafet) {
+      const uniqueTeams = new Map();
+      const counts = new Map();
+      const currCounts = new Map();
+      
+      allResults.forEach(r => {
+        if (!uniqueTeams.has(r.team_key)) {
+          uniqueTeams.set(r.team_key, r);
+        }
+      });
+      
+      let uniqueRows = Array.from(uniqueTeams.values());
+      uniqueRows.forEach(r => counts.set(r.institution, (counts.get(r.institution) || 0) + 1));
+      uniqueRows.forEach(r => {
+        if ((counts.get(r.institution) || 0) > 1) {
+          const idx = (currCounts.get(r.institution) || 0) + 1;
+          currCounts.set(r.institution, idx);
+          r.institution = `${r.institution} TIM-${idx}`;
+        }
+      });
+      allResults.splice(0, allResults.length, ...uniqueRows);
+    }
+
     const getSortRank = (r: any) => {
       if (r.is_dns) return 3;
       if (r.is_sparing) return 2;

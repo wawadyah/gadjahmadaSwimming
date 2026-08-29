@@ -946,27 +946,9 @@ export default function HasilAcaraPage() {
                           {(() => {
                             const isEstafet = (selectedCategoryMeta?.stroke?.toLowerCase().match(/estafet|4x|4 x/i) || selectedCategoryMeta?.name?.toLowerCase().match(/estafet|4x|4 x/i));
                             let displayRows = detailData.sementara;
-                            if (isEstafet) {
-                               const uniqueLanes = new Map();
-                               displayRows.forEach(r => {
-                                  if (!uniqueLanes.has(r.lintasan)) uniqueLanes.set(r.lintasan, r);
-                               });
-                               displayRows = Array.from(uniqueLanes.values());
-                               const counts = new Map();
-                               displayRows.forEach(r => counts.set(r.institusi, (counts.get(r.institusi) || 0) + 1));
-                               const currCounts = new Map();
-                               displayRows.forEach(r => {
-                                  if ((counts.get(r.institusi) || 0) > 1) {
-                                     const idx = (currCounts.get(r.institusi) || 0) + 1;
-                                     currCounts.set(r.institusi, idx);
-                                     (r as any)._teamName = `${r.institusi} TIM-${idx}`;
-                                  } else {
-                                     (r as any)._teamName = r.institusi;
-                                  }
-                               });
-                            }
+                            
                             return displayRows.slice((sementaraPage - 1) * itemsPerSementaraPage, sementaraPage * itemsPerSementaraPage).map((r, i) => {
-                              const athleteName = (r as any)._teamName ? (r as any)._teamName : r.nama;
+                              const athleteName = r.nama;
                               return (
                               <tr key={r.id} className='bg-white'>
                                 <td className='py-3 px-4 text-center'>
@@ -1120,27 +1102,9 @@ export default function HasilAcaraPage() {
                             {(() => {
                             const isEstafet = (selectedCategoryMeta?.stroke?.toLowerCase().match(/estafet|4x|4 x/i) || selectedCategoryMeta?.name?.toLowerCase().match(/estafet|4x|4 x/i));
                             let displayRows = group.rows;
-                            if (isEstafet) {
-                               const uniqueLanes = new Map();
-                               displayRows.forEach(r => {
-                                  if (!uniqueLanes.has(r.team_key)) uniqueLanes.set(r.team_key, r);
-                               });
-                               displayRows = Array.from(uniqueLanes.values());
-                               const counts = new Map();
-                               displayRows.forEach(r => counts.set(r.institusi, (counts.get(r.institusi) || 0) + 1));
-                               const currCounts = new Map();
-                               displayRows.forEach(r => {
-                                  if ((counts.get(r.institusi) || 0) > 1) {
-                                     const idx = (currCounts.get(r.institusi) || 0) + 1;
-                                     currCounts.set(r.institusi, idx);
-                                     (r as any)._teamName = `${r.institusi} TIM-${idx}`;
-                                  } else {
-                                     (r as any)._teamName = r.institusi;
-                                  }
-                               });
-                            }
+                            
                             return displayRows.slice(0, 3).map(r => {
-                              const athleteName = (r as any)._teamName ? (r as any)._teamName : r.nama;
+                              const athleteName = r.nama;
                               return (
                               <tr key={r.id}>
                                 <td className='py-3 px-4 text-center'>
@@ -1220,28 +1184,10 @@ export default function HasilAcaraPage() {
                         {(() => {
                             const isEstafet = (selectedCategoryMeta?.stroke?.toLowerCase().match(/estafet|4x|4 x/i) || selectedCategoryMeta?.name?.toLowerCase().match(/estafet|4x|4 x/i));
                             let displayRows = group.rows;
-                            if (isEstafet) {
-                               const uniqueLanes = new Map();
-                               displayRows.forEach(r => {
-                                  if (!uniqueLanes.has(r.team_key)) uniqueLanes.set(r.team_key, r);
-                               });
-                               displayRows = Array.from(uniqueLanes.values());
-                               const counts = new Map();
-                               displayRows.forEach(r => counts.set(r.institusi, (counts.get(r.institusi) || 0) + 1));
-                               const currCounts = new Map();
-                               displayRows.forEach(r => {
-                                  if ((counts.get(r.institusi) || 0) > 1) {
-                                     const idx = (currCounts.get(r.institusi) || 0) + 1;
-                                     currCounts.set(r.institusi, idx);
-                                     (r as any)._teamName = `${r.institusi} TIM-${idx}`;
-                                  } else {
-                                     (r as any)._teamName = r.institusi;
-                                  }
-                               });
-                            }
+                            
                             return displayRows.map(r => {
                               const isTop3 = r.rank <= 3;
-                              const athleteName = (r as any)._teamName ? (r as any)._teamName : r.nama;
+                              const athleteName = r.nama;
                               return (
                               <tr key={r.id} className={isTop3 ? 'bg-[#FEF6E8]' : 'bg-white'}>
                                 <td className='py-3 px-6 text-center'>
