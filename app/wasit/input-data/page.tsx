@@ -188,29 +188,39 @@ interface LaneResult {
     // ── Submit hasil (tidak mengubah status heat) ──────────────────────────────
     async function handleSubmit() {
       if (!selectedHeat) return
+  
+      const isEstafet = selectedHeat.category.stroke.toLowerCase().includes('estafet') || selectedHeat.category.name.toLowerCase().includes('estafet');
+      const groupedByLane = new Map<number, string>();
+      selectedHeat.results.forEach(r => {
+         if (!groupedByLane.has(r.lane_number)) groupedByLane.set(r.lane_number, r.registration_id);
+      });
 
       const newErrors: Record<string, boolean> = {}
       let hasError = false
       selectedHeat.results.forEach(r => {
-        const val = times[r.registration_id] ?? ''
-        const st = statuses[r.registration_id] || 'No'
-        if (st === 'No' && val && !isValidTime(val)) { newErrors[r.registration_id] = true; hasError = true }
+        const repId = isEstafet ? groupedByLane.get(r.lane_number)! : r.registration_id;
+        const val = times[repId] ?? ''
+        const st = statuses[repId] || 'No'
+        if (st === 'No' && val && !isValidTime(val)) { newErrors[repId] = true; hasError = true }
       })
       if (hasError) { setErrors(newErrors); return }
-
+  
       try {
         setIsSubmitting(true)
         const res = await fetchWithAuth('/api/referee/results', {
           method: 'POST',
           body: JSON.stringify({
             heat_id: selectedHeat.id,
-            results: selectedHeat.results.map(r => ({
-              registration_id: r.registration_id,
-              finish_time: times[r.registration_id]?.trim().replace(/:(\d{2})$/, '.$1') || null,
-              is_disqualified: statuses[r.registration_id] === 'DQ',
-              is_sparing: statuses[r.registration_id] === 'SP',
-              is_dns: statuses[r.registration_id] === 'DNS'
-            })),
+            results: selectedHeat.results.map(r => {
+              const repId = isEstafet ? groupedByLane.get(r.lane_number)! : r.registration_id;
+              return {
+                registration_id: r.registration_id,
+                finish_time: times[repId]?.trim().replace(/:(\d{2})$/, '.$1') || null,
+                is_disqualified: statuses[repId] === 'DQ',
+                is_sparing: statuses[repId] === 'SP',
+                is_dns: statuses[repId] === 'DNS'
+              };
+            }),
           }),
         })
         if (res.status === 401) { localStorage.removeItem('token'); router.push('/login'); return }
@@ -384,18 +394,47 @@ interface LaneResult {
                           </td>
                         </tr>
                       ) : (
-                        [...selectedHeat.results]
-                          .sort((a, b) => a.lane_number - b.lane_number)
-                          .map((result) => {
+                        (() => {
+                          const isEstafet = selectedHeat.category.stroke.toLowerCase().includes('estafet') || selectedHeat.category.name.toLowerCase().includes('estafet');
+                          let displayResults = [...selectedHeat.results].sort((a, b) => a.lane_number - b.lane_number);
+
+                          if (isEstafet) {
+                            const uniqueLanes = new Map<number, typeof selectedHeat.results[0]>();
+                            displayResults.forEach(r => {
+                              if (!uniqueLanes.has(r.lane_number)) uniqueLanes.set(r.lane_number, r);
+                            });
+                            displayResults = Array.from(uniqueLanes.values());
+
+                            const counts = new Map<string, number>();
+                            displayResults.forEach(r => {
+                              const inst = normalizeInstitutionName(r.institution);
+                              counts.set(inst, (counts.get(inst) || 0) + 1);
+                            });
+                            const currentCounts = new Map<string, number>();
+                            displayResults.forEach(r => {
+                              const inst = normalizeInstitutionName(r.institution);
+                              if ((counts.get(inst) || 0) > 1) {
+                                const idx = (currentCounts.get(inst) || 0) + 1;
+                                currentCounts.set(inst, idx);
+                                (r as any)._teamName = `${inst} TIM-${idx}`;
+                              } else {
+                                (r as any)._teamName = inst;
+                              }
+                            });
+                          }
+
+                          return displayResults.map((result) => {
                             const hasError = errors[result.registration_id]
                             const isFinished = selectedHeat.status === 'FINISHED'
+                            const athleteName = isEstafet ? ((result as any)._teamName) : toTitleCase(result.athlete_name);
+
                             return (
                               <tr key={result.registration_id} className="hover:bg-gray-50/50 transition-colors">
                                 <td className="py-3 px-4 text-center text-xs font-bold text-gray-700">
                                   {result.lane_number}
                                 </td>
                                 <td className="py-3 px-4 text-xs font-semibold text-gray-800">
-                                  {toTitleCase(result.athlete_name)}
+                                  {athleteName}
                                 </td>
                                 <td className="py-3 px-4 text-xs text-gray-500">
                                   {normalizeInstitutionName(result.institution)}
@@ -439,6 +478,7 @@ interface LaneResult {
                               </tr>
                             )
                           })
+                        })()
                       )}
                     </tbody>
                   </table>
