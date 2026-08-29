@@ -118,7 +118,11 @@ export async function GET(
       });
       
       let uniqueRows = Array.from(uniqueTeams.values());
-      uniqueRows.forEach(r => counts.set(r.institution, (counts.get(r.institution) || 0) + 1));
+      uniqueRows.forEach(r => {
+        // Hapus embel-embel "TIM 1", "TIM-2", "Tim X" dari nama aslinya jika sudah terlanjur ada di database
+        r.institution = r.institution.replace(/\s+TIM[-\s]?\d+$/i, '').trim();
+        counts.set(r.institution, (counts.get(r.institution) || 0) + 1);
+      });
       uniqueRows.forEach(r => {
         if ((counts.get(r.institution) || 0) > 1) {
           const idx = (currCounts.get(r.institution) || 0) + 1;
