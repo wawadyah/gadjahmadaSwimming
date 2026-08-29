@@ -946,7 +946,7 @@ export default function HasilAcaraPage() {
                             if (isEstafet) {
                                const uniqueLanes = new Map();
                                displayRows.forEach(r => {
-                                  if (!uniqueLanes.has(r.lintasan)) uniqueLanes.set(r.lintasan, r);
+                                  if (!uniqueLanes.has(r.rank + '-' + r.institusi)) uniqueLanes.set(r.rank + '-' + r.institusi, r);
                                });
                                displayRows = Array.from(uniqueLanes.values());
                                const counts = new Map();
@@ -1120,7 +1120,7 @@ export default function HasilAcaraPage() {
                             if (isEstafet) {
                                const uniqueLanes = new Map();
                                displayRows.forEach(r => {
-                                  if (!uniqueLanes.has(r.lintasan)) uniqueLanes.set(r.lintasan, r);
+                                  if (!uniqueLanes.has(r.rank + '-' + r.institusi)) uniqueLanes.set(r.rank + '-' + r.institusi, r);
                                });
                                displayRows = Array.from(uniqueLanes.values());
                                const counts = new Map();
@@ -1220,7 +1220,7 @@ export default function HasilAcaraPage() {
                             if (isEstafet) {
                                const uniqueLanes = new Map();
                                displayRows.forEach(r => {
-                                  if (!uniqueLanes.has(r.lintasan)) uniqueLanes.set(r.lintasan, r);
+                                  if (!uniqueLanes.has(r.rank + '-' + r.institusi)) uniqueLanes.set(r.rank + '-' + r.institusi, r);
                                });
                                displayRows = Array.from(uniqueLanes.values());
                                const counts = new Map();
