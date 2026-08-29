@@ -68,8 +68,10 @@ export async function GET(
  
     const heats = await prisma.raceHeat.findMany({
       where: { category_id: categoryId },
+      orderBy: { heat_number: 'asc' },
       include: {
         results: {
+          orderBy: { lane_number: 'asc' },
           include: {
             registration: {
               select: {
