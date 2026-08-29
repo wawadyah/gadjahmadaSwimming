@@ -595,14 +595,33 @@ export default function HasilAcaraPage() {
   const handleSaveEdits = async () => {
     setIsSavingEdit(true)
     try {
-      const promises = Object.entries(editTimes).map(([id, time]) => 
+      const isEstafet = selectedCategoryMeta?.stroke?.toLowerCase().includes('estafet') || selectedCategoryMeta?.name?.toLowerCase().includes('estafet');
+      let finalEditTimes = { ...editTimes };
+      let finalEditStatuses = { ...editStatuses };
+
+      if (isEstafet && detailData) {
+        const repByLane = new Map<number, string>();
+        detailData.sementara.forEach(r => {
+           if (!repByLane.has(r.lintasan)) repByLane.set(r.lintasan, r.id);
+        });
+        
+        detailData.sementara.forEach(r => {
+           const repId = repByLane.get(r.lintasan);
+           if (repId && repId !== r.id) {
+              finalEditTimes[r.id] = finalEditTimes[repId];
+              finalEditStatuses[r.id] = finalEditStatuses[repId];
+           }
+        });
+      }
+
+      const promises = Object.entries(finalEditTimes).map(([id, time]) => 
         fetchWithAuth(`/api/admin/hasil-acara/result/${id}`, {
           method: 'PATCH',
           body: JSON.stringify({ 
             finish_time: time,
-            is_disqualified: editStatuses[id] === 'DQ',
-            is_sparing: editStatuses[id] === 'SP',
-            is_dns: editStatuses[id] === 'DNS'
+            is_disqualified: finalEditStatuses[id] === 'DQ',
+            is_sparing: finalEditStatuses[id] === 'SP',
+            is_dns: finalEditStatuses[id] === 'DNS'
           })
         })
       )
@@ -921,12 +940,36 @@ export default function HasilAcaraPage() {
                           </tr>
                         </thead>
                         <tbody className='divide-y divide-gray-200'>
-                          {detailData.sementara.slice((sementaraPage - 1) * itemsPerSementaraPage, sementaraPage * itemsPerSementaraPage).map((r, i) => (
-                            <tr key={r.id} className='bg-white'>
-                              <td className='py-3 px-4 text-center'>
-                                 {renderMedal(r.rank, false)}
-                              </td>
-                              <td className='py-3 px-4 text-xs font-bold text-gray-800'>{r.nama}</td>
+                          {(() => {
+                            const isEstafet = selectedCategoryMeta?.stroke?.toLowerCase().includes('estafet') || selectedCategoryMeta?.name?.toLowerCase().includes('estafet');
+                            let displayRows = detailData.sementara;
+                            if (isEstafet) {
+                               const uniqueLanes = new Map();
+                               displayRows.forEach(r => {
+                                  if (!uniqueLanes.has(r.lintasan)) uniqueLanes.set(r.lintasan, r);
+                               });
+                               displayRows = Array.from(uniqueLanes.values());
+                               const counts = new Map();
+                               displayRows.forEach(r => counts.set(r.institusi, (counts.get(r.institusi) || 0) + 1));
+                               const currCounts = new Map();
+                               displayRows.forEach(r => {
+                                  if ((counts.get(r.institusi) || 0) > 1) {
+                                     const idx = (currCounts.get(r.institusi) || 0) + 1;
+                                     currCounts.set(r.institusi, idx);
+                                     (r as any)._teamName = `${r.institusi} TIM-${idx}`;
+                                  } else {
+                                     (r as any)._teamName = r.institusi;
+                                  }
+                               });
+                            }
+                            return displayRows.slice((sementaraPage - 1) * itemsPerSementaraPage, sementaraPage * itemsPerSementaraPage).map((r, i) => {
+                              const athleteName = (r as any)._teamName ? (r as any)._teamName : r.nama;
+                              return (
+                              <tr key={r.id} className='bg-white'>
+                                <td className='py-3 px-4 text-center'>
+                                   {renderMedal(r.rank, false)}
+                                </td>
+                                <td className='py-3 px-4 text-xs font-bold text-gray-800'>{athleteName}</td>
                               <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.institusi}</td>
                               <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.kategori}</td>
                               <td className='py-3 px-4 text-center text-xs font-bold text-gray-800 border-r border-gray-200'>{r.lintasan}</td>
@@ -1069,16 +1112,42 @@ export default function HasilAcaraPage() {
                             </tr>
                           </thead>
                           <tbody className='divide-y divide-gray-100'>
-                            {group.rows.slice(0, 3).map(r => (
+                            {(() => {
+                            const isEstafet = selectedCategoryMeta?.stroke?.toLowerCase().includes('estafet') || selectedCategoryMeta?.name?.toLowerCase().includes('estafet');
+                            let displayRows = group.rows;
+                            if (isEstafet) {
+                               const uniqueLanes = new Map();
+                               displayRows.forEach(r => {
+                                  if (!uniqueLanes.has(r.lintasan)) uniqueLanes.set(r.lintasan, r);
+                               });
+                               displayRows = Array.from(uniqueLanes.values());
+                               const counts = new Map();
+                               displayRows.forEach(r => counts.set(r.institusi, (counts.get(r.institusi) || 0) + 1));
+                               const currCounts = new Map();
+                               displayRows.forEach(r => {
+                                  if ((counts.get(r.institusi) || 0) > 1) {
+                                     const idx = (currCounts.get(r.institusi) || 0) + 1;
+                                     currCounts.set(r.institusi, idx);
+                                     (r as any)._teamName = `${r.institusi} TIM-${idx}`;
+                                  } else {
+                                     (r as any)._teamName = r.institusi;
+                                  }
+                               });
+                            }
+                            return displayRows.slice(0, 3).map(r => {
+                              const athleteName = (r as any)._teamName ? (r as any)._teamName : r.nama;
+                              return (
                               <tr key={r.id}>
                                 <td className='py-3 px-4 text-center'>
                                    {renderMedal(r.rank, false)}
                                 </td>
-                                <td className='py-3 px-4 text-xs font-bold text-gray-800'>{r.nama}</td>
+                                <td className='py-3 px-4 text-xs font-bold text-gray-800'>{athleteName}</td>
                                 <td className='py-3 px-4 text-[11px] text-gray-500'>{r.institusi}</td>
                                 <td className='py-3 px-4 text-center text-xs font-bold text-teal-600 font-mono'>{r.is_disqualified ? 'DSQ' : r.is_sparing ? 'SP' : r.waktu}</td>
-                              </tr>
-                            ))}
+                                </tr>
+                              )
+                            })
+                          })()}
                           </tbody>
                         </table>
                         {group.rows.length > 3 && (
@@ -1143,19 +1212,43 @@ export default function HasilAcaraPage() {
                         </tr>
                       </thead>
                       <tbody className='divide-y divide-gray-100'>
-                        {group.rows.map(r => {
-                          const isTop3 = r.rank <= 3;
-                          return (
-                            <tr key={r.id} className={isTop3 ? 'bg-[#FEF6E8]' : 'bg-white'}>
-                              <td className='py-3 px-6 text-center'>
-                                 {renderMedal(r.rank, true)}
-                              </td>
-                              <td className={`py-3 px-6 text-[11px] font-bold ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.nama}</td>
+                        {(() => {
+                            const isEstafet = selectedCategoryMeta?.stroke?.toLowerCase().includes('estafet') || selectedCategoryMeta?.name?.toLowerCase().includes('estafet');
+                            let displayRows = group.rows;
+                            if (isEstafet) {
+                               const uniqueLanes = new Map();
+                               displayRows.forEach(r => {
+                                  if (!uniqueLanes.has(r.lintasan)) uniqueLanes.set(r.lintasan, r);
+                               });
+                               displayRows = Array.from(uniqueLanes.values());
+                               const counts = new Map();
+                               displayRows.forEach(r => counts.set(r.institusi, (counts.get(r.institusi) || 0) + 1));
+                               const currCounts = new Map();
+                               displayRows.forEach(r => {
+                                  if ((counts.get(r.institusi) || 0) > 1) {
+                                     const idx = (currCounts.get(r.institusi) || 0) + 1;
+                                     currCounts.set(r.institusi, idx);
+                                     (r as any)._teamName = `${r.institusi} TIM-${idx}`;
+                                  } else {
+                                     (r as any)._teamName = r.institusi;
+                                  }
+                               });
+                            }
+                            return displayRows.map(r => {
+                              const isTop3 = r.rank <= 3;
+                              const athleteName = (r as any)._teamName ? (r as any)._teamName : r.nama;
+                              return (
+                              <tr key={r.id} className={isTop3 ? 'bg-[#FEF6E8]' : 'bg-white'}>
+                                <td className='py-3 px-6 text-center'>
+                                   {renderMedal(r.rank, true)}
+                                </td>
+                                <td className={`py-3 px-6 text-[11px] font-bold ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{athleteName}</td>
                               <td className={`py-3 px-6 text-[11px] text-center font-medium ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.institusi}</td>
                               <td className={`py-3 px-6 text-center text-[11px] font-bold font-mono ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.is_disqualified ? 'DSQ' : r.is_sparing ? 'SP' : r.waktu}</td>
-                            </tr>
-                          )
-                        })}
+                              </tr>
+                            )
+                          })
+                        })()}
                       </tbody>
                     </table>
                   </div>
