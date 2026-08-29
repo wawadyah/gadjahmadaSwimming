@@ -1006,7 +1006,8 @@ export default function HasilAcaraPage() {
                                 </div>
                               </td>
                             </tr>
-                          ))}
+                          })
+                        })()}
                         </tbody>
                       </table>
                     </div>
