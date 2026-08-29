@@ -381,7 +381,7 @@ interface LaneResult {
                     <thead>
                       <tr className="bg-[#F4F9F9] border-b border-gray-100 text-[11px] font-bold text-gray-600">
                         <th className="py-3.5 px-4 text-center w-16">Lane</th>
-                        <th className="py-3.5 px-4 text-left">Atlet</th>
+                        {!isEstafet && <th className="py-3.5 px-4 text-left">Atlet</th>}
                         <th className="py-3.5 px-4 text-left">Asal Institusi</th>
                         <th className="py-3.5 px-4 text-center w-36">Waktu</th>
                       </tr>
@@ -433,9 +433,7 @@ interface LaneResult {
                                 <td className="py-3 px-4 text-center text-xs font-bold text-gray-700">
                                   {result.lane_number}
                                 </td>
-                                <td className="py-3 px-4 text-xs font-semibold text-gray-800">
-                                  {athleteName}
-                                </td>
+                                {!isEstafet && <td className="py-3 px-4 text-xs font-semibold text-gray-800">{athleteName}</td>}
                                 <td className="py-3 px-4 text-xs text-gray-500">
                                   {normalizeInstitutionName(result.institution)}
                                 </td>

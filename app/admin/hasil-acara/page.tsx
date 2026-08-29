@@ -655,6 +655,7 @@ export default function HasilAcaraPage() {
   // --- UI Parts ---
   const selectedMenunggu = menungguList.find(m => m.id === selectedMenungguId)
   const selectedCategoryMeta = terkurasiList.find(c => c.id === selectedCategoryId)
+  const isEstafet = selectedCategoryMeta ? (selectedCategoryMeta.stroke?.toLowerCase().match(/estafet|4x|4 x/i) || selectedCategoryMeta.name?.toLowerCase().match(/estafet|4x|4 x/i)) : false;
 
   const isRevisiExpired = useMemo(() => {
     if (!selectedCategoryId || !selectedCategoryMeta) return false
@@ -932,7 +933,7 @@ export default function HasilAcaraPage() {
                         <thead>
                           <tr className='text-xs font-bold text-gray-800 bg-gray-100 border-b border-gray-200'>
                             <th className='py-3 px-4 w-16 text-center'>Rank</th>
-                            <th className='py-3 px-4'>Atlet</th>
+                            {!isEstafet && <th className='py-3 px-4'>Atlet</th>}
                             <th className='py-3 px-4 border-r border-gray-200'>Asal Institusi</th>
                             <th className='py-3 px-4 border-r border-gray-200'>Jenjang</th>
                             <th className='py-3 px-4 text-center border-r border-gray-200'>Posisi</th>
@@ -969,7 +970,7 @@ export default function HasilAcaraPage() {
                                 <td className='py-3 px-4 text-center'>
                                    {renderMedal(r.rank, false)}
                                 </td>
-                                <td className='py-3 px-4 text-xs font-bold text-gray-800'>{athleteName}</td>
+                                {!isEstafet && <td className='py-3 px-4 text-xs font-bold text-gray-800'>{athleteName}</td>}
                               <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.institusi}</td>
                               <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.kategori}</td>
                               <td className='py-3 px-4 text-center text-xs font-bold text-gray-800 border-r border-gray-200'>{r.lintasan}</td>
@@ -1108,7 +1109,7 @@ export default function HasilAcaraPage() {
                           <thead>
                             <tr className='text-[10px] font-bold text-gray-400 border-b border-gray-100'>
                               <th className='py-3 px-4 w-16 text-center'>Rank</th>
-                              <th className='py-3 px-4'>Atlet</th>
+                              {!isEstafet && <th className='py-3 px-4'>Atlet</th>}
                               <th className='py-3 px-4'>Asal Institusi</th>
                               <th className='py-3 px-4 text-center'>Waktu</th>
                             </tr>
@@ -1143,7 +1144,7 @@ export default function HasilAcaraPage() {
                                 <td className='py-3 px-4 text-center'>
                                    {renderMedal(r.rank, false)}
                                 </td>
-                                <td className='py-3 px-4 text-xs font-bold text-gray-800'>{athleteName}</td>
+                                {!isEstafet && <td className='py-3 px-4 text-xs font-bold text-gray-800'>{athleteName}</td>}
                                 <td className='py-3 px-4 text-[11px] text-gray-500'>{r.institusi}</td>
                                 <td className='py-3 px-4 text-center text-xs font-bold text-teal-600 font-mono'>{r.is_disqualified ? 'DSQ' : r.is_sparing ? 'SP' : r.waktu}</td>
                                 </tr>

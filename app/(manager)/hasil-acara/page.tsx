@@ -170,6 +170,7 @@ export default function HasilAcaraPage() {
   }
 
   const selectedCategoryMeta = categories.find((c) => c.id === selectedCategoryId)
+  const isEstafet = selectedCategoryMeta ? (selectedCategoryMeta.stroke?.toLowerCase().match(/estafet|4x|4 x/i) || selectedCategoryMeta.name?.toLowerCase().match(/estafet|4x|4 x/i)) : false;
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
@@ -313,7 +314,7 @@ export default function HasilAcaraPage() {
                           <thead>
                           <tr className='text-[10px] font-bold text-gray-400 border-b border-gray-100'>
                             <th className='py-3 px-6 w-20 text-center'>Rank</th>
-                            <th className='py-3 px-4 w-[35%]'>Nama Atlet</th>
+                            {!isEstafet && <th className='py-3 px-4 w-[35%]'>Nama Atlet</th>}
                             <th className='py-3 px-4'>Institusi</th>
                             <th className='py-3 px-6 w-32'>Waktu</th>
                           </tr>
@@ -356,7 +357,7 @@ export default function HasilAcaraPage() {
                                       <span className='text-xs font-bold text-[#2ECC71]'>{row.rank}</span>
                                     )}
                                   </td>
-                                  <td className='py-3 px-4 text-xs font-bold text-gray-800'>{athleteName}</td>
+                                  {!isEstafet && <td className='py-3 px-4 text-xs font-bold text-gray-800'>{athleteName}</td>}
                                   <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>{row.institusi}</td>
                                 <td className='py-3 px-6 text-[11px] font-bold text-gray-700 tabular-nums'>
                                   <div className="flex items-center gap-x-2">
