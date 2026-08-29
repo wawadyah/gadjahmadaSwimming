@@ -189,7 +189,7 @@ interface LaneResult {
     async function handleSubmit() {
       if (!selectedHeat) return
   
-      const isEstafet = selectedHeat.category.stroke.toLowerCase().includes('estafet') || selectedHeat.category.name.toLowerCase().includes('estafet');
+      const isEstafet = (selectedHeat.category.stroke.toLowerCase().match(/estafet|4x|4 x/i) || selectedHeat.category.name.toLowerCase().match(/estafet|4x|4 x/i));
       const groupedByLane = new Map<number, string>();
       selectedHeat.results.forEach(r => {
          if (!groupedByLane.has(r.lane_number)) groupedByLane.set(r.lane_number, r.registration_id);
@@ -395,7 +395,7 @@ interface LaneResult {
                         </tr>
                       ) : (
                         (() => {
-                          const isEstafet = selectedHeat.category.stroke.toLowerCase().includes('estafet') || selectedHeat.category.name.toLowerCase().includes('estafet');
+                          const isEstafet = (selectedHeat.category.stroke.toLowerCase().match(/estafet|4x|4 x/i) || selectedHeat.category.name.toLowerCase().match(/estafet|4x|4 x/i));
                           let displayResults = [...selectedHeat.results].sort((a, b) => a.lane_number - b.lane_number);
 
                           if (isEstafet) {

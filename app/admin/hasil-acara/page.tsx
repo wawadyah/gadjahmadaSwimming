@@ -595,7 +595,7 @@ export default function HasilAcaraPage() {
   const handleSaveEdits = async () => {
     setIsSavingEdit(true)
     try {
-      const isEstafet = selectedCategoryMeta?.stroke?.toLowerCase().includes('estafet') || selectedCategoryMeta?.name?.toLowerCase().includes('estafet');
+      const isEstafet = (selectedCategoryMeta?.stroke?.toLowerCase().match(/estafet|4x|4 x/i) || selectedCategoryMeta?.name?.toLowerCase().match(/estafet|4x|4 x/i));
       let finalEditTimes = { ...editTimes };
       let finalEditStatuses = { ...editStatuses };
 
@@ -941,12 +941,12 @@ export default function HasilAcaraPage() {
                         </thead>
                         <tbody className='divide-y divide-gray-200'>
                           {(() => {
-                            const isEstafet = selectedCategoryMeta?.stroke?.toLowerCase().includes('estafet') || selectedCategoryMeta?.name?.toLowerCase().includes('estafet');
+                            const isEstafet = (selectedCategoryMeta?.stroke?.toLowerCase().match(/estafet|4x|4 x/i) || selectedCategoryMeta?.name?.toLowerCase().match(/estafet|4x|4 x/i));
                             let displayRows = detailData.sementara;
                             if (isEstafet) {
                                const uniqueLanes = new Map();
                                displayRows.forEach(r => {
-                                  if (!uniqueLanes.has(r.rank + '-' + r.institusi)) uniqueLanes.set(r.rank + '-' + r.institusi, r);
+                                  if (!uniqueLanes.has(r.lintasan)) uniqueLanes.set(r.lintasan, r);
                                });
                                displayRows = Array.from(uniqueLanes.values());
                                const counts = new Map();
@@ -1115,12 +1115,12 @@ export default function HasilAcaraPage() {
                           </thead>
                           <tbody className='divide-y divide-gray-100'>
                             {(() => {
-                            const isEstafet = selectedCategoryMeta?.stroke?.toLowerCase().includes('estafet') || selectedCategoryMeta?.name?.toLowerCase().includes('estafet');
+                            const isEstafet = (selectedCategoryMeta?.stroke?.toLowerCase().match(/estafet|4x|4 x/i) || selectedCategoryMeta?.name?.toLowerCase().match(/estafet|4x|4 x/i));
                             let displayRows = group.rows;
                             if (isEstafet) {
                                const uniqueLanes = new Map();
                                displayRows.forEach(r => {
-                                  if (!uniqueLanes.has(r.rank + '-' + r.institusi)) uniqueLanes.set(r.rank + '-' + r.institusi, r);
+                                  if (!uniqueLanes.has(r.waktu + '-' + r.institusi)) uniqueLanes.set(r.waktu + '-' + r.institusi, r);
                                });
                                displayRows = Array.from(uniqueLanes.values());
                                const counts = new Map();
@@ -1215,12 +1215,12 @@ export default function HasilAcaraPage() {
                       </thead>
                       <tbody className='divide-y divide-gray-100'>
                         {(() => {
-                            const isEstafet = selectedCategoryMeta?.stroke?.toLowerCase().includes('estafet') || selectedCategoryMeta?.name?.toLowerCase().includes('estafet');
+                            const isEstafet = (selectedCategoryMeta?.stroke?.toLowerCase().match(/estafet|4x|4 x/i) || selectedCategoryMeta?.name?.toLowerCase().match(/estafet|4x|4 x/i));
                             let displayRows = group.rows;
                             if (isEstafet) {
                                const uniqueLanes = new Map();
                                displayRows.forEach(r => {
-                                  if (!uniqueLanes.has(r.rank + '-' + r.institusi)) uniqueLanes.set(r.rank + '-' + r.institusi, r);
+                                  if (!uniqueLanes.has(r.waktu + '-' + r.institusi)) uniqueLanes.set(r.waktu + '-' + r.institusi, r);
                                });
                                displayRows = Array.from(uniqueLanes.values());
                                const counts = new Map();
