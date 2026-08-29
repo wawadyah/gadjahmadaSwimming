@@ -98,7 +98,8 @@ export async function GET(
         is_sparing: r.is_sparing,
         athlete_name: r.registration.athlete.full_name,
         institution: r.registration.athlete.institution,
-        institution_type: r.registration.athlete.institution_type, // "SMA" / "PERGURUAN TINGGI" / dll, apa adanya dari data
+        institution_type: r.registration.athlete.institution_type,
+        team_key: heat.id + '-' + r.lane_number
       }))
     )
 
@@ -118,6 +119,7 @@ export async function GET(
         kategori: r.institution_type,
         institusi: r.institution,
         waktu: r.finish_time,
+        team_key: r.team_key,
         is_disqualified: r.is_disqualified,
         is_sparing: r.is_sparing,
       }))
@@ -148,6 +150,7 @@ export async function GET(
           nama: r.athlete_name,
           institusi: r.institution,
           waktu: r.finish_time,
+        team_key: r.team_key,
           is_disqualified: r.is_disqualified,
           is_sparing: r.is_sparing,
         })),

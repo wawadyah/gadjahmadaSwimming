@@ -74,6 +74,7 @@ const CountdownBadge = ({ curatedAt, onExpire }: { curatedAt: string, onExpire?:
 }
 
 interface SementaraRow {
+  team_key?: string
   rank: number
   lintasan: number
   nama: string
@@ -86,6 +87,7 @@ interface SementaraRow {
 }
 
 interface FinalRow {
+  team_key?: string
   rank: number
   nama: string
   institusi: string
@@ -326,7 +328,7 @@ export default function HasilAcaraPage() {
                             if (isEstafet) {
                                const uniqueLanes = new Map();
                                displayRows.forEach(r => {
-                                  const key = r.waktu + '-' + r.institusi;
+                                  const key = r.team_key;
                                   if (!uniqueLanes.has(key)) uniqueLanes.set(key, r);
                                });
                                displayRows = Array.from(uniqueLanes.values());

@@ -98,7 +98,8 @@ export async function GET(
         institution: r.registration.athlete.institution,
         institution_type: r.registration.athlete.institution_type,
         age: r.registration.athlete.age,
-        seed_time: r.registration.seed_time
+        seed_time: r.registration.seed_time,
+        team_key: heat.id + '-' + r.lane_number
       }))
     )
  
@@ -127,6 +128,7 @@ export async function GET(
         usia: r.age,
         seed_time: r.seed_time,
         waktu: r.finish_time,
+        team_key: r.team_key,
         original_waktu: r.original_time,
         is_disqualified: r.is_disqualified,
         is_sparing: r.is_sparing,
@@ -161,6 +163,7 @@ export async function GET(
           usia: r.age,
           seed_time: r.seed_time,
           waktu: r.finish_time,
+        team_key: r.team_key,
           original_waktu: r.original_time,
           is_disqualified: r.is_disqualified,
           is_sparing: r.is_sparing,

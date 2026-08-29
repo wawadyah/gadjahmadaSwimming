@@ -102,6 +102,7 @@ interface HeatResultItem {
 }
 
 interface SementaraRow {
+  team_key?: string
   id: string
   rank: number
   lintasan: number
@@ -116,6 +117,7 @@ interface SementaraRow {
 }
 
 interface FinalRow {
+  team_key?: string
   id: string
   rank: number
   nama: string
@@ -1121,7 +1123,7 @@ export default function HasilAcaraPage() {
                             if (isEstafet) {
                                const uniqueLanes = new Map();
                                displayRows.forEach(r => {
-                                  if (!uniqueLanes.has(r.waktu + '-' + r.institusi)) uniqueLanes.set(r.waktu + '-' + r.institusi, r);
+                                  if (!uniqueLanes.has(r.team_key)) uniqueLanes.set(r.team_key, r);
                                });
                                displayRows = Array.from(uniqueLanes.values());
                                const counts = new Map();
@@ -1221,7 +1223,7 @@ export default function HasilAcaraPage() {
                             if (isEstafet) {
                                const uniqueLanes = new Map();
                                displayRows.forEach(r => {
-                                  if (!uniqueLanes.has(r.waktu + '-' + r.institusi)) uniqueLanes.set(r.waktu + '-' + r.institusi, r);
+                                  if (!uniqueLanes.has(r.team_key)) uniqueLanes.set(r.team_key, r);
                                });
                                displayRows = Array.from(uniqueLanes.values());
                                const counts = new Map();
