@@ -274,12 +274,12 @@ export default function HasilAcaraPage() {
           if (emas === 0 && perak === 0 && perunggu === 0) return; // Hanya hitung peraih medali
           
           if (cat.gender !== 'MIXED') {
-            const athKey = `${cat.education_level}_${cat.gender}_${r.athlete_id}`
+            const athKey = `${r.institution_type}_${cat.gender}_${r.athlete_id}`
             if (!athletesStats[athKey]) {
               athletesStats[athKey] = {
                 name: r.athlete_name,
                 institution: r.institution,
-                education_level: cat.education_level,
+                education_level: r.institution_type,
                 gender: cat.gender,
                 emas: 0, perak: 0, perunggu: 0, poin: 0
               }
@@ -290,11 +290,11 @@ export default function HasilAcaraPage() {
             athletesStats[athKey].poin += poin
           }
 
-          const instKey = `${cat.education_level}_${r.institution}`
+          const instKey = `${r.institution_type}_${r.institution}`
           if (!instStats[instKey]) {
             instStats[instKey] = {
               name: r.institution,
-              education_level: cat.education_level,
+              education_level: r.institution_type,
               emas: 0, perak: 0, perunggu: 0, poin: 0
             }
           }
@@ -473,43 +473,53 @@ export default function HasilAcaraPage() {
         cats.forEach((c: any) => {
           if (c.results.length === 0) return
 
-          if (currentY > 260) {
-            doc.addPage()
-            currentY = 15
-          }
-
-          const eduLevelLabel = c.education_level === 'PERGURUAN_TINGGI' ? 'PT' : c.education_level
-
-          doc.setFontSize(12)
-          doc.setFont('helvetica', 'bold')
-          doc.setTextColor(25, 129, 130)
-          doc.text(`Kategori: ${eduLevelLabel}`, 14, currentY)
-          currentY += 5
-
-          const tableData = c.results.map((r: any) => {
-            return [
-              r.rank.toString(),
-              r.athlete_name,
-              r.institution,
-              r.is_disqualified ? 'DSQ' : r.is_sparing ? 'SP' : (r.finish_time || '-')
-            ]
+          // Group by institution_type
+          const groupedResults: Record<string, any[]> = {}
+          c.results.forEach((r: any) => {
+            const key = r.institution_type || 'SMA'
+            if (!groupedResults[key]) groupedResults[key] = []
+            groupedResults[key].push(r)
           })
 
-          autoTable(doc, {
-            startY: currentY,
-            head: [['Rank', 'Nama Atlet', 'Asal Institusi', 'Waktu']],
-            body: tableData,
-            theme: 'striped',
-            headStyles: { fillColor: [25, 129, 130] },
-            styles: { fontSize: 9, cellPadding: 3 },
-            columnStyles: { 
-              0: { halign: 'center', cellWidth: 20 },
-              1: { cellWidth: 70 },
-              2: { cellWidth: 60 },
-              3: { halign: 'center', cellWidth: 30, fontStyle: 'bold', textColor: [25, 129, 130] } 
+          Object.keys(groupedResults).forEach(eduLevel => {
+            if (currentY > 260) {
+              doc.addPage()
+              currentY = 15
             }
+
+            const eduLevelLabel = eduLevel === 'PERGURUAN_TINGGI' ? 'PT' : eduLevel
+
+            doc.setFontSize(12)
+            doc.setFont('helvetica', 'bold')
+            doc.setTextColor(25, 129, 130)
+            doc.text(`Kategori: ${eduLevelLabel}`, 14, currentY)
+            currentY += 5
+
+            const tableData = groupedResults[eduLevel].map((r: any) => {
+              return [
+                r.rank.toString(),
+                r.athlete_name,
+                r.institution,
+                r.is_disqualified ? 'DSQ' : r.is_sparing ? 'SP' : (r.finish_time || '-')
+              ]
+            })
+
+            autoTable(doc, {
+              startY: currentY,
+              head: [['Rank', 'Nama Atlet', 'Asal Institusi', 'Waktu']],
+              body: tableData,
+              theme: 'striped',
+              headStyles: { fillColor: [25, 129, 130] },
+              styles: { fontSize: 9, cellPadding: 3 },
+              columnStyles: { 
+                0: { halign: 'center', cellWidth: 20 },
+                1: { cellWidth: 70 },
+                2: { cellWidth: 60 },
+                3: { halign: 'center', cellWidth: 30, fontStyle: 'bold', textColor: [25, 129, 130] } 
+              }
+            })
+            currentY = (doc as any).lastAutoTable.finalY + 15
           })
-          currentY = (doc as any).lastAutoTable.finalY + 15
         })
       })
 
