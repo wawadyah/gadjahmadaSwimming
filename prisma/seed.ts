@@ -486,6 +486,28 @@ async function main() {
           })
         }
       }
+      // Cross-jenjang registrations: 1 nomor lomba diisi baik SMA maupun PERGURUAN TINGGI
+      // agar Rank Heat (gabungan) vs Rank Jenjang (terpisah) bisa langsung diuji
+      if (regCounter % 2 === 0) {
+        const crossLevel = levelKey === 'SMA' ? 'PERGURUAN_TINGGI' : 'SMA'
+        const crossEvents: Array<[string, number]> = [
+          ['Gaya Bebas', 50],
+          ['Gaya Dada', 50],
+          ['Gaya Punggung', 50],
+          ['Gaya Kupu-Kupu', 50],
+          ['Gaya Bebas', 100],
+        ]
+        const [cStroke, cDist] = crossEvents[regCounter % crossEvents.length]
+        const crossKey = `${crossLevel}:${genderKey}:${cStroke}:${cDist}`
+        regCounter++
+        const crossRes = addRegistration(athlete, crossKey, RegistrationStatus.APPROVED, regCounter)
+        if (crossRes) {
+          regPayloads.push({
+            ...crossRes,
+            registeredAt: new Date(athlete.createdAt.getTime() + 5 * 3600 * 1000),
+          })
+        }
+      }
     } else if (athlete.status === AthleteStatus.PENDING) {
       regCounter++
       const key = `${levelKey}:${genderKey}:Gaya Bebas:50`
