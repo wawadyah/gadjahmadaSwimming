@@ -1,6 +1,7 @@
 // app/api/referee/heats/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { compareWasitItems, resolveEventNumber, type CanonicalEventStatus } from '@/lib/eventStatus'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -49,6 +50,9 @@ export async function GET(req: NextRequest) {
             stroke: true,
             distance_meters: true,
             gender: true,
+            event_number: {
+              select: { event_number: true, name: true },
+            },
           },
         },
         results: {
@@ -84,30 +88,42 @@ export async function GET(req: NextRequest) {
       })
     }
 
-    const formatted = heats.map(heat => ({
-      id: heat.id,
-      heat_number: heat.heat_number,
-      status: heat.status,
-      scheduled_at: heat.scheduled_at,
-      started_at: heat.started_at,
-      finished_at: heat.finished_at,
-      category: heat.category,
-      total_heats_in_category: heatCountMap[heat.category_id] ?? 1,
-      results: heat.results.map(r => ({
-        id: r.id,
-        registration_id: r.registration_id,
-        lane_number: r.lane_number,
-        finish_time: r.finish_time,
-        finish_position: r.finish_position,
-        is_disqualified: r.is_disqualified,
-        is_sparing: r.is_sparing,
-        is_dns: r.is_dns,
-        disqualification_reason: r.disqualification_reason,
-        athlete_name: r.registration.athlete.full_name,
-        institution: r.registration.athlete.institution,
-        institution_type: r.registration.athlete.institution_type,
-      })),
-    }))
+    const formatted = heats
+      .map(heat => ({
+        id: heat.id,
+        heat_number: heat.heat_number,
+        status: heat.status,
+        event_status: heat.status as CanonicalEventStatus,
+        event_number: resolveEventNumber({
+          event_number: heat.category.event_number?.event_number,
+          distance_meters: heat.category.distance_meters,
+          stroke: heat.category.stroke,
+          gender: heat.category.gender,
+        }),
+        distance_meters: heat.category.distance_meters,
+        stroke: heat.category.stroke,
+        gender: heat.category.gender,
+        scheduled_at: heat.scheduled_at,
+        started_at: heat.started_at,
+        finished_at: heat.finished_at,
+        category: heat.category,
+        total_heats_in_category: heatCountMap[heat.category_id] ?? 1,
+        results: heat.results.map(r => ({
+          id: r.id,
+          registration_id: r.registration_id,
+          lane_number: r.lane_number,
+          finish_time: r.finish_time,
+          finish_position: r.finish_position,
+          is_disqualified: r.is_disqualified,
+          is_sparing: r.is_sparing,
+          is_dns: r.is_dns,
+          disqualification_reason: r.disqualification_reason,
+          athlete_name: r.registration.athlete.full_name,
+          institution: r.registration.athlete.institution,
+          institution_type: r.registration.athlete.institution_type,
+        })),
+      }))
+      .sort(compareWasitItems)
 
     return NextResponse.json({ success: true, data: formatted })
   } catch (error: any) {

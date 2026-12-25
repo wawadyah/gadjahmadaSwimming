@@ -1,5 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { resolveEventNumber } from '@/lib/eventStatus'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -43,21 +44,48 @@ export async function GET(req: NextRequest) {
     const totalItems = await prisma.swimmingCategory.count()
     const totalPages = Math.ceil(totalItems / limit)
 
-    // 3. Query dengan menyisipkan skip & take
-    const categories = await prisma.swimmingCategory.findMany({
-      skip: skip,
-      take: limit,
+    // 3. Query dengan menyisipkan relasi EventNumber dan urutkan berdasarkan nomor lomba
+    const allCategories = await prisma.swimmingCategory.findMany({
       include: {
+        event_number: {
+          select: { id: true, event_number: true, name: true },
+        },
         _count: {
           select: { registrations: true },
         },
       },
-      orderBy: { name: 'asc' },
     })
+
+    allCategories.sort((a, b) => {
+      const numA = resolveEventNumber({
+        event_number: a.event_number?.event_number,
+        distance_meters: a.distance_meters,
+        stroke: a.stroke,
+        gender: a.gender,
+      })
+      const numB = resolveEventNumber({
+        event_number: b.event_number?.event_number,
+        distance_meters: b.distance_meters,
+        stroke: b.stroke,
+        gender: b.gender,
+      })
+      if (numA !== numB) return numA - numB
+      return a.name.localeCompare(b.name)
+    })
+
+    const categories = allCategories.slice(skip, skip + limit)
 
     // 4. Format struktur data untuk Frontend Table
     const formattedData = categories.map((cat) => ({
       id: cat.id,
+      eventNumberId: cat.event_number?.id ?? null,
+      eventNumber: resolveEventNumber({
+        event_number: cat.event_number?.event_number,
+        distance_meters: cat.distance_meters,
+        stroke: cat.stroke,
+        gender: cat.gender,
+      }),
+      masterName: cat.event_number?.name ?? null,
       nama: cat.name,
       stroke: cat.stroke,
       jarak: cat.distance_meters,

@@ -150,8 +150,22 @@ enum DocType {
   OTHER
 }
 
+model EventNumber {
+  id              String             @id @default(uuid()) @db.Uuid
+  event_number    Int                @unique
+  name            String             @db.VarChar
+  stroke          String             @db.VarChar
+  distance_meters Int
+  gender          Gender
+  created_at      DateTime           @default(now())
+  updated_at      DateTime           @updatedAt
+
+  categories      SwimmingCategory[]
+}
+
 model SwimmingCategory {
   id               String  @id @default(uuid()) @db.Uuid
+  event_number_id  String? @db.Uuid
   name             String  @db.VarChar
   stroke           String  @db.VarChar
   distance_meters  Int
@@ -162,6 +176,7 @@ model SwimmingCategory {
   result_visible   Boolean @default(false)
   created_at       DateTime @default(now())
 
+  event_number  EventNumber?   @relation(fields: [event_number_id], references: [id], onDelete: SetNull)
   registrations Registration[]
   race_heats    RaceHeat[]
   event_books   EventBook[]

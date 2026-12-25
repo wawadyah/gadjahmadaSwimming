@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { sortCategories } from '@/lib/sortRundown'
+import { compareHasilAcara, deriveCategoryEventStatus, resolveEventNumber } from '@/lib/eventStatus'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -31,6 +31,9 @@ export async function GET(req: NextRequest) {
     // 1. Ambil SEMUA kategori (untuk Hasil Sementara dan Final)
     const curatedCategories = await prisma.swimmingCategory.findMany({
       include: {
+        event_number: {
+          select: { event_number: true, name: true },
+        },
         race_heats: { 
           select: { 
             id: true, 
@@ -48,10 +51,18 @@ export async function GET(req: NextRequest) {
 
     let dataTerkurasi = curatedCategories.map((cat) => ({
       id: cat.id,
+      event_number: resolveEventNumber({
+        event_number: cat.event_number?.event_number,
+        distance_meters: cat.distance_meters,
+        stroke: cat.stroke,
+        gender: cat.gender,
+      }),
+      master_name: cat.event_number?.name ?? null,
       name: cat.name,
       stroke: cat.stroke,
       distance_meters: cat.distance_meters,
       gender: cat.gender,
+      event_status: deriveCategoryEventStatus(cat.race_heats),
       total_heats: cat.race_heats.length,
       finished_heats: cat.race_heats.filter((h) => h.status === 'FINISHED').length,
       is_final: cat.event_books[0]?.is_final ?? false,
@@ -63,8 +74,8 @@ export async function GET(req: NextRequest) {
       wasit: cat.race_heats[0]?.assigned_referee?.name || 'Wasit',
     }))
 
-    // Sort categories based on rundown order
-    dataTerkurasi = sortCategories(dataTerkurasi)
+    // Urutkan: Sedang berlangsung -> Selesai -> Belum berlangsung, lalu nomor lomba ASC
+    dataTerkurasi = dataTerkurasi.sort(compareHasilAcara)
 
     // Hitung Stats
     const stats = {

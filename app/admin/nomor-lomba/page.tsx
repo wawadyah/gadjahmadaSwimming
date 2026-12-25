@@ -8,6 +8,7 @@ import ModalNomorLomba, { NomorLombaFormData } from '@/components/admin/ModalNom
 
 interface NomorLombaRow {
   id: string;
+  eventNumber?: number;
   nama: string;
   stroke: string;
   jarak: number;
@@ -365,7 +366,12 @@ export default function NomorLombaPage() {
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${row.kategori === 'Estafet' ? 'bg-[#F4E6FC] text-[#9B51E0]' : 'bg-[#E6F3F3] text-[#198182]'}`}>
                             <Icon icon="fa-solid:swimmer" className="text-xs" />
                           </div>
-                          <span className='text-xs font-bold text-gray-800'>{row.nama}</span>
+                          <div className='flex flex-col'>
+                            {row.eventNumber && (
+                              <span className='text-[10px] font-extrabold text-[#198182]'>No. {row.eventNumber}</span>
+                            )}
+                            <span className='text-xs font-bold text-gray-800'>{row.nama}</span>
+                          </div>
                         </div>
                       </td>
                       <td className='py-4 px-4 text-center'>

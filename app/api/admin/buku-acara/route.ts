@@ -1,7 +1,7 @@
 // app/api/admin/buku-acara/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { sortCategories } from '@/lib/sortRundown'
+import { compareBukuAcara, deriveCategoryEventStatus, resolveEventNumber } from '@/lib/eventStatus'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -47,6 +47,12 @@ export async function GET(req: NextRequest) {
     const allCategories = await prisma.swimmingCategory.findMany({
       orderBy: { created_at: 'asc' },
       include: {
+        event_number: {
+          select: { event_number: true, name: true },
+        },
+        race_heats: {
+          select: { status: true },
+        },
         _count: {
           select: { 
             registrations: { where: { status: 'APPROVED' } }, 
@@ -66,12 +72,20 @@ export async function GET(req: NextRequest) {
       const key = `${cat.distance_meters}-${cat.stroke}-${cat.gender}`
       if (!groupedMap.has(key)) {
         groupedMap.set(key, {
-          id: cat.id, // Ambil ID pertama sebagai representasi
+          id: cat.id,
+          event_number: resolveEventNumber({
+            event_number: cat.event_number?.event_number,
+            distance_meters: cat.distance_meters,
+            stroke: cat.stroke,
+            gender: cat.gender,
+          }),
+          master_name: cat.event_number?.name ?? null,
           name: cat.name,
           stroke: cat.stroke,
           distance_meters: cat.distance_meters,
           gender: cat.gender,
           is_curated: cat.event_books[0]?.is_curated ?? false,
+          _heats: [...cat.race_heats],
           _count: {
             registrations: cat._count.registrations,
             race_heats: cat._count.race_heats,
@@ -81,7 +95,14 @@ export async function GET(req: NextRequest) {
         const existing = groupedMap.get(key)
         existing._count.registrations += cat._count.registrations
         existing._count.race_heats += cat._count.race_heats
+        existing._heats.push(...cat.race_heats)
+        if (cat.event_books[0]?.is_curated) existing.is_curated = true
       }
+    }
+
+    for (const item of groupedMap.values()) {
+      item.event_status = deriveCategoryEventStatus(item._heats)
+      delete item._heats
     }
 
     // Filter only categories that have participants OR already have generated heats
@@ -104,8 +125,8 @@ export async function GET(req: NextRequest) {
       groupedCategories = groupedCategories.filter(c => c.gender.toUpperCase() === filterGender.toUpperCase())
     }
 
-    // Sort categories based on rundown order
-    groupedCategories = sortCategories(groupedCategories);
+    // Default sort Buku Acara: berdasarkan nomor lomba ascending
+    groupedCategories.sort(compareBukuAcara)
 
     const totalItems = groupedCategories.length
 

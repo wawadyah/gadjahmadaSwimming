@@ -5,12 +5,15 @@ import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { computeRaceRankings } from '@/lib/ranking'
 import { prependCoverPage } from '@/lib/pdfCover'
+import { compareHasilAcara, type CanonicalEventStatus } from '@/lib/eventStatus'
 import Image from 'next/image'
 import * as XLSX from 'xlsx'
 
 // --- Interfaces ---
 interface CategoryItem {
   id: string
+  event_number?: number
+  event_status?: CanonicalEventStatus
   name: string
   stroke: string
   distance_meters: number
@@ -747,15 +750,24 @@ export default function HasilAcaraPage() {
     }
     
     return searchMatch && filterMatch;
-  }).sort((a, b) => {
-    const getPriority = (it: CategoryItem) => {
-      if (it.has_result && !it.curated_at && !it.is_final) return 0; // Menunggu Persetujuan
-      if (it.curated_at && !it.is_final) return 1; // Sedang Revisi
-      if (it.is_final) return 2; // Sudah Selesai
-      return 3; // Belum Dimulai
-    };
-    return getPriority(a) - getPriority(b);
-  });
+  }).sort((a, b) =>
+    compareHasilAcara(
+      {
+        event_status: a.event_status ?? (a.is_final ? 'FINISHED' : 'SCHEDULED'),
+        event_number: a.event_number,
+        distance_meters: a.distance_meters,
+        stroke: a.stroke,
+        gender: a.gender,
+      },
+      {
+        event_status: b.event_status ?? (b.is_final ? 'FINISHED' : 'SCHEDULED'),
+        event_number: b.event_number,
+        distance_meters: b.distance_meters,
+        stroke: b.stroke,
+        gender: b.gender,
+      }
+    )
+  );
   const totalItems = currentList.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;

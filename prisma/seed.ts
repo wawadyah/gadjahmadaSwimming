@@ -24,13 +24,9 @@ import {
   getBaselineCentiseconds,
   getCenterOutLaneOrder,
 } from './seed/utils'
-import {
-  buildCategorySpecs,
-  FEMALE_FIRST_NAMES,
-  INSTITUTIONS,
-  LAST_NAMES,
-  MALE_FIRST_NAMES,
-} from './seed/data'
+import { buildCategorySpecs, FEMALE_FIRST_NAMES, INSTITUTIONS, LAST_NAMES, MALE_FIRST_NAMES } from './seed/data'
+import { formatMasterEventName } from '../lib/eventStatus'
+import { getCategoryNumber } from '../lib/sortRundown'
 
 const connectionString = process.env.DATABASE_URL
 assertDevelopmentDatabase(connectionString)
@@ -204,13 +200,43 @@ async function main() {
 
   const activeRefereeIds = refereeSpecs.filter((r) => r.active).map((r) => deterministicUuid(`user:${r.key}`))
 
-  // 3. SwimmingCategory (52 categories)
+  // 3. Master EventNumber & SwimmingCategory (52 categories linked to master EventNumber)
   const categorySpecs = buildCategorySpecs()
   const categoryMap = new Map<string, { id: string; spec: (typeof categorySpecs)[number] }>()
 
   await prisma.$transaction(async (tx) => {
+    const masterByNum = new Map<number, string>()
+    for (const spec of categorySpecs) {
+      const evNum = getCategoryNumber(spec.distance_meters, spec.stroke, spec.gender)
+      if (!masterByNum.has(evNum)) {
+        const masterId = deterministicUuid(`event-number:${evNum}`)
+        const masterName = formatMasterEventName(spec.distance_meters, spec.stroke, spec.gender)
+        await tx.eventNumber.upsert({
+          where: { event_number: evNum },
+          update: {
+            name: masterName,
+            stroke: spec.stroke,
+            distance_meters: spec.distance_meters,
+            gender: spec.gender,
+          },
+          create: {
+            id: masterId,
+            event_number: evNum,
+            name: masterName,
+            stroke: spec.stroke,
+            distance_meters: spec.distance_meters,
+            gender: spec.gender,
+          },
+        })
+        const savedMaster = await tx.eventNumber.findUnique({ where: { event_number: evNum }, select: { id: true } })
+        if (savedMaster) masterByNum.set(evNum, savedMaster.id)
+      }
+    }
+
     for (const spec of categorySpecs) {
       const id = deterministicUuid(`category:${spec.key}`)
+      const evNum = getCategoryNumber(spec.distance_meters, spec.stroke, spec.gender)
+      const eventNumberId = masterByNum.get(evNum) ?? null
       await tx.swimmingCategory.upsert({
         where: { id },
         update: {
@@ -221,9 +247,11 @@ async function main() {
           education_level: spec.education_level,
           registration_fee: spec.registration_fee,
           max_participants: spec.max_participants,
+          event_number_id: eventNumberId,
         },
         create: {
           id,
+          event_number_id: eventNumberId,
           name: spec.name,
           stroke: spec.stroke,
           distance_meters: spec.distance_meters,

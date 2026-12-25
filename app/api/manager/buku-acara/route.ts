@@ -1,6 +1,7 @@
 // app/api/manager/buku-acara/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { compareBukuAcara, deriveCategoryEventStatus, resolveEventNumber } from '@/lib/eventStatus'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -48,42 +49,53 @@ export async function GET(req: NextRequest) {
       },
     }
 
-    // Ambil kategori yang sudah dikurasi dan dipublikasikan ke manager
-    const [categories, totalItems] = await Promise.all([
-      prisma.swimmingCategory.findMany({
-        where: whereClause,
-        skip,
-        take: limit,
-        orderBy: { created_at: 'asc' },
-        include: {
-          _count: { select: { race_heats: true } },
-          event_books: {
-            where: { type: 'PROGRAM_BOOK' },
-            select: { is_curated: true, is_visible_to_manager: true },
-          },
+    // Ambil semua kategori yang sudah dikurasi & dipublikasikan lalu urutkan berdasarkan nomor lomba ASC
+    const allCategories = await prisma.swimmingCategory.findMany({
+      where: whereClause,
+      include: {
+        event_number: {
+          select: { event_number: true, name: true },
         },
-      }),
-      prisma.swimmingCategory.count({
-        where: whereClause,
-      }),
-    ])
+        race_heats: {
+          select: { status: true },
+        },
+        _count: { select: { race_heats: true } },
+        event_books: {
+          where: { type: 'PROGRAM_BOOK' },
+          select: { is_curated: true, is_visible_to_manager: true },
+        },
+      },
+    })
+
+    const sortedCategories = allCategories
+      .map((cat) => ({
+        id: cat.id,
+        event_number: resolveEventNumber({
+          event_number: cat.event_number?.event_number,
+          distance_meters: cat.distance_meters,
+          stroke: cat.stroke,
+          gender: cat.gender,
+        }),
+        master_name: cat.event_number?.name ?? null,
+        name: cat.name,
+        stroke: cat.stroke,
+        distance_meters: cat.distance_meters,
+        gender: cat.gender,
+        heat_count: cat._count.race_heats,
+        event_status: deriveCategoryEventStatus(cat.race_heats),
+        is_curated: cat.event_books[0]?.is_curated ?? false,
+        is_published: cat.event_books[0]?.is_visible_to_manager ?? false,
+      }))
+      .sort(compareBukuAcara)
+
+    const totalItems = sortedCategories.length
+    const data = sortedCategories.slice(skip, skip + limit)
 
     // Cek apakah sudah ada yang dipublikasikan ke manager
     const publishedCount = await prisma.eventBook.count({
       where: { type: 'PROGRAM_BOOK', is_visible_to_manager: true },
     })
     const isPublished = publishedCount > 0
-
-    const data = categories.map((cat) => ({
-      id: cat.id,
-      name: cat.name,
-      stroke: cat.stroke,
-      distance_meters: cat.distance_meters,
-      gender: cat.gender,
-      heat_count: cat._count.race_heats,
-      is_curated: cat.event_books[0]?.is_curated ?? false,
-      is_published: cat.event_books[0]?.is_visible_to_manager ?? false,
-    }))
 
     return NextResponse.json({
       success: true,

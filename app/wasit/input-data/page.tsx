@@ -6,7 +6,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import SidebarWasit from '@/components/SidebarWasit'
-import { getCategorySortWeight } from '@/lib/sortRundown'
+import { compareWasitItems, deriveCategoryEventStatus, EVENT_STATUS_LABELS, type CanonicalEventStatus } from '@/lib/eventStatus'
 import { normalizeInstitutionName } from '@/lib/formatInstitution'
 import { toTitleCase } from '@/lib/formatName'
 import { computeRaceRankings } from '@/lib/ranking'
@@ -17,6 +17,8 @@ interface HeatItem {
   id: string
   heat_number: number
   status: 'SCHEDULED' | 'ON_GOING' | 'FINISHED'
+  event_status?: CanonicalEventStatus
+  event_number?: number
   category: {
     id?: string
     name: string
@@ -59,9 +61,9 @@ interface LaneResult {
 
   function statusLabel(status: HeatItem['status']) {
     switch (status) {
-      case 'ON_GOING': return { text: 'Sedang Dikerjakan', color: 'bg-[#E8F8F0] text-[#198182]' }
-      case 'FINISHED': return { text: 'Selesai',           color: 'bg-gray-100 text-gray-400' }
-      default:         return { text: 'Belum Dimulai',     color: 'bg-gray-100 text-gray-500' }
+      case 'ON_GOING': return { text: EVENT_STATUS_LABELS.ON_GOING,  color: 'bg-[#E8F8F0] text-[#198182]' }
+      case 'FINISHED': return { text: EVENT_STATUS_LABELS.FINISHED,  color: 'bg-gray-100 text-gray-400' }
+      default:         return { text: EVENT_STATUS_LABELS.SCHEDULED, color: 'bg-gray-100 text-gray-500' }
     }
   }
 
@@ -87,13 +89,47 @@ interface LaneResult {
       })
       const result = Object.values(groups)
       result.forEach(group => {
-        group.sort((a, b) => a.heat_number - b.heat_number)
+        group.sort((a, b) =>
+          compareWasitItems(
+            {
+              event_status: a.status,
+              event_number: a.event_number,
+              heat_number: a.heat_number,
+              distance_meters: a.category.distance_meters,
+              stroke: a.category.stroke,
+              gender: a.category.gender,
+            },
+            {
+              event_status: b.status,
+              event_number: b.event_number,
+              heat_number: b.heat_number,
+              distance_meters: b.category.distance_meters,
+              stroke: b.category.stroke,
+              gender: b.category.gender,
+            }
+          )
+        )
       })
-      return result.sort((a, b) => {
-        const wA = getCategorySortWeight(a[0].category.distance_meters, a[0].category.stroke, a[0].category.gender)
-        const wB = getCategorySortWeight(b[0].category.distance_meters, b[0].category.stroke, b[0].category.gender)
-        return wA - wB
-      })
+      return result.sort((a, b) =>
+        compareWasitItems(
+          {
+            event_status: deriveCategoryEventStatus(a),
+            event_number: a[0].event_number,
+            heat_number: a[0].heat_number,
+            distance_meters: a[0].category.distance_meters,
+            stroke: a[0].category.stroke,
+            gender: a[0].category.gender,
+          },
+          {
+            event_status: deriveCategoryEventStatus(b),
+            event_number: b[0].event_number,
+            heat_number: b[0].heat_number,
+            distance_meters: b[0].category.distance_meters,
+            stroke: b[0].category.stroke,
+            gender: b[0].category.gender,
+          }
+        )
+      )
     }, [heats])
 
     const handlePrevHeat = () => {
