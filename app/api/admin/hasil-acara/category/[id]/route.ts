@@ -67,8 +67,21 @@ export async function GET(
     }
     // Removed the curation check so Admin can view details to curate it
  
+    // Ambil semua kategori saudara (SMA & PERGURUAN TINGGI) untuk nomor lomba yang sama
+    const siblingCategories = await prisma.swimmingCategory.findMany({
+      where: category.event_number_id
+        ? { event_number_id: category.event_number_id }
+        : {
+            distance_meters: category.distance_meters,
+            stroke: category.stroke,
+            gender: category.gender,
+          },
+      select: { id: true },
+    })
+    const relatedCategoryIds = siblingCategories.map((c) => c.id)
+
     const heats = await prisma.raceHeat.findMany({
-      where: { category_id: categoryId },
+      where: { category_id: { in: relatedCategoryIds.length > 0 ? relatedCategoryIds : [categoryId] } },
       orderBy: { heat_number: 'asc' },
       include: {
         results: {

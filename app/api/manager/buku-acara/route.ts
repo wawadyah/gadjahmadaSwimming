@@ -67,24 +67,42 @@ export async function GET(req: NextRequest) {
       },
     })
 
-    const sortedCategories = allCategories
-      .map((cat) => ({
-        id: cat.id,
-        event_number: resolveEventNumber({
-          event_number: cat.event_number?.event_number,
-          distance_meters: cat.distance_meters,
-          stroke: cat.stroke,
-          gender: cat.gender,
-        }),
-        master_name: cat.event_number?.name ?? null,
-        name: cat.name,
-        stroke: cat.stroke,
+    const groupedMap = new Map<string, any>()
+    for (const cat of allCategories) {
+      const evNum = resolveEventNumber({
+        event_number: cat.event_number?.event_number,
         distance_meters: cat.distance_meters,
+        stroke: cat.stroke,
         gender: cat.gender,
-        heat_count: cat._count.race_heats,
-        event_status: deriveCategoryEventStatus(cat.race_heats),
-        is_curated: cat.event_books[0]?.is_curated ?? false,
-        is_published: cat.event_books[0]?.is_visible_to_manager ?? false,
+      })
+      const key = `${evNum}-${cat.distance_meters}-${cat.stroke}-${cat.gender}`
+      if (!groupedMap.has(key)) {
+        groupedMap.set(key, {
+          id: cat.id,
+          event_number: evNum,
+          master_name: cat.event_number?.name ?? null,
+          name: cat.event_number?.name ?? cat.name.replace(/\s*\((SMA|PERGURUAN TINGGI)\)\s*/gi, '').trim(),
+          stroke: cat.stroke,
+          distance_meters: cat.distance_meters,
+          gender: cat.gender,
+          heat_count: cat._count.race_heats,
+          _heats: [...cat.race_heats],
+          is_curated: cat.event_books[0]?.is_curated ?? false,
+          is_published: cat.event_books[0]?.is_visible_to_manager ?? false,
+        })
+      } else {
+        const existing = groupedMap.get(key)
+        existing.heat_count += cat._count.race_heats
+        existing._heats.push(...cat.race_heats)
+        if (cat.event_books[0]?.is_curated) existing.is_curated = true
+        if (cat.event_books[0]?.is_visible_to_manager) existing.is_published = true
+      }
+    }
+
+    const sortedCategories = Array.from(groupedMap.values())
+      .map(({ _heats, ...rest }) => ({
+        ...rest,
+        event_status: deriveCategoryEventStatus(_heats),
       }))
       .sort(compareBukuAcara)
 

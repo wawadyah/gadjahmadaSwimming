@@ -54,8 +54,22 @@ export async function GET(
       )
     }
 
+    const targetCat = await prisma.swimmingCategory.findUnique({
+      where: { id: categoryId },
+      select: { id: true, event_number_id: true, distance_meters: true, stroke: true, gender: true },
+    })
+    const siblingCats = targetCat
+      ? await prisma.swimmingCategory.findMany({
+          where: targetCat.event_number_id
+            ? { event_number_id: targetCat.event_number_id }
+            : { distance_meters: targetCat.distance_meters, stroke: targetCat.stroke, gender: targetCat.gender },
+          select: { id: true },
+        })
+      : []
+    const relatedIds = siblingCats.length > 0 ? siblingCats.map((c) => c.id) : [categoryId]
+
     const heats = await prisma.raceHeat.findMany({
-      where: { category_id: categoryId },
+      where: { category_id: { in: relatedIds } },
       orderBy: { heat_number: 'asc' },
       include: {
         results: {

@@ -7,6 +7,7 @@ import {
   deriveCategoryEventStatus,
   formatMasterEventName,
 } from '../lib/eventStatus'
+import { getCategoryNumber } from '../lib/sortRundown'
 
 describe('Canonical Event Status & Master Naming', () => {
   it('derives consistent event status across all modules from actual heats', () => {
@@ -17,9 +18,15 @@ describe('Canonical Event Status & Master Naming', () => {
     assert.equal(deriveCategoryEventStatus([{ status: 'FINISHED' }, { status: 'FINISHED' }]), 'FINISHED')
   })
 
-  it('formats canonical master event names', () => {
+  it('formats canonical master event names and matches official rundown numbers', () => {
     assert.equal(formatMasterEventName(200, 'Gaya Bebas', 'MALE'), '200 Meter Gaya Bebas Putra')
     assert.equal(formatMasterEventName(100, 'Gaya Dada', 'FEMALE'), '100 Meter Gaya Dada Putri')
+    assert.equal(getCategoryNumber(200, 'Gaya Dada', 'MALE'), 109)
+    assert.equal(getCategoryNumber(200, 'Gaya Dada', 'FEMALE'), 110)
+    assert.equal(getCategoryNumber(100, 'Gaya Kupu-Kupu', 'MALE'), 121)
+    assert.equal(getCategoryNumber(100, 'Gaya Kupu-Kupu', 'FEMALE'), 122)
+    assert.equal(getCategoryNumber(50, 'Gaya Bebas', 'MALE'), 123)
+    assert.equal(getCategoryNumber(50, 'Gaya Bebas', 'FEMALE'), 124)
   })
 })
 

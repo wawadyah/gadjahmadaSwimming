@@ -6,13 +6,13 @@ export function getCategorySortWeight(distance: number, stroke: string, gender: 
     '100m gaya punggung',
     '100m gaya dada',
     '100m gaya bebas',
-    '100m gaya kupu',
+    '200m gaya dada',
     '200m gaya punggung',
     '50m gaya dada',
     '200m gaya ganti',
     '50m gaya kupu',
     '50m gaya punggung',
-    '200m gaya dada',
+    '100m gaya kupu',
     '50m gaya bebas',
     '50m 4 x 50 m gaya bebas estafet',
     '50m 4 x 50 m gaya ganti estafet',
@@ -60,13 +60,13 @@ export function getCategoryNumber(distance: number, stroke: string, gender: stri
     '100m gaya punggung',    // 1 -> 103, 104
     '100m gaya dada',        // 2 -> 105, 106
     '100m gaya bebas',       // 3 -> 107, 108
-    '100m gaya kupu',        // 4 -> 109, 110
+    '200m gaya dada',        // 4 -> 109, 110
     '200m gaya punggung',    // 5 -> 111, 112
     '50m gaya dada',         // 6 -> 113, 114
     '200m gaya ganti',       // 7 -> 115, 116
     '50m gaya kupu',         // 8 -> 117, 118
     '50m gaya punggung',     // 9 -> 119, 120
-    '200m gaya dada',        // 10 -> 121, 122
+    '100m gaya kupu',        // 10 -> 121, 122
     '50m gaya bebas',        // 11 -> 123, 124
   ];
 

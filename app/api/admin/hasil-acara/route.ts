@@ -49,29 +49,53 @@ export async function GET(req: NextRequest) {
       orderBy: [{ gender: 'asc' }, { distance_meters: 'asc' }],
     })
 
-    let dataTerkurasi = curatedCategories.map((cat) => ({
-      id: cat.id,
-      event_number: resolveEventNumber({
+    const groupedMap = new Map<string, any>()
+    for (const cat of curatedCategories) {
+      const evNum = resolveEventNumber({
         event_number: cat.event_number?.event_number,
         distance_meters: cat.distance_meters,
         stroke: cat.stroke,
         gender: cat.gender,
-      }),
-      master_name: cat.event_number?.name ?? null,
-      name: cat.name,
-      stroke: cat.stroke,
-      distance_meters: cat.distance_meters,
-      gender: cat.gender,
-      event_status: deriveCategoryEventStatus(cat.race_heats),
-      total_heats: cat.race_heats.length,
-      finished_heats: cat.race_heats.filter((h) => h.status === 'FINISHED').length,
-      is_final: cat.event_books[0]?.is_final ?? false,
-      is_curated: cat.event_books[0]?.is_curated ?? false,
-      curated_at: (cat.event_books[0]?.is_curated && cat.event_books[0]?.curated_at)
-        ? cat.event_books[0].curated_at.toISOString()
-        : null,
-      has_result: cat.event_books.length > 0,
-      wasit: cat.race_heats[0]?.assigned_referee?.name || 'Wasit',
+      })
+      const key = `${evNum}-${cat.distance_meters}-${cat.stroke}-${cat.gender}`
+      const eb = cat.event_books[0]
+
+      if (!groupedMap.has(key)) {
+        groupedMap.set(key, {
+          id: cat.id,
+          event_number: evNum,
+          master_name: cat.event_number?.name ?? null,
+          name: cat.event_number?.name ?? cat.name.replace(/\s*\((SMA|PERGURUAN TINGGI)\)\s*/gi, '').trim(),
+          stroke: cat.stroke,
+          distance_meters: cat.distance_meters,
+          gender: cat.gender,
+          _heats: [...cat.race_heats],
+          is_final: eb?.is_final ?? false,
+          is_curated: eb?.is_curated ?? false,
+          curated_at: (eb?.is_curated && eb?.curated_at) ? eb.curated_at.toISOString() : null,
+          has_result: cat.event_books.length > 0,
+          wasit: cat.race_heats[0]?.assigned_referee?.name || 'Wasit',
+        })
+      } else {
+        const existing = groupedMap.get(key)
+        existing._heats.push(...cat.race_heats)
+        if (eb?.is_final) existing.is_final = true
+        if (eb?.is_curated) existing.is_curated = true
+        if (!existing.curated_at && eb?.is_curated && eb?.curated_at) {
+          existing.curated_at = eb.curated_at.toISOString()
+        }
+        if (cat.event_books.length > 0) existing.has_result = true
+        if (existing.wasit === 'Wasit' && cat.race_heats[0]?.assigned_referee?.name) {
+          existing.wasit = cat.race_heats[0].assigned_referee.name
+        }
+      }
+    }
+
+    let dataTerkurasi = Array.from(groupedMap.values()).map(({ _heats, ...rest }) => ({
+      ...rest,
+      event_status: deriveCategoryEventStatus(_heats),
+      total_heats: _heats.length,
+      finished_heats: _heats.filter((h: any) => h.status === 'FINISHED').length,
     }))
 
     // Urutkan: Sedang berlangsung -> Selesai -> Belum berlangsung, lalu nomor lomba ASC
