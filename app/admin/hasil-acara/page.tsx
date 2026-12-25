@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { computeRaceRankings } from '@/lib/ranking'
 import Image from 'next/image'
 import * as XLSX from 'xlsx'
 
@@ -678,12 +679,38 @@ export default function HasilAcaraPage() {
     return (now - curatedTime) >= SYSTEM_DURATION_MS
   }, [selectedCategoryId, selectedCategoryMeta, expiredFlags])
 
-  const renderMedal = (rank: number, inModal: boolean = false) => {
+  const renderMedal = (rank: number | null | undefined, inModal: boolean = false) => {
+    if (rank === null || rank === undefined) return <span className="text-gray-400 font-bold">-</span>;
     if (rank === 1) return <span className="font-bold text-[#C98C07]">1</span>;
     if (rank === 2) return <span className="font-bold text-[#A5A5A5]">2</span>;
     if (rank === 3) return <span className="font-bold text-[#AD8A56]">3</span>;
     return <span className="text-gray-500 font-bold">{rank}</span>;
   }
+
+  const liveSementaraRows = useMemo(() => {
+    if (!detailData?.sementara) return [];
+    const gender = selectedCategoryMeta?.gender ?? 'ALL';
+    const eventId = selectedCategoryMeta?.id ?? 'EVENT';
+    const prepared = detailData.sementara.map((r: any) => {
+      const currentStatus = isEditing
+        ? (editStatuses[r.id] || 'No')
+        : (r.is_dns ? 'DNS' : r.is_disqualified ? 'DQ' : r.is_sparing ? 'SP' : 'NO');
+      const currentTime = isEditing
+        ? (editTimes[r.id] ?? r.waktu ?? '')
+        : r.waktu;
+      return {
+        ...r,
+        event_id: eventId,
+        heat_number: r.heat_number ?? 1,
+        lane_number: r.lintasan,
+        jenjang: r.kategori,
+        gender,
+        finish_time: currentTime,
+        status: currentStatus.toUpperCase() === 'NO' ? 'NO' : currentStatus.toUpperCase(),
+      };
+    });
+    return computeRaceRankings(prepared);
+  }, [detailData, selectedCategoryMeta, isEditing, editTimes, editStatuses]);
 
   const currentList = terkurasiList.filter(item => {
     const categoryName = `${item.distance_meters}m ${item.stroke} ${GENDER_LABEL[item.gender]}`.toLowerCase();
@@ -938,47 +965,47 @@ export default function HasilAcaraPage() {
                       </p>
                     </div>
 
-                    <div className='border border-gray-200 rounded-lg overflow-hidden'>
+                    <div className='border border-gray-200 rounded-lg overflow-x-auto'>
                       <table className='w-full text-left border-collapse'>
                         <thead>
                           <tr className='text-xs font-bold text-gray-800 bg-gray-100 border-b border-gray-200'>
-                            <th className='py-3 px-4 w-16 text-center'>Rank</th>
+                            <th className='py-3 px-3 w-14 text-center'>Seri</th>
+                            <th className='py-3 px-3 w-14 text-center border-r border-gray-200'>Lane</th>
                             {!isEstafet && <th className='py-3 px-4'>Atlet</th>}
                             <th className='py-3 px-4 border-r border-gray-200'>Asal Institusi</th>
-                            <th className='py-3 px-4 border-r border-gray-200'>Jenjang</th>
-                            <th className='py-3 px-4 text-center border-r border-gray-200'>Posisi</th>
-                            <th className='py-3 px-4 text-center'>Waktu</th>
+                            <th className='py-3 px-3 border-r border-gray-200'>Jenjang</th>
+                            <th className='py-3 px-4 text-center border-r border-gray-200'>Waktu</th>
+                            <th className='py-3 px-3 w-20 text-center border-r border-gray-200'>Rank Heat</th>
+                            <th className='py-3 px-3 w-24 text-center'>Rank Jenjang</th>
                           </tr>
                         </thead>
                         <tbody className='divide-y divide-gray-200'>
                           {(() => {
                             const isEstafet = (selectedCategoryMeta?.stroke?.toLowerCase().match(/estafet|4x|4 x/i) || selectedCategoryMeta?.name?.toLowerCase().match(/estafet|4x|4 x/i));
-                            let displayRows = detailData.sementara;
+                            const displayRows = liveSementaraRows;
                             
-                            return displayRows.slice((sementaraPage - 1) * itemsPerSementaraPage, sementaraPage * itemsPerSementaraPage).map((r, i) => {
+                            return displayRows.slice((sementaraPage - 1) * itemsPerSementaraPage, sementaraPage * itemsPerSementaraPage).map((r) => {
                               const athleteName = r.nama;
                               return (
                               <tr key={r.id} className='bg-white'>
-                                <td className='py-3 px-4 text-center'>
-                                   {renderMedal(r.rank, false)}
-                                </td>
+                                <td className='py-3 px-3 text-center text-xs font-bold text-gray-600'>{r.heat_number ?? 1}</td>
+                                <td className='py-3 px-3 text-center text-xs font-bold text-gray-800 border-r border-gray-200'>{r.lintasan}</td>
                                 {!isEstafet && <td className='py-3 px-4 text-xs font-bold text-gray-800'>{athleteName}</td>}
                               <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.institusi}</td>
-                              <td className='py-3 px-4 text-[11px] text-gray-600 border-r border-gray-200'>{r.kategori}</td>
-                              <td className='py-3 px-4 text-center text-xs font-bold text-gray-800 border-r border-gray-200'>{r.lintasan}</td>
-                              <td className='py-3 px-4 text-center'>
+                              <td className='py-3 px-3 text-[11px] text-gray-600 border-r border-gray-200'>{r.kategori}</td>
+                              <td className='py-3 px-4 text-center border-r border-gray-200'>
                                 <div className='flex items-center justify-center gap-x-2 relative group'>
                                   {isEditing ? (
                                     <>
                                       <input 
                                         value={editTimes[r.id] ?? (r.waktu || '')}
                                         onChange={e => handleEditTimeChange(r.id, e.target.value)}
-                                        className='w-20 px-2 py-1 text-xs border rounded font-mono text-center focus:outline-none focus:border-teal-500'
+                                        className='w-20 px-2 py-1 text-xs border rounded font-mono text-center text-gray-800 bg-white focus:outline-none focus:border-teal-500'
                                       />
                                       <select
                                         value={editStatuses[r.id] || 'No'}
                                         onChange={(e) => setEditStatuses(prev => ({ ...prev, [r.id]: e.target.value }))}
-                                        className={`w-14 text-[10px] font-bold px-1 py-1 border rounded focus:outline-none transition-colors ${(editStatuses[r.id] === 'DQ' || editStatuses[r.id] === 'SP' || editStatuses[r.id] === 'DNS') ? 'border-red-400 text-red-600' : 'border-gray-200 text-gray-500'}`}
+                                        className={`w-14 text-[10px] font-bold px-1 py-1 border rounded bg-white focus:outline-none transition-colors ${(editStatuses[r.id] === 'DQ' || editStatuses[r.id] === 'SP' || editStatuses[r.id] === 'DNS') ? 'border-red-400 text-red-600' : 'border-gray-200 text-gray-700'}`}
                                       >
                                         <option value="No">No</option>
                                         <option value="DQ">DQ</option>
@@ -988,7 +1015,7 @@ export default function HasilAcaraPage() {
                                     </>
                                   ) : (
                                     <>
-                                      <span className='text-xs font-bold text-teal-600 font-mono'>{r.waktu}</span>
+                                      <span className='text-xs font-bold text-teal-600 font-mono'>{r.waktu || '-'}</span>
                                       <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${r.is_disqualified ? 'border-red-400 text-red-600' : r.is_sparing ? 'border-orange-400 text-orange-600' : r.is_dns ? 'border-gray-400 text-gray-600' : 'border-gray-300 text-gray-500'}`}>
                                         {r.is_disqualified ? 'DQ' : r.is_sparing ? 'SP' : r.is_dns ? 'DNS' : 'No'}
                                       </span>
@@ -997,6 +1024,12 @@ export default function HasilAcaraPage() {
                                   
                                   {!isEditing && <Icon icon="mdi:pencil" className='text-gray-400 text-xs' />}
                                 </div>
+                              </td>
+                              <td className='py-3 px-3 text-center text-xs border-r border-gray-200'>
+                                {renderMedal(r.rank_heat, false)}
+                              </td>
+                              <td className='py-3 px-3 text-center text-xs'>
+                                {renderMedal(r.rank_jenjang, false)}
                               </td>
                             </tr>
                             )
@@ -1037,7 +1070,7 @@ export default function HasilAcaraPage() {
                               const initStatuses: Record<string, string> = {}
                               detailData.sementara.forEach(x => { 
                                 if(x.waktu) initTimes[x.id] = x.waktu 
-                                initStatuses[x.id] = x.is_disqualified ? 'DQ' : (x.is_sparing ? 'SP' : 'No')
+                                initStatuses[x.id] = x.is_dns ? 'DNS' : x.is_disqualified ? 'DQ' : (x.is_sparing ? 'SP' : 'No')
                               })
                               setEditTimes(initTimes)
                               setEditStatuses(initStatuses)

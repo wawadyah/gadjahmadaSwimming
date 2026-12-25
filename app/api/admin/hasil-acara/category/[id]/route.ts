@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { computeRaceRankings } from '@/lib/ranking'
 import jwt from 'jsonwebtoken'
  
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -86,10 +87,12 @@ export async function GET(
       },
     })
  
-    // Flatten semua hasil dari seluruh heat dalam kategori ini
+    // Flatten semua hasil dari seluruh heat dalam kategori ini (urut heat_number ASC, lane_number ASC)
     const allResults = heats.flatMap((heat) =>
       heat.results.map((r) => ({
         id: r.id,
+        heat_id: heat.id,
+        heat_number: heat.heat_number,
         lane_number: r.lane_number,
         finish_time: r.finish_time,
         original_time: r.original_time,
@@ -143,42 +146,45 @@ export async function GET(
       return 0;
     };
 
-    // ---------- Bentuk 1: Hasil Sementara (flat, campur jenjang) ----------
-    const sementara = [...allResults]
-      .sort((a, b) => {
-        const rankA = getSortRank(a);
-        const rankB = getSortRank(b);
-        if (rankA !== rankB) return rankA - rankB;
-        return compareTime(a.finish_time, b.finish_time)
-      })
-      .map((r, idx) => ({
-        id: r.id,
-        rank: idx + 1,
-        lintasan: r.lane_number,
-        nama: r.athlete_name,
-        kategori: r.institution_type,
-        institusi: r.institution,
-        usia: r.age,
-        seed_time: r.seed_time,
-        waktu: r.finish_time,
-        team_key: r.team_key,
-        original_waktu: r.original_time,
-        is_disqualified: r.is_disqualified,
-        is_sparing: r.is_sparing,
-        is_dns: r.is_dns,
+    // Hitung rank_heat dan rank_jenjang TANPA mengubah urutan baris (heat_number ASC, lane_number ASC)
+    const rankedResults = computeRaceRankings(
+      allResults.map((r) => ({
+        ...r,
+        event_id: categoryId,
+        jenjang: r.institution_type,
+        gender: category.gender,
       }))
- 
+    )
+
+    // ---------- Bentuk 1: Hasil Sementara (urutan baris tetap: heat & lane) ----------
+    const sementara = rankedResults.map((r, idx) => ({
+      id: r.id,
+      heat_number: r.heat_number,
+      rank: r.rank_jenjang ?? idx + 1,
+      rank_heat: r.rank_heat,
+      rank_jenjang: r.rank_jenjang,
+      lintasan: r.lane_number,
+      nama: r.athlete_name,
+      kategori: r.institution_type,
+      institusi: r.institution,
+      usia: r.age,
+      seed_time: r.seed_time,
+      waktu: r.finish_time,
+      team_key: r.team_key,
+      original_waktu: r.original_time,
+      is_disqualified: r.is_disqualified,
+      is_sparing: r.is_sparing,
+      is_dns: r.is_dns,
+    }))
+
     // ---------- Bentuk 2: Hasil Final (dikelompokkan per jenjang) ----------
-    // Grouping dinamis berdasarkan nilai institution_type yang benar-benar
-    // ada di data — tidak hardcode ke "SMA"/"PERGURUAN TINGGI" saja, supaya
-    // tetap benar jika suatu saat ada jenjang lain.
-    const groupMap = new Map<string, typeof allResults>()
-    for (const r of allResults) {
+    const groupMap = new Map<string, typeof rankedResults>()
+    for (const r of rankedResults) {
       const key = r.institution_type || 'Lainnya'
       if (!groupMap.has(key)) groupMap.set(key, [])
       groupMap.get(key)!.push(r)
     }
- 
+
     const final = Array.from(groupMap.entries()).map(([jenjang, rows]) => ({
       kategori: jenjang,
       rows: [...rows]
@@ -190,13 +196,17 @@ export async function GET(
         })
         .map((r, idx) => ({
           id: r.id,
-          rank: idx + 1,
+          heat_number: r.heat_number,
+          lintasan: r.lane_number,
+          rank: r.rank_jenjang ?? idx + 1,
+          rank_heat: r.rank_heat,
+          rank_jenjang: r.rank_jenjang,
           nama: r.athlete_name,
           institusi: r.institution,
           usia: r.age,
           seed_time: r.seed_time,
           waktu: r.finish_time,
-        team_key: r.team_key,
+          team_key: r.team_key,
           original_waktu: r.original_time,
           is_disqualified: r.is_disqualified,
           is_sparing: r.is_sparing,

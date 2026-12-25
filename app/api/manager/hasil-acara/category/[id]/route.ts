@@ -1,6 +1,7 @@
 // app/api/manager/hasil-acara/category/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { computeRaceRankings } from '@/lib/ranking'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -91,13 +92,15 @@ export async function GET(
       },
     })
 
-    // Flatten semua hasil dari seluruh heat dalam kategori ini
+    // Flatten semua hasil dari seluruh heat dalam kategori ini (urut heat_number ASC, lane_number ASC)
     const allResults = heats.flatMap((heat) =>
       heat.results.map((r) => ({
+        heat_number: heat.heat_number,
         lane_number: r.lane_number,
         finish_time: r.finish_time,
         is_disqualified: r.is_disqualified,
         is_sparing: r.is_sparing,
+        is_dns: r.is_dns,
         athlete_name: r.registration.athlete.full_name,
         institution: r.registration.athlete.institution,
         institution_type: r.registration.athlete.institution_type,
@@ -137,25 +140,30 @@ export async function GET(
       allResults.splice(0, allResults.length, ...uniqueRows);
     }
 
-    const sementara = [...allResults]
-      .sort((a, b) => {
-        const aLast = a.is_disqualified || a.is_sparing;
-        const bLast = b.is_disqualified || b.is_sparing;
-        if (aLast && !bLast) return 1
-        if (!aLast && bLast) return -1
-        return compareTime(a.finish_time, b.finish_time)
-      })
-      .map((r, idx) => ({
-        rank: idx + 1,
-        lintasan: r.lane_number,
-        nama: r.athlete_name,
-        kategori: r.institution_type,
-        institusi: r.institution,
-        waktu: r.finish_time,
-        team_key: r.team_key,
-        is_disqualified: r.is_disqualified,
-        is_sparing: r.is_sparing,
+    const rankedResults = computeRaceRankings(
+      allResults.map((r) => ({
+        ...r,
+        event_id: categoryId,
+        jenjang: r.institution_type,
+        gender: category.gender,
       }))
+    )
+
+    const sementara = rankedResults.map((r, idx) => ({
+      heat_number: r.heat_number,
+      rank: r.rank_jenjang ?? idx + 1,
+      rank_heat: r.rank_heat,
+      rank_jenjang: r.rank_jenjang,
+      lintasan: r.lane_number,
+      nama: r.athlete_name,
+      kategori: r.institution_type,
+      institusi: r.institution,
+      waktu: r.finish_time,
+      team_key: r.team_key,
+      is_disqualified: r.is_disqualified,
+      is_sparing: r.is_sparing,
+      is_dns: r.is_dns,
+    }))
 
     // ---------- Bentuk 2: Hasil Final (dikelompokkan per jenjang) ----------
     // Grouping dinamis berdasarkan nilai institution_type yang benar-benar
