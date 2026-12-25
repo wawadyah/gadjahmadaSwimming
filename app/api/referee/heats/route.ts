@@ -59,6 +59,7 @@ export async function GET(req: NextRequest) {
                   select: {
                     full_name: true,
                     institution: true,
+                    institution_type: true,
                   },
                 },
               },
@@ -100,9 +101,11 @@ export async function GET(req: NextRequest) {
         finish_position: r.finish_position,
         is_disqualified: r.is_disqualified,
         is_sparing: r.is_sparing,
+        is_dns: r.is_dns,
         disqualification_reason: r.disqualification_reason,
         athlete_name: r.registration.athlete.full_name,
         institution: r.registration.athlete.institution,
+        institution_type: r.registration.athlete.institution_type,
       })),
     }))
 

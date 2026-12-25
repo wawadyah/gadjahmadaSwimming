@@ -9,6 +9,7 @@ import SidebarWasit from '@/components/SidebarWasit'
 import { getCategorySortWeight } from '@/lib/sortRundown'
 import { normalizeInstitutionName } from '@/lib/formatInstitution'
 import { toTitleCase } from '@/lib/formatName'
+import { computeRaceRankings } from '@/lib/ranking'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -17,6 +18,7 @@ interface HeatItem {
   heat_number: number
   status: 'SCHEDULED' | 'ON_GOING' | 'FINISHED'
   category: {
+    id?: string
     name: string
     stroke: string
     distance_meters: number
@@ -33,8 +35,10 @@ interface LaneResult {
   finish_time: string | null
   is_disqualified: boolean
   is_sparing: boolean
+  is_dns?: boolean
   athlete_name: string
   institution: string
+  institution_type?: string
 }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -147,7 +151,7 @@ interface LaneResult {
       const initStatuses: Record<string, string> = {}
       heat.results.forEach(r => {
         initTimes[r.registration_id] = r.finish_time ?? ''
-        initStatuses[r.registration_id] = r.is_disqualified ? 'DQ' : (r.is_sparing ? 'SP' : 'No')
+        initStatuses[r.registration_id] = r.is_dns ? 'DNS' : r.is_disqualified ? 'DQ' : (r.is_sparing ? 'SP' : 'No')
       })
       setTimes(initTimes)
       setStatuses(initStatuses)
@@ -247,6 +251,46 @@ interface LaneResult {
 
     // ─── Render ───────────────────────────────────────────────────────────────
     const isEstafetRender = selectedHeat ? (selectedHeat.category.stroke.toLowerCase().match(/estafet|4x|4 x/i) || selectedHeat.category.name.toLowerCase().match(/estafet|4x|4 x/i)) : false;
+
+    const liveRanksByRegId = React.useMemo(() => {
+      const map = new Map<string, { rank_heat: number | null; rank_jenjang: number | null }>()
+      if (!selectedHeat) return map
+
+      const eventKey = `${selectedHeat.category.distance_meters}-${selectedHeat.category.stroke}-${selectedHeat.category.gender}`
+      const eventHeats = heats.filter(
+        (h) => `${h.category.distance_meters}-${h.category.stroke}-${h.category.gender}` === eventKey
+      )
+
+      const allEventRows = eventHeats.flatMap((h) => {
+        const isCurrent = h.id === selectedHeat.id
+        return h.results.map((r) => {
+          const rawStatus = isCurrent
+            ? (statuses[r.registration_id] || 'No')
+            : (r.is_dns ? 'DNS' : r.is_disqualified ? 'DQ' : r.is_sparing ? 'SP' : 'NO')
+          const rawTime = isCurrent
+            ? (times[r.registration_id] ?? '')
+            : r.finish_time
+          return {
+            id: r.registration_id,
+            event_id: eventKey,
+            heat_number: h.heat_number,
+            lane_number: r.lane_number,
+            jenjang: r.institution_type ?? 'SMA',
+            gender: h.category.gender,
+            finish_time: rawTime,
+            status: rawStatus.toUpperCase() === 'NO' ? 'NO' : rawStatus.toUpperCase(),
+          }
+        })
+      })
+
+      const ranked = computeRaceRankings(allEventRows)
+      for (const row of ranked) {
+        if (row.id) {
+          map.set(row.id, { rank_heat: row.rank_heat, rank_jenjang: row.rank_jenjang })
+        }
+      }
+      return map
+    }, [heats, selectedHeat, times, statuses])
     return (
       <div className="flex min-h-screen bg-[#F4F9F9]">
         <SidebarWasit />
@@ -384,13 +428,16 @@ interface LaneResult {
                         <th className="py-3.5 px-4 text-center w-16">Lane</th>
                         {!isEstafetRender && <th className="py-3.5 px-4 text-left">Atlet</th>}
                         <th className="py-3.5 px-4 text-left">Asal Institusi</th>
-                        <th className="py-3.5 px-4 text-center w-36">Waktu</th>
+                        <th className="py-3.5 px-3 text-center w-28">Jenjang</th>
+                        <th className="py-3.5 px-4 text-center w-44">Waktu</th>
+                        <th className="py-3.5 px-3 text-center w-24">Rank Heat</th>
+                        <th className="py-3.5 px-3 text-center w-24">Rank Jenjang</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                       {selectedHeat.results.length === 0 ? (
                         <tr>
-                          <td colSpan={4} className="py-8 text-center text-xs text-gray-400">
+                          <td colSpan={isEstafetRender ? 6 : 7} className="py-8 text-center text-xs text-gray-400">
                             Belum ada atlet dalam heat ini.
                           </td>
                         </tr>
@@ -428,6 +475,7 @@ interface LaneResult {
                             const hasError = errors[result.registration_id]
                             const isFinished = selectedHeat.status === 'FINISHED'
                             const athleteName = isEstafet ? ((result as any)._teamName) : toTitleCase(result.athlete_name);
+                            const liveRank = liveRanksByRegId.get(result.registration_id);
 
                             return (
                               <tr key={result.registration_id} className="hover:bg-gray-50/50 transition-colors">
@@ -437,6 +485,9 @@ interface LaneResult {
                                 {!isEstafetRender && <td className="py-3 px-4 text-xs font-semibold text-gray-800">{athleteName}</td>}
                                 <td className="py-3 px-4 text-xs text-gray-500">
                                   {normalizeInstitutionName(result.institution)}
+                                </td>
+                                <td className="py-3 px-3 text-center text-[11px] font-medium text-gray-600">
+                                  {result.institution_type || '-'}
                                 </td>
                                 <td className="py-3 px-4">
                                   <div className="flex items-center justify-center gap-x-2">
@@ -473,6 +524,12 @@ interface LaneResult {
                                       />
                                     )}
                                   </div>
+                                </td>
+                                <td className="py-3 px-3 text-center text-xs font-bold text-[#198182]">
+                                  {liveRank?.rank_heat ?? '-'}
+                                </td>
+                                <td className="py-3 px-3 text-center text-xs font-bold text-[#2ECC71]">
+                                  {liveRank?.rank_jenjang ?? '-'}
                                 </td>
                               </tr>
                             )
