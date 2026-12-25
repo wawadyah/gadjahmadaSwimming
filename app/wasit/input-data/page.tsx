@@ -450,7 +450,7 @@ interface LaneResult {
                                       className={`w-24 text-center text-xs font-mono px-2 py-1.5 border rounded-lg focus:outline-none transition-colors
                                         ${hasError
                                           ? 'border-red-400 bg-red-50 text-red-600 focus:border-red-500'
-                                          : 'border-gray-200 focus:border-[#198182] bg-white'}
+                                          : 'border-gray-200 focus:border-[#198182] bg-white text-gray-800 placeholder:text-gray-400'}
                                         ${isFinished ? 'bg-gray-50 text-gray-400 cursor-not-allowed' : ''}`}
                                     />
                                     <select

@@ -3,6 +3,7 @@
 :root {
 --background: #ffffff;
 --foreground: #171717;
+color-scheme: light;
 }
 
 @theme {
@@ -41,13 +42,6 @@
 --shadow-glass: 0 8px 32px 0 rgba(255, 193, 0, 0.04); 
 --font-sans: var(--font-instrument), sans-serif;
 --font-serif: var(--font-instrument), sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-:root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-}
 }
 
 body {
