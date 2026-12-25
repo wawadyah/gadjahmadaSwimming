@@ -704,6 +704,15 @@ async function main() {
           },
         })
 
+        // Hapus hasil lama di heat ini yang tidak lagi termasuk dalam slice saat ini
+        // (mencegah duplikasi lane saat komposisi peserta berubah antar run)
+        await tx.raceResult.deleteMany({
+          where: {
+            heat_id: heatId,
+            registration_id: { notIn: slice.map((r) => r.id) },
+          },
+        })
+
         // Compute realistic finish times for FINISHED heats
         const baseline = getBaselineCentiseconds(catEntry.spec.distance_meters, catEntry.spec.stroke)
         const resultRows = slice.map((reg, idxInHeat) => {
