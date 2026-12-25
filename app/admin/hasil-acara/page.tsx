@@ -684,10 +684,32 @@ export default function HasilAcaraPage() {
 
   const renderMedal = (rank: number | null | undefined, inModal: boolean = false) => {
     if (rank === null || rank === undefined) return <span className="text-gray-400 font-bold">-</span>;
-    if (rank === 1) return <span className="font-bold text-[#C98C07]">1</span>;
-    if (rank === 2) return <span className="font-bold text-[#A5A5A5]">2</span>;
-    if (rank === 3) return <span className="font-bold text-[#AD8A56]">3</span>;
-    return <span className="text-gray-500 font-bold">{rank}</span>;
+    if (rank === 1) {
+      return (
+        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/50 text-xs font-black">
+          1
+        </span>
+      );
+    }
+    if (rank === 2) {
+      return (
+        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#E5E7EB] text-[#374151] border border-[#9CA3AF]/50 text-xs font-black">
+          2
+        </span>
+      );
+    }
+    if (rank === 3) {
+      return (
+        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#FED7AA]/80 text-[#9A3412] border border-[#C2410C]/40 text-xs font-black">
+          3
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white text-gray-700 border border-gray-200 text-xs font-bold">
+        {rank}
+      </span>
+    );
   }
 
   const liveSementaraRows = useMemo(() => {
@@ -1230,16 +1252,16 @@ export default function HasilAcaraPage() {
                             let displayRows = group.rows;
                             
                             return displayRows.map(r => {
-                              const isTop3 = r.rank <= 3;
+                              const rowBg = r.rank === 1 ? 'bg-[#FFFBEB]' : r.rank === 2 ? 'bg-[#F9FAFB]' : r.rank === 3 ? 'bg-[#FFF7ED]' : 'bg-white';
                               const athleteName = r.nama;
                               return (
-                              <tr key={r.id} className={isTop3 ? 'bg-[#FEF6E8]' : 'bg-white'}>
+                              <tr key={r.id} className={rowBg}>
                                 <td className='py-3 px-6 text-center'>
                                    {renderMedal(r.rank, true)}
                                 </td>
-                                <td className={`py-3 px-6 text-[11px] font-bold ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{athleteName}</td>
-                              <td className={`py-3 px-6 text-[11px] text-center font-medium ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.institusi}</td>
-                              <td className={`py-3 px-6 text-center text-[11px] font-bold font-mono ${isTop3 ? 'text-[#B45309]' : 'text-[#198182]'}`}>{r.is_disqualified ? 'DSQ' : r.is_sparing ? 'SP' : r.waktu}</td>
+                                <td className='py-3 px-6 text-[11px] font-bold text-[#198182]'>{athleteName}</td>
+                              <td className='py-3 px-6 text-[11px] text-center font-medium text-[#198182]'>{r.institusi}</td>
+                              <td className='py-3 px-6 text-center text-[11px] font-bold font-mono text-[#198182]'>{r.is_disqualified ? 'DSQ' : r.is_sparing ? 'SP' : r.waktu}</td>
                               </tr>
                             )
                           })

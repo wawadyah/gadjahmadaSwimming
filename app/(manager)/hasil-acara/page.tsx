@@ -129,6 +129,45 @@ interface DetailData {
   final: FinalGroup[]
 }
 
+const renderRankBadge = (rank: number | null | undefined) => {
+  if (rank === null || rank === undefined) {
+    return <span className='text-xs font-bold text-gray-400'>—</span>
+  }
+  if (rank === 1) {
+    return (
+      <span className='inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/50 text-xs font-black mx-auto'>
+        1
+      </span>
+    )
+  }
+  if (rank === 2) {
+    return (
+      <span className='inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#E5E7EB] text-[#374151] border border-[#9CA3AF]/50 text-xs font-black mx-auto'>
+        2
+      </span>
+    )
+  }
+  if (rank === 3) {
+    return (
+      <span className='inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#FED7AA]/80 text-[#9A3412] border border-[#C2410C]/40 text-xs font-black mx-auto'>
+        3
+      </span>
+    )
+  }
+  return (
+    <span className='inline-flex items-center justify-center w-7 h-7 rounded-full bg-white text-gray-700 border border-gray-200 text-xs font-bold mx-auto'>
+      {rank}
+    </span>
+  )
+}
+
+const getRankRowBg = (rank: number | null | undefined) => {
+  if (rank === 1) return 'bg-[#FFFBEB]'
+  if (rank === 2) return 'bg-[#F9FAFB]'
+  if (rank === 3) return 'bg-[#FFF7ED]'
+  return 'bg-white'
+}
+
 const GENDER_LABEL: Record<string, string> = { MALE: 'Putra', FEMALE: 'Putri', MIXED: 'Mix' }
 
 export default function HasilAcaraPage() {
@@ -429,11 +468,11 @@ export default function HasilAcaraPage() {
                                 )}
                               </div>
                             </td>
-                            <td className='py-3 px-4 text-center text-xs font-bold text-[#198182]'>
-                              {row.rank_heat ?? '—'}
+                            <td className='py-3 px-4 text-center'>
+                              {renderRankBadge(row.rank_heat)}
                             </td>
-                            <td className='py-3 px-4 text-center text-xs font-bold text-[#2ECC71]'>
-                              {row.rank_jenjang ?? '—'}
+                            <td className='py-3 px-4 text-center'>
+                              {renderRankBadge(row.rank_jenjang)}
                             </td>
                           </tr>
                         ))}
@@ -467,18 +506,11 @@ export default function HasilAcaraPage() {
                             let displayRows = group.rows;
                             
                             return displayRows.map((row, rIdx) => {
-                              const isTop3 = row.rank <= 3
                               const athleteName = row.nama;
                               return (
-                                <tr key={rIdx} className={`transition-colors ${isTop3 ? 'bg-[#FEF5ED]' : 'hover:bg-gray-50/50'}`}>
+                                <tr key={rIdx} className={`transition-colors ${getRankRowBg(row.rank)}`}>
                                   <td className='py-3 px-6 text-center'>
-                                    {isTop3 ? (
-                                      <div className='w-7 h-7 bg-[#FAD7A1] text-[#D35400] rounded-full flex items-center justify-center text-xs font-black mx-auto'>
-                                        {row.rank}
-                                      </div>
-                                    ) : (
-                                      <span className='text-xs font-bold text-[#2ECC71]'>{row.rank}</span>
-                                    )}
+                                    {renderRankBadge(row.rank)}
                                   </td>
                                   {!isEstafet && <td className='py-3 px-4 text-xs font-bold text-gray-800'>{athleteName}</td>}
                                   <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>{row.institusi}</td>
