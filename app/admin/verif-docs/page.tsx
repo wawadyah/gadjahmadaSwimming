@@ -24,11 +24,41 @@ interface AthleteData {
   gender: 'MALE' | 'FEMALE'
   age: number
   institution: string
+  institution_type?: string
+  institution_address?: string
+  city?: string
+  province?: string
+  postal_code?: string
   student_id: string
   status: 'PENDING' | 'VERIFIED' | 'REJECTED'
   manager: { id: string; name: string; phone?: string | null } | null
   documents: DocumentItem[]
   created_at: string
+}
+
+function normalizeJenjangDisplay(type?: string): 'SMA' | 'PERGURUAN TINGGI' | 'LAINNYA' {
+  const upper = (type || '').toUpperCase().trim()
+  if (upper === 'SMA') return 'SMA'
+  if (upper === 'PERGURUAN TINGGI' || upper === 'PERGURUAN_TINGGI' || upper === 'PT') {
+    return 'PERGURUAN TINGGI'
+  }
+  return 'LAINNYA'
+}
+
+function hasJenjangMismatch(institution?: string, institutionType?: string): boolean {
+  const inst = (institution || '').toUpperCase()
+  const jenjang = normalizeJenjangDisplay(institutionType)
+  if (!inst || jenjang === 'LAINNYA') return false
+  const looksLikeUni = /\b(UNIVERSITAS|INSTITUT|POLITEKNIK|SEKOLAH TINGGI|AKADEMI)\b/.test(inst)
+  const looksLikeSchool = /\b(SMA|SMK|MA|MAN|SMAN|SMKN)\b/.test(inst)
+  return (jenjang === 'SMA' && looksLikeUni) || (jenjang === 'PERGURUAN TINGGI' && looksLikeSchool)
+}
+
+function getAthleteDocBucket(a: AthleteData): 'PENDING' | 'REJECTED' | 'VERIFIED' {
+  if (a.documents.length === 0) return 'PENDING'
+  if (a.documents.some(d => d.status === 'PENDING')) return 'PENDING'
+  if (a.documents.some(d => d.status === 'REJECTED')) return 'REJECTED'
+  return 'VERIFIED'
 }
 
 export default function VerifDocsPage() {
@@ -41,6 +71,9 @@ export default function VerifDocsPage() {
   const [isExporting, setIsExporting] = useState(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [activeTab, setActiveTab] = useState<'PENDING' | 'REJECTED' | 'VERIFIED' | 'ALL'>('PENDING')
+  const [jenjangFilter, setJenjangFilter] = useState<'ALL' | 'SMA' | 'PERGURUAN TINGGI'>('ALL')
+  const [currentPage, setCurrentPage] = useState<number>(1)
+  const itemsPerPage = 10
 
   const fetchAthletes = async () => {
     try {
@@ -72,20 +105,26 @@ export default function VerifDocsPage() {
   }
 
   const filteredAthletes = athletes.filter(a => {
-    const q = searchQuery.toLowerCase()
-    const matchSearch = a.full_name?.toLowerCase().includes(q) ||
-                        a.institution?.toLowerCase().includes(q)
-    
-    let matchTab = true
-    if (activeTab === 'PENDING') matchTab = a.documents.some(d => d.status === 'PENDING')
-    else if (activeTab === 'REJECTED') matchTab = a.documents.some(d => d.status === 'REJECTED')
-    else if (activeTab === 'VERIFIED') matchTab = a.documents.some(d => d.status === 'VERIFIED')
+    const q = searchQuery.toLowerCase().trim()
+    const matchSearch = !q ||
+      a.full_name?.toLowerCase().includes(q) ||
+      a.institution?.toLowerCase().includes(q) ||
+      a.student_id?.toLowerCase().includes(q) ||
+      a.manager?.name?.toLowerCase().includes(q)
 
-    return matchSearch && matchTab
+    const bucket = getAthleteDocBucket(a)
+    const matchTab = activeTab === 'ALL' ? true : bucket === activeTab
+    const matchJenjang = jenjangFilter === 'ALL' ? true : normalizeJenjangDisplay(a.institution_type) === jenjangFilter
+
+    return matchSearch && matchTab && matchJenjang
   })
 
+  const totalPages = Math.max(1, Math.ceil(filteredAthletes.length / itemsPerPage))
+  const safePage = Math.min(currentPage, totalPages)
+  const paginatedAthletes = filteredAthletes.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage)
+
   const countByStatus = (status: 'PENDING' | 'VERIFIED' | 'REJECTED') =>
-    athletes.filter(a => a.documents.some(d => d.status === status)).length
+    athletes.filter(a => getAthleteDocBucket(a) === status).length
 
   const getDocStatusIcon = (status: string) => {
     if (status === 'VERIFIED') return <Icon icon="mdi:check" className="text-[#2ECC71] text-xs" />
@@ -133,6 +172,7 @@ export default function VerifDocsPage() {
           (index + 1).toString(),
           a.id.substring(0, 8).toUpperCase(),
           a.full_name,
+          normalizeJenjangDisplay(a.institution_type),
           a.institution || '-',
           statusText
         ]
@@ -141,7 +181,7 @@ export default function VerifDocsPage() {
       // Desain tabel meniru standar format Buku Acara (garis hitam tebal)
       autoTable(doc, {
         startY: currentY,
-        head: [['No', 'ID', 'Nama Atlet', 'Sekolah / Institusi', 'Status Dokumen']],
+        head: [['No', 'ID', 'Nama Atlet', 'Jenjang', 'Sekolah / Institusi', 'Status Dokumen']],
         body: bodyData,
         theme: 'plain',
         headStyles: { 
@@ -155,11 +195,12 @@ export default function VerifDocsPage() {
         },
         styles: { fontSize: 8, cellPadding: 2 },
         columnStyles: { 
-          0: { halign: 'center', cellWidth: 12 },
-          1: { cellWidth: 25 },
-          2: { cellWidth: 65 },
-          3: { cellWidth: 50 },
-          4: { cellWidth: 35 }
+          0: { halign: 'center', cellWidth: 10 },
+          1: { cellWidth: 22 },
+          2: { cellWidth: 48 },
+          3: { cellWidth: 28 },
+          4: { cellWidth: 48 },
+          5: { cellWidth: 32 }
         },
         didDrawPage: (data) => {
           // Garis bawah tebal di akhir tabel pada setiap halaman
@@ -249,7 +290,7 @@ export default function VerifDocsPage() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-[#198182] leading-none mt-1">Export Data</h2>
-                <p className="text-[10px] font-semibold text-gray-500 mt-1">Ekspor Excel</p>
+                <p className="text-[10px] font-semibold text-gray-500 mt-1">Ekspor PDF</p>
               </div>
             </div>
             <button 
@@ -265,12 +306,12 @@ export default function VerifDocsPage() {
         {/* Table Container */}
         <div className='bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-4'>
 
-          {/* Tabs & Search */}
+          {/* Tabs, Filter Jenjang & Search */}
           <div className='flex flex-col md:flex-row md:items-center justify-between border-b border-gray-100 gap-y-4'>
             <div className='flex items-center gap-x-4 md:gap-x-6 overflow-x-auto custom-scrollbar w-full md:w-auto pb-1 md:pb-0'>
               {(['PENDING', 'REJECTED', 'VERIFIED', 'ALL'] as const).map(tab => (
-                <button key={tab} onClick={() => setActiveTab(tab)}
-                  className={`text-xs font-bold pb-2 md:pb-3 px-1 transition-all whitespace-nowrap ${
+                <button key={tab} onClick={() => { setActiveTab(tab); setCurrentPage(1) }}
+                  className={`text-xs font-bold pb-2 md:pb-3 px-1 transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === tab
                       ? tab === 'REJECTED' ? 'text-[#F39C12] border-b-2 border-[#F39C12]'
                       : tab === 'VERIFIED' ? 'text-[#2ECC71] border-b-2 border-[#2ECC71]'
@@ -285,12 +326,24 @@ export default function VerifDocsPage() {
               ))}
             </div>
 
-            <div className='relative pb-3 w-full md:w-auto'>
-              <Icon icon="mdi:magnify" className='absolute left-3 top-[35%] md:top-1/2 -translate-y-1/2 text-gray-400 text-lg' />
-              <input type="text" value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari nama atau asal sekolah..."
-                className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#198182] w-full md:w-56' />
+            <div className='flex flex-wrap items-center gap-2 pb-3 w-full md:w-auto'>
+              <select
+                value={jenjangFilter}
+                onChange={(e) => { setJenjangFilter(e.target.value as 'ALL' | 'SMA' | 'PERGURUAN TINGGI'); setCurrentPage(1) }}
+                className='px-3 py-2 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 bg-white focus:outline-none focus:border-[#198182] cursor-pointer'
+              >
+                <option value="ALL">Semua Jenjang</option>
+                <option value="SMA">SMA</option>
+                <option value="PERGURUAN TINGGI">Perguruan Tinggi</option>
+              </select>
+
+              <div className='relative flex-1 md:flex-initial'>
+                <Icon icon="mdi:magnify" className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg' />
+                <input type="text" value={searchQuery}
+                  onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1) }}
+                  placeholder="Cari nama, NIS/NIM, institusi..."
+                  className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs text-gray-800 placeholder:text-gray-400 bg-white focus:outline-none focus:border-[#198182] w-full md:w-60' />
+              </div>
             </div>
           </div>
 
@@ -300,7 +353,8 @@ export default function VerifDocsPage() {
               <thead>
                 <tr className='bg-gray-50/50 text-gray-500 text-[10px] font-bold border-b border-gray-100'>
                   <th className='py-3 px-4 rounded-tl-xl'>Nama Atlet</th>
-                  <th className='py-3 px-4'>Kategori</th>
+                  <th className='py-3 px-4'>Gender</th>
+                  <th className='py-3 px-4'>Jenjang</th>
                   <th className='py-3 px-4'>Sekolah / Institusi</th>
                   <th className='py-3 px-4'>Manager</th>
                   <th className='py-3 px-4'>Dokumen Terlampir</th>
@@ -310,14 +364,16 @@ export default function VerifDocsPage() {
               </thead>
               <tbody className='divide-y divide-gray-100'>
                 {loading ? (
-                  <tr><td colSpan={7} className="text-center py-8 text-xs text-gray-400">Memuat data...</td></tr>
-                ) : filteredAthletes.length === 0 ? (
-                  <tr><td colSpan={7} className="text-center py-8 text-xs text-gray-400">Tidak ada data atlet.</td></tr>
+                  <tr><td colSpan={8} className="text-center py-8 text-xs text-gray-400">Memuat data...</td></tr>
+                ) : paginatedAthletes.length === 0 ? (
+                  <tr><td colSpan={8} className="text-center py-8 text-xs text-gray-400">Tidak ada data atlet.</td></tr>
                 ) : (
-                  filteredAthletes.map((row) => {
+                  paginatedAthletes.map((row) => {
                     const verifiedCount = row.documents.filter(d => d.status === 'VERIFIED').length
                     const totalDocs = row.documents.length
                     const initials = row.full_name?.substring(0, 2).toUpperCase() || '??'
+                    const jenjangLabel = normalizeJenjangDisplay(row.institution_type)
+                    const mismatch = hasJenjangMismatch(row.institution, row.institution_type)
 
                     return (
                       <tr key={row.id} className='hover:bg-gray-50/50 transition-colors'>
@@ -328,12 +384,30 @@ export default function VerifDocsPage() {
                             </div>
                             <div>
                               <p className='text-xs font-bold text-gray-900'>{row.full_name}</p>
-                              <p className='text-[10px] text-gray-400'>ID: {row.id.substring(0, 8).toUpperCase()}</p>
+                              <p className='text-[10px] text-gray-400'>{row.student_id || row.id.substring(0, 8).toUpperCase()}</p>
                             </div>
                           </div>
                         </td>
                         <td className='py-4 px-4 text-xs font-bold text-gray-700'>
                           {row.gender === 'MALE' ? 'Putra' : 'Putri'}
+                        </td>
+                        <td className='py-4 px-4'>
+                          <div className='flex items-center gap-x-1.5'>
+                            <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${
+                              jenjangLabel === 'SMA'
+                                ? 'bg-blue-50 text-blue-700'
+                                : jenjangLabel === 'PERGURUAN TINGGI'
+                                  ? 'bg-purple-50 text-purple-700'
+                                  : 'bg-gray-100 text-gray-600'
+                            }`}>
+                              {jenjangLabel === 'PERGURUAN TINGGI' ? 'Perguruan Tinggi' : jenjangLabel}
+                            </span>
+                            {mismatch && (
+                              <span title="Jenjang tampak tidak sesuai dengan nama institusi" className="text-amber-500">
+                                <Icon icon="mdi:alert-outline" className="text-sm" />
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className='py-4 px-4'>
                           <span className='text-[11px] font-medium text-gray-600 block w-40 truncate'>
@@ -410,10 +484,31 @@ export default function VerifDocsPage() {
             </table>
           </div>
 
-          <div className='border-t border-gray-100 pt-4'>
+          <div className='border-t border-gray-100 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3'>
             <span className='text-[11px] font-bold text-[#198182]'>
-              Total terfilter: {filteredAthletes.length} data atlet
+              Menampilkan {filteredAthletes.length === 0 ? 0 : (safePage - 1) * itemsPerPage + 1}–{Math.min(safePage * itemsPerPage, filteredAthletes.length)} dari {filteredAthletes.length} data atlet
             </span>
+            {totalPages > 1 && (
+              <div className='flex items-center gap-x-2'>
+                <button
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  disabled={safePage === 1}
+                  className='px-2.5 py-1 border border-gray-200 rounded-lg text-xs font-bold text-gray-600 hover:border-[#198182] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
+                >
+                  <Icon icon="mdi:chevron-left" className="text-base" />
+                </button>
+                <span className='text-xs font-semibold text-gray-600'>
+                  Hal {safePage} / {totalPages}
+                </span>
+                <button
+                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  disabled={safePage === totalPages}
+                  className='px-2.5 py-1 border border-gray-200 rounded-lg text-xs font-bold text-gray-600 hover:border-[#198182] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
+                >
+                  <Icon icon="mdi:chevron-right" className="text-base" />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </main>

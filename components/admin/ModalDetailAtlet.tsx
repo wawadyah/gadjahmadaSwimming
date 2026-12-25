@@ -19,10 +19,44 @@ interface AthleteData {
   gender: 'MALE' | 'FEMALE'
   age: number
   institution: string
+  institution_type?: string
+  institution_address?: string
+  city?: string
+  province?: string
+  postal_code?: string
   student_id: string
   status: string
-  manager: { id: string; name: string } | null
+  manager: { id: string; name: string; phone?: string | null } | null
   documents: DocumentItem[]
+}
+
+const DOC_TYPE_LABELS: Record<string, string> = {
+  IDENTITY_CARD: 'Kartu Identitas (KTP / KIA)',
+  STUDENT_CARD: 'Kartu Pelajar / KTM',
+  PHOTO: 'Pas Foto',
+  HEALTH_CERT: 'Surat Keterangan Sehat',
+  CERTIFICATE: 'Sertifikat Pendukung',
+  OTHER: 'Dokumen Lainnya',
+}
+
+function formatJenjangLabel(type?: string): string {
+  const upper = (type || '').toUpperCase()
+  if (upper === 'PERGURUAN_TINGGI' || upper === 'PERGURUAN TINGGI' || upper === 'PT') {
+    return 'Perguruan Tinggi'
+  }
+  if (upper === 'SMA') return 'SMA / Sederajat'
+  return type || '-'
+}
+
+function hasJenjangMismatch(institution?: string, institutionType?: string): boolean {
+  const inst = (institution || '').toUpperCase()
+  const jenjang = (institutionType || '').toUpperCase()
+  if (!inst || !jenjang) return false
+  const looksLikeUni = /\b(UNIVERSITAS|INSTITUT|POLITEKNIK|SEKOLAH TINGGI|AKADEMI)\b/.test(inst)
+  const looksLikeSchool = /\b(SMA|SMK|MA|MAN|SMAN|SMKN)\b/.test(inst)
+  if (jenjang === 'SMA' && looksLikeUni) return true
+  if ((jenjang === 'PERGURUAN TINGGI' || jenjang === 'PERGURUAN_TINGGI' || jenjang === 'PT') && looksLikeSchool) return true
+  return false
 }
 
 interface DocState {
@@ -136,12 +170,21 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
           {/* Info Atlet */}
           <div className="grid grid-cols-2 gap-3">
             {[
-              { label: 'Nama Lengkap',   value: athlete.full_name || '-',                            span: false },
-              { label: 'NIS / NIM',      value: athlete.student_id || '-',                           span: false },
-              { label: 'Umur',           value: athlete.age ? `${athlete.age} Tahun` : '-',          span: false },
+              { label: 'Nama Lengkap',   value: athlete.full_name || '-',                              span: false },
+              { label: 'NIS / NIM',      value: athlete.student_id || '-',                             span: false },
+              { label: 'Umur',           value: athlete.age ? `${athlete.age} Tahun` : '-',            span: false },
               { label: 'Jenis Kelamin',  value: athlete.gender === 'MALE' ? 'Laki-laki' : 'Perempuan', span: false },
-              { label: 'Institusi',      value: athlete.institution || '-',                           span: true  },
-              { label: 'Nama Manager',   value: athlete.manager?.name || '-',                         span: true  },
+              { label: 'Jenjang',        value: formatJenjangLabel(athlete.institution_type),          span: false },
+              { label: 'No. HP Manager', value: athlete.manager?.phone || '-',                         span: false },
+              { label: 'Institusi',      value: athlete.institution || '-',                            span: true  },
+              {
+                label: 'Alamat & Wilayah Institusi',
+                value: [athlete.institution_address, athlete.city, athlete.province, athlete.postal_code]
+                  .filter(Boolean)
+                  .join(', ') || '-',
+                span: true,
+              },
+              { label: 'Nama Manager',   value: athlete.manager?.name || '-',                          span: true  },
             ].map((field) => (
               <div key={field.label} className={`flex flex-col gap-y-1 ${field.span ? 'col-span-2' : ''}`}>
                 <label className="text-[10px] font-bold text-[#198182]">{field.label}</label>
@@ -151,6 +194,15 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
               </div>
             ))}
           </div>
+
+          {hasJenjangMismatch(athlete.institution, athlete.institution_type) && (
+            <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 flex items-start gap-x-2 text-amber-800">
+              <Icon icon="mdi:alert-outline" className="text-base flex-shrink-0 mt-0.5 text-amber-600" />
+              <p className="text-[11px] font-medium leading-snug">
+                Perhatian: Jenjang terdaftar (<strong>{formatJenjangLabel(athlete.institution_type)}</strong>) tampak tidak sesuai dengan nama institusi (<strong>{athlete.institution}</strong>).
+              </p>
+            </div>
+          )}
 
           {/* Dokumen */}
           <div>
@@ -193,7 +245,7 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-bold text-gray-800 truncate">{doc.file_name}</p>
-                          <p className="text-[9px] text-gray-400 font-medium">{doc.doc_type}</p>
+                          <p className="text-[9px] text-gray-500 font-medium">{DOC_TYPE_LABELS[doc.doc_type] || doc.doc_type}</p>
                         </div>
                         <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
                           state.status === 'VERIFIED' ? 'bg-[#2ECC71] text-white' :
