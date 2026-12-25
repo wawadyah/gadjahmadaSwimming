@@ -646,11 +646,11 @@ export default function BukuAcaraPage() {
                   </p>
                 </div>
               ) : (
-                heatGroups.map((heat) => (
-                  <div key={heat.heat_number} className='flex flex-col w-full'>
+                heatGroups.map((heat, heatIdx) => (
+                  <div key={`${heat.heat_number}-${heatIdx}`} className='flex flex-col w-full'>
                     <div className='bg-[#E8F8F0] px-6 py-2.5 border-y border-[#D1F2DF] flex items-center gap-x-2'>
                       <Icon icon="mdi:water-polo" className='text-[#198182] text-sm' />
-                      <h4 className='text-xs font-bold text-[#198182]'>Heat {heat.heat_number}</h4>
+                      <h4 className='text-xs font-bold text-[#198182]'>Heat {heatIdx + 1}</h4>
                     </div>
 
                     <AthleteTable
