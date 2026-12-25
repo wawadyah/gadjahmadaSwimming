@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import SearchableSelect, { SearchableOption } from './SearchableSelect'
+import { normalizeInstitution } from '@/lib/formatInstitution'
 
 interface FormInstitusionProps {
   onNext: (data: any) => void
@@ -182,11 +183,18 @@ export default function FormInstitusion({ onNext, defaultValues }: FormInstitusi
   }, [institution_type])
 
   const handleSelectInstitution = (opt: SearchableOption) => {
-    setFormData((prev) => ({ ...prev, name: opt.name }))
+    setFormData((prev) => ({ ...prev, name: normalizeInstitution(opt.name) }))
   }
 
   const handleFreeTextInstitution = (text: string) => {
     setFormData((prev) => ({ ...prev, name: text }))
+  }
+
+  const handleBlurInstitution = () => {
+    setFormData((prev) => {
+      const normalized = normalizeInstitution(prev.name)
+      return normalized === prev.name ? prev : { ...prev, name: normalized }
+    })
   }
 
   const handlePostalCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -195,7 +203,8 @@ export default function FormInstitusion({ onNext, defaultValues }: FormInstitusi
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!formData.name.trim()) {
+    const normalizedName = normalizeInstitution(formData.name)
+    if (!normalizedName) {
       alert('Mohon isi nama institusi terlebih dahulu')
       return
     }
@@ -203,7 +212,7 @@ export default function FormInstitusion({ onNext, defaultValues }: FormInstitusi
       alert('Mohon pilih provinsi dan kabupaten/kota terlebih dahulu')
       return
     }
-    onNext({ institution_type, ...formData, district })
+    onNext({ institution_type, ...formData, name: normalizedName, district })
   }
 
   return (
@@ -238,6 +247,7 @@ export default function FormInstitusion({ onNext, defaultValues }: FormInstitusi
                 type="text"
                 value={formData.name}
                 onChange={(e) => handleFreeTextInstitution(e.target.value)}
+                onBlur={handleBlurInstitution}
                 placeholder="Nama SMA/Sekolah (ketik manual)"
                 className="w-full border-b-2 border-gray-100 py-3 focus:border-[#198182] focus:outline-none transition-colors placeholder:text-gray-300 font-medium text-sm text-gray-900"
               />
@@ -256,6 +266,7 @@ export default function FormInstitusion({ onNext, defaultValues }: FormInstitusi
               onSearch={debouncedSearchInstitution}
               onSelect={handleSelectInstitution}
               onFreeTextChange={handleFreeTextInstitution}
+              onBlur={handleBlurInstitution}
             />
           )}
         </div>

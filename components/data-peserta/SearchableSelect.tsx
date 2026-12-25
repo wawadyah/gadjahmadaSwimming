@@ -18,6 +18,7 @@ interface SearchableSelectProps {
   errorMessage?: string | null
   allowFreeText?: boolean // jika true, user boleh mengetik bebas tanpa pilih dari list (fallback mode)
   onFreeTextChange?: (text: string) => void
+  onBlur?: () => void
 }
 
 export default function SearchableSelect({
@@ -31,6 +32,7 @@ export default function SearchableSelect({
   errorMessage,
   allowFreeText,
   onFreeTextChange,
+  onBlur,
 }: SearchableSelectProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState(value)
@@ -71,6 +73,7 @@ export default function SearchableSelect({
         disabled={disabled}
         onChange={(e) => handleInputChange(e.target.value)}
         onFocus={() => setIsOpen(true)}
+        onBlur={() => onBlur?.()}
         placeholder={placeholder}
         autoComplete="off"
         className="w-full border-b-2 border-gray-100 py-3 pr-7 focus:border-[#198182] focus:outline-none transition-colors placeholder:text-gray-300 font-medium text-sm text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"

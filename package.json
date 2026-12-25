@@ -9,7 +9,8 @@
     "lint": "eslint",
     "export-medals": "tsx --env-file=.env export_medals.ts",
     "db:seed": "tsx --env-file=.env prisma/seed.ts",
-    "db:seed:clean": "tsx --env-file=.env prisma/seed.ts --clean"
+    "db:seed:clean": "tsx --env-file=.env prisma/seed.ts --clean",
+    "test:institution": "tsx --test tests/formatInstitution.test.ts"
   },
   "dependencies": {
     "@iconify/react": "^6.0.2",

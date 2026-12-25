@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
@@ -28,6 +28,11 @@ const CountdownBadge = ({ curatedAt, onExpire }: { curatedAt: string, onExpire?:
   const [timeLeft, setTimeLeft] = useState('');
   const [isDisplayExpired, setIsDisplayExpired] = useState(false);
   const [isSystemExpired, setIsSystemExpired] = useState(false);
+  const hasTriggeredExpireRef = useRef(false);
+
+  useEffect(() => {
+    hasTriggeredExpireRef.current = false;
+  }, [curatedAt]);
 
   useEffect(() => {
     const curatedTime = new Date(curatedAt).getTime();
@@ -43,6 +48,9 @@ const CountdownBadge = ({ curatedAt, onExpire }: { curatedAt: string, onExpire?:
         if (!isSystemExpired) {
           setIsSystemExpired(true);
           setIsDisplayExpired(true);
+        }
+        if (!hasTriggeredExpireRef.current) {
+          hasTriggeredExpireRef.current = true;
           onExpire?.();
         }
         return true; // stop interval

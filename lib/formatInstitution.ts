@@ -1,50 +1,140 @@
-export function normalizeInstitutionName(name: string | null | undefined): string {
-  if (!name) return '-';
-  let normalized = name.toUpperCase().trim();
+/**
+ * Centralized Institution & Educational Institution Name Normalization.
+ *
+ * Principle: NORMALIZE ONLY WHEN THE MATCH IS UNAMBIGUOUS.
+ * Pure, deterministic, idempotent, zero external dependencies.
+ */
 
-  const replacements: Record<string, string> = {
-    'UPNVYK': 'UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA',
-    'UPN VYK': 'UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA',
-    'UPN VETERAN YOGYAKARTA': 'UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA',
-    'UNAIR': 'UNIVERSITAS AIRLANGGA',
-    'UGM': 'UNIVERSITAS GADJAH MADA',
-    'UI': 'UNIVERSITAS INDONESIA',
-    'UNY': 'UNIVERSITAS NEGERI YOGYAKARTA',
-    'ITB': 'INSTITUT TEKNOLOGI BANDUNG',
-    'ITS': 'INSTITUT TEKNOLOGI SEPULUH NOPEMBER',
-    'UNNES': 'UNIVERSITAS NEGERI SEMARANG',
-    'UNESA': 'UNIVERSITAS NEGERI SURABAYA',
-    'UNS': 'UNIVERSITAS SEBELAS MARET',
-    'UNDIP': 'UNIVERSITAS DIPONEGORO',
-    'UNBRAW': 'UNIVERSITAS BRAWIJAYA',
-    'UB': 'UNIVERSITAS BRAWIJAYA',
-    'UNPAD': 'UNIVERSITAS PADJADJARAN',
-  };
+export const INSTITUTION_MAP: Readonly<Record<string, string>> = {
+  UGM: 'UNIVERSITAS GADJAH MADA',
+  UNESA: 'UNIVERSITAS NEGERI SURABAYA',
+  UNY: 'UNIVERSITAS NEGERI YOGYAKARTA',
+  UNNES: 'UNIVERSITAS NEGERI SEMARANG',
+  UNPAD: 'UNIVERSITAS PADJADJARAN',
+  UNDIP: 'UNIVERSITAS DIPONEGORO',
+  UNAIR: 'UNIVERSITAS AIRLANGGA',
+  UI: 'UNIVERSITAS INDONESIA',
+  UPNVYK: 'UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA',
+  IPB: 'INSTITUT PERTANIAN BOGOR',
+  ITS: 'INSTITUT TEKNOLOGI SEPULUH NOPEMBER',
+  AKPOL: 'AKADEMI KEPOLISIAN',
+}
 
-  if (replacements[normalized]) {
-    normalized = replacements[normalized];
+export const TYPO_MAP: Readonly<Record<string, string>> = {
+  NEGRI: 'NEGERI',
+}
+
+export const SCHOOL_PREFIXES: Readonly<Record<string, string>> = {
+  'SMA NEGERI': 'SMA NEGERI',
+  'SMA N': 'SMA NEGERI',
+  SMAN: 'SMA NEGERI',
+
+  'SMK NEGERI': 'SMK NEGERI',
+  'SMK N': 'SMK NEGERI',
+  SMKN: 'SMK NEGERI',
+
+  'SMP NEGERI': 'SMP NEGERI',
+  'SMP N': 'SMP NEGERI',
+  SMPN: 'SMP NEGERI',
+
+  'SD NEGERI': 'SD NEGERI',
+  'SD N': 'SD NEGERI',
+  SDN: 'SD NEGERI',
+
+  'MA NEGERI': 'MA NEGERI',
+  'MA N': 'MA NEGERI',
+  MAN: 'MA NEGERI',
+
+  'MTS NEGERI': 'MTS NEGERI',
+  'MTS N': 'MTS NEGERI',
+  MTSN: 'MTS NEGERI',
+
+  'MI NEGERI': 'MI NEGERI',
+  'MI N': 'MI NEGERI',
+  MIN: 'MI NEGERI',
+}
+
+// Pre-compile typo regexes once using strict word boundaries
+const TYPO_RULES: ReadonlyArray<{ pattern: RegExp; replacement: string }> = Object.entries(
+  TYPO_MAP
+).map(([typo, correction]) => ({
+  pattern: new RegExp(`\\b${typo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g'),
+  replacement: correction,
+}))
+
+// Pre-sort school prefixes longest-first and pre-compile start-anchored boundary regexes
+const SORTED_SCHOOL_PREFIXES: ReadonlyArray<{
+  pattern: RegExp
+  canonical: string
+}> = Object.entries(SCHOOL_PREFIXES)
+  .sort(([a], [b]) => b.length - a.length)
+  .map(([prefix, canonical]) => ({
+    pattern: new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`),
+    canonical,
+  }))
+
+const EDGE_PUNCTUATION_REGEX = /^[.,;:!?'"\s]+|[.,;:!?'"\s]+$/g
+const MULTI_SPACE_REGEX = /\s+/g
+
+/**
+ * Basic normalization: type guard, trim, collapse whitespace, uppercase,
+ * and strip leading/trailing edge punctuation while preserving internal punctuation.
+ */
+export function normalizeText(input: unknown): string {
+  if (typeof input !== 'string') return ''
+  const collapsed = input.replace(MULTI_SPACE_REGEX, ' ').trim().toUpperCase()
+  if (!collapsed) return ''
+  return collapsed.replace(EDGE_PUNCTUATION_REGEX, '').replace(MULTI_SPACE_REGEX, ' ').trim()
+}
+
+/**
+ * Correct registered whole-word typos without substring replacement.
+ */
+export function correctTypos(text: string): string {
+  if (!text) return ''
+  let result = text
+  for (const rule of TYPO_RULES) {
+    result = result.replace(rule.pattern, rule.replacement)
+  }
+  return result
+}
+
+/**
+ * Normalize registered state school prefixes using longest-prefix + word-boundary matching.
+ */
+export function normalizeSchoolPrefix(text: string): string {
+  if (!text) return ''
+  for (const { pattern, canonical } of SORTED_SCHOOL_PREFIXES) {
+    if (pattern.test(text)) {
+      return text.replace(pattern, canonical)
+    }
+  }
+  return text
+}
+
+/**
+ * Main normalization pipeline:
+ * raw -> type validation -> null/empty -> trim/uppercase/collapse/edge-punctuation
+ * -> typo correction -> exact institution alias -> longest school prefix -> result.
+ */
+export function normalizeInstitution(input: unknown): string {
+  const base = normalizeText(input)
+  if (!base) return ''
+
+  const typoCorrected = correctTypos(base)
+
+  if (Object.prototype.hasOwnProperty.call(INSTITUTION_MAP, typoCorrected)) {
+    return INSTITUTION_MAP[typoCorrected]
   }
 
-  // Regex replacements for SMA/SMP/SD Negeri with space variations
-  // SMAN 1 -> SMA NEGERI 1
-  // SMA N 1 -> SMA NEGERI 1
-  normalized = normalized.replace(/\bSMAN\s+(\d+)\b/g, 'SMA NEGERI $1');
-  normalized = normalized.replace(/\bSMA\s+N\s+(\d+)\b/g, 'SMA NEGERI $1');
-  
-  // SMKN 1 -> SMK NEGERI 1
-  normalized = normalized.replace(/\bSMKN\s+(\d+)\b/g, 'SMK NEGERI $1');
-  normalized = normalized.replace(/\bSMK\s+N\s+(\d+)\b/g, 'SMK NEGERI $1');
-  normalized = normalized.replace(/\bSMKN\b/g, 'SMK NEGERI');
-  
-  // Specific fix: SMA 1 GAMPING -> SMA NEGERI 1 GAMPING
-  normalized = normalized.replace(/\bSMA\s+(\d+)\s+GAMPING\b/g, 'SMA NEGERI $1 GAMPING');
-  normalized = normalized.replace(/\bSMA\s+1\s+GAMPING\b/g, 'SMA NEGERI 1 GAMPING');
+  return normalizeSchoolPrefix(typoCorrected)
+}
 
-  normalized = normalized.replace(/\bSMPN\s+(\d+)\b/g, 'SMP NEGERI $1');
-  normalized = normalized.replace(/\bSMP\s+N\s+(\d+)\b/g, 'SMP NEGERI $1');
-
-  normalized = normalized.replace(/\bSDN\s+(\d+)\b/g, 'SD NEGERI $1');
-  normalized = normalized.replace(/\bSD\s+N\s+(\d+)\b/g, 'SD NEGERI $1');
-
-  return normalized;
+/**
+ * Backward-compatible display helper used across UI/export modules.
+ * Returns '-' when input normalizes to an empty string.
+ */
+export function normalizeInstitutionName(name: unknown): string {
+  const normalized = normalizeInstitution(name)
+  return normalized || '-'
 }

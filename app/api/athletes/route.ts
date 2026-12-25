@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import jwt from 'jsonwebtoken'
+import { normalizeInstitution } from '@/lib/formatInstitution'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
@@ -125,7 +126,8 @@ export async function POST(req: NextRequest) {
     }
 
     const { name, address, city, province, postal_code, institution_type, category } = institution
-    if (!name || !address || !city || !province || !postal_code) {
+    const normalizedInstitutionName = normalizeInstitution(name)
+    if (!normalizedInstitutionName || !address || !city || !province || !postal_code) {
       return NextResponse.json(
         { message: 'Seluruh data institusi wajib diisi lengkap' },
         { status: 400 }
@@ -171,7 +173,7 @@ export async function POST(req: NextRequest) {
             age,
             student_id: athlete.student_id,
             status: 'PENDING',
-            institution: name,
+            institution: normalizedInstitutionName,
             institution_address: address,
             city,
             province,

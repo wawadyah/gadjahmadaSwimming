@@ -785,6 +785,10 @@ async function main() {
 
       if (stage === 'FINAL' || stage === 'PROVISIONAL') {
         const resBookId = deterministicUuid(`book:RESULT:${catKey}`)
+        const resultCuratedAt =
+          stage === 'PROVISIONAL'
+            ? new Date(Date.now() - 10 * 60 * 1000)
+            : daysFromNow(-1, 17, 0)
         await tx.eventBook.upsert({
           where: { id: resBookId },
           update: {
@@ -792,7 +796,7 @@ async function main() {
             is_curated: true,
             is_final: stage === 'FINAL',
             curated_by: admin1Id,
-            curated_at: daysFromNow(-1, 17, 0),
+            curated_at: resultCuratedAt,
           },
           create: {
             id: resBookId,
@@ -802,7 +806,7 @@ async function main() {
             is_curated: true,
             is_final: stage === 'FINAL',
             curated_by: admin1Id,
-            curated_at: daysFromNow(-1, 17, 0),
+            curated_at: resultCuratedAt,
           },
         })
 

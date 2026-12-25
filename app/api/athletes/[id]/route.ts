@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { normalizeInstitution } from '@/lib/formatInstitution'
 
 // GET /api/athletes/[id]
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -48,6 +49,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     const { full_name, gender, birth_date, student_id, institution } = await req.json()
+    const normalizedInstitution =
+      institution !== undefined ? normalizeInstitution(institution) : undefined
 
     const updated = await prisma.athlete.update({
       where: { id: (await params).id },
@@ -56,7 +59,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         ...(gender && { gender }),
         ...(birth_date && { birth_date: new Date(birth_date) }),
         ...(student_id && { student_id }),
-        ...(institution && { institution }),
+        ...(normalizedInstitution && { institution: normalizedInstitution }),
       },
     })
 
