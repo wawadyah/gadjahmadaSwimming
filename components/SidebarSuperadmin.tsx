@@ -1,120 +1,20 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { Icon } from '@iconify/react'
+import React from 'react'
+import RoleSidebar, { SidebarMenuItem } from './RoleSidebar'
 
-function SidebarSuperadmin() {
-    const currentPath = usePathname()
-    const router = useRouter()
-    const [userName, setUserName] = useState('Memuat...')
-    const [userRole, setUserRole] = useState('')
+const SUPERADMIN_MENUS: SidebarMenuItem[] = [
+  { name: 'Kelola Admin', icon: 'mdi:account-tie', path: '/superadmin/kelola-admin' },
+  { name: 'Waktu Tanding', icon: 'mdi:calendar-clock', path: '/superadmin/waktu-pertandingan' },
+]
 
-    useEffect(() => {
-      setUserName(localStorage.getItem('userName') || 'Superadmin')
-      setUserRole(localStorage.getItem('userUsername') || 'Superadmin GSC')
-    }, [])
-
-    const handleLogout = async () => {
-      try {
-        await fetch('/api/auth/logout', { method: 'POST' })
-      } catch (error) {
-        console.error('Logout error:', error)
-      }
-      localStorage.clear()
-      sessionStorage.clear()
-      window.location.href = '/login'
-    }
-    const menus = [
-      { name: 'Kelola Admin', icon: 'mdi:account-tie', path: '/superadmin/kelola-admin' },
-      { name: 'Waktu Tanding', icon: 'mdi:calendar-clock', path: '/superadmin/waktu-pertandingan' },
-    ]
-
-    return (
-      <div className='fixed top-0 bottom-0 p-7 w-[265px] bg-white box-border z-20 flex flex-col justify-between overflow-y-auto custom-scrollbar'>
-          {/* Custom Dashed Border with Rounded Left Side */}
-          <div 
-            className="absolute top-0 right-0 bottom-0 w-[6px]"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='6' height='45' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6,0 L3,0 C1.34,0 0,1.34 0,3 L0,27 C0,28.66 1.34,30 3,30 L6,30 Z' fill='%23198182' /%3E%3C/svg%3E")`,
-              backgroundRepeat: 'repeat-y',
-              backgroundPosition: 'right top'
-            }}
-          />
-  
-          <div className="profile gap-x-3 flex items-center mb-6">
-              <div className="w-[45px] h-[45px] rounded-full bg-[#124747] text-white flex items-center justify-center font-bold flex-shrink-0">
-                {userName.charAt(0).toUpperCase()}
-              </div>
-              <div className="overflow-hidden">
-                  <p className="font-semibold text-[16px] text-gray-900 leading-tight truncate">{userName}</p>
-                  <button className="text-[11px] text-gray-500 hover:text-gray-700 block text-left truncate">{userRole}</button>
-              </div>
-          </div>
-  
-          <nav className="flex flex-col gap-2">
-            {menus.map((menu) => {
-              const isActive = currentPath === menu.path || (menu.path === '/superadmin/kelola-admin' && currentPath.includes('/superadmin/kelola-admin'))
-        
-              return (
-                <Link
-                  key={menu.name}
-                  href={menu.path}
-                  className={`
-                    flex items-center gap-4 px-4 py-3.5 rounded-xl font-bold text-[13px] transition-all duration-200
-                    ${isActive 
-                      ? 'bg-[#198182] text-white shadow-sm' 
-                      : 'text-[#198182] hover:bg-[#E6F3F3]'
-                    }
-                  `}
-                >
-                  <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                    <Icon 
-                      icon={menu.icon} 
-                      className={`text-xl ${isActive ? 'text-white' : 'text-[#198182]'}`} 
-                    />
-                  </div>
-                  
-                  <span>{menu.name}</span>
-                </Link>
-              )
-            })}
-  
-            {/* button out */}
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-4 px-4 py-3 rounded-xl font-semibold text-sm text-red-600 hover:bg-red-50 transition-all duration-200 text-left cursor-pointer mt-1"
-            >
-              <div className="w-5 h-5 flex items-center justify-center flex-shrink-0">
-                <Icon icon="lucide:log-out" className="w-5 h-5" />
-              </div>
-              <span>Keluar Sesi</span>
-            </button>
-  
-          </nav>
-  
-          {/* Butuh Bantuan Card */}
-          <div className="mt-8 border border-[#198182]/20 rounded-xl p-4 bg-white relative">
-            <h4 className="text-xs font-bold text-[#198182] mb-1">Butuh Bantuan?</h4>
-            <p className="text-[10px] text-gray-500 mb-3 leading-tight">Hubungi panitia jika terdapat kendala</p>
-            <button onClick={() => window.open('https://wa.me/6289665874949', '_blank')} className="w-full bg-[#198182] hover:bg-[#124747] transition-colors text-white text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-2">
-              <Icon icon="mdi:chat" /> Hubungi Panitia
-            </button>
-          </div>
-  
-          <style dangerouslySetInnerHTML={{ __html: `
-              @media (max-width: 768px) {
-                .custom-scrollbar::-webkit-scrollbar { display: none; }
-                .custom-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-              }
-              .custom-scrollbar::-webkit-scrollbar { width: 5px; }
-              .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-              .custom-scrollbar::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
-              .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
-          `}} />
-      </div>
-    )
+export default function SidebarSuperadmin() {
+  return (
+    <RoleSidebar
+      menus={SUPERADMIN_MENUS}
+      defaultName="Superadmin"
+      defaultRole="Superadmin GSC"
+      matchPrefix
+    />
+  )
 }
-
-export default SidebarSuperadmin

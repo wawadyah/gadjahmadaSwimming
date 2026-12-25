@@ -295,7 +295,7 @@ interface LaneResult {
       <div className="flex min-h-screen bg-[#F4F9F9]">
         <SidebarWasit />
 
-        <main className="pl-[260px] w-full min-h-screen flex flex-col">
+        <main className="pt-16 md:pt-0 md:pl-[290px] w-full min-h-screen flex flex-col">
 
           {/* Header */}
           <header className="px-8 pt-7 pb-3 flex items-start justify-between">
