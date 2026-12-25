@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "export-medals": "tsx --env-file=.env export_medals.ts"
+    "export-medals": "tsx --env-file=.env export_medals.ts",
+    "db:seed": "tsx --env-file=.env prisma/seed.ts",
+    "db:seed:clean": "tsx --env-file=.env prisma/seed.ts --clean"
   },
   "dependencies": {
     "@iconify/react": "^6.0.2",

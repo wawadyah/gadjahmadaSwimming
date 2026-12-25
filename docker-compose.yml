@@ -32,7 +32,12 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rahasia123}
       POSTGRES_DB: ${POSTGRES_DB:-gsc_database}
     ports:
-      - "5432:5432"
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-gsc_admin} -d $${POSTGRES_DB:-gsc_database}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     volumes:
       - gsc_pgdata:/var/lib/postgresql/data
 
