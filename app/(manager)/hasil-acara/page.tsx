@@ -4,6 +4,9 @@ import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
+import { prependCoverPage } from '@/lib/pdfCover'
 
 interface CategoryItem {
   id: string
@@ -136,6 +139,78 @@ export default function HasilAcaraPage() {
   const [detail, setDetail] = useState<DetailData | null>(null)
   const [isLoadingList, setIsLoadingList] = useState(true)
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
+  const [isDownloadingTemp, setIsDownloadingTemp] = useState(false)
+
+  const handleDownloadTempBook = async () => {
+    if (categories.length === 0) {
+      alert('Belum ada data hasil lomba untuk diunduh.')
+      return
+    }
+    try {
+      setIsDownloadingTemp(true)
+      const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' })
+      await prependCoverPage(doc, 'buku-hasil')
+
+      let currentY = 18
+      doc.setFont('helvetica', 'bold').setFontSize(14).setTextColor(25, 129, 130)
+      doc.text('BUKU HASIL SEMENTARA — GADJAH MADA SWIMMING 2026', 14, currentY)
+      currentY += 6
+      doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(100)
+      doc.text(`Dicetak pada: ${new Date().toLocaleDateString('id-ID')}`, 14, currentY)
+      currentY += 8
+
+      let renderedCount = 0
+      for (const cat of categories) {
+        const resDetail = await fetchWithAuth(`/api/manager/hasil-acara/category/${cat.id}`, { method: 'GET' })
+        if (!resDetail.ok) continue
+        const catDetail: DetailData = await resDetail.json()
+        const rows = catDetail.sementara || []
+        if (rows.length === 0) continue
+
+        if (currentY > 245) {
+          doc.addPage()
+          currentY = 18
+        }
+
+        const statusTag = cat.is_final ? 'FINAL' : 'SEMENTARA'
+        doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(25, 129, 130)
+        doc.text(`${cat.distance_meters}m ${cat.stroke} ${GENDER_LABEL[cat.gender]} (${statusTag})`, 14, currentY)
+        currentY += 3
+
+        autoTable(doc, {
+          startY: currentY,
+          head: [['Seri', 'Lane', 'Nama Atlet', 'Institusi', 'Jenjang', 'Waktu', 'R.Heat', 'R.Jenjang']],
+          body: rows.map((r) => [
+            String(r.heat_number ?? 1),
+            String(r.lintasan),
+            r.nama,
+            r.institusi || '-',
+            r.kategori || '-',
+            r.is_disqualified ? 'DQ' : r.is_sparing ? 'SP' : r.is_dns ? 'DNS' : (r.waktu || '-'),
+            r.rank_heat ? String(r.rank_heat) : '-',
+            r.rank_jenjang ? String(r.rank_jenjang) : '-',
+          ]),
+          theme: 'grid',
+          headStyles: { fillColor: [25, 129, 130], fontSize: 8 },
+          styles: { fontSize: 7.5, cellPadding: 2 },
+        })
+        currentY = (doc as any).lastAutoTable.finalY + 10
+        renderedCount++
+      }
+
+      if (renderedCount === 0) {
+        alert('Belum ada catatan hasil lomba yang tersedia.')
+        return
+      }
+
+      doc.save(`Buku_Hasil_Temp_GSC_${new Date().toISOString().split('T')[0]}.pdf`)
+    } catch (e) {
+      console.error(e)
+      alert('Gagal mendownload buku hasil sementara')
+    } finally {
+      setIsDownloadingTemp(false)
+    }
+  }
 
   const fetchCategories = useCallback(async () => {
     try {
@@ -206,23 +281,12 @@ export default function HasilAcaraPage() {
             <div className='flex items-center justify-between mb-5'>
               <h3 className='text-[13px] font-bold text-gray-900'>Daftar Hasil Lomba</h3>
               <button
-                onClick={async () => {
-                  try {
-                    const res = await fetchWithAuth('/api/export/medals');
-                    const blob = await res.blob();
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = 'Rekap_Medali_GSC.txt';
-                    a.click();
-                  } catch (e) {
-                    alert('Gagal mendownload rekap medali');
-                  }
-                }}
-                className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer'
-                title="Unduh Rekap Medali"
+                onClick={handleDownloadTempBook}
+                disabled={isDownloadingTemp}
+                className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer disabled:opacity-50'
+                title="Unduh Buku Hasil Sementara (Temp)"
               >
-                <Icon icon="material-symbols:upload-rounded" className='text-xl' />
+                <Icon icon={isDownloadingTemp ? 'mdi:loading' : 'material-symbols:upload-rounded'} className={`text-xl ${isDownloadingTemp ? 'animate-spin' : ''}`} />
               </button>
             </div>
 

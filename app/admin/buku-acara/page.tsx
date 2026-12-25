@@ -11,6 +11,7 @@ import { formatSeedTime } from '@/lib/formatTime'
 import ModalApprovalBukuAcara from '@/components/admin/ModalApprovalBukuAcara'
 import jsPDF from 'jspdf' // Menggunakan huruf kecil 'jspdf' agar tidak error module ts(2306)
 import autoTable from 'jspdf-autotable'
+import { prependCoverPage } from '@/lib/pdfCover'
 
 type PageState = 'dibuka' | 'ditutup' | 'generated'
 
@@ -201,6 +202,7 @@ export default function AdminBukuAcaraPage() {
       }
 
       const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' })
+      await prependCoverPage(doc, 'buku-acara')
       let currentY = 20
 
       // Desain Header Dokumen PDF

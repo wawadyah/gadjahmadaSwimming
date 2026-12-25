@@ -5,6 +5,7 @@ import { Icon } from '@iconify/react'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { formatSeedTime } from '@/lib/formatTime'
+import { prependCoverPage } from '@/lib/pdfCover'
 
 interface SementaraRow {
   rank: number
@@ -73,12 +74,13 @@ export default function ModalUnduhHasil({
     ? `Hasil_${activeTab === 'final' ? 'Final' : 'Sementara'}_${detailData.category.distance_meters}m_${detailData.category.stroke}_${genderLabel}.pdf`
     : 'Hasil_Perlombaan.pdf'
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     if (!detailData) return
     setIsDownloading(true)
 
     try {
       const doc = new jsPDF()
+      await prependCoverPage(doc, 'buku-hasil')
       const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'numeric', year: 'numeric' })
 
       // Header Judul Dokumen

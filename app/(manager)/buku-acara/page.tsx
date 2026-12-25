@@ -10,6 +10,7 @@ import { formatSeedTime } from '@/lib/formatTime'
 // Impor pustaka untuk membuat dokumen PDF
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import { prependCoverPage } from '@/lib/pdfCover'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -201,8 +202,9 @@ export default function BukuAcaraPage() {
         return;
       }
 
-      // 2. Inisialisasi Dokumen PDF (Ukuran A4)
+      // 2. Inisialisasi Dokumen PDF (Ukuran A4) + Cover halaman pertama
       const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+      await prependCoverPage(doc, 'buku-acara');
       
       // Judul Cover / Header Utama Dokumen
       doc.setFont("helvetica", "bold");

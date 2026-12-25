@@ -4,6 +4,7 @@ import { Icon } from '@iconify/react'
 import ModalUnduhHasil from '@/components/hasil-acara/ModalUnduhHasil'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { computeRaceRankings } from '@/lib/ranking'
+import { prependCoverPage } from '@/lib/pdfCover'
 import Image from 'next/image'
 import * as XLSX from 'xlsx'
 
@@ -371,6 +372,7 @@ export default function HasilAcaraPage() {
       const autoTable = (await import('jspdf-autotable')).default
       
       const doc = new jsPDF('p', 'mm', 'a4')
+      await prependCoverPage(doc, 'buku-hasil')
       const pageWidth = doc.internal.pageSize.getWidth()
       let currentY = 15
 
@@ -449,6 +451,7 @@ export default function HasilAcaraPage() {
       const autoTable = (await import('jspdf-autotable')).default
       
       const doc = new jsPDF('p', 'mm', 'a4')
+      await prependCoverPage(doc, 'buku-hasil')
       const pageWidth = doc.internal.pageSize.getWidth()
       let currentY = 15
 
