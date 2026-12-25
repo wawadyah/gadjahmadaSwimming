@@ -103,7 +103,10 @@ export default function BukuAcaraPage() {
         `/api/manager/buku-acara/${categoryId}`,
         { method: 'GET' }
       )
-      if (!res.ok) throw new Error('Gagal memuat detail')
+      if (!res.ok) {
+        setHeatGroups([])
+        return
+      }
       const result = await res.json()
 
       const heats: HeatGroup[] = (result.data || []).map((heat: any) => {
