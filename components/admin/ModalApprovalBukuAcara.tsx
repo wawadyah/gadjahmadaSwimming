@@ -24,6 +24,7 @@ interface AthleteResult {
   athlete_name: string
   athlete_id: string
   institution: string
+  institution_type?: string
   gender: string
   age: number
   student_id: string
@@ -49,9 +50,35 @@ interface RegistrationItem {
   athlete_name: string
   athlete_id: string
   institution: string
+  institution_type?: string
   gender: string
   age: number
   student_id: string
+}
+
+function renderJenjangCell(institution?: string, institutionType?: string) {
+  const upper = (institutionType || '').toUpperCase().trim()
+  const isPT = upper === 'PERGURUAN TINGGI' || upper === 'PERGURUAN_TINGGI' || upper === 'PT'
+  const isSMA = upper === 'SMA'
+  const inst = (institution || '').toUpperCase()
+  const looksLikeUni = /\b(UNIVERSITAS|INSTITUT|POLITEKNIK|SEKOLAH TINGGI|AKADEMI)\b/.test(inst)
+  const looksLikeSchool = /\b(SMA|SMK|MA|MAN|SMAN|SMKN)\b/.test(inst)
+  const mismatch = (isSMA && looksLikeUni) || (isPT && looksLikeSchool)
+
+  return (
+    <div className="inline-flex items-center justify-center gap-x-1">
+      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${
+        isPT ? 'bg-purple-50 text-purple-700' : isSMA ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-600'
+      }`}>
+        {isPT ? 'Perguruan Tinggi' : isSMA ? 'SMA' : (institutionType || '—')}
+      </span>
+      {mismatch && (
+        <span title="Jenjang tampak tidak sesuai dengan instansi" className="text-amber-500">
+          <Icon icon="mdi:alert-outline" className="text-xs" />
+        </span>
+      )}
+    </div>
+  )
 }
 
 export default function ModalApprovalBukuAcara({
@@ -305,6 +332,7 @@ export default function ModalApprovalBukuAcara({
                     <th className="py-3 px-4 text-left">Nama Atlet</th>
                     <th className="py-3 px-4">BIB</th>
                     <th className="py-3 px-4">Institusi</th>
+                    <th className="py-3 px-4">Jenjang</th>
                     <th className="py-3 px-4">Umur</th>
                     <th className="py-3 px-4">Seed Time</th>
                   </tr>
@@ -312,7 +340,7 @@ export default function ModalApprovalBukuAcara({
                 <tbody className="divide-y divide-gray-50">
                   {sortedResults.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-xs text-gray-400">
+                      <td colSpan={7} className="py-8 text-center text-xs text-gray-400">
                         Belum ada atlet yang di-assign ke heat ini.
                       </td>
                     </tr>
@@ -357,6 +385,9 @@ export default function ModalApprovalBukuAcara({
                               <td className="py-3 px-4 text-[11px] font-medium text-gray-500 max-w-[140px]">
                                 <span className="block truncate">{normalizeInstitutionName(row.institution)}</span>
                               </td>
+                              <td className="py-3 px-4">
+                                {renderJenjangCell(row.institution, row.institution_type)}
+                              </td>
                               <td className="py-3 px-4 text-[11px] font-medium text-gray-600">
                                 {row.age ? `${row.age} th` : '—'}
                               </td>
@@ -387,6 +418,9 @@ export default function ModalApprovalBukuAcara({
                         <td className="py-4 px-4 text-[11px] font-medium text-gray-500 max-w-[140px]">
                           <span className="block truncate">{normalizeInstitutionName(row.institution)}</span>
                         </td>
+                        <td className="py-4 px-4">
+                          {renderJenjangCell(row.institution, row.institution_type)}
+                        </td>
                         <td className="py-4 px-4 text-[11px] font-medium text-gray-600">
                           {row.age ? `${row.age} th` : '—'}
                         </td>
@@ -416,6 +450,7 @@ export default function ModalApprovalBukuAcara({
                     <th className="py-3 px-4 text-left">Nama Atlet</th>
                     <th className="py-3 px-4">BIB</th>
                     <th className="py-3 px-4">Institusi</th>
+                    <th className="py-3 px-4">Jenjang</th>
                     <th className="py-3 px-4">Umur</th>
                     <th className="py-3 px-4">Kategori</th>
                   </tr>
@@ -441,6 +476,9 @@ export default function ModalApprovalBukuAcara({
                       </td>
                         <td className="py-4 px-4 text-[11px] text-gray-500 max-w-[140px]">
                           <span className="block truncate">{normalizeInstitutionName(reg.institution)}</span>
+                        </td>
+                        <td className="py-4 px-4">
+                          {renderJenjangCell(reg.institution, reg.institution_type)}
                         </td>
                       <td className="py-4 px-4 text-[11px] text-gray-600">
                         {reg.age ? `${reg.age} th` : '—'}
