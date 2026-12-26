@@ -9,6 +9,7 @@ import ModalNomorLomba, { NomorLombaFormData } from '@/components/admin/ModalNom
 interface NomorLombaRow {
   id: string;
   eventNumber?: number;
+  educationLevel?: 'SMA' | 'PERGURUAN_TINGGI';
   nama: string;
   stroke: string;
   jarak: number;
@@ -27,7 +28,7 @@ const GENDER_LABEL_FROM_ENUM: Record<string, string> = {
   MIXED: 'Campuran',
 }
 
-const ROWS_PER_PAGE = 5
+const ROWS_PER_PAGE = 15
 
 export default function NomorLombaPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -38,6 +39,7 @@ export default function NomorLombaPage() {
 
   // Filter & search (client-side)
   const [searchQuery, setSearchQuery] = useState('');
+  const [filterJenjang, setFilterJenjang] = useState<'Semua Jenjang' | 'SMA' | 'PERGURUAN_TINGGI'>('Semua Jenjang');
   const [filterKategori, setFilterKategori] = useState('Semua Kategori');
   const [filterGender, setFilterGender] = useState('Semua Gender');
 
@@ -145,17 +147,19 @@ export default function NomorLombaPage() {
   // 🔍 Filter + Search (client-side)
   const filteredList = useMemo(() => {
     return nomorLombaList.filter((row) => {
-      const matchSearch = searchQuery.trim()
-        ? row.nama.toLowerCase().includes(searchQuery.trim().toLowerCase())
+      const q = searchQuery.trim().toLowerCase();
+      const matchSearch = q
+        ? row.nama.toLowerCase().includes(q) || String(row.eventNumber ?? '').includes(q)
         : true;
+      const matchJenjang = filterJenjang === 'Semua Jenjang' ? true : row.educationLevel === filterJenjang;
       const matchKategori = filterKategori === 'Semua Kategori' ? true : row.kategori === filterKategori;
       const matchGender = filterGender === 'Semua Gender'
         ? true
         : GENDER_LABEL_FROM_ENUM[row.gender] === filterGender;
 
-      return matchSearch && matchKategori && matchGender;
+      return matchSearch && matchJenjang && matchKategori && matchGender;
     });
-  }, [nomorLombaList, searchQuery, filterKategori, filterGender]);
+  }, [nomorLombaList, searchQuery, filterJenjang, filterKategori, filterGender]);
 
   // 📄 Pagination client-side dari hasil filter
   const totalPages = Math.max(1, Math.ceil(filteredList.length / ROWS_PER_PAGE));
@@ -188,6 +192,7 @@ export default function NomorLombaPage() {
   };
   const handleResetFilter = () => {
     setSearchQuery('');
+    setFilterJenjang('Semua Jenjang');
     setFilterKategori('Semua Kategori');
     setFilterGender('Semua Gender');
     setCurrentPage(1);
@@ -286,6 +291,27 @@ export default function NomorLombaPage() {
         {/* Content Container */}
         <div className='bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-6'>
 
+          {/* Jenjang Tabs */}
+          <div className='flex items-center gap-x-2 border-b border-gray-100 pb-3 overflow-x-auto'>
+            {([
+              { key: 'Semua Jenjang', label: `Semua (${nomorLombaList.length})` },
+              { key: 'SMA', label: `SMA (${nomorLombaList.filter(i => i.educationLevel === 'SMA').length})` },
+              { key: 'PERGURUAN_TINGGI', label: `Perguruan Tinggi (${nomorLombaList.filter(i => i.educationLevel === 'PERGURUAN_TINGGI').length})` },
+            ] as const).map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => { setFilterJenjang(tab.key); setCurrentPage(1); }}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                  filterJenjang === tab.key
+                    ? 'bg-[#198182] text-white shadow-sm'
+                    : 'bg-gray-50 text-gray-600 hover:bg-teal-50 hover:text-[#198182]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {/* Action & Filter Bar */}
           <div className='flex flex-col-reverse lg:flex-row lg:items-center justify-between gap-y-4'>
             <div className='flex flex-wrap items-center gap-3 w-full lg:w-auto'>
@@ -337,7 +363,9 @@ export default function NomorLombaPage() {
               <thead>
                 <tr className='bg-[#E8F8F0]/60 text-gray-800 text-[11px] font-bold border-b border-[#D1F2DF]'>
                   <th className='py-4 px-6 rounded-tl-xl w-64'>Nomor Lomba</th>
-                  <th className='py-4 px-4 w-40 text-center'>Kategori</th>
+                  <th className='py-4 px-4 text-center'>Jenjang</th>
+                  <th className='py-4 px-4 w-32 text-center'>Kategori</th>
+                  <th className='py-4 px-4 text-center'>Biaya</th>
                   <th className='py-4 px-4 text-center'>Peserta</th>
                   <th className='py-4 px-4 text-center'>Status</th>
                   <th className='py-4 px-4 rounded-tr-xl text-center'>Aksi</th>
@@ -346,13 +374,13 @@ export default function NomorLombaPage() {
               <tbody className='divide-y divide-gray-100'>
                 {isLoading ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-xs text-gray-400">
+                    <td colSpan={7} className="py-8 text-center text-xs text-gray-400">
                       Memuat data nomor lomba dari server...
                     </td>
                   </tr>
                 ) : paginatedList.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-xs text-gray-400">
+                    <td colSpan={7} className="py-8 text-center text-xs text-gray-400">
                       {nomorLombaList.length === 0
                         ? 'Belum ada data nomor lomba tersedia.'
                         : 'Tidak ada nomor lomba yang cocok dengan pencarian/filter.'}
@@ -375,6 +403,15 @@ export default function NomorLombaPage() {
                         </div>
                       </td>
                       <td className='py-4 px-4 text-center'>
+                        <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${
+                          row.educationLevel === 'PERGURUAN_TINGGI'
+                            ? 'bg-purple-50 text-purple-700'
+                            : 'bg-blue-50 text-blue-700'
+                        }`}>
+                          {row.educationLevel === 'PERGURUAN_TINGGI' ? 'Perguruan Tinggi' : 'SMA'}
+                        </span>
+                      </td>
+                      <td className='py-4 px-4 text-center'>
                         {row.kategori === 'Individu' ? (
                           <span className='text-[10px] font-bold text-[#2ECC71] bg-[#E8F8F0] border border-[#D1F2DF] px-3 py-1 rounded-md mx-auto block w-fit'>
                             Individu
@@ -384,6 +421,11 @@ export default function NomorLombaPage() {
                             Estafet
                           </span>
                         )}
+                      </td>
+                      <td className='py-4 px-4 text-center'>
+                        <span className='text-xs font-bold text-gray-700 tabular-nums'>
+                          Rp{Number(row.biaya || 0).toLocaleString('id-ID')}
+                        </span>
                       </td>
                       <td className='py-4 px-4 text-center'>
                         <span className='text-xs font-bold text-[#198182]'>{row.peserta}</span>

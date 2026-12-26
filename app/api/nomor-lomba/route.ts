@@ -86,6 +86,7 @@ export async function GET(req: NextRequest) {
         gender: cat.gender,
       }),
       masterName: cat.event_number?.name ?? null,
+      educationLevel: cat.education_level,
       nama: cat.name,
       stroke: cat.stroke,
       jarak: cat.distance_meters,
