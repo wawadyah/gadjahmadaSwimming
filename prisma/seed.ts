@@ -503,18 +503,6 @@ async function main() {
         }
       }
 
-      // Some athletes join Mixed Relay
-      if (regCounter % 4 === 0) {
-        regCounter++
-        const relayKey = `${levelKey}:MIXED:${regCounter % 8 === 0 ? 'EstafetGanti' : 'EstafetBebas'}:50`
-        const res = addRegistration(athlete, relayKey, RegistrationStatus.APPROVED, regCounter)
-        if (res) {
-          regPayloads.push({
-            ...res,
-            registeredAt: new Date(athlete.createdAt.getTime() + 4 * 3600 * 1000),
-          })
-        }
-      }
       // Cross-jenjang registrations: 1 nomor lomba diisi baik SMA maupun PERGURUAN TINGGI
       // agar Rank Heat (gabungan) vs Rank Jenjang (terpisah) bisa langsung diuji
       if (regCounter % 2 === 0) {
@@ -556,6 +544,36 @@ async function main() {
           ...res,
           registeredAt: new Date(athlete.createdAt.getTime() + 1800 * 1000),
         })
+      }
+    }
+  }
+
+  // Register complete 4-person Mixed Relay teams (2 Putra + 2 Putri per institusi)
+  for (const inst of INSTITUTIONS) {
+    const mgrId = deterministicUuid(`user:manager:${inst.key}`)
+    const verifiedMgr = seededAthletes.filter(
+      (a) => a.managerId === mgrId && a.status === AthleteStatus.VERIFIED
+    )
+    const males = verifiedMgr.filter((a) => a.gender === Gender.MALE).slice(0, 2)
+    const females = verifiedMgr.filter((a) => a.gender === Gender.FEMALE).slice(0, 2)
+    if (males.length < 2 || females.length < 2) continue
+
+    const levelKey = inst.institutionType === 'SMA' ? 'SMA' : 'PERGURUAN_TINGGI'
+    const teamMembers = [...males, ...females]
+    const teamSeedTime = formatSwimTime(10600 + Math.floor(rng() * 1200))
+
+    for (const relayName of ['EstafetBebas', 'EstafetGanti']) {
+      const relayKey = `${levelKey}:MIXED:${relayName}:50`
+      for (const member of teamMembers) {
+        regCounter++
+        const res = addRegistration(member, relayKey, RegistrationStatus.APPROVED, regCounter)
+        if (res) {
+          res.item.seedTime = teamSeedTime
+          regPayloads.push({
+            ...res,
+            registeredAt: new Date(member.createdAt.getTime() + 6 * 3600 * 1000),
+          })
+        }
       }
     }
   }
@@ -712,7 +730,42 @@ async function main() {
       ].filter((r) => r.status === RegistrationStatus.APPROVED)
       if (!catEntry || regs.length === 0) return
 
-      const assignments = assignOfficialHeatsAndLanes(regs, 8)
+      const isEstafetCategory = catKey.includes('Estafet')
+      let assignments: Array<{ heatNumber: number; lane: number; registration: SeededReg }> = []
+
+      if (isEstafetCategory) {
+        // Kelompokkan per managerId menjadi tim beranggotakan 4 atlet
+        const byMgr = new Map<string, SeededReg[]>()
+        for (const r of regs) {
+          const list = byMgr.get(r.managerId) ?? []
+          list.push(r)
+          byMgr.set(r.managerId, list)
+        }
+        const teams: Array<{ seedTime: string; members: SeededReg[] }> = []
+        for (const mgrRegs of Array.from(byMgr.values())) {
+          for (let i = 0; i + 4 <= mgrRegs.length; i += 4) {
+            const members = mgrRegs.slice(i, i + 4)
+            teams.push({
+              seedTime: members[0].seedTime,
+              members,
+            })
+          }
+        }
+        const teamAssignments = assignOfficialHeatsAndLanes(teams, 8)
+        for (const ta of teamAssignments) {
+          for (const member of ta.registration.members) {
+            assignments.push({
+              heatNumber: ta.heatNumber,
+              lane: ta.lane,
+              registration: member,
+            })
+          }
+        }
+      } else {
+        assignments = assignOfficialHeatsAndLanes(regs, 8)
+      }
+
+      if (assignments.length === 0) return
       const totalHeats = Math.max(...assignments.map((a) => a.heatNumber))
 
       // Bersihkan heat berlebih pada primary category jika jumlah heat menyusut
