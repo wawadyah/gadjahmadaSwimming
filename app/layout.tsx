@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import SessionManager from "@/components/SessionManager";
+import NumberInputWheelGuard from "@/components/NumberInputWheelGuard";
 
 const instrumentSans = Instrument_Sans({
   variable: "--font-geist-sans",
@@ -60,6 +61,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <SessionManager />
+        <NumberInputWheelGuard />
         {children}
       </body>
     </html>
