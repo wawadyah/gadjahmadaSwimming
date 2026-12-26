@@ -26,6 +26,7 @@ import {
 } from './seed/utils'
 import { buildCategorySpecs, FEMALE_FIRST_NAMES, INSTITUTIONS, LAST_NAMES, MALE_FIRST_NAMES } from './seed/data'
 import { formatMasterEventName } from '../lib/eventStatus'
+import { assignOfficialHeatsAndLanes } from '../lib/heatSeeding'
 import { getCategoryNumber } from '../lib/sortRundown'
 
 const connectionString = process.env.DATABASE_URL
@@ -711,8 +712,8 @@ async function main() {
       ].filter((r) => r.status === RegistrationStatus.APPROVED)
       if (!catEntry || regs.length === 0) return
 
-      const sortedRegs = [...regs].sort((a, b) => a.seedTime.localeCompare(b.seedTime))
-      const totalHeats = Math.ceil(sortedRegs.length / 8)
+      const assignments = assignOfficialHeatsAndLanes(regs, 8)
+      const totalHeats = Math.max(...assignments.map((a) => a.heatNumber))
 
       // Bersihkan heat berlebih pada primary category jika jumlah heat menyusut
       const extraHeats = await tx.raceHeat.findMany({
@@ -726,7 +727,8 @@ async function main() {
       }
 
       for (let h = 1; h <= totalHeats; h++) {
-        const slice = sortedRegs.slice((h - 1) * 8, h * 8)
+        const heatAssignments = assignments.filter((a) => a.heatNumber === h)
+        const slice = heatAssignments.map((a) => a.registration)
         const heatId = deterministicUuid(`heat:${catKey}:${h}`)
         const refId = activeRefereeIds[(h + catKey.length) % activeRefereeIds.length]
         const scheduledAt = daysFromNow(stage === 'LIVE' ? 0 : -1, 8 + h, 0)
@@ -772,8 +774,9 @@ async function main() {
 
         // Compute realistic finish times for FINISHED heats
         const baseline = getBaselineCentiseconds(catEntry.spec.distance_meters, catEntry.spec.stroke)
-        const resultRows = slice.map((reg, idxInHeat) => {
-          const lane = laneOrder[idxInHeat] ?? idxInHeat + 1
+        const resultRows = heatAssignments.map((assign, idxInHeat) => {
+          const reg = assign.registration
+          const lane = assign.lane
           const isFinished = heatStatus === HeatStatus.FINISHED
 
           const isDq = isFinished && idxInHeat === slice.length - 1 && slice.length >= 6 && h === 1
