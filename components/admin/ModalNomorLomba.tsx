@@ -12,7 +12,6 @@ export interface NomorLombaFormData {
   stroke: string;
   jarak: string;
   biaya: string;
-  maxPeserta: string;
 }
 
 interface ModalNomorLombaProps {
@@ -42,7 +41,6 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
   const [stroke, setStroke] = useState('Gaya Bebas');
   const [jarak, setJarak] = useState('');
   const [biaya, setBiaya] = useState('');
-  const [maxPeserta, setMaxPeserta] = useState('');
 
   useEffect(() => {
     if (isOpen) {
@@ -55,7 +53,6 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
         setStroke(initialData.stroke || 'Gaya Bebas');
         setJarak(initialData.jarak || '');
         setBiaya(initialData.biaya || '');
-        setMaxPeserta(initialData.maxPeserta || '');
       } else {
         setEventNumber('');
         setEducationLevel('SMA');
@@ -65,7 +62,6 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
         setStroke('Gaya Bebas');
         setJarak('');
         setBiaya('');
-        setMaxPeserta('');
       }
     }
   }, [isOpen, mode, initialData]);
@@ -102,7 +98,6 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
         stroke,
         jarak,
         biaya,
-        maxPeserta,
       });
     }
     onClose();
@@ -250,19 +245,6 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
               placeholder="Contoh: 100000"
               value={biaya}
               onChange={(e) => setBiaya(e.target.value)}
-              className="w-full bg-[#E6F3F3]/50 border border-[#D1F2DF] rounded-xl px-4 py-3 text-xs font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors"
-            />
-          </div>
-
-          {/* Input Max Peserta */}
-          <div className="flex flex-col gap-y-1.5">
-            <label className="text-[11px] font-bold text-[#124747]">Maksimal Peserta (opsional)</label>
-            <input
-              type="number"
-              min={1}
-              placeholder="Kosongkan jika tidak dibatasi"
-              value={maxPeserta}
-              onChange={(e) => setMaxPeserta(e.target.value)}
               className="w-full bg-[#E6F3F3]/50 border border-[#D1F2DF] rounded-xl px-4 py-3 text-xs font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors"
             />
           </div>

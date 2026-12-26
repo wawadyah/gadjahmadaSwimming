@@ -195,7 +195,7 @@ export async function POST(req: NextRequest) {
         gender: resolvedGender,
         event_number_id: eventNumberId,
         registration_fee: parseFloat(biaya) || 0,
-        max_participants: maxPeserta ? parseInt(maxPeserta, 10) : null,
+        max_participants: null,
         education_level: educationLevel || education_level || 'SMA',
         result_visible: false,
       },
@@ -292,7 +292,7 @@ export async function PUT(req: NextRequest) {
         ...(educationLevel || education_level ? { education_level: educationLevel || education_level } : {}),
         ...(nextEventNumberId !== undefined && { event_number_id: nextEventNumberId }),
         ...(biaya !== undefined && biaya !== '' && { registration_fee: parseFloat(biaya) }),
-        ...(maxPeserta !== undefined && maxPeserta !== '' && { max_participants: parseInt(maxPeserta, 10) }),
+        max_participants: null,
         ...(resultVisible !== undefined && { result_visible: resultVisible }),
       },
     })

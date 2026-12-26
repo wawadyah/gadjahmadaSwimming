@@ -16,7 +16,6 @@ interface NomorLombaRow {
   gender: 'MALE' | 'FEMALE' | 'MIXED';
   kategori: 'Individu' | 'Estafet';
   peserta: string;
-  maxPeserta: string | number;
   biaya: number;
   resultVisible: boolean;
   status: string;
@@ -88,7 +87,6 @@ export default function NomorLombaPage() {
       stroke: data.stroke,
       jarak: String(data.jarak),
       biaya: String(data.biaya ?? ''),
-      maxPeserta: data.maxPeserta && data.maxPeserta !== '-' ? String(data.maxPeserta) : '',
     });
     setIsModalOpen(true);
   };
