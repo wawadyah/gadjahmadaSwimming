@@ -80,6 +80,8 @@ export default function NomorLombaPage() {
     setModalMode('edit');
     setSelectedData({
       id: data.id,
+      eventNumber: data.eventNumber ? String(data.eventNumber) : '',
+      educationLevel: data.educationLevel || 'SMA',
       namaLomba: data.nama,
       kategori: data.kategori,
       gender: GENDER_LABEL_FROM_ENUM[data.gender] ?? 'Putra',

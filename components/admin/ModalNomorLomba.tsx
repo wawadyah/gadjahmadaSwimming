@@ -4,6 +4,8 @@ import { Icon } from '@iconify/react'
 
 export interface NomorLombaFormData {
   id?: string;
+  eventNumber?: string;
+  educationLevel?: 'SMA' | 'PERGURUAN_TINGGI';
   namaLomba: string;
   kategori: string;
   gender: string;
@@ -21,9 +23,19 @@ interface ModalNomorLombaProps {
   onSubmit?: (data: NomorLombaFormData) => void;
 }
 
-const STROKE_OPTIONS = ['Gaya Bebas', 'Gaya Dada', 'Gaya Kupu-Kupu', 'Gaya Punggung', 'Gaya Ganti']
+const STROKE_OPTIONS = [
+  'Gaya Bebas',
+  'Gaya Dada',
+  'Gaya Kupu-Kupu',
+  'Gaya Punggung',
+  'Gaya Ganti',
+  '4 x 50 M Gaya Bebas Estafet',
+  '4 x 50 M Gaya Ganti Estafet',
+]
 
 export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, onSubmit }: ModalNomorLombaProps) {
+  const [eventNumber, setEventNumber] = useState('');
+  const [educationLevel, setEducationLevel] = useState<'SMA' | 'PERGURUAN_TINGGI'>('SMA');
   const [namaLomba, setNamaLomba] = useState('');
   const [kategori, setKategori] = useState('Individu');
   const [gender, setGender] = useState('Putra');
@@ -35,6 +47,8 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
   useEffect(() => {
     if (isOpen) {
       if (mode === 'edit' && initialData) {
+        setEventNumber(initialData.eventNumber || '');
+        setEducationLevel(initialData.educationLevel || 'SMA');
         setNamaLomba(initialData.namaLomba);
         setKategori(initialData.kategori);
         setGender(initialData.gender);
@@ -43,6 +57,8 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
         setBiaya(initialData.biaya || '');
         setMaxPeserta(initialData.maxPeserta || '');
       } else {
+        setEventNumber('');
+        setEducationLevel('SMA');
         setNamaLomba('');
         setKategori('Individu');
         setGender('Putra');
@@ -70,9 +86,16 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
       return;
     }
 
+    if (eventNumber && (isNaN(parseInt(eventNumber, 10)) || parseInt(eventNumber, 10) <= 0)) {
+      alert('Nomor lomba harus berupa angka bulat positif (contoh: 101)!');
+      return;
+    }
+
     if (onSubmit) {
       onSubmit({
         id: initialData?.id,
+        eventNumber: eventNumber.trim(),
+        educationLevel,
         namaLomba,
         kategori,
         gender,
@@ -104,6 +127,38 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
 
         {/* Form Inputs */}
         <div className="flex flex-col gap-y-4">
+
+          {/* Nomor Lomba & Jenjang */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-y-1.5">
+              <label className="text-[11px] font-bold text-[#124747]">Nomor Lomba</label>
+              <input
+                type="number"
+                min={1}
+                placeholder="Contoh: 101"
+                value={eventNumber}
+                onChange={(e) => setEventNumber(e.target.value)}
+                className="w-full bg-[#E6F3F3]/50 border border-[#D1F2DF] rounded-xl px-4 py-3 text-xs font-bold text-gray-700 focus:outline-none focus:border-[#198182] transition-colors"
+              />
+            </div>
+
+            <div className="flex flex-col gap-y-1.5">
+              <label className="text-[11px] font-bold text-[#124747]">Jenjang</label>
+              <div className="relative">
+                <select
+                  value={educationLevel}
+                  onChange={(e) => setEducationLevel(e.target.value as 'SMA' | 'PERGURUAN_TINGGI')}
+                  className="w-full bg-[#E6F3F3]/50 border border-[#D1F2DF] rounded-xl px-3 py-3 text-xs font-medium text-gray-700 focus:outline-none focus:border-[#198182] transition-colors appearance-none cursor-pointer"
+                >
+                  <option value="SMA">SMA</option>
+                  <option value="PERGURUAN_TINGGI">Perguruan Tinggi</option>
+                </select>
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#198182]">
+                  <Icon icon="mdi:chevron-down" className="text-lg" />
+                </div>
+              </div>
+            </div>
+          </div>
 
           {/* Input Nama Lomba */}
           <div className="flex flex-col gap-y-1.5">

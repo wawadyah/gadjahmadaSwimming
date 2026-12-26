@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { resolveEventNumber } from '@/lib/eventStatus'
+import { formatMasterEventName, resolveEventNumber } from '@/lib/eventStatus'
 import jwt from 'jsonwebtoken'
 
 const SECRET = process.env.JWT_SECRET || 'super-secret-key'
@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json()
-    const { namaLomba, gender, stroke, jarak, biaya, maxPeserta, education_level } = body
+    const { namaLomba, gender, stroke, jarak, biaya, maxPeserta, education_level, educationLevel, eventNumber } = body
 
     if (!namaLomba || !gender || !stroke || !jarak) {
       return NextResponse.json(
@@ -152,16 +152,51 @@ export async function POST(req: NextRequest) {
       'Putri': 'FEMALE',
       'Campuran': 'MIXED',
     }
+    const resolvedGender = genderMap[gender] ?? 'MALE'
+
+    let eventNumberId: string | null = null
+    if (eventNumber !== undefined && eventNumber !== '') {
+      const parsedNum = parseInt(String(eventNumber), 10)
+      if (isNaN(parsedNum) || parsedNum <= 0) {
+        return NextResponse.json({ message: 'Nomor lomba harus bilangan bulat positif' }, { status: 400 })
+      }
+      const existingMaster = await prisma.eventNumber.findUnique({ where: { event_number: parsedNum } })
+      if (existingMaster) {
+        const sameEvent =
+          existingMaster.distance_meters === parsedJarak &&
+          existingMaster.stroke === stroke &&
+          existingMaster.gender === resolvedGender
+        if (!sameEvent) {
+          return NextResponse.json(
+            { message: `Nomor lomba ${parsedNum} sudah digunakan oleh acara lain (${existingMaster.name})` },
+            { status: 409 }
+          )
+        }
+        eventNumberId = existingMaster.id
+      } else {
+        const createdMaster = await prisma.eventNumber.create({
+          data: {
+            event_number: parsedNum,
+            name: formatMasterEventName(parsedJarak, stroke, resolvedGender),
+            stroke,
+            distance_meters: parsedJarak,
+            gender: resolvedGender,
+          },
+        })
+        eventNumberId = createdMaster.id
+      }
+    }
 
     const category = await prisma.swimmingCategory.create({
       data: {
         name: namaLomba,
         stroke,
         distance_meters: parsedJarak,
-        gender: genderMap[gender] ?? 'MALE',
+        gender: resolvedGender,
+        event_number_id: eventNumberId,
         registration_fee: parseFloat(biaya) || 0,
         max_participants: maxPeserta ? parseInt(maxPeserta, 10) : null,
-        education_level: education_level || 'SMA',
+        education_level: educationLevel || education_level || 'SMA',
         result_visible: false,
       },
     })
@@ -193,7 +228,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const body = await req.json()
-    const { id, namaLomba, gender, stroke, jarak, biaya, maxPeserta, resultVisible } = body
+    const { id, namaLomba, gender, stroke, jarak, biaya, maxPeserta, resultVisible, educationLevel, education_level, eventNumber } = body
 
     if (!id) {
       return NextResponse.json({ message: 'id wajib diisi' }, { status: 400 })
@@ -205,13 +240,57 @@ export async function PUT(req: NextRequest) {
       'Campuran': 'MIXED',
     }
 
+    const existingCat = await prisma.swimmingCategory.findUnique({ where: { id } })
+    if (!existingCat) {
+      return NextResponse.json({ success: false, message: 'Nomor lomba tidak ditemukan' }, { status: 404 })
+    }
+
+    const nextStroke = stroke || existingCat.stroke
+    const nextDist = jarak !== undefined && jarak !== '' ? parseInt(jarak, 10) : existingCat.distance_meters
+    const nextGender = gender ? (genderMap[gender] ?? 'MALE') : existingCat.gender
+
+    let nextEventNumberId: string | undefined = undefined
+    if (eventNumber !== undefined && eventNumber !== '') {
+      const parsedNum = parseInt(String(eventNumber), 10)
+      if (isNaN(parsedNum) || parsedNum <= 0) {
+        return NextResponse.json({ message: 'Nomor lomba harus bilangan bulat positif' }, { status: 400 })
+      }
+      const existingMaster = await prisma.eventNumber.findUnique({ where: { event_number: parsedNum } })
+      if (existingMaster) {
+        const sameEvent =
+          existingMaster.distance_meters === nextDist &&
+          existingMaster.stroke === nextStroke &&
+          existingMaster.gender === nextGender
+        if (!sameEvent) {
+          return NextResponse.json(
+            { message: `Nomor lomba ${parsedNum} sudah digunakan oleh acara lain (${existingMaster.name})` },
+            { status: 409 }
+          )
+        }
+        nextEventNumberId = existingMaster.id
+      } else {
+        const createdMaster = await prisma.eventNumber.create({
+          data: {
+            event_number: parsedNum,
+            name: formatMasterEventName(nextDist, nextStroke, nextGender),
+            stroke: nextStroke,
+            distance_meters: nextDist,
+            gender: nextGender,
+          },
+        })
+        nextEventNumberId = createdMaster.id
+      }
+    }
+
     const updated = await prisma.swimmingCategory.update({
       where: { id },
       data: {
         ...(namaLomba && { name: namaLomba }),
         ...(stroke && { stroke }),
-        ...(jarak !== undefined && jarak !== '' && { distance_meters: parseInt(jarak, 10) }),
-        ...(gender && { gender: genderMap[gender] ?? 'MALE' }),
+        ...(jarak !== undefined && jarak !== '' && { distance_meters: nextDist }),
+        ...(gender && { gender: nextGender }),
+        ...(educationLevel || education_level ? { education_level: educationLevel || education_level } : {}),
+        ...(nextEventNumberId !== undefined && { event_number_id: nextEventNumberId }),
         ...(biaya !== undefined && biaya !== '' && { registration_fee: parseFloat(biaya) }),
         ...(maxPeserta !== undefined && maxPeserta !== '' && { max_participants: parseInt(maxPeserta, 10) }),
         ...(resultVisible !== undefined && { result_visible: resultVisible }),
