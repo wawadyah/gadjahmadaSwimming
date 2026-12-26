@@ -660,25 +660,23 @@ async function main() {
   }, { timeout: 30000 })
 
   // 6. RaceHeats, RaceResults, and EventBooks across 3 lifecycle stages
+  //    (1 primary category per event, merging SMA + PERGURUAN_TINGGI registrations
+  //     into unified Heat 1, Heat 2, ... so there are never duplicate Heat 1s)
   const finishedFinalKeys = [
     'SMA:MALE:Gaya Bebas:50',
     'SMA:FEMALE:Gaya Bebas:50',
-    'PERGURUAN_TINGGI:MALE:Gaya Bebas:50',
-    'PERGURUAN_TINGGI:FEMALE:Gaya Bebas:50',
     'SMA:MALE:Gaya Dada:50',
-    'PERGURUAN_TINGGI:FEMALE:Gaya Dada:50',
+    'SMA:FEMALE:Gaya Dada:50',
   ]
   const finishedProvisionalKeys = [
     'SMA:FEMALE:Gaya Punggung:50',
-    'PERGURUAN_TINGGI:MALE:Gaya Punggung:50',
+    'SMA:MALE:Gaya Punggung:50',
     'SMA:MALE:Gaya Kupu-Kupu:50',
   ]
   const ongoingOrScheduledKeys = [
-    'PERGURUAN_TINGGI:FEMALE:Gaya Kupu-Kupu:50',
+    'SMA:FEMALE:Gaya Kupu-Kupu:50',
     'SMA:MALE:Gaya Bebas:100',
-    'PERGURUAN_TINGGI:MALE:Gaya Bebas:100',
     'SMA:MIXED:EstafetBebas:50',
-    'PERGURUAN_TINGGI:MIXED:EstafetBebas:50',
   ]
 
   const laneOrder = getCenterOutLaneOrder(8)
@@ -690,11 +688,42 @@ async function main() {
       stage: 'FINAL' | 'PROVISIONAL' | 'LIVE'
     ) => {
       const catEntry = categoryMap.get(catKey)
-      const regs = (regsByCategory.get(catKey) ?? []).filter((r) => r.status === RegistrationStatus.APPROVED)
+      const ptKey = catKey.replace(/^SMA:/, 'PERGURUAN_TINGGI:')
+      const ptEntry = categoryMap.get(ptKey)
+
+      // Bersihkan heat lama pada kategori saudara (PT) agar tidak ada Heat 1 ganda
+      if (ptEntry && ptEntry.id !== catEntry?.id) {
+        const oldPtHeats = await tx.raceHeat.findMany({
+          where: { category_id: ptEntry.id },
+          select: { id: true },
+        })
+        const oldPtHeatIds = oldPtHeats.map((h) => h.id)
+        if (oldPtHeatIds.length > 0) {
+          await tx.raceResult.deleteMany({ where: { heat_id: { in: oldPtHeatIds } } })
+          await tx.raceHeat.deleteMany({ where: { id: { in: oldPtHeatIds } } })
+        }
+        await tx.eventBook.deleteMany({ where: { category_id: ptEntry.id } })
+      }
+
+      const regs = [
+        ...(regsByCategory.get(catKey) ?? []),
+        ...(ptKey !== catKey ? (regsByCategory.get(ptKey) ?? []) : []),
+      ].filter((r) => r.status === RegistrationStatus.APPROVED)
       if (!catEntry || regs.length === 0) return
 
       const sortedRegs = [...regs].sort((a, b) => a.seedTime.localeCompare(b.seedTime))
       const totalHeats = Math.ceil(sortedRegs.length / 8)
+
+      // Bersihkan heat berlebih pada primary category jika jumlah heat menyusut
+      const extraHeats = await tx.raceHeat.findMany({
+        where: { category_id: catEntry.id, heat_number: { gt: totalHeats } },
+        select: { id: true },
+      })
+      if (extraHeats.length > 0) {
+        const extraIds = extraHeats.map((h) => h.id)
+        await tx.raceResult.deleteMany({ where: { heat_id: { in: extraIds } } })
+        await tx.raceHeat.deleteMany({ where: { id: { in: extraIds } } })
+      }
 
       for (let h = 1; h <= totalHeats; h++) {
         const slice = sortedRegs.slice((h - 1) * 8, h * 8)
