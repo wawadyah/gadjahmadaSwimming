@@ -1,9 +1,10 @@
 // app/api/admin/buku-acara/category/[id]/approve/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { resolveSiblingCategories } from '@/lib/eventSiblings'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function extractToken(req: NextRequest): string {
   const authHeader = req.headers.get('authorization')
@@ -15,7 +16,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
   const token = extractToken(req)
   if (!token) return null
   try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
+    return jwt.verify(token, getJwtSecret()) as { id: string; role: string }
   } catch {
     return null
   }
@@ -41,50 +42,54 @@ export async function POST(
 
     const { id: categoryId } = await params
 
-    // Validasi kategori ada
-    const category = await prisma.swimmingCategory.findUnique({
-      where: { id: categoryId },
-      include: {
-        race_heats: { select: { id: true } },
-      },
-    })
-    if (!category) {
+    // Resolusi seluruh kategori saudara (SMA + PERGURUAN_TINGGI) untuk nomor lomba ini
+    const resolved = await resolveSiblingCategories(categoryId)
+    if (!resolved) {
       return NextResponse.json({ message: 'Kategori tidak ditemukan' }, { status: 404 })
     }
 
-    // Harus sudah ada heat (sudah di-generate) sebelum bisa di-approve
-    if (category.race_heats.length === 0) {
+    // Harus sudah ada heat (sudah di-generate) pada kategori ini atau saudaranya sebelum bisa di-approve
+    if (resolved.allHeats.length === 0) {
       return NextResponse.json(
         { message: 'Buku acara belum di-generate untuk kategori ini.' },
         { status: 400 }
       )
     }
 
-    // Upsert EventBook PROGRAM_BOOK — ikut pola yang sama dengan hasil-acara
-    const eventBook = await prisma.eventBook.upsert({
-      where: {
-        category_id_type: { category_id: categoryId, type: 'PROGRAM_BOOK' },
-      },
-      update: {
-        is_curated: true,
-        is_visible_to_manager: true,
-        curated_by: decoded.id,
-        curated_at: new Date(),
-      },
-      create: {
-        category_id: categoryId,
-        type: 'PROGRAM_BOOK',
-        is_curated: true,
-        is_visible_to_manager: true,
-        curated_by: decoded.id,
-        curated_at: new Date(),
-      },
-    })
+    const now = new Date()
+
+    // Sinkronkan EventBook PROGRAM_BOOK untuk seluruh kategori saudara agar status kurasi konsisten
+    const eventBooks = await prisma.$transaction(
+      resolved.siblingIds.map((sibId) =>
+        prisma.eventBook.upsert({
+          where: {
+            category_id_type: { category_id: sibId, type: 'PROGRAM_BOOK' },
+          },
+          update: {
+            is_curated: true,
+            is_visible_to_manager: true,
+            curated_by: decoded.id,
+            curated_at: now,
+          },
+          create: {
+            category_id: sibId,
+            type: 'PROGRAM_BOOK',
+            is_curated: true,
+            is_visible_to_manager: true,
+            curated_by: decoded.id,
+            curated_at: now,
+          },
+        })
+      )
+    )
+
+    const primaryEventBook =
+      eventBooks.find((eb) => eb.category_id === resolved.primaryCategoryId) ?? eventBooks[0]
 
     return NextResponse.json({
       success: true,
       message: 'Lintasan berhasil diverifikasi dan dipublikasikan ke manajer.',
-      data: eventBook,
+      data: primaryEventBook,
     })
   } catch (error: any) {
     console.error('❌ POST buku-acara approve error:', error)

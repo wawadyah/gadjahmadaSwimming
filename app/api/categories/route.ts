@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { resolveRequestUser } from '@/lib/athleteAuth'
 
-// GET /api/categories — Semua role bisa lihat
+// GET /api/categories — Semua role terautentikasi bisa lihat
 export async function GET(req: NextRequest) {
   try {
+    const user = resolveRequestUser(req)
+    if (!user) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
+
     const categories = await prisma.swimmingCategory.findMany({
       orderBy: { created_at: 'desc' },
     })
@@ -15,13 +21,16 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/categories — Admin only
+// POST /api/categories — Admin & Super Admin
 export async function POST(req: NextRequest) {
   try {
-    const role = req.headers.get('x-user-role')
+    const user = resolveRequestUser(req)
+    if (!user) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
 
-    if (role !== 'ADMIN') {
-      return NextResponse.json({ message: 'Hanya Admin yang bisa menambah nomor lomba' }, { status: 403 })
+    if (user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
+      return NextResponse.json({ message: 'Hanya Admin atau Super Admin yang bisa menambah nomor lomba' }, { status: 403 })
     }
 
     const { name, stroke, distance_meters, gender, registration_fee, max_participants, education_level } = await req.json()

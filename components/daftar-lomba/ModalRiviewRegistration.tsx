@@ -1,8 +1,10 @@
 'use client'
 import React, { useState, useEffect, useCallback } from 'react'
-import { createPortal } from 'react-dom'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { notify } from '@/lib/toast'
+import { AppDialog } from '@/components/ui/overlays'
+import { CardSkeleton } from '@/components/ui/loading'
 
 interface ModalRiviewRegistrationProps {
   isOpen: boolean
@@ -18,6 +20,7 @@ interface RegistrationItem {
   stroke: string
   distance_meters: number
   seed_time: string
+  participation_type?: 'OFFICIAL' | 'SPARING'
   fee_amount: number
 }
 
@@ -47,8 +50,9 @@ export default function ModalRiviewRegistration({ isOpen, athleteId, onClose, on
       if (!res.ok) throw new Error(result.message || 'Gagal memuat ringkasan pendaftaran')
       setData(result)
     } catch (error: any) {
-      console.error('Gagal memuat ringkasan pendaftaran:', error)
-      setErrorMsg(error.message || 'Gagal memuat ringkasan pendaftaran')
+      const msg = error?.message || 'Gagal memuat ringkasan pendaftaran'
+      setErrorMsg(msg)
+      notify.error(msg)
       setData(null)
     } finally {
       setIsLoading(false)
@@ -61,29 +65,21 @@ export default function ModalRiviewRegistration({ isOpen, athleteId, onClose, on
     }
   }, [isOpen, athleteId, fetchSummary])
 
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => setMounted(true), [])
-
-  if (!isOpen || !mounted) return null
-
-  const modalContent = (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white w-full max-w-[460px] rounded-3xl p-7 shadow-2xl relative flex flex-col gap-y-4 animate-in fade-in zoom-in-95 duration-200">
-
-        {/* Header Modal */}
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-[#124747]">Ringkasan Pendaftaran</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-900 hover:text-red-500 text-xl font-black p-1 cursor-pointer transition-colors"
-          >
-            <Icon icon="mdi:close" />
-          </button>
-        </div>
+  return (
+    <AppDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+      title="Ringkasan Pendaftaran"
+      size="sm"
+    >
+      <div className="flex flex-col gap-y-4">
 
         {isLoading ? (
-          <div className="py-12 text-center text-xs text-gray-400 font-medium">Memuat ringkasan pendaftaran...</div>
+          <div className="py-2">
+            <CardSkeleton lines={4} minHeightClass="min-h-[160px]" label="Memuat ringkasan pendaftaran..." />
+          </div>
         ) : errorMsg ? (
           <div className="py-8 flex flex-col items-center gap-y-2 text-center">
             <Icon icon="mdi:alert-circle-outline" className="text-3xl text-red-400" />
@@ -124,9 +120,20 @@ export default function ModalRiviewRegistration({ isOpen, athleteId, onClose, on
 
                 <div className="flex flex-col gap-y-2 text-[11px] font-semibold text-gray-700">
                   {data.registrations.map((reg) => (
-                    <div key={reg.id} className="flex justify-between items-center">
-                      <span className="text-gray-900">{reg.distance_meters}m {reg.stroke}</span>
-                      <span className="text-gray-500 tabular-nums font-mono">{reg.seed_time}</span>
+                    <div key={reg.id} className="flex justify-between items-center gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-gray-900 truncate">{reg.distance_meters}m {reg.stroke}</span>
+                        <span
+                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
+                            reg.participation_type === 'SPARING'
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-teal-50 text-[#198182]'
+                          }`}
+                        >
+                          {reg.participation_type === 'SPARING' ? 'Sparing' : 'Official'}
+                        </span>
+                      </div>
+                      <span className="text-gray-500 tabular-nums font-mono shrink-0">{reg.seed_time}</span>
                     </div>
                   ))}
                 </div>
@@ -149,8 +156,9 @@ export default function ModalRiviewRegistration({ isOpen, athleteId, onClose, on
             {/* Tombol Konfirmasi Aksi Utama */}
             <div className="mt-2 flex justify-end">
               <button
+                type="button"
                 onClick={onConfirmPay}
-                className="bg-[#198182] hover:bg-[#124747] text-white font-bold text-xs px-6 py-3 rounded-xl transition-all active:scale-98 shadow-sm cursor-pointer"
+                className="w-full sm:w-auto min-h-11 bg-[#198182] hover:bg-[#124747] text-white font-bold text-xs px-6 py-3 rounded-xl transition-all active:scale-98 shadow-sm cursor-pointer"
               >
                 Bayar Pendaftaran
               </button>
@@ -159,8 +167,6 @@ export default function ModalRiviewRegistration({ isOpen, athleteId, onClose, on
         )}
 
       </div>
-    </div>
+    </AppDialog>
   )
-
-  return createPortal(modalContent, document.body)
 }

@@ -2,8 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function getDecoded(req: NextRequest): { id: string; role: string } | null {
   const authHeader = req.headers.get('authorization')
@@ -12,7 +12,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
     : req.cookies.get('auth_token')?.value || ''
   if (!token) return null
   try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
+    return jwt.verify(token, getJwtSecret()) as { id: string; role: string }
   } catch {
     return null
   }
@@ -41,7 +41,7 @@ export async function PATCH(
 
     const heat = await prisma.raceHeat.findUnique({
       where: { id: heatId },
-      include: { results: { select: { finish_time: true, is_disqualified: true, is_sparing: true } } },
+      include: { results: { select: { finish_time: true, is_disqualified: true, is_sparing: true, is_dns: true } } },
     })
 
     if (!heat) {
@@ -54,9 +54,11 @@ export async function PATCH(
       return NextResponse.json({ message: 'Heat ini belum memiliki data atlet/lane' }, { status: 400 })
     }
 
-    // Lane yang didiskualifikasi atau sparing boleh tidak punya finish_time;
-    // lane yang TIDAK didiskualifikasi & TIDAK sparing wajib punya finish_time.
-    const incompleteLanes = heat.results.filter((r) => !r.is_disqualified && !r.is_sparing && !r.finish_time)
+    // Lane dengan status DQ, SP, atau DNS boleh tidak punya finish_time;
+    // lane normal wajib punya finish_time sebelum heat ditandai selesai.
+    const incompleteLanes = heat.results.filter(
+      (r) => !r.is_disqualified && !r.is_sparing && !r.is_dns && !r.finish_time
+    )
     if (incompleteLanes.length > 0) {
       return NextResponse.json(
         { message: `Masih ada ${incompleteLanes.length} lane yang belum diisi waktunya. Lengkapi atau tandai diskualifikasi terlebih dahulu.` },
@@ -98,10 +100,10 @@ export async function PATCH(
       success: true,
       message: 'Heat berhasil ditandai selesai',
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('❌ PATCH finish heat error:', error)
     return NextResponse.json(
-      { success: false, message: error.message || 'Internal server error' },
+      { success: false, message: error instanceof Error ? error.message : 'Internal server error' },
       { status: 500 }
     )
   }

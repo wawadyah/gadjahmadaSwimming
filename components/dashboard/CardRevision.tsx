@@ -25,9 +25,9 @@ export default function CardRevision() {
         const athletes = athletesData.data || []
         
         // Iterasi semua atlet, lalu hitung dokumen di dalamnya yang statusnya REJECTED
-        athletes.forEach((athlete: any) => {
+        athletes.forEach((athlete: { documents?: Array<{ status?: string }> }) => {
           if (Array.isArray(athlete.documents)) {
-            const rejectedInAthlete = athlete.documents.filter((doc: any) => doc.status === 'REJECTED').length
+            const rejectedInAthlete = athlete.documents.filter((doc) => doc.status === 'REJECTED').length
             rejectedDocs += rejectedInAthlete
           }
         })
@@ -42,7 +42,7 @@ export default function CardRevision() {
         const invoices = paymentsData.data || []
         
         // Cari invoice yang statusnya REJECTED atau FAILED
-        rejectedPayments = invoices.filter((invoice: any) => invoice.status === 'REJECTED' || invoice.status === 'FAILED').length
+        rejectedPayments = invoices.filter((invoice: { status?: string }) => invoice.status === 'REJECTED' || invoice.status === 'FAILED').length
       }
 
       setStats({
@@ -66,7 +66,7 @@ export default function CardRevision() {
   }
 
   return (
-    <div className="w-full bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col gap-y-4 items-stretch animate-fade-in">
+    <div className="w-full gsc-card p-6 flex flex-col gap-y-4 items-stretch animate-fade-in">
       
       {/* Baris Pesan Peringatan Utama */}
       <div className="flex items-start gap-x-4 mb-2">

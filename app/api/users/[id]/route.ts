@@ -1,19 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { resolveRequestUser } from '@/lib/athleteAuth'
 import bcrypt from 'bcryptjs'
 
 // GET /api/users/[id]
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
-    const userId = req.headers.get('x-user-id')
+    const authUser = resolveRequestUser(req)
+    if (!authUser) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
 
-    if (role !== 'SUPER_ADMIN' && role !== 'ADMIN' && userId !== (await params).id) {
+    const { id } = await params
+    if (authUser.role !== 'SUPER_ADMIN' && authUser.role !== 'ADMIN' && authUser.id !== id) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
     const user = await prisma.user.findUnique({
-      where: { id: (await params).id },
+      where: { id },
       select: {
         id: true,
         name: true,
@@ -37,10 +41,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 // PUT /api/users/[id]
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
-    const userId = req.headers.get('x-user-id')
+    const authUser = resolveRequestUser(req)
+    if (!authUser) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
 
-    if (role !== 'SUPER_ADMIN' && role !== 'ADMIN' && userId !== (await params).id) {
+    const { id } = await params
+    if (authUser.role !== 'SUPER_ADMIN' && authUser.role !== 'ADMIN' && authUser.id !== id) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
@@ -50,12 +57,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     if (name) updateData.name = name
     if (phone !== undefined) updateData.phone = phone
     if (password) updateData.password_hash = await bcrypt.hash(password, 10)
-    if (is_active !== undefined && (role === 'SUPER_ADMIN' || role === 'ADMIN')) {
+    if (is_active !== undefined && (authUser.role === 'SUPER_ADMIN' || authUser.role === 'ADMIN')) {
       updateData.is_active = is_active
     }
 
     const user = await prisma.user.update({
-      where: { id: (await params).id },
+      where: { id },
       data: updateData,
       select: {
         id: true,
@@ -78,9 +85,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 // DELETE /api/users/[id]
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
+    const authUser = resolveRequestUser(req)
+    if (!authUser) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
 
-    if (role !== 'SUPER_ADMIN' && role !== 'ADMIN') {
+    if (authUser.role !== 'SUPER_ADMIN' && authUser.role !== 'ADMIN') {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 

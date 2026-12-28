@@ -1,0 +1,624 @@
+POTENSI NAMA MIRIP / DUPLIKAT
+======================================================================
+
+Total pasangan: 31
+
+[1] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 3
+  Nama     : ADELLINO PUTRA ADRIANTOKO
+  ID       : 30374B97
+  Instansi : SMA NEGERI 1 GAMPING
+  Status   : Sedang Ditinjau (0/2)
+
+DATA B
+  No       : 4
+  Nama     : ADELLINO PUTRA ADRIANTOKO
+  ID       : 87EB4C7C
+  Instansi : SMA NEGERI 1 GAMPING
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[2] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 8
+  Nama     : ALEESYA DANIA NUGRAHENI
+  ID       : 024AD475
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Sedang Ditinjau (0/2)
+
+DATA B
+  No       : 9
+  Nama     : ALEESYA DANIA NUGRAHENI
+  ID       : A0652DE2
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[3] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 17
+  Nama     : ALVINO DIKA WIJAYA
+  ID       : 14310529
+  Instansi : UNIVERSITAS STIKUBANK
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 18
+  Nama     : ALVINO DIKA WIJAYA
+  ID       : 865C64A0
+  Instansi : UNIVERSITAS STIKUBANK
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[4] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 24
+  Nama     : ARGALANG ICHSANANDRI
+  ID       : 2693D363
+  Instansi : UNIVERSITAS NEGERI SEBELAS MARET
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 25
+  Nama     : ARGALANG ICHSANANDRI
+  ID       : F65634A2
+  Instansi : UNIVERSITAS SEBELAS MARET
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : TIDAK
+----------------------------------------------------------------------
+
+[5] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 30
+  Nama     : ATHAR RAJENDRA PUTRA
+  ID       : 549561DE
+  Instansi : UNIVERSITAS NEGERI SEBELAS MARET
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 31
+  Nama     : ATHAR RAJENDRA PUTRA
+  ID       : B29D23F7
+  Instansi : UNIVERSITAS SEBELAS MARET
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : TIDAK
+----------------------------------------------------------------------
+
+[6] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 32
+  Nama     : ATHAYA RAISSYAFI
+  ID       : 9DBE39CA
+  Instansi : UNIVERSITAS NEGERI SEBELAS MARET
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 33
+  Nama     : ATHAYA RAISSYAFI
+  ID       : ACC5D31D
+  Instansi : UNIVERSITAS SEBELAS MARET
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : TIDAK
+----------------------------------------------------------------------
+
+[7] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 62
+  Nama     : FAHRIZA DEWI FITRIANI
+  ID       : A0529467
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 63
+  Nama     : FAHRIZA DEWI FITRIANI
+  ID       : E67C88F7
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Sedang Ditinjau (0/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[8] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 64
+  Nama     : FRANCESCO XAVIER RAJA KARO SEKALI
+  ID       : 5DDA6BFB
+  Instansi : AKADEMI KEPOLISIAN
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 65
+  Nama     : FRANCESCO XAVIER RAJA KARO SEKALI
+  ID       : D1229EDA
+  Instansi : AKADEMI KEPOLISIAN
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[9] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 75
+  Nama     : JAVIER FARHAN SYARIF
+  ID       : 0E81E3C9
+  Instansi : UNIVERSITAS NEGERI SEBELAS MARET
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 76
+  Nama     : JAVIER FARHAN SYARIF
+  ID       : A57E74B3
+  Instansi : UNIVERSITAS SEBELAS MARET
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : TIDAK
+----------------------------------------------------------------------
+
+[10] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 89
+  Nama     : MAULA AKSA PRAMADHA
+  ID       : 205BF03F
+  Instansi : SMA BUDI MULIA DUA
+  Status   : Sedang Ditinjau (0/2)
+
+DATA B
+  No       : 90
+  Nama     : MAULA AKSA PRAMADHA
+  ID       : 7CF93F21
+  Instansi : SMA BUDI MULIA DUA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[11] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 93
+  Nama     : MAYSA AMELDA KRISANTI
+  ID       : B4E75462
+  Instansi : SMA BOPKRI 2 YOGYAKARTA
+  Status   : Sedang Ditinjau (0/2)
+
+DATA B
+  No       : 94
+  Nama     : MAYSA AMELDA KRISANTI
+  ID       : C07B89F4
+  Instansi : SMA BOPKRI 2 YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[12] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 95
+  Nama     : MOCHAMMAD AKSA PRADYPTA
+  ID       : 30306D15
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 96
+  Nama     : MOCHAMMAD AKSA PRADYPTA
+  ID       : 332633A9
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Sedang Ditinjau (0/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[13] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 95
+  Nama     : MOCHAMMAD AKSA PRADYPTA
+  ID       : 30306D15
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 97
+  Nama     : MOCHAMMAD AKSA PRADYPTA
+  ID       : 3B942281
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[14] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 96
+  Nama     : MOCHAMMAD AKSA PRADYPTA
+  ID       : 332633A9
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Sedang Ditinjau (0/2)
+
+DATA B
+  No       : 97
+  Nama     : MOCHAMMAD AKSA PRADYPTA
+  ID       : 3B942281
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[15] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 108
+  Nama     : MUHAMMAD RIFQI HUMAM ALREDO
+  ID       : 79103876
+  Instansi : UNIVERSITAS NEGERI SEBELAS MARET
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 109
+  Nama     : MUHAMMAD RIFQI HUMAM ALREDO
+  ID       : C6C6B9BA
+  Instansi : UNIVERSITAS SEBELAS MARET
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : TIDAK
+----------------------------------------------------------------------
+
+[16] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 113
+  Nama     : NAJLA RIZKI AGUSTINA
+  ID       : 8EFE697D
+  Instansi : SMA NEGERI 1 PENGASIH
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 114
+  Nama     : NAJLA RIZKI AGUSTINA
+  ID       : FF6F6BDF
+  Instansi : SMA NEGERI 1 PENGASIH
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[17] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 124
+  Nama     : NAYRA ALIIFA ASMORO
+  ID       : 4350FDED
+  Instansi : UNIVERSITAS DIPONEGORO
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 125
+  Nama     : NAYRA ALIIFA ASMORO
+  ID       : 7712660D
+  Instansi : UNIVERSITAS DIPONEGORO
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[18] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 139
+  Nama     : RAMA VARDANA PRIYANDONO
+  ID       : 1EFA225B
+  Instansi : UNIVERSITAS NEGERI YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 140
+  Nama     : RAMA VARDANA PRIYANDONO
+  ID       : 92760794
+  Instansi : UNIVERSITAS NEGERI YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[19] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 149
+  Nama     : SEBASTIAN FREDERICK HARSONO
+  ID       : 1B033405
+  Instansi : UNIVERSITAS STIKUBANK
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 150
+  Nama     : SEBASTIAN FREDERICK HARSONO
+  ID       : 300E71FB
+  Instansi : UNIVERSITAS STIKUBANK
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[20] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 154
+  Nama     : SHAIN MAHESSA KURNIAWAN
+  ID       : 10DDC809
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Sedang Ditinjau (0/2)
+
+DATA B
+  No       : 155
+  Nama     : SHAIN MAHESSA KURNIAWAN
+  ID       : CACB70C7
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[21] NAMA SAMA
+Kemiripan : 100.00%
+
+DATA A
+  No       : 162
+  Nama     : SYAHREZA AZHAR NASUTION
+  ID       : 8DF1D9A0
+  Instansi : UNIVERSITAS NEGERI JAKARTA
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 163
+  Nama     : SYAHREZA AZHAR NASUTION
+  ID       : F5215CFC
+  Instansi : UNIVERSITAS NEGERI JAKARTA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[22] TYPO / DUPLIKAT TINGGI
+Kemiripan : 97.78%
+
+DATA A
+  No       : 159
+  Nama     : SULTHAN SIRAJ DHAIFULLAH
+  ID       : 99AE6922
+  Instansi : UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 160
+  Nama     : SULTHAN SIRAJH DHAIFULLAH
+  ID       : EE35FE9F
+  Instansi : UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[23] TYPO / DUPLIKAT TINGGI
+Kemiripan : 97.56%
+
+DATA A
+  No       : 153
+  Nama     : SHAIN MAHESSA KURNIAWA
+  ID       : F824D68A
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Sedang Ditinjau (0/2)
+
+DATA B
+  No       : 154
+  Nama     : SHAIN MAHESSA KURNIAWAN
+  ID       : 10DDC809
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Sedang Ditinjau (0/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[24] TYPO / DUPLIKAT TINGGI
+Kemiripan : 97.56%
+
+DATA A
+  No       : 153
+  Nama     : SHAIN MAHESSA KURNIAWA
+  ID       : F824D68A
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Sedang Ditinjau (0/2)
+
+DATA B
+  No       : 155
+  Nama     : SHAIN MAHESSA KURNIAWAN
+  ID       : CACB70C7
+  Instansi : SMA NEGERI 4 YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[25] TYPO / DUPLIKAT TINGGI
+Kemiripan : 96.97%
+
+DATA A
+  No       : 20
+  Nama     : ANDI RAFLI SIDUPPA
+  ID       : AE307FC4
+  Instansi : UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 21
+  Nama     : ANDI RHAFLI SIDUPPA
+  ID       : 97529E2E
+  Instansi : UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[26] TYPO / DUPLIKAT TINGGI
+Kemiripan : 95.24%
+
+DATA A
+  No       : 91
+  Nama     : MAYCHEILLA RINDU ANDIRA
+  ID       : 6D146DD8
+  Instansi : UNIVERSITAS NEGERI JAKARTA
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 92
+  Nama     : MAYCHEILLA RINDU ANDYRA
+  ID       : 3D76FCC6
+  Instansi : UNIVERSITAS NEGERI JAKARTA
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[27] TYPO / DUPLIKAT TINGGI
+Kemiripan : 95.00%
+
+DATA A
+  No       : 130
+  Nama     : PARLINDUNGAN MULIA NST
+  ID       : D32133E1
+  Instansi : AKADEMI KEPOLISIAN
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 131
+  Nama     : PERLINDUNGAN MULIA NST
+  ID       : BA522129
+  Instansi : AKADEMI KEPOLISIAN
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[28] TYPO / DUPLIKAT TINGGI
+Kemiripan : 94.44%
+
+DATA A
+  No       : 126
+  Nama     : NORMAN ADITYA ARISTO
+  ID       : 5F98D2CB
+  Instansi : SMA NEGERI 2 NGAGLIK
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 127
+  Nama     : NORMAN ADITYA ARSITO
+  ID       : CF07BB7A
+  Instansi : SMA NEGERI 2 NGAGLIK
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[29] TYPO / DUPLIKAT TINGGI
+Kemiripan : 93.33%
+
+DATA A
+  No       : 36
+  Nama     : AXEL KEZI AANTOSO
+  ID       : 93441863
+  Instansi : SMA NEGERI 1 PENGASIH
+  Status   : Perlu Revisi (0/2)
+
+DATA B
+  No       : 37
+  Nama     : AXEL KEZI SANTOSO
+  ID       : 228D5EEB
+  Instansi : SMA NEGERI 1 PENGASIH
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[30] TYPO / DUPLIKAT TINGGI
+Kemiripan : 93.10%
+
+DATA A
+  No       : 64
+  Nama     : FRANCESCO XAVIER RAJA KARO SEKALI
+  ID       : 5DDA6BFB
+  Instansi : AKADEMI KEPOLISIAN
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 66
+  Nama     : FRANCESCO ZAVIRA RAJA KARO SEKALI
+  ID       : E1C114E9
+  Instansi : AKADEMI KEPOLISIAN
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------
+
+[31] TYPO / DUPLIKAT TINGGI
+Kemiripan : 93.10%
+
+DATA A
+  No       : 65
+  Nama     : FRANCESCO XAVIER RAJA KARO SEKALI
+  ID       : D1229EDA
+  Instansi : AKADEMI KEPOLISIAN
+  Status   : Terverifikasi (2/2)
+
+DATA B
+  No       : 66
+  Nama     : FRANCESCO ZAVIRA RAJA KARO SEKALI
+  ID       : E1C114E9
+  Instansi : AKADEMI KEPOLISIAN
+  Status   : Terverifikasi (2/2)
+
+Instansi sama : YA
+----------------------------------------------------------------------

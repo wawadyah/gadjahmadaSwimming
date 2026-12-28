@@ -1,0 +1,43 @@
+STATISTIK JENIS INSTITUSI
+======================================================================
+
+Total atlet    : 141
+Jenis institusi: 9
+
+1. UNIVERSITAS
+   Atlet      : 93 (65.96%)
+   Instansi   : 20
+
+2. SMA
+   Atlet      : 30 (21.28%)
+   Instansi   : 18
+
+3. AKADEMI
+   Atlet      : 8 (5.67%)
+   Instansi   : 1
+
+4. MA
+   Atlet      : 3 (2.13%)
+   Instansi   : 3
+
+5. POLITEKNIK
+   Atlet      : 2 (1.42%)
+   Instansi   : 2
+
+6. SMK
+   Atlet      : 2 (1.42%)
+   Instansi   : 2
+
+7. INSTITUT
+   Atlet      : 1 (0.71%)
+   Instansi   : 1
+
+8. PKBM
+   Atlet      : 1 (0.71%)
+   Instansi   : 1
+
+9. UIN
+   Atlet      : 1 (0.71%)
+   Instansi   : 1
+
+======================================================================

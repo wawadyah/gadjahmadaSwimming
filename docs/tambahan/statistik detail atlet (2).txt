@@ -1,0 +1,2284 @@
+# STATISTIK - DETAIL ATLET
+==========================================================================================
+DETAIL ATLET
+==========================================================================================
+
+ALEGRA LINETTE SRUY
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 5
+Gold           : 5
+Silver         : 0
+Bronze         : 0
+Podium         : 5
+DQ             : 0
+
+HASIL:
+  ACARA 108 - 100M GAYA BEBAS PUTRI | PT | Rank 1 | 01:03.41 | FINISH
+  ACARA 114 - 50M GAYA DADA PUTRI | PT | Rank 1 | 00:35.63 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 1 | 00:30.50 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 1 | 00:32.06 | FINISH
+  ACARA 122 - 200M GAYA DADA PUTRI | PT | Rank 1 | 02:56.25 | FINISH
+
+NACHRASYA ALINEA AZWA
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 1 SEWON
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 5
+Gold           : 5
+Silver         : 0
+Bronze         : 0
+Podium         : 5
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | SMA | Rank 1 | 02:32.13 | FINISH
+  ACARA 108 - 100M GAYA BEBAS PUTRI | SMA | Rank 1 | 01:08.47 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | SMA | Rank 1 | 00:33.41 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | SMA | Rank 1 | 00:37.94 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | SMA | Rank 1 | 00:30.06 | FINISH
+
+EMIRSHAH AFLACH FADHIL
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS INDONESIA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 5
+Gold           : 4
+Silver         : 0
+Bronze         : 1
+Podium         : 5
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | PT | Rank 1 | 01:06.91 | FINISH
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 3 | 00:56.41 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 1 | 00:29.91 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 1 | 00:25.63 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 1 | 00:24.50 | FINISH
+
+LUH
+------------------------------------------------------------------------------------------
+Instansi       : MADE BUDIARTINI BANDEM UNIVERSITAS PENDIDIKAN GANESHA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 7
+Gold           : 2
+Silver         : 2
+Bronze         : 1
+Podium         : 5
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | PT | Rank 2 | 02:17.41 | FINISH
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | PT | Rank 1 | 01:11.41 | FINISH
+  ACARA 108 - 100M GAYA BEBAS PUTRI | PT | Rank 8 | 01:08.41 | FINISH
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | PT | Rank 1 | 02:37.50 | FINISH
+  ACARA 116 - 200M GAYA GANTI PUTRI | PT | Rank 3 | 02:42.53 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 2 | 00:32.72 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 5 | 00:30.16 | FINISH
+
+HUTAPEA, FENESIA CLEOPATRA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 6
+Gold           : 2
+Silver         : 2
+Bronze         : 1
+Podium         : 5
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | PT | Rank 1 | 02:16.69 | FINISH
+  ACARA 108 - 100M GAYA BEBAS PUTRI | PT | Rank 3 | 01:04.06 | FINISH
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | PT | Rank 2 | 01:09.72 | FINISH
+  ACARA 116 - 200M GAYA GANTI PUTRI | PT | Rank 1 | 02:37.63 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 5 | 00:31.69 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 2 | 00:29.34 | FINISH
+
+SYAHREZA AZHAR NASUTION
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 5
+Gold           : 2
+Silver         : 1
+Bronze         : 2
+Podium         : 5
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | PT | Rank 3 | 02:03.19 | FINISH
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 1 | 00:55.91 | FINISH
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | PT | Rank 1 | 02:23.05 | FINISH
+  ACARA 115 - 200M GAYA GANTI PUTRA | PT | Rank 3 | 02:21.25 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 2 | 00:25.25 | FINISH
+
+RA
+------------------------------------------------------------------------------------------
+Instansi       : MA VARDANA PRIYANDONO UNIVERSITAS NEGERI YOGYAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 5
+Gold           : 1
+Silver         : 3
+Bronze         : 1
+Podium         : 5
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | PT | Rank 1 | 02:00.53 | FINISH
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | PT | Rank 2 | 00:59.00 | FINISH
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | PT | Rank 3 | 02:27.75 | FINISH
+  ACARA 115 - 200M GAYA GANTI PUTRA | PT | Rank 2 | 02:19.28 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 2 | 00:26.38 | FINISH
+
+NAJMI ATHWI FATHIN
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 2 PLAYEN
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 4
+Gold           : 2
+Silver         : 1
+Bronze         : 1
+Podium         : 4
+DQ             : 0
+
+HASIL:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | SMA | Rank 1 | 00:59.03 | FINISH
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | SMA | Rank 1 | 01:17.91 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | SMA | Rank 3 | 00:28.38 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 2 | 00:26.27 | FINISH
+
+FAHRIZA DEWI FITRIANI
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 4 YOGYAKARTA
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 6
+Gold           : 1
+Silver         : 1
+Bronze         : 2
+Podium         : 4
+DQ             : 0
+
+HASIL:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | SMA | Rank 1 | 01:25.59 | FINISH
+  ACARA 108 - 100M GAYA BEBAS PUTRI | SMA | Rank 3 | 01:16.94 | FINISH
+  ACARA 114 - 50M GAYA DADA PUTRI | SMA | Rank 3 | 00:44.75 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | SMA | Rank 4 | 00:39.19 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | SMA | Rank 2 | 00:38.28 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | SMA | Rank 5 | 00:35.44 | FINISH
+
+ARYANSYAH NUR ARSYAD
+------------------------------------------------------------------------------------------
+Instansi       : MADRASAH ALIYAH NEGERI 2 YOGYAKARTA
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 3
+Silver         : 0
+Bronze         : 0
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | SMA | Rank 1 | 01:04.44 | FINISH
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | SMA | Rank 1 | 02:24.13 | FINISH
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | SMA | Rank 1 | 00:29.75 | FINISH
+
+MUH ALIF ABDI NEGARA
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 1 SEWON
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 4
+Gold           : 2
+Silver         : 1
+Bronze         : 0
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | SMA | Rank 1 | 01:11.31 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | SMA | Rank 1 | 00:31.84 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | SMA | Rank 4 | 00:29.75 | FINISH
+  ACARA 121 - 200M GAYA DADA PUTRA | SMA | Rank 2 | 02:44.16 | FINISH
+
+MAYSA AMELDA KRISANTI
+------------------------------------------------------------------------------------------
+Instansi       : SMA BOPKRI 2 YOGYAKARTA
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 2
+Silver         : 1
+Bronze         : 0
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 106 - 100M GAYA DADA PUTRI | SMA | Rank 1 | 01:30.94 | FINISH
+  ACARA 114 - 50M GAYA DADA PUTRI | SMA | Rank 2 | 00:41.13 | FINISH
+  ACARA 122 - 200M GAYA DADA PUTRI | SMA | Rank 1 | 03:14.22 | FINISH
+
+OTTOHAR
+------------------------------------------------------------------------------------------
+Instansi       : MAN JOKO HUTOMO UNIVERSITAS AIRLANGGA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 2
+Silver         : 1
+Bronze         : 0
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | PT | Rank 1 | 01:04.09 | FINISH
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | PT | Rank 2 | 02:25.84 | FINISH
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | PT | Rank 1 | 00:29.13 | FINISH
+
+ZELDI OKTAVIANSYAH
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 4
+Gold           : 1
+Silver         : 2
+Bronze         : 0
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | PT | Rank 2 | 01:08.97 | FINISH
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | PT | Rank 7 | 01:04.44 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 2 | 00:31.63 | FINISH
+  ACARA 121 - 200M GAYA DADA PUTRA | PT | Rank 1 | 02:31.44 | FINISH
+
+ALOYSIUS FREDERICK CLYTON AGUNG
+------------------------------------------------------------------------------------------
+Instansi       : SMA KOLESE DE BRITTO
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 6
+Gold           : 1
+Silver         : 1
+Bronze         : 1
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | SMA | Rank 2 | 02:33.45 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | SMA | Rank 5 | 00:35.38 | FINISH
+  ACARA 115 - 200M GAYA GANTI PUTRA | SMA | Rank 1 | 02:49.25 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | SMA | Rank 5 | 00:31.44 | FINISH
+  ACARA 121 - 200M GAYA DADA PUTRA | SMA | Rank 3 | 02:53.09 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 8 | 00:28.53 | FINISH
+
+MAYCHEILLA RINDU ANDIRA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 4
+Gold           : 1
+Silver         : 1
+Bronze         : 1
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 106 - 100M GAYA DADA PUTRI | PT | Rank 1 | 01:22.09 | FINISH
+  ACARA 114 - 50M GAYA DADA PUTRI | PT | Rank 2 | 00:36.47 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 8 | 00:32.00 | FINISH
+  ACARA 122 - 200M GAYA DADA PUTRI | PT | Rank 3 | 02:59.94 | FINISH
+
+ASFA AULIA WULANDARI
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 1 KASIHAN
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 1
+Silver         : 1
+Bronze         : 1
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | SMA | Rank 2 | 01:26.25 | FINISH
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | SMA | Rank 1 | 03:07.53 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | SMA | Rank 3 | 00:40.13 | FINISH
+
+DIONISIUS CHANDRA KURNIAWAN
+------------------------------------------------------------------------------------------
+Instansi       : SMA BOPKRI SATU YOGYAKARTA
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 1
+Silver         : 1
+Bronze         : 1
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | SMA | Rank 1 | 02:26.06 | FINISH
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | SMA | Rank 3 | 01:16.84 | FINISH
+  ACARA 107 - 100M GAYA BEBAS PUTRA | SMA | Rank 2 | 01:05.03 | FINISH
+
+MOCHAM
+------------------------------------------------------------------------------------------
+Instansi       : MAD AKSA PRADYPTA SMA NEGERI 4 YOGYAKARTA
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 1
+Silver         : 1
+Bronze         : 1
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | SMA | Rank 2 | 00:33.44 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | SMA | Rank 1 | 00:27.81 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 3 | 00:26.31 | FINISH
+
+AULIYA KHAIRUNNISA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 5
+Gold           : 0
+Silver         : 2
+Bronze         : 1
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 106 - 100M GAYA DADA PUTRI | PT | Rank 2 | 01:22.97 | FINISH
+  ACARA 114 - 50M GAYA DADA PUTRI | PT | Rank 3 | 00:37.09 | FINISH
+  ACARA 116 - 200M GAYA GANTI PUTRI | PT | Rank 5 | 02:57.38 | FINISH
+  ACARA 122 - 200M GAYA DADA PUTRI | PT | Rank 2 | 02:57.00 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 7 | 00:30.63 | FINISH
+
+MUTIARA SHAFIRA ISLAMI PUTRI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 5
+Gold           : 0
+Silver         : 2
+Bronze         : 1
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | PT | Rank 6 | 02:27.81 | FINISH
+  ACARA 108 - 100M GAYA BEBAS PUTRI | PT | Rank 2 | 01:03.69 | FINISH
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | PT | Rank 5 | 01:13.44 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 2 | 00:30.53 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 3 | 00:29.56 | FINISH
+
+SATRIA SYAIKH
+------------------------------------------------------------------------------------------
+Instansi       : MAULANA RAHARJA SMA KESATUAN BANGSA YOGYAKARTA
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 4
+Gold           : 0
+Silver         : 2
+Bronze         : 1
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | SMA | Rank 2 | 01:05.03 | FINISH
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | SMA | Rank 2 | 02:30.19 | FINISH
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | SMA | Rank 3 | 00:31.09 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 7 | 00:28.28 | FINISH
+
+KINARA RAFATHIYA AILA
+------------------------------------------------------------------------------------------
+Instansi       : PKBM BINA KARYA SUNAN PANDANARAN
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 2
+Bronze         : 1
+Podium         : 3
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | SMA | Rank 3 | 02:55.91 | FINISH
+  ACARA 106 - 100M GAYA DADA PUTRI | SMA | Rank 2 | 01:46.66 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | SMA | Rank 2 | 00:31.81 | FINISH
+
+ALEESYA DANIA NUGRAHENI
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 4 YOGYAKARTA
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 1
+Silver         : 1
+Bronze         : 0
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 114 - 50M GAYA DADA PUTRI | SMA | Rank 1 | 00:40.88 | FINISH
+  ACARA 122 - 200M GAYA DADA PUTRI | SMA | Rank 2 | 03:16.69 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | SMA | Rank 4 | 00:32.28 | FINISH
+
+NOR
+------------------------------------------------------------------------------------------
+Instansi       : MAN ADITYA ARSITO SMA NEGERI 2 NGAGLIK
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 1
+Silver         : 1
+Bronze         : 0
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | SMA | Rank 2 | 00:30.81 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 1 | 00:26.23 | FINISH
+
+SHADILLA RIZKI RA
+------------------------------------------------------------------------------------------
+Instansi       : MADHANI UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 1
+Silver         : 0
+Bronze         : 1
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | PT | Rank 3 | 02:17.53 | FINISH
+  ACARA 108 - 100M GAYA BEBAS PUTRI | PT | Rank 4 | 01:05.16 | FINISH
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | PT | Rank 1 | 01:08.13 | FINISH
+
+KHAIRUNNISA ALYA AZIZAH
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 4
+Gold           : 0
+Silver         : 2
+Bronze         : 0
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | PT | Rank 2 | 01:12.31 | FINISH
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | PT | Rank 2 | 02:40.75 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 7 | 00:31.88 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 4 | 00:33.94 | FINISH
+
+BRYAN RA
+------------------------------------------------------------------------------------------
+Instansi       : MADHAN PUTRA UIN SUNAN KALIJAGA YOGYAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 8
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | PT | Rank 8 | 02:14.59 | FINISH
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | PT | Rank 3 | 01:05.47 | FINISH
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 10 | 01:00.84 | FINISH
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | PT | Rank 8 | 01:05.94 | FINISH
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | PT | Rank 4 | 02:35.00 | FINISH
+  ACARA 115 - 200M GAYA GANTI PUTRA | PT | Rank 9 | 02:36.66 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 6 | 00:27.09 | FINISH
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | PT | Rank 2 | 00:30.16 | FINISH
+
+ERVIN ALVIANA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 5
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | PT | Rank 5 | 02:05.38 | FINISH
+  ACARA 105 - 100M GAYA DADA PUTRA | PT | Rank 3 | 01:11.19 | FINISH
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | PT | Rank 5 | 02:39.41 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 8 | 00:27.69 | FINISH
+  ACARA 121 - 200M GAYA DADA PUTRA | PT | Rank 2 | 02:34.53 | FINISH
+
+NAYLA SHOFIARANI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NGUDI WALUYO
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 5
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | PT | Rank 4 | 02:21.31 | FINISH
+  ACARA 106 - 100M GAYA DADA PUTRI | PT | Rank 4 | 01:27.75 | FINISH
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | PT | Rank 3 | 01:09.84 | FINISH
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | PT | Rank 4 | 02:51.81 | FINISH
+  ACARA 116 - 200M GAYA GANTI PUTRI | PT | Rank 2 | 02:39.84 | FINISH
+
+DZAHABI FALAH ABDILLAH
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 4
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | PT | Rank 2 | 01:05.34 | FINISH
+  ACARA 115 - 200M GAYA GANTI PUTRA | PT | Rank 5 | 02:26.78 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 10 | 00:28.00 | FINISH
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | PT | Rank 3 | 00:30.72 | FINISH
+
+GINANJAR MUHAM
+------------------------------------------------------------------------------------------
+Instansi       : MAD SYATHO MAN 1 KEBUMEN
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 4
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | SMA | Rank 2 | 01:17.05 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | SMA | Rank 3 | 00:33.97 | FINISH
+  ACARA 121 - 200M GAYA DADA PUTRA | SMA | Rank 5 | 02:57.53 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 9 | 00:28.94 | FINISH
+
+MUHAM
+------------------------------------------------------------------------------------------
+Instansi       : MAD ABYAN IRSYAD UNIVERSITAS NEGERI SEMARANG
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 4
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 2 | 00:56.38 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 9 | 00:33.41 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 7 | 00:27.69 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 3 | 00:25.66 | FINISH
+
+ALOYSIA NAYUNDYA PUTRI UMBARA
+------------------------------------------------------------------------------------------
+Instansi       : SMA LABSCHOOL UNY
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | SMA | Rank 2 | 02:42.53 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | SMA | Rank 3 | 00:36.66 | FINISH
+
+WIAN WIGUNI EKOHADI
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 1 WATES
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 108 - 100M GAYA BEBAS PUTRI | SMA | Rank 2 | 01:12.72 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | SMA | Rank 3 | 00:32.09 | FINISH
+
+PUTU DYASTI ANINDYA
+------------------------------------------------------------------------------------------
+Instansi       : MAHARANI UNIVERSITAS DIPONEGORO
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 2
+Podium         : 2
+DQ             : 0
+
+HASIL:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | PT | Rank 3 | 01:14.56 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 3 | 00:33.88 | FINISH
+
+TANIA SHIFA AQILA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 4
+Gold           : 1
+Silver         : 0
+Bronze         : 0
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | PT | Rank 5 | 01:15.44 | FINISH
+  ACARA 108 - 100M GAYA BEBAS PUTRI | PT | Rank 6 | 01:06.56 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 5 | 00:34.09 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 1 | 00:28.91 | FINISH
+
+SEBASTIAN FREDERICK HARSONO
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS STIKUBANK
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 1
+Silver         : 0
+Bronze         : 0
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 4 | 00:31.91 | FINISH
+  ACARA 115 - 200M GAYA GANTI PUTRA | PT | Rank 1 | 02:18.09 | FINISH
+
+SHOBRUL
+------------------------------------------------------------------------------------------
+Instansi       : MALIKIL ALIM UNIVERSITAS STIKUBANK
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 1
+Silver         : 0
+Bronze         : 0
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | PT | Rank 1 | 00:57.72 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 4 | 00:26.81 | FINISH
+
+ADELLINO PUTRA ADRIANTOKO
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 1 GAMPING
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 1
+Gold           : 1
+Silver         : 0
+Bronze         : 0
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 121 - 200M GAYA DADA PUTRA | SMA | Rank 1 | 02:36.50 | FINISH
+
+GRACE APRILIA LEISUBUN
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 1 GAMPING
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 1
+Silver         : 0
+Bronze         : 0
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 116 - 200M GAYA GANTI PUTRI | SMA | Rank 1 | 02:54.81 | FINISH
+
+NAJLA RIZKI AGUSTINA
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 1 PENGASIH
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 1
+Silver         : 0
+Bronze         : 0
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | SMA | Rank 1 | 01:28.41 | FINISH
+
+ALVINO DIKA WIJAYA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS STIKUBANK
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 1
+Bronze         : 0
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | PT | Rank 2 | 02:02.03 | FINISH
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 4 | 00:56.59 | FINISH
+
+AGASTYA DA
+------------------------------------------------------------------------------------------
+Instansi       : MAR PRAMOEDYA SMA LABSCHOOL UNY
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 1
+Gold           : 0
+Silver         : 1
+Bronze         : 0
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | SMA | Rank 2 | 00:28.28 | FINISH
+
+INDIRA KHANSA ADWA KHARI
+------------------------------------------------------------------------------------------
+Instansi       : SMA SMA NEGERI 2 NGAGLIK
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 0
+Silver         : 1
+Bronze         : 0
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | SMA | Rank 2 | 00:34.78 | FINISH
+
+NATHANIA ALUNA KINANTHI
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 2 KEBUMEN
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 0
+Silver         : 1
+Bronze         : 0
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | SMA | Rank 2 | 01:45.06 | FINISH
+
+PRAMESTI AQILA DARLENE
+------------------------------------------------------------------------------------------
+Instansi       : SMA BUDI MULIA DUA
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 0
+Silver         : 1
+Bronze         : 0
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 116 - 200M GAYA GANTI PUTRI | SMA | Rank 2 | 03:38.50 | FINISH
+
+XAVIERO SHAFREY PARENGKUAN
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PERTAMINA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 5
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | PT | Rank 6 | 02:07.30 | FINISH
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | PT | Rank 5 | 01:02.19 | FINISH
+  ACARA 115 - 200M GAYA GANTI PUTRA | PT | Rank 4 | 02:25.34 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 3 | 00:26.72 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 6 | 00:26.41 | FINISH
+
+KHALIF ZULFAHMI AH
+------------------------------------------------------------------------------------------
+Instansi       : MAD UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 4
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | PT | Rank 4 | 02:04.84 | FINISH
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 5 | 00:57.56 | FINISH
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | PT | Rank 3 | 01:00.94 | FINISH
+  ACARA 115 - 200M GAYA GANTI PUTRA | PT | Rank 6 | 02:28.59 | FINISH
+
+DAFFA ARRIDHO PRATA
+------------------------------------------------------------------------------------------
+Instansi       : MA ZARLI UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | PT | Rank 4 | 01:01.72 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 3 | 00:31.88 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 5 | 00:27.09 | FINISH
+
+DAYANG AYU
+------------------------------------------------------------------------------------------
+Instansi       : MARIMBI UNESA 5 MAGETAN
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 106 - 100M GAYA DADA PUTRI | PT | Rank 3 | 01:25.19 | FINISH
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | PT | Rank 6 | 01:16.31 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 4 | 00:31.47 | FINISH
+
+EIFFELYN KARINZA KU
+------------------------------------------------------------------------------------------
+Instansi       : MARTA UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | PT | Rank 4 | 01:12.78 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 3 | 00:31.25 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 12 | 00:31.97 | FINISH
+
+MARVEL NUR PUTRA PER
+------------------------------------------------------------------------------------------
+Instansi       : MANA SMK NEGERI 1 WONOSARI
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | SMA | Rank 3 | 01:10.63 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | SMA | Rank 7 | 00:40.88 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 10 | 00:30.70 | FINISH
+
+NATHANIEL ADRIAN YOSUA
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 1 GAMPING
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | SMA | Rank 3 | 01:18.63 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | SMA | Rank 4 | 00:35.06 | FINISH
+  ACARA 121 - 200M GAYA DADA PUTRA | SMA | Rank 4 | 02:56.97 | FINISH
+
+SYABILLA RIZKIA PUTRI R
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | PT | Rank 4 | 01:15.28 | FINISH
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | PT | Rank 3 | 02:44.66 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 8 | 00:36.09 | FINISH
+
+IRSYAD TAUFIQURRAH
+------------------------------------------------------------------------------------------
+Instansi       : MAN UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | PT | Rank 4 | 01:11.63 | FINISH
+  ACARA 121 - 200M GAYA DADA PUTRA | PT | Rank 3 | 02:39.69 | FINISH
+
+MALVA LATISHA
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGRI 10 YOGYAKARTA
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+Podium         : 1
+DQ             : 0
+
+HASIL:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | SMA | Rank 3 | 01:34.88 | FINISH
+
+M. HARSEN NUR FADLI
+------------------------------------------------------------------------------------------
+Instansi       : AKADEMI KEPOLISIAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 6
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | PT | Rank 10 | 02:33.78 | FINISH
+  ACARA 105 - 100M GAYA DADA PUTRA | PT | Rank 11 | 01:24.38 | FINISH
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 13 | 01:07.66 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 20 | 00:38.13 | FINISH
+  ACARA 121 - 200M GAYA DADA PUTRA | PT | Rank 6 | 03:08.13 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 20 | 00:29.28 | FINISH
+
+ANDI RHAFLI SIDUPPA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 5
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | PT | Rank 9 | 01:19.22 | FINISH
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 7 | 00:59.25 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 19 | 00:35.75 | FINISH
+  ACARA 115 - 200M GAYA GANTI PUTRA | PT | Rank 11 | 02:39.06 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 9 | 00:27.91 | FINISH
+
+ALVINA ALYA SALSABILA
+------------------------------------------------------------------------------------------
+Instansi       : AKADEMI KEPOLISIAN
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 4
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 106 - 100M GAYA DADA PUTRI | PT | Rank 9 | 01:42.59 | FINISH
+  ACARA 114 - 50M GAYA DADA PUTRI | PT | Rank 8 | 00:43.19 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 16 | 00:40.25 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 16 | 00:34.00 | FINISH
+
+ARRCHELA AL FAJR SUPRIADI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 4
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | PT | Rank 5 | 02:27.00 | FINISH
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | PT | Rank 7 | 01:17.16 | FINISH
+  ACARA 116 - 200M GAYA GANTI PUTRI | PT | Rank 4 | 02:46.56 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 10 | 00:37.38 | FINISH
+
+LUCIENNE BENEDETTA VALERIE ARIVIANTO
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 4
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | PT | Rank 7 | 02:28.50 | FINISH
+  ACARA 108 - 100M GAYA BEBAS PUTRI | PT | Rank 9 | 01:09.00 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 10 | 00:33.22 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 13 | 00:32.16 | FINISH
+
+NAYLA GRIZHELDA PUTRI SALSABILA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 4
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | PT | Rank 6 | 01:17.28 | FINISH
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | PT | Rank 5 | 02:51.95 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 9 | 00:32.09 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 7 | 00:35.69 | FINISH
+
+RAFA ADITYA NUGRAHA
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 2 PURWOREJO
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 4
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | SMA | Rank 4 | 01:26.84 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | SMA | Rank 6 | 00:39.70 | FINISH
+  ACARA 121 - 200M GAYA DADA PUTRA | SMA | Rank 6 | 03:09.95 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 11 | 00:30.91 | FINISH
+
+ALIKA DAFFA ZAHROTUSSITA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS SEBELAS MARET
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 106 - 100M GAYA DADA PUTRI | PT | Rank 6 | 01:31.56 | FINISH
+  ACARA 114 - 50M GAYA DADA PUTRI | PT | Rank 6 | 00:40.84 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 12 | 00:33.94 | FINISH
+
+ANINDYA HAZA LARIZQUNA MINNAFADIN
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | PT | Rank 9 | 02:33.75 | FINISH
+  ACARA 108 - 100M GAYA BEBAS PUTRI | PT | Rank 10 | 01:09.47 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 10 | 00:31.16 | FINISH
+
+ATHAR RAJENDRA PUTRA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS SEBELAS MARET
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | PT | Rank 5 | 01:12.78 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 8 | 00:32.94 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 5 | 00:26.06 | FINISH
+
+BRILLIANT SYAH LUTHAR
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 17 | 01:04.31 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 14 | 00:59.66 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 19 | 00:44.81 | FINISH
+
+CLAUDIA IVONNE PURWANTO
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI SEMARANG
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | PT | Rank 7 | 01:22.19 | FINISH
+  ACARA 116 - 200M GAYA GANTI PUTRI | PT | Rank 6 | 03:02.91 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 9 | 00:36.72 | FINISH
+
+DANUR WINDO
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS DIPONEGORO
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | PT | Rank 6 | 01:03.75 | FINISH
+  ACARA 115 - 200M GAYA GANTI PUTRA | PT | Rank 7 | 02:29.22 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 14 | 00:28.63 | FINISH
+
+DZULKIFLI RASYIQ
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 17 | 00:35.03 | FINISH
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | PT | Rank 7 | 00:33.84 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 13 | 00:27.19 | FINISH
+
+GLENN BRANDON HALOMOAN SINAGA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 11 | 01:01.19 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 18 | 00:35.41 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 13 | 00:27.19 | FINISH
+
+JEREMY RAFAEL SANTOSO
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS DIPONEGORO
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | PT | Rank 6 | 01:14.50 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 11 | 00:33.63 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 15 | 00:27.72 | FINISH
+
+KAFKA MU'IZZA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | PT | Rank 10 | 02:48.56 | FINISH
+  ACARA 116 - 200M GAYA GANTI PUTRI | PT | Rank 8 | 03:23.06 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 11 | 00:39.56 | FINISH
+
+M. RIDWAN
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI SEMARANG
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 21 | 00:40.44 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 15 | 00:30.00 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 17 | 00:28.34 | FINISH
+
+MOCHAM
+------------------------------------------------------------------------------------------
+Instansi       : MAD RIZAL FADHILAH UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | PT | Rank 4 | 01:13.88 | FINISH
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | PT | Rank 6 | 02:47.88 | FINISH
+  ACARA 115 - 200M GAYA GANTI PUTRA | PT | Rank 10 | 02:37.75 | FINISH
+
+MUHAM
+------------------------------------------------------------------------------------------
+Instansi       : MAD FARIZ AL FAREL UNIVERSITAS DIPONEGORO
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | PT | Rank 7 | 01:17.44 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 6 | 00:31.98 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 9 | 00:26.91 | FINISH
+
+MUHAM
+------------------------------------------------------------------------------------------
+Instansi       : MAD LAGUNA ARYANTA UNIVERSITAS NEGERI SEMARANG
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | PT | Rank 8 | 01:17.59 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 14 | 00:34.47 | FINISH
+  ACARA 121 - 200M GAYA DADA PUTRA | PT | Rank 5 | 02:57.59 | FINISH
+
+MUHAM
+------------------------------------------------------------------------------------------
+Instansi       : MAD RAMADHAN ISLAMI PUTRA UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | PT | Rank 9 | 01:09.44 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 13 | 00:28.56 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 9 | 00:26.91 | FINISH
+
+PARLINDUNGAN MULIA NST
+------------------------------------------------------------------------------------------
+Instansi       : AKADEMI KEPOLISIAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 105 - 100M GAYA DADA PUTRA | PT | Rank 10 | 01:21.44 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 15 | 00:34.84 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 21 | 00:31.94 | FINISH
+
+PRADIPTA CAHYA ANGGRAINI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 116 - 200M GAYA GANTI PUTRI | PT | Rank 7 | 03:10.50 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 13 | 00:34.22 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 11 | 00:31.66 | FINISH
+
+RAFA IBRAHIM SIREGAR
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS ADHYAKSA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | PT | Rank 7 | 02:13.03 | FINISH
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 6 | 00:58.88 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 11 | 00:26.94 | FINISH
+
+VIONA ALTA ZEVINA
+------------------------------------------------------------------------------------------
+Instansi       : AKADEMI KEPOLISIAN
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 108 - 100M GAYA BEBAS PUTRI | PT | Rank 11 | 01:11.28 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 6 | 00:35.38 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 9 | 00:31.09 | FINISH
+
+ZHAFIRA PUTRI ATHA NASYA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 108 - 100M GAYA BEBAS PUTRI | PT | Rank 5 | 01:06.06 | FINISH
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 6 | 00:31.75 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 4 | 00:30.06 | FINISH
+
+ABDILLAH KURDI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS ISLAM INDONESIA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 13 | 00:34.25 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 22 | 00:32.00 | FINISH
+
+ABDULLAH KISHA VIENTIANE DEYUNO
+------------------------------------------------------------------------------------------
+Instansi       : MA SUNAN PANDANARAN
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | SMA | Rank 8 | 00:43.63 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 14 | 00:34.81 | FINISH
+
+ALDYAZ BUDI PRATA
+------------------------------------------------------------------------------------------
+Instansi       : MA UNIVERSITAS SEBELAS MARET
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 16 | 00:34.94 | FINISH
+  ACARA 121 - 200M GAYA DADA PUTRA | PT | Rank 4 | 02:57.06 | FINISH
+
+ALEXANDER BRAMANTIO WIDIANTO
+------------------------------------------------------------------------------------------
+Instansi       : INSTITUT TEKNOLOGI SEPULUH NOPEMBER
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | PT | Rank 9 | 00:38.38 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 26 | 00:31.69 | FINISH
+
+ALIVIA PRAMESTI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS SEBELAS MARET
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 108 - 100M GAYA BEBAS PUTRI | PT | Rank 7 | 01:07.56 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 6 | 00:30.25 | FINISH
+
+ANANDA MAHARANI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 114 - 50M GAYA DADA PUTRI | PT | Rank 9 | 00:46.53 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 12 | 00:42.41 | FINISH
+
+ANDIKA BINTANG AT
+------------------------------------------------------------------------------------------
+Instansi       : MAJA UNIVERSITAS TUNAS PEMBANGUNAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 22 | 00:42.28 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 30 | 00:34.72 | FINISH
+
+ARGALANG ICHSANANDRI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS SEBELAS MARET
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 23 | 00:42.97 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 25 | 00:31.28 | FINISH
+
+ATHAYA RAISSYAFI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS SEBELAS MARET
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 9 | 01:00.38 | FINISH
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 10 | 00:33.59 | FINISH
+
+AWWALINUUR RAAFI ARYADI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS DIPONEGORO
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 7 | 00:32.44 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 7 | 00:26.66 | FINISH
+
+BARA
+------------------------------------------------------------------------------------------
+Instansi       : MARBISUK PANDJAITAN AKADEMI KEPOLISIAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 24 | 00:45.59 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 29 | 00:33.97 | FINISH
+
+BERNADETHA AMELIA WIDIANTO
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS AIRLANGGA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 106 - 100M GAYA DADA PUTRI | PT | Rank 8 | 01:40.34 | FINISH
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | PT | Rank 13 | 00:42.78 | FINISH
+
+CHELSEA HANI
+------------------------------------------------------------------------------------------
+Instansi       : MARCELIA SUNDAWA UNIVERSITAS AIRLANGGA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 106 - 100M GAYA DADA PUTRI | PT | Rank 10 | 01:47.98 | FINISH
+  ACARA 114 - 50M GAYA DADA PUTRI | PT | Rank 10 | 00:48.66 | FINISH
+
+DANESS DEWI FORTUNA WIDODO
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS AIRLANGGA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 15 | 00:39.56 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 18 | 00:38.66 | FINISH
+
+DANISH RAFIE PURWANTONO
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS AIRLANGGA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 16 | 00:30.09 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 16 | 00:27.97 | FINISH
+
+DEAN KAYLA AVERILL AGISCA PUTRI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS AIRLANGGA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 14 | 00:37.56 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 17 | 00:35.09 | FINISH
+
+DIFIE MUHAM
+------------------------------------------------------------------------------------------
+Instansi       : MAD AKHTAR UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 18 | 00:31.34 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 22 | 00:29.41 | FINISH
+
+FABREGAS AZMI NARARYA
+------------------------------------------------------------------------------------------
+Instansi       : SMK MUHAMMADIYAH PRAMBANAN
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 1
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | SMA | Rank DQ | DQ | DQ
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 13 | 00:34.53 | FINISH
+
+FRANCESCO XAVIER RAJA KARO SEKALI
+------------------------------------------------------------------------------------------
+Instansi       : AKADEMI KEPOLISIAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 20 | 00:31.72 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 23 | 00:29.84 | FINISH
+
+I GEDE SHRI SUBAGIA SUNO H.
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS ATMA JAYA YOGYAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 1
+
+HASIL:
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | PT | Rank DQ | DQ | DQ
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | PT | Rank 8 | 03:03.19 | FINISH
+
+IBRAHIM SHAH AKBAR
+------------------------------------------------------------------------------------------
+Instansi       : SMA BUDI MULIA DUA
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | SMA | Rank 6 | 00:53.44 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 15 | 00:38.84 | FINISH
+
+JAVIER FARHAN SYARIF
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS SEBELAS MARET
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | PT | Rank 8 | 00:34.94 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 20 | 00:29.28 | FINISH
+
+MUHA
+------------------------------------------------------------------------------------------
+Instansi       : MAD NGAFIF SYUKRI UNIVERSITAS NEGERI SEMARANG
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 121 - 200M GAYA DADA PUTRA | PT | Rank 7 | 03:20.59 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 19 | 00:28.75 | FINISH
+
+MUHAM
+------------------------------------------------------------------------------------------
+Instansi       : MAD GANIS SAYOGYO UNIVERSITAS AIRLANGGA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 17 | 00:30.66 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 12 | 00:27.13 | FINISH
+
+MUHAM
+------------------------------------------------------------------------------------------
+Instansi       : MAD RIFQI HUMAM ALREDO UNIVERSITAS SEBELAS MARET
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 19 | 00:31.47 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 18 | 00:28.44 | FINISH
+
+NARA NANDHITYA IQBAL
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 115 - 200M GAYA GANTI PUTRA | PT | Rank 8 | 02:30.81 | FINISH
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 11 | 00:28.19 | FINISH
+
+NAUFAL RIZKY NUGROHO
+------------------------------------------------------------------------------------------
+Instansi       : AKADEMI KEPOLISIAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 14 | 01:14.38 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 24 | 00:30.61 | FINISH
+
+NAYLA LATISHA KURNIA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 106 - 100M GAYA DADA PUTRI | PT | Rank 5 | 01:30.58 | FINISH
+  ACARA 114 - 50M GAYA DADA PUTRI | PT | Rank 4 | 00:40.59 | FINISH
+
+RASYAD SATYA MUTTAQIN
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PADJADJARAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | PT | Rank 12 | 00:28.44 | FINISH
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | PT | Rank 4 | 00:31.19 | FINISH
+
+RESTIKA ARI FAT
+------------------------------------------------------------------------------------------
+Instansi       : MAWATI UNIVERSITAS NEGERI SEMARANG
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 106 - 100M GAYA DADA PUTRI | PT | Rank 7 | 01:36.59 | FINISH
+  ACARA 114 - 50M GAYA DADA PUTRI | PT | Rank 7 | 00:42.19 | FINISH
+
+REZVAN NARENDRA
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 1 PENGASIH
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | SMA | Rank 4 | 00:32.41 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 5 | 00:28.22 | FINISH
+
+RIDHO FADHURROH
+------------------------------------------------------------------------------------------
+Instansi       : MAN UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 5 | 00:31.93 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 4 | 00:25.88 | FINISH
+
+RISNA RA
+------------------------------------------------------------------------------------------
+Instansi       : MADANIA PRIHATNI UNIVERSITAS NEGERI YOGYAKARTA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | PT | Rank 8 | 02:32.88 | FINISH
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | PT | Rank 8 | 01:27.09 | FINISH
+
+SAMUEL REVAN HARSONO
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS STIKUBANK
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | PT | Rank 9 | 02:15.56 | FINISH
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | PT | Rank 5 | 01:15.22 | FINISH
+
+SHAIN
+------------------------------------------------------------------------------------------
+Instansi       : MAHESSA KURNIAWAN SMA NEGRI 4 YOGYAKARTA
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | SMA | Rank 5 | 00:32.91 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 5 | 00:28.22 | FINISH
+
+SHIFI SHIFNA JAYYID
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 114 - 50M GAYA DADA PUTRI | PT | Rank 5 | 00:40.81 | FINISH
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 8 | 00:30.81 | FINISH
+
+SULTHAN SIRAJH DHAIFULLAH
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 12 | 01:01.75 | FINISH
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 7 | 00:26.66 | FINISH
+
+AKRAM ZIYAD
+------------------------------------------------------------------------------------------
+Instansi       : POLITEKNIK LPP
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 27 | 00:33.06 | FINISH
+
+AXEL KEZI SANTOSO
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 1 PENGASIH
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 12 | 00:31.91 | FINISH
+
+BHI
+------------------------------------------------------------------------------------------
+Instansi       : SMA DIMITRI HADI SULISTYO SMA LABSCHOOL UNY
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 4 | 00:28.00 | FINISH
+
+DAINOVIEN
+------------------------------------------------------------------------------------------
+Instansi       : MARCHMAURREL DIRANGGA AL SHERARD UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 12 | 00:34.16 | FINISH
+
+DENITA DWITIYA
+------------------------------------------------------------------------------------------
+Instansi       : MARTA LULA ANISA UNIVERSITAS GADJAH MADA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 14 | 00:32.19 | FINISH
+
+MAULA AKSA PRAMADHA
+------------------------------------------------------------------------------------------
+Instansi       : SMA BUDI MULIA DUA
+Kategori       : SMA
+Gender         : PUTRA
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 123 - 50M GAYA BEBAS PUTRA | SMA | Rank 16 | 00:50.31 | FINISH
+
+MOHAM
+------------------------------------------------------------------------------------------
+Instansi       : MAD FAJAR NUGROHO AKADEMI KEPOLISIAN
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 113 - 50M GAYA DADA PUTRA | PT | Rank 25 | 00:48.69 | FINISH
+
+MUHA
+------------------------------------------------------------------------------------------
+Instansi       : MAD SATRIA GUMILANG UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | PT | Rank 7 | 02:59.91 | FINISH
+
+NAHARI NIHAYATUR RAH
+------------------------------------------------------------------------------------------
+Instansi       : MA SMA NEGERI 1 KALASAN
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 124 - 50M GAYA BEBAS PUTRI | SMA | Rank 6 | 00:37.81 | FINISH
+
+NAUFAL ADRIAN AGDYANSYACH
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS DIPONEGORO
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 123 - 50M GAYA BEBAS PUTRA | PT | Rank 28 | 00:33.75 | FINISH
+
+NAYRA ALIIFA ASMORO
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS DIPONEGORO
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | PT | Rank 11 | 00:33.59 | FINISH
+
+PARISHA BANDERASH
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI JAKARTA
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | PT | Rank 6 | 03:05.75 | FINISH
+
+RAISYA GHANTARI
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS DIPONEGORO
+Kategori       : PT
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 124 - 50M GAYA BEBAS PUTRI | PT | Rank 15 | 00:33.16 | FINISH
+
+RANAA RAISYA DHIYA'ULHAQ
+------------------------------------------------------------------------------------------
+Instansi       : SMA NEGERI 1 PENGASIH
+Kategori       : SMA
+Gender         : PUTRI
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | SMA | Rank 4 | 01:37.28 | FINISH
+
+SEPTIAN NUR SYABANA
+------------------------------------------------------------------------------------------
+Instansi       : UNIVERSITAS NEGERI YOGYAKARTA
+Kategori       : PT
+Gender         : PUTRA
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+Podium         : 0
+DQ             : 0
+
+HASIL:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | PT | Rank 8 | 01:00.34 | FINISH

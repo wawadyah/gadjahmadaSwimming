@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { compareBukuAcara, deriveCategoryEventStatus, resolveEventNumber } from '@/lib/eventStatus'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function extractToken(req: NextRequest): string {
   const authHeader = req.headers.get('authorization')
@@ -16,7 +16,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
   const token = extractToken(req)
   if (!token) return null
   try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
+    return jwt.verify(token, getJwtSecret()) as { id: string; role: string }
   } catch {
     return null
   }

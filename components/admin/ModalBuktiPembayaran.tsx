@@ -1,6 +1,8 @@
   'use client'
   import React, { useState } from 'react'
   import { Icon } from '@iconify/react'
+  import { AppDialog } from '@/components/ui/overlays'
+  import { Skeleton } from '@/components/ui/loading'
 
   interface ModalBuktiPembayaranProps {
     isOpen: boolean
@@ -32,24 +34,20 @@
     if (!isOpen) return null
 
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-        <div className="bg-white w-full max-w-[420px] rounded-3xl p-7 shadow-2xl relative flex flex-col gap-y-4 animate-in fade-in zoom-in-95 duration-200 max-h-[95vh] overflow-y-auto custom-scrollbar">
-
-          {/* Header Modal */}
-          <div className="flex items-center justify-between pb-1">
-            <h3 className="text-sm font-bold text-[#124747]">Bukti Pembayaran</h3>
-            <button
-              onClick={onClose}
-              className="text-gray-900 hover:text-red-500 text-xl font-black p-1 cursor-pointer transition-colors"
-            >
-              <Icon icon="mdi:close" />
-            </button>
-          </div>
+      <>
+        <AppDialog
+          open={isOpen && !isZoomed}
+          onOpenChange={(open) => {
+            if (!open) onClose()
+          }}
+          title="Bukti Pembayaran"
+          description={invoiceNumber}
+          size="sm"
+        >
+          <div className="flex flex-col gap-y-4">
 
           {/* Info Invoice */}
           <div className="flex flex-col gap-y-2 border-b border-gray-100 pb-4">
-            <h2 className="text-lg font-bold text-gray-900">{invoiceNumber}</h2>
-
             {manager && (
               <div className="flex justify-between items-center">
                 <span className="text-[11px] font-medium text-gray-500">Manager</span>
@@ -70,16 +68,22 @@
           {/* Gambar Bukti */}
           <div className="flex flex-col gap-y-2">
             <div
-              className="relative w-full h-[360px] rounded-xl overflow-hidden border border-gray-200 bg-gray-50 flex items-center justify-center cursor-zoom-in group shrink-0"
+              role={!imgError ? 'button' : undefined}
+              tabIndex={!imgError ? 0 : undefined}
+              aria-label={!imgError ? `Perbesar bukti pembayaran ${invoiceNumber}` : undefined}
+              onKeyDown={(e) => {
+                if (!imgError && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault()
+                  setIsZoomed(true)
+                }
+              }}
+              className="relative w-full h-[360px] rounded-xl overflow-hidden border border-gray-200 bg-gray-50 flex items-center justify-center cursor-zoom-in group shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#198182]"
               onClick={() => !imgError && setIsZoomed(true)}
             >
               {!imgError ? (
                 <>
                   {isImgLoading && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-y-2 bg-gray-50 text-gray-400 z-10">
-                      <Icon icon="mdi:loading" className="animate-spin text-4xl text-[#198182]" />
-                      <span className="text-[11px] font-medium">Memuat gambar...</span>
-                    </div>
+                    <Skeleton className="absolute inset-0 w-full h-full rounded-xl" />
                   )}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -108,7 +112,7 @@
               href={screenshotUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[11px] font-bold text-[#198182] hover:text-[#124747] flex items-center gap-x-1 self-end transition-colors"
+              className="min-h-10 inline-flex items-center gap-x-1 self-end text-[11px] font-bold text-[#198182] hover:text-[#124747] transition-colors px-1"
             >
               Buka di tab baru <Icon icon="mdi:open-in-new" />
             </a>
@@ -116,34 +120,40 @@
 
           {/* Tombol Tutup */}
           <button
+            type="button"
             onClick={onClose}
-            className="w-full bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold py-3 rounded-xl transition-colors mt-1"
+            className="w-full min-h-11 bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold py-3 rounded-xl transition-colors mt-1 cursor-pointer"
           >
             Tutup
           </button>
-        </div>
+          </div>
+        </AppDialog>
 
-        {/* Lightbox Zoom */}
-        {isZoomed && !imgError && (
-          <div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-6 cursor-zoom-out"
-            onClick={() => setIsZoomed(false)}
-          >
-            <button
-              onClick={() => setIsZoomed(false)}
-              className="absolute top-5 right-5 text-white text-2xl p-2 hover:text-gray-300"
-            >
-              <Icon icon="mdi:close" />
-            </button>
+        {/* Lightbox Zoom (sibling AppDialog — tidak nested) */}
+        <AppDialog
+          open={isOpen && isZoomed && !imgError}
+          onOpenChange={(open) => {
+            if (!open) setIsZoomed(false)
+          }}
+          title={`Pratinjau Bukti Pembayaran — ${invoiceNumber}`}
+          size="xl"
+        >
+          <div className="flex flex-col items-center gap-y-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={screenshotUrl}
               alt={`Bukti pembayaran ${invoiceNumber} (perbesar)`}
-              className="max-w-full max-h-full object-contain rounded-lg"
-              onClick={(e) => e.stopPropagation()}
+              className="max-w-full max-h-[75vh] object-contain rounded-lg"
             />
+            <button
+              type="button"
+              onClick={() => setIsZoomed(false)}
+              className="min-h-11 px-6 py-2.5 bg-[#124747] hover:bg-[#198182] text-white text-xs font-bold rounded-xl cursor-pointer transition-colors"
+            >
+              Kembali ke Detail
+            </button>
           </div>
-        )}
-      </div>
+        </AppDialog>
+      </>
     )
   }

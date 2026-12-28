@@ -2,11 +2,18 @@
 
 import React, { useState, useEffect } from 'react'
 import { Icon } from '@iconify/react'
-import Image from 'next/image'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import ModalDetailAtlet from '@/components/admin/ModalDetailAtlet'
+import { CardSkeleton, TableSkeleton, ProgressIndicator } from '@/components/ui/loading'
+import {
+  AdminPageLayout,
+  AdminPageHeader,
+  AdminStatCard,
+  AdminPagination,
+} from '@/components/admin/ui'
+import { notify } from '@/lib/toast'
 
 interface DocumentItem {
   id: string
@@ -73,7 +80,7 @@ export default function VerifDocsPage() {
   const [activeTab, setActiveTab] = useState<'PENDING' | 'REJECTED' | 'VERIFIED' | 'ALL'>('PENDING')
   const [jenjangFilter, setJenjangFilter] = useState<'ALL' | 'SMA' | 'PERGURUAN TINGGI'>('ALL')
   const [currentPage, setCurrentPage] = useState<number>(1)
-  const itemsPerPage = 10
+  const [itemsPerPage, setItemsPerPage] = useState<number>(10)
 
   const fetchAthletes = async () => {
     try {
@@ -85,6 +92,7 @@ export default function VerifDocsPage() {
       setAthletes(result.data || [])
     } catch (error) {
       console.error('Gagal memuat dokumen atlet:', error)
+      notify.error('Gagal memuat data dokumen atlet.')
     } finally {
       setLoading(false)
     }
@@ -133,10 +141,11 @@ export default function VerifDocsPage() {
   }
 
   const downloadVerifDocsPdf = () => {
+    if (isExporting) return
     try {
       setIsExporting(true)
       if (filteredAthletes.length === 0) {
-        alert("Tidak ada data untuk diekspor pada filter ini.")
+        notify.warning('Tidak ada data untuk diekspor pada filter ini.')
         return
       }
 
@@ -150,7 +159,7 @@ export default function VerifDocsPage() {
       doc.text(`Tanggal Ekspor: ${new Date().toLocaleDateString('id-ID')}`, 14, currentY + 5)
       
       const filterText = activeTab === 'ALL' ? 'Semua' : 
-                         activeTab === 'PENDING' ? 'Menunggu Verifikasi' : 
+                         activeTab === 'PENDING' ? 'Menunggu' : 
                          activeTab === 'REJECTED' ? 'Perlu Revisi' : 'Terverifikasi'
       doc.text(`Kategori Status: ${filterText}`, 14, currentY + 10)
       
@@ -170,7 +179,7 @@ export default function VerifDocsPage() {
 
         return [
           (index + 1).toString(),
-          a.id.substring(0, 8).toUpperCase(),
+          a.student_id || '-',
           a.full_name,
           normalizeJenjangDisplay(a.institution_type),
           a.institution || '-',
@@ -181,7 +190,7 @@ export default function VerifDocsPage() {
       // Desain tabel meniru standar format Buku Acara (garis hitam tebal)
       autoTable(doc, {
         startY: currentY,
-        head: [['No', 'ID', 'Nama Atlet', 'Jenjang', 'Sekolah / Institusi', 'Status Dokumen']],
+        head: [['No', 'NIS / NIM', 'Nama Atlet', 'Jenjang', 'Sekolah / Institusi', 'Status Dokumen']],
         body: bodyData,
         theme: 'plain',
         headStyles: { 
@@ -211,9 +220,10 @@ export default function VerifDocsPage() {
       })
 
       doc.save(`Laporan_Verif_Dokumen_${new Date().toISOString().split('T')[0]}.pdf`)
+      notify.success('Laporan PDF verifikasi dokumen berhasil diunduh!')
     } catch (err) {
       console.error(err)
-      alert("Terjadi kesalahan sistem saat mengekspor PDF.")
+      notify.error('Terjadi kesalahan sistem saat mengekspor PDF.')
     } finally {
       setIsExporting(false)
     }
@@ -221,90 +231,61 @@ export default function VerifDocsPage() {
 
   return (
     <>
-      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
-
-        {/* Header */}
-        <div className='flex items-start justify-between'>
-          <div className='flex flex-col gap-y-1.5'>
-            <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Verifikasi Dokumen</h1>
-            <p className='text-xs text-gray-500 font-medium'>Tinjau dan verifikasi dokumen atlet yang telah diunggah</p>
-          </div>
-          <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
-        </div>
-
-        {/* Top Cards */}
-        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
-          {/* Card 1: PENDING */}
-          <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100 flex flex-col justify-between min-h-[160px]">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-[45px] h-[45px] bg-[#FFF9E6] text-[#F39C12] rounded-full flex items-center justify-center text-2xl">
-                <Icon icon="mdi:alert" />
-              </div>
-              <div>
-                <h2 className="text-[28px] font-bold text-[#198182] leading-none">{loading ? '...' : countByStatus('PENDING')}</h2>
-                <p className="text-xs font-semibold text-[#198182] mt-1">Menunggu Verifikasi</p>
-              </div>
-            </div>
-            <div className='bg-gray-50 rounded-lg px-3 py-2'>
-              <span className='text-[10px] font-bold text-gray-700'>Memerlukan peninjauan segera</span>
-            </div>
-          </div>
-
-          {/* Card 2: REJECTED */}
-          <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100 flex flex-col justify-between min-h-[160px]">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-[45px] h-[45px] bg-[#FCE8E6] text-[#E63946] rounded-full flex items-center justify-center text-2xl">
-                <Icon icon="mdi:close-circle-outline" />
-              </div>
-              <div>
-                <h2 className="text-[28px] font-bold text-[#198182] leading-none">{loading ? '...' : countByStatus('REJECTED')}</h2>
-                <p className="text-xs font-semibold text-[#198182] mt-1">Perlu Revisi</p>
-              </div>
-            </div>
-            <div className='bg-[#FFF9E6]/50 rounded-lg px-3 py-2'>
-              <span className='text-[10px] font-bold text-[#124747]'>Dikembalikan ke manajer</span>
-            </div>
-          </div>
-
-          {/* Card 3: VERIFIED */}
-          <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100 flex flex-col justify-between min-h-[160px]">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-[45px] h-[45px] bg-[#E8F8F0] text-[#2ECC71] rounded-full flex items-center justify-center text-2xl">
-                <Icon icon="ep:success-filled" />
-              </div>
-              <div>
-                <h2 className="text-[28px] font-bold text-[#198182] leading-none">{loading ? '...' : countByStatus('VERIFIED')}</h2>
-                <p className="text-xs font-semibold text-[#198182] mt-1">Terverifikasi</p>
-              </div>
-            </div>
-            <div className='bg-gray-50 rounded-lg px-3 py-2'>
-              <span className='text-[10px] font-medium text-gray-500'>Sesuai ketentuan regulasi</span>
-            </div>
-          </div>
-
-          {/* Card 4: EXPORT */}
-          <div className="w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100 flex flex-col justify-between min-h-[160px]">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-[45px] h-[45px] bg-[#E6F3F3] text-[#198182] rounded-full flex items-center justify-center text-xl">
-                <Icon icon="fa7-solid:file-import" />
-              </div>
-              <div>
-                <h2 className="text-sm font-bold text-[#198182] leading-none mt-1">Export Data</h2>
-                <p className="text-[10px] font-semibold text-gray-500 mt-1">Ekspor PDF</p>
-              </div>
-            </div>
-            <button 
+      <AdminPageLayout>
+        <AdminPageHeader
+          title="Verifikasi Dokumen"
+          showLogo={false}
+          actions={
+            <button
+              type="button"
               onClick={downloadVerifDocsPdf}
               disabled={isExporting}
-              className={`w-full mt-4 bg-[#198182] hover:bg-[#14696a] text-white text-xs font-semibold py-2.5 px-3 rounded-lg flex items-center justify-between transition-all ${isExporting ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
+              className={`h-10 bg-[#198182] hover:bg-[#14696a] text-white text-xs font-semibold px-4 rounded-xl inline-flex items-center gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#198182] ${
+                isExporting ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+              }`}
+            >
+              <Icon icon="mdi:download" className="text-base" />
               <span>{isExporting ? 'Memproses...' : 'Unduh Data'}</span>
-              <Icon icon="mdi:arrow-right" className="text-sm" />
             </button>
-          </div>
+          }
+        />
+
+        {/* Top Cards */}
+        <div className='grid grid-cols-1 sm:grid-cols-3 gap-4'>
+          {loading && athletes.length === 0 ? (
+            <>
+              <CardSkeleton minHeightClass="min-h-[112px]" showAvatar lines={1} label="Memuat statistik menunggu..." />
+              <CardSkeleton minHeightClass="min-h-[112px]" showAvatar lines={1} label="Memuat statistik perlu revisi..." />
+              <CardSkeleton minHeightClass="min-h-[112px]" showAvatar lines={1} label="Memuat statistik terverifikasi..." />
+            </>
+          ) : (
+            <>
+              <AdminStatCard
+                label="Menunggu"
+                value={loading ? '...' : countByStatus('PENDING')}
+                icon="mdi:alert"
+                tone="warning"
+                actionRequired={countByStatus('PENDING') > 0}
+              />
+              <AdminStatCard
+                label="Perlu Revisi"
+                value={loading ? '...' : countByStatus('REJECTED')}
+                icon="mdi:close-circle-outline"
+                tone="danger"
+              />
+              <AdminStatCard
+                label="Terverifikasi"
+                value={loading ? '...' : countByStatus('VERIFIED')}
+                icon="ep:success-filled"
+                tone="success"
+              />
+            </>
+          )}
         </div>
 
         {/* Table Container */}
-        <div className='bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-4'>
+        <div className='gsc-table-card flex flex-col'>
+          <div className='p-5 pb-4 flex flex-col gap-y-4'>
 
           {/* Tabs, Filter Jenjang & Search */}
           <div className='flex flex-col md:flex-row md:items-center justify-between border-b border-gray-100 gap-y-4'>
@@ -318,7 +299,7 @@ export default function VerifDocsPage() {
                       : 'text-[#198182] border-b-2 border-[#198182]'
                       : 'text-gray-400'
                   }`}>
-                  {tab === 'PENDING' ? 'Menunggu Verifikasi'
+                  {tab === 'PENDING' ? 'Menunggu'
                     : tab === 'REJECTED' ? 'Perlu Revisi'
                     : tab === 'VERIFIED' ? 'Terverifikasi'
                     : 'Semua'}
@@ -330,7 +311,7 @@ export default function VerifDocsPage() {
               <select
                 value={jenjangFilter}
                 onChange={(e) => { setJenjangFilter(e.target.value as 'ALL' | 'SMA' | 'PERGURUAN TINGGI'); setCurrentPage(1) }}
-                className='px-3 py-2 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 bg-white focus:outline-none focus:border-[#198182] cursor-pointer'
+                className='h-10 px-3 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 bg-white focus:outline-none focus:border-[#198182] cursor-pointer'
               >
                 <option value="ALL">Semua Jenjang</option>
                 <option value="SMA">SMA</option>
@@ -342,16 +323,23 @@ export default function VerifDocsPage() {
                 <input type="text" value={searchQuery}
                   onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1) }}
                   placeholder="Cari nama, NIS/NIM, institusi..."
-                  className='pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs text-gray-800 placeholder:text-gray-400 bg-white focus:outline-none focus:border-[#198182] w-full md:w-60' />
+                  className='h-10 pl-9 pr-4 border border-gray-200 rounded-xl text-xs text-gray-800 placeholder:text-gray-400 bg-white focus:outline-none focus:border-[#198182] w-full md:w-60' />
               </div>
             </div>
           </div>
 
+          {loading && athletes.length > 0 && (
+            <ProgressIndicator label="Memperbarui daftar dokumen..." />
+          )}
+
           {/* Table */}
-          <div className='w-full overflow-x-auto'>
+          {loading && athletes.length === 0 ? (
+            <TableSkeleton rows={6} columns={8} label="Memuat daftar dokumen atlet..." />
+          ) : (
+          <div className='w-full overflow-auto max-h-[60vh] custom-scrollbar'>
             <table className='w-full text-left border-collapse'>
-              <thead>
-                <tr className='bg-gray-50/50 text-gray-500 text-[10px] font-bold border-b border-gray-100'>
+              <thead className='sticky top-0 z-10 bg-gray-50'>
+                <tr className='text-gray-500 text-[10px] font-bold border-b border-gray-100'>
                   <th className='py-3 px-4 rounded-tl-xl'>Nama Atlet</th>
                   <th className='py-3 px-4'>Gender</th>
                   <th className='py-3 px-4'>Jenjang</th>
@@ -363,9 +351,7 @@ export default function VerifDocsPage() {
                 </tr>
               </thead>
               <tbody className='divide-y divide-gray-100'>
-                {loading ? (
-                  <tr><td colSpan={8} className="text-center py-8 text-xs text-gray-400">Memuat data...</td></tr>
-                ) : paginatedAthletes.length === 0 ? (
+                {paginatedAthletes.length === 0 ? (
                   <tr><td colSpan={8} className="text-center py-8 text-xs text-gray-400">Tidak ada data atlet.</td></tr>
                 ) : (
                   paginatedAthletes.map((row) => {
@@ -384,7 +370,7 @@ export default function VerifDocsPage() {
                             </div>
                             <div>
                               <p className='text-xs font-bold text-gray-900'>{row.full_name}</p>
-                              <p className='text-[10px] text-gray-400'>{row.student_id || row.id.substring(0, 8).toUpperCase()}</p>
+                              <p className='text-[10px] text-gray-400'>{row.student_id || 'NIS/NIM belum diisi'}</p>
                             </div>
                           </div>
                         </td>
@@ -439,7 +425,7 @@ export default function VerifDocsPage() {
                               ))
                             )}
                             <span className={`text-[10px] font-bold mt-0.5 ${verifiedCount === totalDocs && totalDocs > 0 ? 'text-[#2ECC71]' : 'text-red-500'}`}>
-                              {verifiedCount}/{totalDocs} Verified
+                              {verifiedCount}/{totalDocs} Terverifikasi
                             </span>
                           </div>
                         </td>
@@ -471,9 +457,9 @@ export default function VerifDocsPage() {
                         </td>
                         <td className='py-4 px-4 text-center'>
                           {/* ✅ Kirim full object row ke handler */}
-                          <button onClick={() => handleOpenDetail(row)}
-                            className='bg-[#198182] hover:bg-[#124747] text-white text-[11px] font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer flex items-center gap-x-1 mx-auto'>
-                            Lihat Detail & Review <Icon icon="mdi:arrow-right" />
+                          <button type="button" onClick={() => handleOpenDetail(row)}
+                            className='min-h-11 bg-[#198182] hover:bg-[#124747] text-white text-[11px] font-bold px-4 py-2 rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-blue-gsc cursor-pointer inline-flex items-center gap-x-1 mx-auto'>
+                            Tinjau Dokumen <Icon icon="mdi:arrow-right" />
                           </button>
                         </td>
                       </tr>
@@ -483,35 +469,20 @@ export default function VerifDocsPage() {
               </tbody>
             </table>
           </div>
+          )}
 
-          <div className='border-t border-gray-100 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3'>
-            <span className='text-[11px] font-bold text-[#198182]'>
-              Menampilkan {filteredAthletes.length === 0 ? 0 : (safePage - 1) * itemsPerPage + 1}–{Math.min(safePage * itemsPerPage, filteredAthletes.length)} dari {filteredAthletes.length} data atlet
-            </span>
-            {totalPages > 1 && (
-              <div className='flex items-center gap-x-2'>
-                <button
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                  disabled={safePage === 1}
-                  className='px-2.5 py-1 border border-gray-200 rounded-lg text-xs font-bold text-gray-600 hover:border-[#198182] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
-                >
-                  <Icon icon="mdi:chevron-left" className="text-base" />
-                </button>
-                <span className='text-xs font-semibold text-gray-600'>
-                  Hal {safePage} / {totalPages}
-                </span>
-                <button
-                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                  disabled={safePage === totalPages}
-                  className='px-2.5 py-1 border border-gray-200 rounded-lg text-xs font-bold text-gray-600 hover:border-[#198182] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer'
-                >
-                  <Icon icon="mdi:chevron-right" className="text-base" />
-                </button>
-              </div>
-            )}
+          <AdminPagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            totalItems={filteredAthletes.length}
+            pageSize={itemsPerPage}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={(size) => { setItemsPerPage(size); setCurrentPage(1) }}
+            pageSizeOptions={[5, 10, 15, 25]}
+          />
           </div>
         </div>
-      </main>
+      </AdminPageLayout>
 
       {/* ✅ Kirim selectedAthlete (object) bukan selectedAthleteId (string) */}
       {isDetailOpen && selectedAthlete && (

@@ -1,0 +1,996 @@
+# STATISTIK - DETAIL INSTANSI
+
+Setiap instansi:
+- jumlah atlet unik
+- jumlah entry
+- jumlah event
+- atlet yang dikirim
+- event yang diikuti
+
+================================================================================
+DETAIL INSTANSI
+================================================================================
+
+AKADEMI KEPOLISIAN
+--------------------------------------------------------------------------------
+Atlet unik   : 8
+Total entry  : 25
+Jumlah event : 14
+
+EVENT YANG DIIKUTI:
+  101 200M GAYA BEBAS (PUTRA) | 1 atlet
+  105 100M GAYA DADA (PUTRA) | 2 atlet
+  106 100M GAYA DADA (PUTRI) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 2 atlet
+  108 100M GAYA BEBAS (PUTRI) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 4 atlet
+  114 50M GAYA DADA (PUTRI) | 1 atlet
+  115 200M GAYA GANTI (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 2 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  121 100M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 5 atlet
+  124 50M GAYA BEBAS (PUTRI) | 2 atlet
+
+ATLET:
+  M. Harsen Nur Fadli | 6 nomor | 6 entry
+  Alvina Alya Salsabila | 4 nomor | 4 entry
+  Parlindungan Mulia Nst | 4 nomor | 4 entry
+  Viona Alta Zevina | 3 nomor | 3 entry
+  Bara Marbisuk Pandjaitan | 2 nomor | 2 entry
+  Francesco Xavier Raja Karo Sekali | 2 nomor | 2 entry
+  Mohammad Fajar Nugroho | 2 nomor | 2 entry
+  Naufal Rizky Nugroho | 2 nomor | 2 entry
+
+
+INSTITUT TEKNOLOGI SEPULUH NOPEMBER
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 3
+Jumlah event : 3
+
+EVENT YANG DIIKUTI:
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Alexander Bramantio Widianto | 3 nomor | 3 entry
+
+
+MA SUNAN PANDANARAN
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 2
+Jumlah event : 2
+
+EVENT YANG DIIKUTI:
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Abdullah Kisha Vientiane Deyuno | 2 nomor | 2 entry
+
+
+MADRASAH ALIYAH NEGERI 2 YOGYAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 4
+Jumlah event : 4
+
+EVENT YANG DIIKUTI:
+  103 100M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  111 200M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 1 atlet
+
+ATLET:
+  Aryansyah Nur Arsyad | 4 nomor | 4 entry
+
+
+MAN 1 KEBUMEN
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 4
+Jumlah event : 4
+
+EVENT YANG DIIKUTI:
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  121 100M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Ginanjar Muhammad Syatho | 4 nomor | 4 entry
+
+
+PKBM BINA KARYA SUNAN PANDANARAN
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 3
+Jumlah event : 3
+
+EVENT YANG DIIKUTI:
+  102 200M GAYA BEBAS (PUTRI) | 1 atlet
+  106 100M GAYA DADA (PUTRI) | 1 atlet
+  124 50M GAYA BEBAS (PUTRI) | 1 atlet
+
+ATLET:
+  Kinara Rafathiya Aila | 3 nomor | 3 entry
+
+
+POLITEKNIK PEMBANGUNAN PERTANIAN YOGYAKARTA - MAGELANG
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 2
+Jumlah event : 2
+
+EVENT YANG DIIKUTI:
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+
+ATLET:
+  Raditya Damaris | 2 nomor | 2 entry
+
+
+SMA BOPKRI 2 YOGYAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 4
+Jumlah event : 4
+
+EVENT YANG DIIKUTI:
+  106 100M GAYA DADA (PUTRI) | 1 atlet
+  114 50M GAYA DADA (PUTRI) | 1 atlet
+  122 100M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 1 atlet
+
+ATLET:
+  Maysa Amelda Krisanti | 4 nomor | 4 entry
+
+
+SMA BOPKRI SATU YOGYAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 3
+Jumlah event : 3
+
+EVENT YANG DIIKUTI:
+  101 200M GAYA BEBAS (PUTRA) | 1 atlet
+  103 100M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Dionisius Chandra Kurniawan | 3 nomor | 3 entry
+
+
+SMA BUDI MULIA DUA
+--------------------------------------------------------------------------------
+Atlet unik   : 4
+Total entry  : 16
+Jumlah event : 8
+
+EVENT YANG DIIKUTI:
+  116 200M GAYA GANTI (PUTRI) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 2 atlet
+  124 50M GAYA BEBAS (PUTRI) | 2 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 4 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 4 atlet
+
+ATLET:
+  Pramesti Aqila Darlene | 6 nomor | 6 entry
+  Ibrahim Shah Akbar | 4 nomor | 4 entry
+  Maula Aksa Pramadha | 3 nomor | 3 entry
+  Shakira Rahmadhani | 3 nomor | 3 entry
+
+
+SMA KESATUAN BANGSA YOGYAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 4
+Jumlah event : 4
+
+EVENT YANG DIIKUTI:
+  103 100M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  111 200M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Satria Syaikh Maulana Raharja | 4 nomor | 4 entry
+
+
+SMA KOLESE DE BRITTO
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 6
+Jumlah event : 6
+
+EVENT YANG DIIKUTI:
+  101 200M GAYA BEBAS (PUTRA) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  115 200M GAYA GANTI (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  121 100M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Aloysius Frederick Clyton Agung | 6 nomor | 6 entry
+
+
+SMA LABSCHOOL UNY
+--------------------------------------------------------------------------------
+Atlet unik   : 4
+Total entry  : 9
+Jumlah event : 6
+
+EVENT YANG DIIKUTI:
+  102 200M GAYA BEBAS (PUTRI) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 4 atlet
+
+ATLET:
+  Aloysia Nayundya Putri Umbara | 3 nomor | 3 entry
+  Agastya Damar Pramoedya | 2 nomor | 2 entry
+  Arimbi Prameswari Listyani | 2 nomor | 2 entry
+  Bhisma Dimitri Hadi Sulistyo | 2 nomor | 2 entry
+
+
+SMA NEGERI 1 GAMPING
+--------------------------------------------------------------------------------
+Atlet unik   : 3
+Total entry  : 7
+Jumlah event : 5
+
+EVENT YANG DIIKUTI:
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  116 200M GAYA GANTI (PUTRI) | 1 atlet
+  121 100M GAYA KUPU-KUPU (PUTRA) | 2 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 2 atlet
+
+ATLET:
+  Nathaniel Adrian Yosua | 3 nomor | 3 entry
+  Adellino Putra Adriantoko | 2 nomor | 2 entry
+  Grace Aprilia Leisubun | 2 nomor | 2 entry
+
+
+SMA NEGERI 1 KALASAN
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 1
+Jumlah event : 1
+
+EVENT YANG DIIKUTI:
+  124 50M GAYA BEBAS (PUTRI) | 1 atlet
+
+ATLET:
+  Nahari Nihayatur Rahma | 1 nomor | 1 entry
+
+
+SMA NEGERI 1 KASIHAN
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 3
+Jumlah event : 3
+
+EVENT YANG DIIKUTI:
+  104 100M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  112 200M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 1 atlet
+
+ATLET:
+  Asfa Aulia Wulandari | 3 nomor | 3 entry
+
+
+SMA NEGERI 1 PENGASIH
+--------------------------------------------------------------------------------
+Atlet unik   : 4
+Total entry  : 9
+Jumlah event : 5
+
+EVENT YANG DIIKUTI:
+  104 100M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  110 200M GAYA DADA (PUTRI) | 1 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 2 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 4 atlet
+
+ATLET:
+  Rezvan Narendra | 3 nomor | 3 entry
+  Axel Kezi Santoso | 2 nomor | 2 entry
+  Najla Rizki Agustina | 2 nomor | 2 entry
+  Ranaa Raisya Dhiya'Ulhaq | 2 nomor | 2 entry
+
+
+SMA NEGERI 1 SEWON
+--------------------------------------------------------------------------------
+Atlet unik   : 2
+Total entry  : 9
+Jumlah event : 9
+
+EVENT YANG DIIKUTI:
+  102 200M GAYA BEBAS (PUTRI) | 1 atlet
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  108 100M GAYA BEBAS (PUTRI) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  121 100M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  124 50M GAYA BEBAS (PUTRI) | 1 atlet
+
+ATLET:
+  Nachrasya Alinea Azwa | 5 nomor | 5 entry
+  Muh Alif Abdi Negara | 4 nomor | 4 entry
+
+
+SMA NEGERI 1 WATES
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 2
+Jumlah event : 2
+
+EVENT YANG DIIKUTI:
+  108 100M GAYA BEBAS (PUTRI) | 1 atlet
+  124 50M GAYA BEBAS (PUTRI) | 1 atlet
+
+ATLET:
+  Wian Wiguni Ekohadi | 2 nomor | 2 entry
+
+
+SMA NEGERI 2 KEBUMEN
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 2
+Jumlah event : 2
+
+EVENT YANG DIIKUTI:
+  110 200M GAYA DADA (PUTRI) | 1 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+
+ATLET:
+  Nathania Aluna Kinanthi | 2 nomor | 2 entry
+
+
+SMA NEGERI 2 NGAGLIK
+--------------------------------------------------------------------------------
+Atlet unik   : 2
+Total entry  : 6
+Jumlah event : 5
+
+EVENT YANG DIIKUTI:
+  118 50M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 2 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 1 atlet
+
+ATLET:
+  Indira Khansa Adwa Kharisma | 3 nomor | 3 entry
+  Norman Aditya Arsito | 3 nomor | 3 entry
+
+
+SMA NEGERI 2 PLAYEN
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 5
+Jumlah event : 5
+
+EVENT YANG DIIKUTI:
+  107 100M GAYA BEBAS (PUTRA) | 1 atlet
+  109 200M GAYA DADA (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Najmi Athwi Fathin | 5 nomor | 5 entry
+
+
+SMA NEGERI 2 PURWOREJO
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 5
+Jumlah event : 5
+
+EVENT YANG DIIKUTI:
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  121 100M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Rafa Aditya Nugraha | 5 nomor | 5 entry
+
+
+SMA NEGERI 4 YOGYAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 4
+Total entry  : 17
+Jumlah event : 12
+
+EVENT YANG DIIKUTI:
+  104 100M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  108 100M GAYA BEBAS (PUTRI) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  114 50M GAYA DADA (PUTRI) | 2 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  122 100M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+  124 50M GAYA BEBAS (PUTRI) | 2 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 1 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 4 atlet
+
+ATLET:
+  Fahriza Dewi Fitriani | 7 nomor | 7 entry
+  Mochammad Aksa Pradypta | 5 nomor | 5 entry
+  Aleesya Dania Nugraheni | 4 nomor | 4 entry
+  Shain Mahessa Kurniawan | 1 nomor | 1 entry
+
+
+SMA NEGRI 10 YOGYAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 1
+Jumlah event : 1
+
+EVENT YANG DIIKUTI:
+  104 100M GAYA PUNGGUNG (PUTRI) | 1 atlet
+
+ATLET:
+  Malva Latisha | 1 nomor | 1 entry
+
+
+SMA NEGRI 4 YOGYAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 2
+Jumlah event : 2
+
+EVENT YANG DIIKUTI:
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Shain Mahessa Kurniawan | 2 nomor | 2 entry
+
+
+SMK MUHAMMADIYAH PRAMBANAN
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 2
+Jumlah event : 2
+
+EVENT YANG DIIKUTI:
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Fabregas Azmi Nararya | 2 nomor | 2 entry
+
+
+SMKN 1 WONOSARI
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 3
+Jumlah event : 3
+
+EVENT YANG DIIKUTI:
+  107 100M GAYA BEBAS (PUTRA) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Marvel Nur Putra Permana | 3 nomor | 3 entry
+
+
+UIN SUNAN KALIJAGA YOGYAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 8
+Jumlah event : 8
+
+EVENT YANG DIIKUTI:
+  101 200M GAYA BEBAS (PUTRA) | 1 atlet
+  103 100M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 1 atlet
+  109 200M GAYA DADA (PUTRA) | 1 atlet
+  111 200M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  115 200M GAYA GANTI (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+
+ATLET:
+  Bryan Ramadhan Putra | 8 nomor | 8 entry
+
+
+UNESA 5 MAGETAN
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 3
+Jumlah event : 3
+
+EVENT YANG DIIKUTI:
+  106 100M GAYA DADA (PUTRI) | 1 atlet
+  110 200M GAYA DADA (PUTRI) | 1 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+
+ATLET:
+  Dayang Ayu Marimbi | 3 nomor | 3 entry
+
+
+UNIVERSITAS ADHYAKSA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 3
+Jumlah event : 3
+
+EVENT YANG DIIKUTI:
+  101 200M GAYA BEBAS (PUTRA) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Rafa Ibrahim Siregar | 3 nomor | 3 entry
+
+
+UNIVERSITAS AIRLANGGA
+--------------------------------------------------------------------------------
+Atlet unik   : 8
+Total entry  : 24
+Jumlah event : 12
+
+EVENT YANG DIIKUTI:
+  103 100M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  106 100M GAYA DADA (PUTRI) | 2 atlet
+  111 200M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  114 50M GAYA DADA (PUTRI) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 2 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 2 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 3 atlet
+  124 50M GAYA BEBAS (PUTRI) | 2 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 4 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 4 atlet
+
+ATLET:
+  Ottoharman Joko Hutomo | 5 nomor | 5 entry
+  Bernadetha Amelia Widianto | 3 nomor | 3 entry
+  Chelsea Hani Marcelia Sundawa | 3 nomor | 3 entry
+  Daness Dewi Fortuna Widodo | 3 nomor | 3 entry
+  Danish Rafie Purwantono | 3 nomor | 3 entry
+  Dean Kayla Averill Agisca Putri | 3 nomor | 3 entry
+  Muhammad Ganis Sayogyo | 3 nomor | 3 entry
+  Marcello Gamaliel Pinayungan | 1 nomor | 1 entry
+
+
+UNIVERSITAS ATMA JAYA YOGYAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 2
+Jumlah event : 2
+
+EVENT YANG DIIKUTI:
+  103 100M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  111 200M GAYA PUNGGUNG (PUTRA) | 1 atlet
+
+ATLET:
+  I Gede Shri Subagia Suno H. | 2 nomor | 2 entry
+
+
+UNIVERSITAS DIPONEGORO
+--------------------------------------------------------------------------------
+Atlet unik   : 8
+Total entry  : 25
+Jumlah event : 12
+
+EVENT YANG DIIKUTI:
+  104 100M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  105 100M GAYA DADA (PUTRA) | 2 atlet
+  109 200M GAYA DADA (PUTRA) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 3 atlet
+  115 200M GAYA GANTI (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 2 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 4 atlet
+  124 50M GAYA BEBAS (PUTRI) | 1 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 4 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 4 atlet
+
+ATLET:
+  Muhammad Fariz Al Farel | 5 nomor | 5 entry
+  Jeremy Rafael Santoso | 4 nomor | 4 entry
+  Putu Dyasti Anindya Maharani | 4 nomor | 4 entry
+  Awwalinuur Raafi Aryadi | 3 nomor | 3 entry
+  Danur Windo | 3 nomor | 3 entry
+  Naufal Adrian Agdyansyach | 2 nomor | 2 entry
+  Nayra Aliifa Asmoro | 2 nomor | 2 entry
+  Raisya Ghantari | 2 nomor | 2 entry
+
+
+UNIVERSITAS GADJAH MADA
+--------------------------------------------------------------------------------
+Atlet unik   : 14
+Total entry  : 55
+Jumlah event : 21
+
+EVENT YANG DIIKUTI:
+  102 200M GAYA BEBAS (PUTRI) | 1 atlet
+  104 100M GAYA PUNGGUNG (PUTRI) | 2 atlet
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  106 100M GAYA DADA (PUTRI) | 1 atlet
+  108 100M GAYA BEBAS (PUTRI) | 2 atlet
+  110 200M GAYA DADA (PUTRI) | 1 atlet
+  112 200M GAYA PUNGGUNG (PUTRI) | 2 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  114 50M GAYA DADA (PUTRI) | 2 atlet
+  115 200M GAYA GANTI (PUTRA) | 1 atlet
+  116 200M GAYA GANTI (PUTRI) | 2 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 2 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 5 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 3 atlet
+  121 100M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  122 100M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 2 atlet
+  124 50M GAYA BEBAS (PUTRI) | 8 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 8 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 8 atlet
+
+ATLET:
+  Auliya Khairunnisa | 6 nomor | 6 entry
+  Irsyad Taufiqurrahman | 5 nomor | 5 entry
+  Nayla Grizhelda Putri Salsabila | 5 nomor | 5 entry
+  Anindya Haza Larizquna Minnafadin | 4 nomor | 4 entry
+  Difie Muhammad Akhtar | 4 nomor | 4 entry
+  Eiffelyn Karinza Kumarta | 4 nomor | 4 entry
+  Nara Nandhitya Iqbal | 4 nomor | 4 entry
+  Pradipta Cahya Anggraini | 4 nomor | 4 entry
+  Ridho Fadhurrohman | 4 nomor | 4 entry
+  Syabilla Rizkia Putri R | 4 nomor | 4 entry
+  Zhafira Putri Atha Nasya | 4 nomor | 4 entry
+  Brilliant Syah Luthar | 3 nomor | 3 entry
+  Shifi Shifna Jayyid | 3 nomor | 3 entry
+  Denita Dwitiya Marta Lula Anisa | 1 nomor | 1 entry
+
+
+UNIVERSITAS INDONESIA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 5
+Jumlah event : 5
+
+EVENT YANG DIIKUTI:
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Emirshah Aflach Fadhil | 5 nomor | 5 entry
+
+
+UNIVERSITAS ISLAM INDONESIA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 2
+Jumlah event : 2
+
+EVENT YANG DIIKUTI:
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+
+ATLET:
+  Abdillah Kurdi | 2 nomor | 2 entry
+
+
+UNIVERSITAS NEGERI JAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 12
+Total entry  : 66
+Jumlah event : 26
+
+EVENT YANG DIIKUTI:
+  101 200M GAYA BEBAS (PUTRA) | 2 atlet
+  102 200M GAYA BEBAS (PUTRI) | 2 atlet
+  103 100M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  104 100M GAYA PUNGGUNG (PUTRI) | 2 atlet
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  106 100M GAYA DADA (PUTRI) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 2 atlet
+  108 100M GAYA BEBAS (PUTRI) | 2 atlet
+  109 200M GAYA DADA (PUTRA) | 3 atlet
+  110 200M GAYA DADA (PUTRI) | 1 atlet
+  111 200M GAYA PUNGGUNG (PUTRA) | 2 atlet
+  112 200M GAYA PUNGGUNG (PUTRI) | 2 atlet
+  113 50M GAYA DADA (PUTRA) | 2 atlet
+  114 50M GAYA DADA (PUTRI) | 1 atlet
+  115 200M GAYA GANTI (PUTRA) | 3 atlet
+  116 200M GAYA GANTI (PUTRI) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 2 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 3 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 3 atlet
+  121 100M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  122 100M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+  124 50M GAYA BEBAS (PUTRI) | 2 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 12 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 12 atlet
+
+ATLET:
+  Syahreza Azhar Nasution | 7 nomor | 7 entry
+  Arrchela Al Fajr Supriadi | 6 nomor | 6 entry
+  Dzahabi Falah Abdillah | 6 nomor | 6 entry
+  Khairunnisa Alya Azizah | 6 nomor | 6 entry
+  Khalif Zulfahmi Ahmad | 6 nomor | 6 entry
+  Lucienne Benedetta Valerie Arivianto | 6 nomor | 6 entry
+  Maycheilla Rindu Andira | 6 nomor | 6 entry
+  Tania Shifa Aqila | 6 nomor | 6 entry
+  Zeldi Oktaviansyah | 6 nomor | 6 entry
+  Daffa Arridho Pratama Zarli | 5 nomor | 5 entry
+  Muhamad Satria Gumilang | 3 nomor | 3 entry
+  Parisha Banderash | 3 nomor | 3 entry
+
+
+UNIVERSITAS NEGERI SEMARANG
+--------------------------------------------------------------------------------
+Atlet unik   : 6
+Total entry  : 27
+Jumlah event : 15
+
+EVENT YANG DIIKUTI:
+  104 100M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  106 100M GAYA DADA (PUTRI) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 3 atlet
+  114 50M GAYA DADA (PUTRI) | 1 atlet
+  115 200M GAYA GANTI (PUTRA) | 1 atlet
+  116 200M GAYA GANTI (PUTRI) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 2 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  121 100M GAYA KUPU-KUPU (PUTRA) | 2 atlet
+  122 100M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 3 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 4 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 4 atlet
+
+ATLET:
+  Claudia Ivonne Purwanto | 5 nomor | 5 entry
+  Muhammad Abyan Irsyad | 5 nomor | 5 entry
+  Restika Ari Fatmawati | 5 nomor | 5 entry
+  M. Ridwan | 4 nomor | 4 entry
+  Muhamad Ngafif Syukri | 4 nomor | 4 entry
+  Muhammad Laguna Aryanta | 4 nomor | 4 entry
+
+
+UNIVERSITAS NEGERI YOGYAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 3
+Total entry  : 11
+Jumlah event : 10
+
+EVENT YANG DIIKUTI:
+  101 200M GAYA BEBAS (PUTRA) | 1 atlet
+  102 200M GAYA BEBAS (PUTRI) | 1 atlet
+  104 100M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 1 atlet
+  109 200M GAYA DADA (PUTRA) | 1 atlet
+  111 200M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  115 200M GAYA GANTI (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 2 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Rama Vardana Priyandono | 5 nomor | 5 entry
+  Septian Nur Syabana | 4 nomor | 4 entry
+  Risna Ramadania Prihatni | 2 nomor | 2 entry
+
+
+UNIVERSITAS NGUDI WALUYO
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 5
+Jumlah event : 5
+
+EVENT YANG DIIKUTI:
+  102 200M GAYA BEBAS (PUTRI) | 1 atlet
+  106 100M GAYA DADA (PUTRI) | 1 atlet
+  110 200M GAYA DADA (PUTRI) | 1 atlet
+  112 200M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  116 200M GAYA GANTI (PUTRI) | 1 atlet
+
+ATLET:
+  Nayla Shofiarani | 5 nomor | 5 entry
+
+
+UNIVERSITAS PADJADJARAN
+--------------------------------------------------------------------------------
+Atlet unik   : 12
+Total entry  : 69
+Jumlah event : 24
+
+EVENT YANG DIIKUTI:
+  101 200M GAYA BEBAS (PUTRA) | 1 atlet
+  102 200M GAYA BEBAS (PUTRI) | 4 atlet
+  103 100M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  106 100M GAYA DADA (PUTRI) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 1 atlet
+  108 100M GAYA BEBAS (PUTRI) | 4 atlet
+  109 200M GAYA DADA (PUTRA) | 1 atlet
+  110 200M GAYA DADA (PUTRI) | 3 atlet
+  111 200M GAYA PUNGGUNG (PUTRA) | 2 atlet
+  113 50M GAYA DADA (PUTRA) | 2 atlet
+  114 50M GAYA DADA (PUTRI) | 2 atlet
+  115 200M GAYA GANTI (PUTRA) | 1 atlet
+  116 200M GAYA GANTI (PUTRI) | 2 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 3 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 3 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 3 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 2 atlet
+  121 100M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  122 100M GAYA KUPU-KUPU (PUTRI) | 2 atlet
+  123 50M GAYA BEBAS (PUTRA) | 3 atlet
+  124 50M GAYA BEBAS (PUTRI) | 2 atlet
+  125 50M 4 X 50 M ESTAFET GAYA BEBAS (CAMPURAN) | 12 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 12 atlet
+
+ATLET:
+  Hutapea, Fenesia Cleopatra | 8 nomor | 8 entry
+  Alegra Linette Sruy | 7 nomor | 7 entry
+  Ervin Alviana | 7 nomor | 7 entry
+  Mutiara Shafira Islami Putri | 7 nomor | 7 entry
+  Muhammad Ramadhan Islami Putra | 6 nomor | 6 entry
+  Dzulkifli Rasyiq | 5 nomor | 5 entry
+  Glenn Brandon Halomoan Sinaga | 5 nomor | 5 entry
+  Kafka Mu'Izza | 5 nomor | 5 entry
+  Mochammad Rizal Fadhilah | 5 nomor | 5 entry
+  Nayla Latisha Kurnia | 5 nomor | 5 entry
+  Shadilla Rizki Ramadhani | 5 nomor | 5 entry
+  Rasyad Satya Muttaqin | 4 nomor | 4 entry
+
+
+UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+--------------------------------------------------------------------------------
+Atlet unik   : 4
+Total entry  : 11
+Jumlah event : 9
+
+EVENT YANG DIIKUTI:
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 2 atlet
+  113 50M GAYA DADA (PUTRA) | 2 atlet
+  114 50M GAYA DADA (PUTRI) | 1 atlet
+  115 200M GAYA GANTI (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Andi Rhafli Siduppa | 5 nomor | 5 entry
+  Ananda Maharani | 2 nomor | 2 entry
+  Dainovien Marchmaurrel Dirangga Al Sherard | 2 nomor | 2 entry
+  Sulthan Sirajh Dhaifullah | 2 nomor | 2 entry
+
+
+UNIVERSITAS PENDIDIKAN GANESHA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 7
+Jumlah event : 7
+
+EVENT YANG DIIKUTI:
+  102 200M GAYA BEBAS (PUTRI) | 1 atlet
+  104 100M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  108 100M GAYA BEBAS (PUTRI) | 1 atlet
+  112 200M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  116 200M GAYA GANTI (PUTRI) | 1 atlet
+  120 50M GAYA PUNGGUNG (PUTRI) | 1 atlet
+  124 50M GAYA BEBAS (PUTRI) | 1 atlet
+
+ATLET:
+  Luh Made Budiartini Bandem | 7 nomor | 7 entry
+
+
+UNIVERSITAS PERTAMINA
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 5
+Jumlah event : 5
+
+EVENT YANG DIIKUTI:
+  101 200M GAYA BEBAS (PUTRA) | 1 atlet
+  109 200M GAYA DADA (PUTRA) | 1 atlet
+  115 200M GAYA GANTI (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Xaviero Shafrey Parengkuan | 5 nomor | 5 entry
+
+
+UNIVERSITAS SEBELAS MARET
+--------------------------------------------------------------------------------
+Atlet unik   : 8
+Total entry  : 22
+Jumlah event : 13
+
+EVENT YANG DIIKUTI:
+  105 100M GAYA DADA (PUTRA) | 1 atlet
+  106 100M GAYA DADA (PUTRI) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 1 atlet
+  108 100M GAYA BEBAS (PUTRI) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 4 atlet
+  114 50M GAYA DADA (PUTRI) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  118 50M GAYA KUPU-KUPU (PUTRI) | 1 atlet
+  119 50M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  121 100M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 4 atlet
+  124 50M GAYA BEBAS (PUTRI) | 1 atlet
+  126 50M 4 X 50 M ESTAFET GAYA GANTI (CAMPURAN) | 4 atlet
+
+ATLET:
+  Alika Daffa Zahrotussita | 4 nomor | 4 entry
+  Athar Rajendra Putra | 4 nomor | 4 entry
+  Alivia Pramesti | 3 nomor | 3 entry
+  Athaya Raissyafi | 3 nomor | 3 entry
+  Aldyaz Budi Pratama | 2 nomor | 2 entry
+  Argalang Ichsanandri | 2 nomor | 2 entry
+  Javier Farhan Syarif | 2 nomor | 2 entry
+  Muhammad Rifqi Humam Alredo | 2 nomor | 2 entry
+
+
+UNIVERSITAS STIKUBANK
+--------------------------------------------------------------------------------
+Atlet unik   : 4
+Total entry  : 8
+Jumlah event : 7
+
+EVENT YANG DIIKUTI:
+  101 200M GAYA BEBAS (PUTRA) | 2 atlet
+  103 100M GAYA PUNGGUNG (PUTRA) | 1 atlet
+  107 100M GAYA BEBAS (PUTRA) | 1 atlet
+  109 200M GAYA DADA (PUTRA) | 1 atlet
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  115 200M GAYA GANTI (PUTRA) | 1 atlet
+  117 50M GAYA KUPU-KUPU (PUTRA) | 1 atlet
+
+ATLET:
+  Alvino Dika Wijaya | 2 nomor | 2 entry
+  Samuel Revan Harsono | 2 nomor | 2 entry
+  Sebastian Frederick Harsono | 2 nomor | 2 entry
+  Shobrul Malikil Alim | 2 nomor | 2 entry
+
+
+UNIVERSITAS TUNAS PEMBANGUNAN
+--------------------------------------------------------------------------------
+Atlet unik   : 1
+Total entry  : 2
+Jumlah event : 2
+
+EVENT YANG DIIKUTI:
+  113 50M GAYA DADA (PUTRA) | 1 atlet
+  123 50M GAYA BEBAS (PUTRA) | 1 atlet
+
+ATLET:
+  Andika Bintang Atmaja | 2 nomor | 2 entry
+

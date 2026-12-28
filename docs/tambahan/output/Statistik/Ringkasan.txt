@@ -1,0 +1,85 @@
+RINGKASAN DATA
+======================================================================
+
+Total atlet              : 169
+Total atlet nama duplikat: 39
+Total atlet nama mirip   : 18
+Total atlet dikeluarkan  : 28
+Total atlet bersih       : 141
+Total instansi           : 49
+
+DISTRIBUSI DATA
+----------------------------------------------------------------------
+Rata-rata atlet/instansi : 2.88
+Instansi 1 atlet         : 31
+Instansi >= 2 atlet      : 18
+Atlet dalam instansi terbesar: 14
+Atlet dalam instansi terkecil: 1
+
+INSTANSI TERBANYAK
+----------------------------------------------------------------------
+- UNIVERSITAS GADJAH MADA (14 atlet)
+
+INSTANSI TERSEDIKIT
+----------------------------------------------------------------------
+- INSTITUT TEKNOLOGI SEPULUH NOPEMBER (1 atlet)
+- MA NEGERI 1 KEBUMEN (1 atlet)
+- MA SUNAN PANDANARAN (1 atlet)
+- MADRASAH ALIYAH NEGERI 2 YOGYAKARTA (1 atlet)
+- PKBM BINA KARYA SUNAN PANDANARAN (1 atlet)
+- POLITEKNIK LPP (1 atlet)
+- POLITEKNIK PEMBANGUNAN PERTANIAN YOGYAKARTA - MAGELANG (1 atlet)
+- SMA 1 GAMPING (1 atlet)
+- SMA BOPKRI 2 YOGYAKARTA (1 atlet)
+- SMA BOPKRI SATU YOGYAKARTA (1 atlet)
+- SMA KESATUAN BANGSA YOGYAKARTA (1 atlet)
+- SMA KOLESE DE BRITTO (1 atlet)
+- SMA NEGERI 1 KALASAN (1 atlet)
+- SMA NEGERI 1 KASIHAN (1 atlet)
+- SMA NEGERI 1 WATES (1 atlet)
+- SMA NEGERI 10 YOGYAKARTA (1 atlet)
+- SMA NEGERI 2 KEBUMEN (1 atlet)
+- SMA NEGERI 2 PLAYEN (1 atlet)
+- SMA NEGERI 2 PURWOREJO (1 atlet)
+- SMK MUHAMMADIYAH PRAMBANAN (1 atlet)
+- SMK NEGERI 1 WONOSARI (1 atlet)
+- UIN SUNAN KALIJAGA YOGYAKARTA (1 atlet)
+- UNIVERSITAS ADHYAKSA (1 atlet)
+- UNIVERSITAS ATMA JAYA YOGYAKARTA (1 atlet)
+- UNIVERSITAS INDONESIA (1 atlet)
+- UNIVERSITAS ISLAM INDONESIA (1 atlet)
+- UNIVERSITAS NEGERI SURABAYA 5 MAGETAN (1 atlet)
+- UNIVERSITAS NGUDI WALUYO (1 atlet)
+- UNIVERSITAS PENDIDIKAN GANESHA (1 atlet)
+- UNIVERSITAS PERTAMINA (1 atlet)
+- UNIVERSITAS TUNAS PEMBANGUNAN (1 atlet)
+
+STATUS DOKUMEN
+----------------------------------------------------------------------
+Sedang Ditinjau         : 5 (3.55%)
+Perlu Revisi            : 3 (2.13%)
+Terverifikasi           : 133 (94.33%)
+
+IDENTITAS DATA
+----------------------------------------------------------------------
+Total ID                : 169
+ID unik                 : 169
+ID terduplikasi         : 0
+
+Total nama              : 169
+Nama unik               : 149
+Nama terduplikasi       : 19
+
+PEMERIKSAAN
+----------------------------------------------------------------------
+Potensi nama ganda      : 31 pasangan
+Instansi mirip          : 3 pasangan
+
+DATA BERSIH FINAL
+----------------------------------------------------------------------
+Atlet sebelum pembersihan : 169
+Atlet dikeluarkan         : 28
+Atlet bersih              : 141
+Persentase data bersih    : 83.43%
+
+======================================================================

@@ -1,8 +1,6 @@
 // app/api/auth/me/route.ts
 import { NextRequest, NextResponse } from 'next/server'
-import jwt from 'jsonwebtoken'
-
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key'
+import { verifyJwt } from '@/lib/jwt'
 
 interface JwtPayload {
   id: string
@@ -28,7 +26,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload
+    const decoded = verifyJwt<JwtPayload>(token)
 
     return NextResponse.json({
       success: true,

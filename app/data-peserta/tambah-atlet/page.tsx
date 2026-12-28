@@ -1,17 +1,19 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import { useRouter } from 'next/navigation'
 import Stepper from '@/components/data-peserta/Stepper'
 import FormInstitusion from '@/components/data-peserta/FormIntitution'
 import FormDokumen, { AthleteData } from '@/components/data-peserta/FormDokumen'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { notify } from '@/lib/toast'
 
 export default function TambahAtletPage() {
   const router = useRouter()
   const [step, setStep] = useState<number>(1)
   const [loading, setLoading] = useState<boolean>(false)
   const [institutionData, setInstitutionData] = useState<any>(null)
+  const submitLockRef = useRef(false)
 
   const handleNextStep = (data: any) => {
     const normalized = {
@@ -60,6 +62,8 @@ export default function TambahAtletPage() {
   }
 
   const handleSubmitAll = async (athletesData: AthleteData[]) => {
+    if (submitLockRef.current || loading) return
+    submitLockRef.current = true
     setLoading(true)
     try {
       const formattedAthletes = await Promise.all(
@@ -111,22 +115,24 @@ export default function TambahAtletPage() {
         if (!res.ok) throw new Error(`Gagal menyimpan data (Server Error ${res.status})`)
       }
 
+      notify.success('Data atlet dan dokumen berhasil disimpan!')
       router.push('/data-peserta')
     } catch (error: any) {
-      alert(`Error: ${error.message}`)
+      notify.error(error?.message || 'Gagal menyimpan data atlet.')
     } finally {
+      submitLockRef.current = false
       setLoading(false)
     }
   }
 
   return (
     <div className="flex min-h-screen w-full bg-[#F4F9F9]">
-      <main className="flex-1 w-full min-h-screen px-12 py-10 relative">
+      <main className="flex-1 w-full min-h-screen px-4 sm:px-8 lg:px-12 py-6 sm:py-10 relative">
 
         <div className="mb-8">
           <div className="flex items-center gap-x-3 mb-2">
             <button onClick={() => step === 2 ? setStep(1) : router.back()}
-              className="text-[#198182] text-2xl font-black hover:-translate-x-1 transition-transform cursor-pointer pb-0.5"
+              className="text-[#198182] text-2xl font-black hover:-translate-x-1 transition-transform cursor-pointer p-1.5 min-w-10 min-h-10 inline-flex items-center justify-center rounded-lg"
               aria-label="Kembali">
               <Icon icon="mdi:chevron-left" className="text-2xl" />
             </button>

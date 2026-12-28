@@ -1,0 +1,124 @@
+==========================================================================================
+LAPORAN AUDIT PERBANDINGAN HASIL LOMBA
+==========================================================================================
+
+[NOMOR LOMBA]: 200m Gaya Bebas Putra
+Target Header : ACARA 101 - 200M GAYA BEBAS PUTRA
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 200m Gaya Bebas Putri
+Target Header : ACARA 102 - 200M GAYA BEBAS PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 100m Gaya Punggung Putra
+Target Header : ACARA 103 - 100M GAYA PUNGGUNG PUTRA
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 100m Gaya Punggung Putri
+Target Header : ACARA 104 - 100M GAYA PUNGGUNG PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 100m Gaya Dada Putra
+Target Header : ACARA 105 - 100M GAYA DADA PUTRA
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 100m Gaya Dada Putri
+Target Header : ACARA 106 - 100M GAYA DADA PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 100m Gaya Bebas Putra
+Target Header : ACARA 107 - 100M GAYA BEBAS PUTRA
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 100m Gaya Bebas Putri
+Target Header : ACARA 108 - 100M GAYA BEBAS PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 100m Gaya Kupu-Kupu Putra
+Target Header : ACARA 109 - 100M GAYA KUPU-KUPU PUTRA
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 100m Gaya Kupu-Kupu Putri
+Target Header : ACARA 110 - 100M GAYA KUPU-KUPU PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 200m Gaya Punggung Putra
+Target Header : ACARA 111 - 200M GAYA PUNGGUNG PUTRA
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 200m Gaya Punggung Putri
+Target Header : ACARA 112 - 200M GAYA PUNGGUNG PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 50m Gaya Dada Putra
+Target Header : ACARA 113 - 50M GAYA DADA PUTRA
+  Ditemukan 1 ketidaksesuaian:
+  1. [ATLET HILANG] [PT] Atlet 'Dainovien Marchmaurrel Dirangga Al Sherard UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA' (Rank: 12) tidak ada di target.
+
+[NOMOR LOMBA]: 50m Gaya Dada Putri
+Target Header : ACARA 114 - 50M GAYA DADA PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 200m Gaya Ganti Putra
+Target Header : ACARA 115 - 200M GAYA GANTI PUTRA
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 200m Gaya Ganti Putri
+Target Header : ACARA 116 - 200M GAYA GANTI PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 50m Gaya Kupu-Kupu Putra
+Target Header : ACARA 117 - 50M GAYA KUPU-KUPU PUTRA
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 50m Gaya Kupu-Kupu Putri
+Target Header : ACARA 118 - 50M GAYA KUPU-KUPU PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 50m Gaya Punggung Putra
+Target Header : ACARA 119 - 50M GAYA PUNGGUNG PUTRA
+  Ditemukan 1 ketidaksesuaian:
+  1. [ATLET HILANG] [PT] Atlet 'Dainovien Marchmaurrel Dirangga Al Sherard UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA' (Rank: 6) tidak ada di target.
+
+[NOMOR LOMBA]: 50m Gaya Punggung Putri
+Target Header : ACARA 120 - 50M GAYA PUNGGUNG PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 200m Gaya Dada Putra
+Target Header : ACARA 121 - 200M GAYA DADA PUTRA
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 200m Gaya Dada Putri
+Target Header : ACARA 122 - 200M GAYA DADA PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 50m Gaya Bebas Putra
+Target Header : ACARA 123 - 50M GAYA BEBAS PUTRA
+  Ditemukan 11 ketidaksesuaian:
+  1. [DUPLIKASI RANK] [PT] Rank 7 muncul 2x untuk: SULTHAN SIRAJH DHAIFULLAH UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA, AWWALINUUR RAAFI ARYADI UNIVERSITAS DIPONEGORO
+  2. [DUPLIKASI RANK] [PT] Rank 9 muncul 2x untuk: MUHAMMAD FARIZ AL FAREL UNIVERSITAS DIPONEGORO, MUHAMMAD RAMADHAN ISLAMI PUTRA UNIVERSITAS PADJADJARAN
+  3. [DUPLIKASI RANK] [PT] Rank 13 muncul 2x untuk: GLENN BRANDON HALOMOAN SINAGA UNIVERSITAS PADJADJARAN, DZULKIFLI RASYIQ UNIVERSITAS PADJADJARAN
+  4. [DUPLIKASI RANK] [PT] Rank 20 muncul 2x untuk: M. HARSEN NUR FADLI AKADEMI KEPOLISIAN, JAVIER FARHAN SYARIF UNIVERSITAS SEBELAS MARET
+  5. [RANK SALAH] [PT] Atlet: Awwalinuur Raafi Aryadi UNIVERSITAS DIPONEGORO | Benar: [Rank 8] -> Salah: [Rank 7]
+  6. [RANK SALAH] [PT] Atlet: Muhammad Fariz Al Farel UNIVERSITAS DIPONEGORO | Benar: [Rank 10] -> Salah: [Rank 9]
+  7. [RANK SALAH] [PT] Atlet: Dzulkifli Rasyiq UNIVERSITAS PADJADJARAN | Benar: [Rank 14] -> Salah: [Rank 13]
+  8. [RANK SALAH] [PT] Atlet: Javier Farhan Syarif UNIVERSITAS SEBELAS MARET | Benar: [Rank 21] -> Salah: [Rank 20]
+  9. [DUPLIKASI RANK] [SMA] Rank 5 muncul 2x untuk: SHAIN MAHESSA KURNIAWAN SMA NEGRI 4 YOGYAKARTA, REZVAN NARENDRA SMA NEGERI 1 PENGASIH
+  10. [RANK SALAH] [SMA] Atlet: Rezvan Narendra SMA NEGERI 1 PENGASIH | Benar: [Rank 6] -> Salah: [Rank 5]
+  11. [ATLET TIDAK DIKENAL] [SMA] Atlet 'FABREGAS AZMI NARARYA SMK MUHAMMADIYAH PRAMBANAN' ada di target tetapi tidak ada di data acuan.
+
+[NOMOR LOMBA]: 50m Gaya Bebas Putri
+Target Header : ACARA 124 - 50M GAYA BEBAS PUTRI
+  ✓ SEMUA DATA SESUAI (100% VALID)
+
+[NOMOR LOMBA]: 50m 4 x 50 M Gaya Bebas Estafet Mix
+  Ditemukan 1 ketidaksesuaian:
+  1. [EVENT HILANG] Nomor lomba '50m 4 x 50 M Gaya Bebas Estafet Mix' tidak ditemukan pada file target.
+
+[NOMOR LOMBA]: 50m 4 x 50 M Gaya Ganti Estafet Mix
+  Ditemukan 1 ketidaksesuaian:
+  1. [EVENT HILANG] Nomor lomba '50m 4 x 50 M Gaya Ganti Estafet Mix' tidak ditemukan pada file target.
+
+==========================================================================================
+HASIL AKHIR: DITEMUKAN TOTAL 15 KETIDAKSESUAIAN PADA FILE TARGET.
+==========================================================================================

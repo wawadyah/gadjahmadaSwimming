@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { compareBukuAcara, deriveCategoryEventStatus, resolveEventNumber } from '@/lib/eventStatus'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function extractToken(req: NextRequest): string {
   const authHeader = req.headers.get('authorization')
@@ -16,7 +16,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
   const token = extractToken(req)
   if (!token) return null
   try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
+    return jwt.verify(token, getJwtSecret()) as { id: string; role: string }
   } catch {
     return null
   }
@@ -73,6 +73,7 @@ export async function GET(req: NextRequest) {
       if (!groupedMap.has(key)) {
         groupedMap.set(key, {
           id: cat.id,
+          _primaryHasHeats: cat._count.race_heats > 0,
           event_number: resolveEventNumber({
             event_number: cat.event_number?.event_number,
             distance_meters: cat.distance_meters,
@@ -93,6 +94,11 @@ export async function GET(req: NextRequest) {
         })
       } else {
         const existing = groupedMap.get(key)
+        // Utamakan kategori saudara yang benar-benar memiliki RaceHeat sebagai ID utama
+        if (!existing._primaryHasHeats && cat._count.race_heats > 0) {
+          existing.id = cat.id
+          existing._primaryHasHeats = true
+        }
         existing._count.registrations += cat._count.registrations
         existing._count.race_heats += cat._count.race_heats
         existing._heats.push(...cat.race_heats)
@@ -103,6 +109,7 @@ export async function GET(req: NextRequest) {
     for (const item of groupedMap.values()) {
       item.event_status = deriveCategoryEventStatus(item._heats)
       delete item._heats
+      delete item._primaryHasHeats
     }
 
     // Filter only categories that have participants OR already have generated heats

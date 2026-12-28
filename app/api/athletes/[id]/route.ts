@@ -1,15 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { normalizeInstitution } from '@/lib/formatInstitution'
+import {
+  canDeleteAthlete,
+  canManageAthlete,
+  canViewAthlete,
+  getAthleteAccess,
+  resolveRequestUser,
+  sanitizeAthleteForAccess,
+} from '@/lib/athleteAuth'
 
 // GET /api/athletes/[id]
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
-    const userId = req.headers.get('x-user-id')!
+    const auth = resolveRequestUser(req)
+    if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
+    const { id } = await params
     const athlete = await prisma.athlete.findUnique({
-      where: { id: (await params).id },
+      where: { id },
       include: {
         documents: true,
         registrations: {
@@ -20,9 +29,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     if (!athlete) return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
 
-    // Manager hanya bisa lihat atlet miliknya
-    if (role === 'MANAGER' && athlete.manager_id !== userId) {
-      return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
+    if (auth.role === 'MANAGER') {
+      const { access } = await getAthleteAccess(id, auth.id)
+      if (!canViewAthlete(access)) {
+        return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
+      }
+      return NextResponse.json({
+        data: sanitizeAthleteForAccess(athlete, access, auth.role),
+      })
     }
 
     return NextResponse.json({ data: athlete })
@@ -32,19 +46,20 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   }
 }
 
-// PUT /api/athletes/[id] — Update atlet (Manager only, hanya atlet miliknya)
+// PUT /api/athletes/[id] — Update atlet (Manager OWNER/MANAGE)
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
-    const userId = req.headers.get('x-user-id')!
+    const auth = resolveRequestUser(req)
+    if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
-    if (role !== 'MANAGER') {
+    if (auth.role !== 'MANAGER') {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
-    const athlete = await prisma.athlete.findUnique({ where: { id: (await params).id } })
-    if (!athlete) return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
-    if (athlete.manager_id !== userId) {
+    const { id } = await params
+    const { exists, access } = await getAthleteAccess(id, auth.id)
+    if (!exists) return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
+    if (!canManageAthlete(access)) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
@@ -53,7 +68,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       institution !== undefined ? normalizeInstitution(institution) : undefined
 
     const updated = await prisma.athlete.update({
-      where: { id: (await params).id },
+      where: { id },
       data: {
         ...(full_name && { full_name }),
         ...(gender && { gender }),
@@ -72,25 +87,27 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
 // DELETE /api/athletes/[id] — Hapus atlet
 // Admin bisa hapus atlet manapun
-// Manager hanya bisa hapus atlet miliknya yang belum punya 2 registrasi
+// Manager hanya bisa hapus atlet dengan akses OWNER yang belum punya 2 registrasi
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
-    const userId = req.headers.get('x-user-id')!
+    const auth = resolveRequestUser(req)
+    if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
-    if (role !== 'ADMIN' && role !== 'MANAGER') {
+    if (auth.role !== 'ADMIN' && auth.role !== 'MANAGER') {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
+    const { id } = await params
     const athlete = await prisma.athlete.findUnique({
-      where: { id: (await params).id },
+      where: { id },
       include: { registrations: true },
     })
 
     if (!athlete) return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
 
-    if (role === 'MANAGER') {
-      if (athlete.manager_id !== userId) {
+    if (auth.role === 'MANAGER') {
+      const { access } = await getAthleteAccess(id, auth.id)
+      if (!canDeleteAthlete(access)) {
         return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
       }
       // Validasi: atlet tidak boleh sudah daftar 2 nomor lomba
@@ -102,7 +119,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
       }
     }
 
-    await prisma.athlete.delete({ where: { id: (await params).id } })
+    await prisma.athlete.delete({ where: { id } })
 
     return NextResponse.json({ message: 'Atlet berhasil dihapus' })
   } catch (error) {
@@ -114,12 +131,14 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 // PATCH /api/athletes/[id] — Verifikasi atlet (Admin only)
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
-    const adminId = req.headers.get('x-user-id')!
+    const auth = resolveRequestUser(req)
+    if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
-    if (role !== 'ADMIN') {
+    if (auth.role !== 'ADMIN' && auth.role !== 'SUPER_ADMIN') {
       return NextResponse.json({ message: 'Hanya Admin yang bisa verifikasi atlet' }, { status: 403 })
     }
+
+    const adminId = auth.id
 
     const { status, rejection_reason } = await req.json()
 

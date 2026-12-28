@@ -1,0 +1,140 @@
+# STATISTIK - ATLET
+==========================================================================================
+RANKING ATLET BERDASARKAN PODIUM
+==========================================================================================
+   1. ALEGRA LINETTE SRUY | UNIVERSITAS PADJADJARAN | Emas 5 | Perak 0 | Perunggu 0 | Podium 5 | Event 5
+   2. NACHRASYA ALINEA AZWA | SMA NEGERI 1 SEWON | Emas 5 | Perak 0 | Perunggu 0 | Podium 5 | Event 5
+   3. EMIRSHAH AFLACH FADHIL | UNIVERSITAS INDONESIA | Emas 4 | Perak 0 | Perunggu 1 | Podium 5 | Event 5
+   4. LUH | MADE BUDIARTINI BANDEM UNIVERSITAS PENDIDIKAN GANESHA | Emas 2 | Perak 2 | Perunggu 1 | Podium 5 | Event 7
+   5. HUTAPEA, FENESIA CLEOPATRA | UNIVERSITAS PADJADJARAN | Emas 2 | Perak 2 | Perunggu 1 | Podium 5 | Event 6
+   6. SYAHREZA AZHAR NASUTION | UNIVERSITAS NEGERI JAKARTA | Emas 2 | Perak 1 | Perunggu 2 | Podium 5 | Event 5
+   7. RA | MA VARDANA PRIYANDONO UNIVERSITAS NEGERI YOGYAKARTA | Emas 1 | Perak 3 | Perunggu 1 | Podium 5 | Event 5
+   8. NAJMI ATHWI FATHIN | SMA NEGERI 2 PLAYEN | Emas 2 | Perak 1 | Perunggu 1 | Podium 4 | Event 4
+   9. FAHRIZA DEWI FITRIANI | SMA NEGERI 4 YOGYAKARTA | Emas 1 | Perak 1 | Perunggu 2 | Podium 4 | Event 6
+  10. ARYANSYAH NUR ARSYAD | MADRASAH ALIYAH NEGERI 2 YOGYAKARTA | Emas 3 | Perak 0 | Perunggu 0 | Podium 3 | Event 3
+  11. MUH ALIF ABDI NEGARA | SMA NEGERI 1 SEWON | Emas 2 | Perak 1 | Perunggu 0 | Podium 3 | Event 4
+  12. MAYSA AMELDA KRISANTI | SMA BOPKRI 2 YOGYAKARTA | Emas 2 | Perak 1 | Perunggu 0 | Podium 3 | Event 3
+  13. OTTOHAR | MAN JOKO HUTOMO UNIVERSITAS AIRLANGGA | Emas 2 | Perak 1 | Perunggu 0 | Podium 3 | Event 3
+  14. ZELDI OKTAVIANSYAH | UNIVERSITAS NEGERI JAKARTA | Emas 1 | Perak 2 | Perunggu 0 | Podium 3 | Event 4
+  15. ALOYSIUS FREDERICK CLYTON AGUNG | SMA KOLESE DE BRITTO | Emas 1 | Perak 1 | Perunggu 1 | Podium 3 | Event 6
+  16. MAYCHEILLA RINDU ANDIRA | UNIVERSITAS NEGERI JAKARTA | Emas 1 | Perak 1 | Perunggu 1 | Podium 3 | Event 4
+  17. ASFA AULIA WULANDARI | SMA NEGERI 1 KASIHAN | Emas 1 | Perak 1 | Perunggu 1 | Podium 3 | Event 3
+  18. DIONISIUS CHANDRA KURNIAWAN | SMA BOPKRI SATU YOGYAKARTA | Emas 1 | Perak 1 | Perunggu 1 | Podium 3 | Event 3
+  19. MOCHAM | MAD AKSA PRADYPTA SMA NEGERI 4 YOGYAKARTA | Emas 1 | Perak 1 | Perunggu 1 | Podium 3 | Event 3
+  20. AULIYA KHAIRUNNISA | UNIVERSITAS GADJAH MADA | Emas 0 | Perak 2 | Perunggu 1 | Podium 3 | Event 5
+  21. MUTIARA SHAFIRA ISLAMI PUTRI | UNIVERSITAS PADJADJARAN | Emas 0 | Perak 2 | Perunggu 1 | Podium 3 | Event 5
+  22. SATRIA SYAIKH | MAULANA RAHARJA SMA KESATUAN BANGSA YOGYAKARTA | Emas 0 | Perak 2 | Perunggu 1 | Podium 3 | Event 4
+  23. KINARA RAFATHIYA AILA | PKBM BINA KARYA SUNAN PANDANARAN | Emas 0 | Perak 2 | Perunggu 1 | Podium 3 | Event 3
+  24. ALEESYA DANIA NUGRAHENI | SMA NEGERI 4 YOGYAKARTA | Emas 1 | Perak 1 | Perunggu 0 | Podium 2 | Event 3
+  25. NOR | MAN ADITYA ARSITO SMA NEGERI 2 NGAGLIK | Emas 1 | Perak 1 | Perunggu 0 | Podium 2 | Event 2
+  26. SHADILLA RIZKI RA | MADHANI UNIVERSITAS PADJADJARAN | Emas 1 | Perak 0 | Perunggu 1 | Podium 2 | Event 3
+  27. KHAIRUNNISA ALYA AZIZAH | UNIVERSITAS NEGERI JAKARTA | Emas 0 | Perak 2 | Perunggu 0 | Podium 2 | Event 4
+  28. BRYAN RA | MADHAN PUTRA UIN SUNAN KALIJAGA YOGYAKARTA | Emas 0 | Perak 1 | Perunggu 1 | Podium 2 | Event 8
+  29. ERVIN ALVIANA | UNIVERSITAS PADJADJARAN | Emas 0 | Perak 1 | Perunggu 1 | Podium 2 | Event 5
+  30. NAYLA SHOFIARANI | UNIVERSITAS NGUDI WALUYO | Emas 0 | Perak 1 | Perunggu 1 | Podium 2 | Event 5
+  31. DZAHABI FALAH ABDILLAH | UNIVERSITAS NEGERI JAKARTA | Emas 0 | Perak 1 | Perunggu 1 | Podium 2 | Event 4
+  32. GINANJAR MUHAM | MAD SYATHO MAN 1 KEBUMEN | Emas 0 | Perak 1 | Perunggu 1 | Podium 2 | Event 4
+  33. MUHAM | MAD ABYAN IRSYAD UNIVERSITAS NEGERI SEMARANG | Emas 0 | Perak 1 | Perunggu 1 | Podium 2 | Event 4
+  34. ALOYSIA NAYUNDYA PUTRI UMBARA | SMA LABSCHOOL UNY | Emas 0 | Perak 1 | Perunggu 1 | Podium 2 | Event 2
+  35. WIAN WIGUNI EKOHADI | SMA NEGERI 1 WATES | Emas 0 | Perak 1 | Perunggu 1 | Podium 2 | Event 2
+  36. PUTU DYASTI ANINDYA | MAHARANI UNIVERSITAS DIPONEGORO | Emas 0 | Perak 0 | Perunggu 2 | Podium 2 | Event 2
+  37. TANIA SHIFA AQILA | UNIVERSITAS NEGERI JAKARTA | Emas 1 | Perak 0 | Perunggu 0 | Podium 1 | Event 4
+  38. SEBASTIAN FREDERICK HARSONO | UNIVERSITAS STIKUBANK | Emas 1 | Perak 0 | Perunggu 0 | Podium 1 | Event 2
+  39. SHOBRUL | MALIKIL ALIM UNIVERSITAS STIKUBANK | Emas 1 | Perak 0 | Perunggu 0 | Podium 1 | Event 2
+  40. ADELLINO PUTRA ADRIANTOKO | SMA NEGERI 1 GAMPING | Emas 1 | Perak 0 | Perunggu 0 | Podium 1 | Event 1
+  41. GRACE APRILIA LEISUBUN | SMA NEGERI 1 GAMPING | Emas 1 | Perak 0 | Perunggu 0 | Podium 1 | Event 1
+  42. NAJLA RIZKI AGUSTINA | SMA NEGERI 1 PENGASIH | Emas 1 | Perak 0 | Perunggu 0 | Podium 1 | Event 1
+  43. ALVINO DIKA WIJAYA | UNIVERSITAS STIKUBANK | Emas 0 | Perak 1 | Perunggu 0 | Podium 1 | Event 2
+  44. AGASTYA DA | MAR PRAMOEDYA SMA LABSCHOOL UNY | Emas 0 | Perak 1 | Perunggu 0 | Podium 1 | Event 1
+  45. INDIRA KHANSA ADWA KHARI | SMA SMA NEGERI 2 NGAGLIK | Emas 0 | Perak 1 | Perunggu 0 | Podium 1 | Event 1
+  46. NATHANIA ALUNA KINANTHI | SMA NEGERI 2 KEBUMEN | Emas 0 | Perak 1 | Perunggu 0 | Podium 1 | Event 1
+  47. PRAMESTI AQILA DARLENE | SMA BUDI MULIA DUA | Emas 0 | Perak 1 | Perunggu 0 | Podium 1 | Event 1
+  48. XAVIERO SHAFREY PARENGKUAN | UNIVERSITAS PERTAMINA | Emas 0 | Perak 0 | Perunggu 1 | Podium 1 | Event 5
+  49. KHALIF ZULFAHMI AH | MAD UNIVERSITAS NEGERI JAKARTA | Emas 0 | Perak 0 | Perunggu 1 | Podium 1 | Event 4
+  50. DAFFA ARRIDHO PRATA | MA ZARLI UNIVERSITAS NEGERI JAKARTA | Emas 0 | Perak 0 | Perunggu 1 | Podium 1 | Event 3
+  51. DAYANG AYU | MARIMBI UNESA 5 MAGETAN | Emas 0 | Perak 0 | Perunggu 1 | Podium 1 | Event 3
+  52. EIFFELYN KARINZA KU | MARTA UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 1 | Podium 1 | Event 3
+  53. MARVEL NUR PUTRA PER | MANA SMK NEGERI 1 WONOSARI | Emas 0 | Perak 0 | Perunggu 1 | Podium 1 | Event 3
+  54. NATHANIEL ADRIAN YOSUA | SMA NEGERI 1 GAMPING | Emas 0 | Perak 0 | Perunggu 1 | Podium 1 | Event 3
+  55. SYABILLA RIZKIA PUTRI R | UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 1 | Podium 1 | Event 3
+  56. IRSYAD TAUFIQURRAH | MAN UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 1 | Podium 1 | Event 2
+  57. MALVA LATISHA | SMA NEGRI 10 YOGYAKARTA | Emas 0 | Perak 0 | Perunggu 1 | Podium 1 | Event 1
+  58. M. HARSEN NUR FADLI | AKADEMI KEPOLISIAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 6
+  59. ANDI RHAFLI SIDUPPA | UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 5
+  60. ALVINA ALYA SALSABILA | AKADEMI KEPOLISIAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 4
+  61. ARRCHELA AL FAJR SUPRIADI | UNIVERSITAS NEGERI JAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 4
+  62. LUCIENNE BENEDETTA VALERIE ARIVIANTO | UNIVERSITAS NEGERI JAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 4
+  63. NAYLA GRIZHELDA PUTRI SALSABILA | UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 4
+  64. RAFA ADITYA NUGRAHA | SMA NEGERI 2 PURWOREJO | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 4
+  65. ALIKA DAFFA ZAHROTUSSITA | UNIVERSITAS SEBELAS MARET | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  66. ANINDYA HAZA LARIZQUNA MINNAFADIN | UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  67. ATHAR RAJENDRA PUTRA | UNIVERSITAS SEBELAS MARET | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  68. BRILLIANT SYAH LUTHAR | UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  69. CLAUDIA IVONNE PURWANTO | UNIVERSITAS NEGERI SEMARANG | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  70. DANUR WINDO | UNIVERSITAS DIPONEGORO | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  71. DZULKIFLI RASYIQ | UNIVERSITAS PADJADJARAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  72. GLENN BRANDON HALOMOAN SINAGA | UNIVERSITAS PADJADJARAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  73. JEREMY RAFAEL SANTOSO | UNIVERSITAS DIPONEGORO | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  74. KAFKA MU'IZZA | UNIVERSITAS PADJADJARAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  75. M. RIDWAN | UNIVERSITAS NEGERI SEMARANG | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  76. MOCHAM | MAD RIZAL FADHILAH UNIVERSITAS PADJADJARAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  77. MUHAM | MAD FARIZ AL FAREL UNIVERSITAS DIPONEGORO | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  78. MUHAM | MAD LAGUNA ARYANTA UNIVERSITAS NEGERI SEMARANG | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  79. MUHAM | MAD RAMADHAN ISLAMI PUTRA UNIVERSITAS PADJADJARAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  80. PARLINDUNGAN MULIA NST | AKADEMI KEPOLISIAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  81. PRADIPTA CAHYA ANGGRAINI | UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  82. RAFA IBRAHIM SIREGAR | UNIVERSITAS ADHYAKSA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  83. VIONA ALTA ZEVINA | AKADEMI KEPOLISIAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  84. ZHAFIRA PUTRI ATHA NASYA | UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 3
+  85. ABDILLAH KURDI | UNIVERSITAS ISLAM INDONESIA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  86. ABDULLAH KISHA VIENTIANE DEYUNO | MA SUNAN PANDANARAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  87. ALDYAZ BUDI PRATA | MA UNIVERSITAS SEBELAS MARET | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  88. ALEXANDER BRAMANTIO WIDIANTO | INSTITUT TEKNOLOGI SEPULUH NOPEMBER | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  89. ALIVIA PRAMESTI | UNIVERSITAS SEBELAS MARET | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  90. ANANDA MAHARANI | UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  91. ANDIKA BINTANG AT | MAJA UNIVERSITAS TUNAS PEMBANGUNAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  92. ARGALANG ICHSANANDRI | UNIVERSITAS SEBELAS MARET | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  93. ATHAYA RAISSYAFI | UNIVERSITAS SEBELAS MARET | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  94. AWWALINUUR RAAFI ARYADI | UNIVERSITAS DIPONEGORO | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  95. BARA | MARBISUK PANDJAITAN AKADEMI KEPOLISIAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  96. BERNADETHA AMELIA WIDIANTO | UNIVERSITAS AIRLANGGA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  97. CHELSEA HANI | MARCELIA SUNDAWA UNIVERSITAS AIRLANGGA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  98. DANESS DEWI FORTUNA WIDODO | UNIVERSITAS AIRLANGGA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+  99. DANISH RAFIE PURWANTONO | UNIVERSITAS AIRLANGGA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 100. DEAN KAYLA AVERILL AGISCA PUTRI | UNIVERSITAS AIRLANGGA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 101. DIFIE MUHAM | MAD AKHTAR UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 102. FABREGAS AZMI NARARYA | SMK MUHAMMADIYAH PRAMBANAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 103. FRANCESCO XAVIER RAJA KARO SEKALI | AKADEMI KEPOLISIAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 104. I GEDE SHRI SUBAGIA SUNO H. | UNIVERSITAS ATMA JAYA YOGYAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 105. IBRAHIM SHAH AKBAR | SMA BUDI MULIA DUA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 106. JAVIER FARHAN SYARIF | UNIVERSITAS SEBELAS MARET | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 107. MUHA | MAD NGAFIF SYUKRI UNIVERSITAS NEGERI SEMARANG | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 108. MUHAM | MAD GANIS SAYOGYO UNIVERSITAS AIRLANGGA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 109. MUHAM | MAD RIFQI HUMAM ALREDO UNIVERSITAS SEBELAS MARET | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 110. NARA NANDHITYA IQBAL | UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 111. NAUFAL RIZKY NUGROHO | AKADEMI KEPOLISIAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 112. NAYLA LATISHA KURNIA | UNIVERSITAS PADJADJARAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 113. RASYAD SATYA MUTTAQIN | UNIVERSITAS PADJADJARAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 114. RESTIKA ARI FAT | MAWATI UNIVERSITAS NEGERI SEMARANG | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 115. REZVAN NARENDRA | SMA NEGERI 1 PENGASIH | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 116. RIDHO FADHURROH | MAN UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 117. RISNA RA | MADANIA PRIHATNI UNIVERSITAS NEGERI YOGYAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 118. SAMUEL REVAN HARSONO | UNIVERSITAS STIKUBANK | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 119. SHAIN | MAHESSA KURNIAWAN SMA NEGRI 4 YOGYAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 120. SHIFI SHIFNA JAYYID | UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 121. SULTHAN SIRAJH DHAIFULLAH | UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 2
+ 122. AKRAM ZIYAD | POLITEKNIK LPP | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 123. AXEL KEZI SANTOSO | SMA NEGERI 1 PENGASIH | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 124. BHI | SMA DIMITRI HADI SULISTYO SMA LABSCHOOL UNY | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 125. DAINOVIEN | MARCHMAURREL DIRANGGA AL SHERARD UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 126. DENITA DWITIYA | MARTA LULA ANISA UNIVERSITAS GADJAH MADA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 127. MAULA AKSA PRAMADHA | SMA BUDI MULIA DUA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 128. MOHAM | MAD FAJAR NUGROHO AKADEMI KEPOLISIAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 129. MUHA | MAD SATRIA GUMILANG UNIVERSITAS NEGERI JAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 130. NAHARI NIHAYATUR RAH | MA SMA NEGERI 1 KALASAN | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 131. NAUFAL ADRIAN AGDYANSYACH | UNIVERSITAS DIPONEGORO | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 132. NAYRA ALIIFA ASMORO | UNIVERSITAS DIPONEGORO | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 133. PARISHA BANDERASH | UNIVERSITAS NEGERI JAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 134. RAISYA GHANTARI | UNIVERSITAS DIPONEGORO | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 135. RANAA RAISYA DHIYA'ULHAQ | SMA NEGERI 1 PENGASIH | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1
+ 136. SEPTIAN NUR SYABANA | UNIVERSITAS NEGERI YOGYAKARTA | Emas 0 | Perak 0 | Perunggu 0 | Podium 0 | Event 1

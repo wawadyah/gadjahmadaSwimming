@@ -7,9 +7,15 @@ import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { prependCoverPage } from '@/lib/pdfCover'
+import { appendStandingsPagesToPdf } from '@/lib/pdfStandings'
+import { CardSkeleton, TableSkeleton, ProgressIndicator } from '@/components/ui/loading'
+import { KlasemenPanel } from '@/components/standings/KlasemenPanel'
+import { notify } from '@/lib/toast'
+import type { DetailedStandingsResult } from '@/lib/medalTally'
 
 interface CategoryItem {
   id: string
+  event_number?: number
   name: string
   stroke: string
   distance_meters: number
@@ -38,17 +44,15 @@ const CountdownBadge = ({ curatedAt, onExpire }: { curatedAt: string, onExpire?:
     const displayEnd = curatedTime + DISPLAY_DURATION_MS;
     const systemEnd  = curatedTime + SYSTEM_DURATION_MS;
 
-    const calculateTime = () => {
+    const calculateTime = (fromInterval: boolean) => {
       const now = new Date().getTime();
 
       // Cek apakah 45 menit sudah habis (sistem)
       if (now >= systemEnd) {
         setTimeLeft('00:00');
-        if (!isSystemExpired) {
-          setIsSystemExpired(true);
-          setIsDisplayExpired(true);
-        }
-        if (!hasTriggeredExpireRef.current) {
+        setIsSystemExpired(true);
+        setIsDisplayExpired(true);
+        if (fromInterval && !hasTriggeredExpireRef.current) {
           hasTriggeredExpireRef.current = true;
           onExpire?.();
         }
@@ -70,13 +74,13 @@ const CountdownBadge = ({ curatedAt, onExpire }: { curatedAt: string, onExpire?:
       return false;
     };
 
-    if (calculateTime()) return;
+    if (calculateTime(false)) return;
     
     const interval = setInterval(() => {
-      if (calculateTime()) clearInterval(interval);
+      if (calculateTime(true)) clearInterval(interval);
     }, 1000);
     return () => clearInterval(interval);
-  }, [curatedAt, isSystemExpired, onExpire]);
+  }, [curatedAt, onExpire]);
 
   if (isDisplayExpired) {
     return <span className='text-[10px] font-bold bg-red-500 text-white px-2 py-1 rounded-md'>00:00</span>
@@ -87,11 +91,13 @@ const CountdownBadge = ({ curatedAt, onExpire }: { curatedAt: string, onExpire?:
 interface SementaraRow {
   team_key?: string
   heat_number?: number
-  rank: number
+  rank: number | null
   rank_heat?: number | null
+  rank_overall?: number | null
   rank_jenjang?: number | null
   lintasan: number
   nama: string
+  team_name?: string | null
   kategori: string
   institusi: string
   waktu: string | null
@@ -102,8 +108,12 @@ interface SementaraRow {
 
 interface FinalRow {
   team_key?: string
-  rank: number
+  rank: number | null
+  rank_heat?: number | null
+  rank_overall?: number | null
+  rank_jenjang?: number | null
   nama: string
+  team_name?: string | null
   institusi: string
   waktu: string | null
   is_disqualified: boolean
@@ -168,11 +178,36 @@ const getRankRowBg = (rank: number | null | undefined) => {
   return 'bg-white'
 }
 
-const GENDER_LABEL: Record<string, string> = { MALE: 'Putra', FEMALE: 'Putri', MIXED: 'Mix' }
+const GENDER_LABEL: Record<string, string> = { MALE: 'Putra', FEMALE: 'Putri', MIXED: 'Campuran' }
+
+function formatEventTitleText(cat: Pick<CategoryItem, 'distance_meters' | 'stroke' | 'gender'>): string {
+  const strokeLower = (cat.stroke || '').toLowerCase()
+  const alreadyHasRelayDistance = strokeLower.includes('4 x') || strokeLower.includes('4x')
+  const base = alreadyHasRelayDistance ? cat.stroke : `${cat.distance_meters}m ${cat.stroke}`
+  const genderText = GENDER_LABEL[cat.gender] ?? cat.gender
+  return `${base} ${genderText}`.trim()
+}
+
+function formatExportTimestampWib(date: Date): string {
+  const dayDate = date.toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+  const time = date.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+  return `${dayDate} pukul ${time} WIB`
+}
 
 export default function HasilAcaraPage() {
+  const [viewMode, setViewMode] = useState<'hasil' | 'klasemen'>('hasil')
   const [isUnduhOpen, setIsUnduhOpen] = useState(false)
   const [categories, setCategories] = useState<CategoryItem[]>([])
+  const [eventMeta, setEventMeta] = useState({ totalEvents: 0, runningEvents: 0 })
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'sementara' | 'final'>('final')
   const [detail, setDetail] = useState<DetailData | null>(null)
@@ -181,22 +216,49 @@ export default function HasilAcaraPage() {
   const [isDownloadingTemp, setIsDownloadingTemp] = useState(false)
 
   const handleDownloadTempBook = async () => {
+    if (isDownloadingTemp) return
     if (categories.length === 0) {
-      alert('Belum ada data hasil lomba untuk diunduh.')
+      notify.warning('Belum ada data hasil lomba untuk diunduh.')
       return
     }
     try {
       setIsDownloadingTemp(true)
+      const exportNow = new Date()
+      const exportTimestamp = formatExportTimestampWib(exportNow)
+
+      // Ambil klasemen resmi terbaru secara paralel
+      const standingsPromise = fetchWithAuth('/api/standings', { method: 'GET' })
+        .then(async (res) => {
+          if (!res.ok) return null
+          const json = await res.json().catch(() => null)
+          return (json?.data?.standings as DetailedStandingsResult | undefined) ?? null
+        })
+        .catch(() => null)
+
       const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' })
       await prependCoverPage(doc, 'buku-hasil')
 
+      const totalEvents = eventMeta.totalEvents > 0 ? eventMeta.totalEvents : categories.length
+      const runningEvents =
+        eventMeta.runningEvents > 0 ? eventMeta.runningEvents : categories.length
+
       let currentY = 18
-      doc.setFont('helvetica', 'bold').setFontSize(14).setTextColor(25, 129, 130)
+      doc.setFont('helvetica', 'bold').setFontSize(13.5).setTextColor(25, 129, 130)
       doc.text('BUKU HASIL SEMENTARA — GADJAH MADA SWIMMING 2026', 14, currentY)
       currentY += 6
-      doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(100)
-      doc.text(`Dicetak pada: ${new Date().toLocaleDateString('id-ID')}`, 14, currentY)
-      currentY += 8
+      doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(18, 71, 71)
+      doc.text(
+        `Jumlah Lomba Berjalan: ${runningEvents} / ${totalEvents} Nomor Lomba`,
+        14,
+        currentY
+      )
+      currentY += 5
+      doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(95)
+      doc.text(`Diekspor pada: ${exportTimestamp}`, 14, currentY)
+      currentY += 4
+      doc.setDrawColor(200, 225, 225)
+      doc.line(14, currentY, 196, currentY)
+      currentY += 7
 
       let renderedCount = 0
       for (const cat of categories) {
@@ -206,46 +268,88 @@ export default function HasilAcaraPage() {
         const rows = catDetail.sementara || []
         if (rows.length === 0) continue
 
-        if (currentY > 245) {
+        if (currentY > 238) {
           doc.addPage()
           currentY = 18
         }
 
         const statusTag = cat.is_final ? 'FINAL' : 'SEMENTARA'
-        doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(25, 129, 130)
-        doc.text(`${cat.distance_meters}m ${cat.stroke} ${GENDER_LABEL[cat.gender]} (${statusTag})`, 14, currentY)
+        const evNumPrefix = cat.event_number != null ? `No. ${cat.event_number} — ` : ''
+        const titleText = `${evNumPrefix}${formatEventTitleText(cat)} (${statusTag})`
+        const isCatEstafet = Boolean(
+          cat.stroke?.toLowerCase().match(/estafet|4x|4 x/i) ||
+            cat.name?.toLowerCase().match(/estafet|4x|4 x/i)
+        )
+
+        doc.setFont('helvetica', 'bold').setFontSize(10.5).setTextColor(25, 129, 130)
+        doc.text(titleText, 14, currentY)
         currentY += 3
 
         autoTable(doc, {
           startY: currentY,
-          head: [['Seri', 'Lane', 'Nama Atlet', 'Institusi', 'Jenjang', 'Waktu', 'R.Heat', 'R.Jenjang']],
-          body: rows.map((r) => [
-            String(r.heat_number ?? 1),
-            String(r.lintasan),
-            r.nama,
-            r.institusi || '-',
-            r.kategori || '-',
-            r.is_disqualified ? 'DQ' : r.is_sparing ? 'SP' : r.is_dns ? 'DNS' : (r.waktu || '-'),
-            r.rank_heat ? String(r.rank_heat) : '-',
-            r.rank_jenjang ? String(r.rank_jenjang) : '-',
-          ]),
+          rowPageBreak: 'avoid',
+          showHead: 'everyPage',
+          head: [
+            isCatEstafet
+              ? ['Seri', 'Lane', 'Nama Tim', 'Institusi', 'Jenjang', 'Waktu', 'R.Heat', 'R.Jenjang']
+              : ['Seri', 'Lane', 'Nama Atlet', 'Institusi', 'Jenjang', 'Waktu', 'R.Heat', 'R.Jenjang'],
+          ],
+          body: rows.map((r) => {
+            const displayParticipant = isCatEstafet
+              ? (r.team_name?.trim() || r.nama)
+              : r.nama
+            const displayInst = isCatEstafet
+              ? (r.institusi || '-').replace(/\s+TIM-\d+$/i, '').trim()
+              : (r.institusi || '-')
+            const jenjangShort =
+              r.kategori === 'PERGURUAN TINGGI' || r.kategori === 'PERGURUAN_TINGGI'
+                ? 'PT'
+                : r.kategori || '-'
+            return [
+              String(r.heat_number ?? 1),
+              String(r.lintasan),
+              displayParticipant,
+              displayInst,
+              jenjangShort,
+              r.is_disqualified ? 'DQ' : r.is_sparing ? 'SP' : r.is_dns ? 'DNS' : (r.waktu || '-'),
+              r.rank_heat ? String(r.rank_heat) : '-',
+              r.rank_jenjang ? String(r.rank_jenjang) : '-',
+            ]
+          }),
           theme: 'grid',
-          headStyles: { fillColor: [25, 129, 130], fontSize: 8 },
-          styles: { fontSize: 7.5, cellPadding: 2 },
+          headStyles: { fillColor: [25, 129, 130], fontSize: 8, halign: 'center' },
+          styles: { fontSize: 7.5, cellPadding: 2, valign: 'middle' },
+          columnStyles: {
+            0: { halign: 'center', cellWidth: 11 },
+            1: { halign: 'center', cellWidth: 11 },
+            2: { cellWidth: 46 },
+            3: { cellWidth: 50 },
+            4: { halign: 'center', cellWidth: 18 },
+            5: { halign: 'center', cellWidth: 18 },
+            6: { halign: 'center', cellWidth: 14 },
+            7: { halign: 'center', cellWidth: 14 },
+          },
         })
-        currentY = (doc as any).lastAutoTable.finalY + 10
+        currentY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 9
         renderedCount++
       }
 
       if (renderedCount === 0) {
-        alert('Belum ada catatan hasil lomba yang tersedia.')
+        notify.warning('Belum ada catatan hasil lomba yang tersedia.')
         return
       }
 
-      doc.save(`Buku_Hasil_Temp_GSC_${new Date().toISOString().split('T')[0]}.pdf`)
+      // Tambahkan halaman Klasemen Perolehan Medali (SMA & Perguruan Tinggi terpisah) di halaman berikutnya
+      const standings = await standingsPromise
+      if (standings) {
+        appendStandingsPagesToPdf(doc, autoTable, standings, exportNow.toISOString())
+      }
+
+      doc.save(`Buku_Hasil_Temp_GSC_${exportNow.toISOString().split('T')[0]}.pdf`)
+      notify.success('Buku Hasil Sementara beserta Klasemen berhasil diunduh!')
     } catch (e) {
       console.error(e)
-      alert('Gagal mendownload buku hasil sementara')
+      notify.error('Gagal mendownload buku hasil sementara')
     } finally {
       setIsDownloadingTemp(false)
     }
@@ -259,12 +363,22 @@ export default function HasilAcaraPage() {
       const result = await res.json()
       const list: CategoryItem[] = result.data || []
       setCategories(list)
+      if (result.meta) {
+        setEventMeta({
+          totalEvents: Number(result.meta.total_events || list.length),
+          runningEvents: Number(result.meta.running_events || list.length),
+        })
+      }
       if (list.length > 0) {
         setSelectedCategoryId(list[0].id)
         setActiveTab(list[0].is_final ? 'final' : 'sementara')
       }
     } catch (error) {
-      console.error('Gagal memuat hasil acara manager:', error)
+      if (error instanceof TypeError && error.message === 'Failed to fetch') {
+        console.warn('Koneksi ke server terputus saat memuat hasil acara manager.')
+      } else {
+        console.error('Gagal memuat hasil acara manager:', error)
+      }
     } finally {
       setIsLoadingList(false)
     }
@@ -280,7 +394,11 @@ export default function HasilAcaraPage() {
       const result = await res.json()
       setDetail(result)
     } catch (error) {
-      console.error('Gagal memuat detail hasil acara:', error)
+      if (error instanceof TypeError && error.message === 'Failed to fetch') {
+        console.warn('Koneksi ke server terputus saat memuat detail hasil acara.')
+      } else {
+        console.error('Gagal memuat detail hasil acara:', error)
+      }
       setDetail(null)
     } finally {
       setIsLoadingDetail(false)
@@ -301,37 +419,82 @@ export default function HasilAcaraPage() {
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
+      <main
+        className={`px-4 md:pl-[290px] md:pr-8 pt-20 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:py-8 w-full min-h-screen flex flex-col gap-y-6 overflow-x-hidden ${
+          viewMode === 'hasil' ? 'xl:h-screen xl:overflow-hidden' : ''
+        }`}
+      >
 
         {/* Header Title */}
         <div className='flex flex-col sm:flex-row justify-between sm:items-center gap-4 w-full'>
-          <div className='flex flex-col gap-y-1.5'>
-          <h1 className='text-[26px] font-bold text-[#198182] tracking-tight'>Hasil Acara</h1>
-          <p className='text-xs text-gray-500 font-medium'>Informasi lengkap mengenai data peserta terdaftar, nomor lomba, dan aktivitas pembayaran.</p>
-        </div> 
+          <div className='flex flex-col gap-y-2'>
+            <h1 className='text-[26px] font-bold text-[#198182] tracking-tight'>Hasil Acara</h1>
+            <div className='inline-flex items-center gap-1.5 bg-white p-1 rounded-xl border border-gray-200 w-fit'>
+              <button
+                type="button"
+                onClick={() => setViewMode('hasil')}
+                className={`h-9 px-4 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  viewMode === 'hasil'
+                    ? 'bg-[#198182] text-white'
+                    : 'text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                Hasil Lomba
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('klasemen')}
+                className={`h-9 px-4 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  viewMode === 'klasemen'
+                    ? 'bg-[#198182] text-white'
+                    : 'text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                <Icon icon="mdi:trophy-award" className="text-sm" />
+                Klasemen
+              </button>
+            </div>
+          </div>
           <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
         </div>
 
-        {/* Content Two Columns */}
-        <div className='flex flex-col xl:flex-row gap-6 items-start w-full min-w-0'>
+        {viewMode === 'klasemen' ? (
+          <div className='gsc-card p-5 sm:p-6 w-full'>
+            <KlasemenPanel />
+          </div>
+        ) : (
+        /* Content Two Columns */
+        <div className='flex flex-col xl:flex-row gap-6 items-start xl:items-stretch xl:flex-1 xl:min-h-0 w-full min-w-0'>
 
           {/* Left Column: Daftar Hasil Lomba */}
-          <div className='w-full xl:w-[300px] flex-shrink-0 bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col'>
+          <div className='w-full xl:w-[300px] flex-shrink-0 gsc-card p-5 flex flex-col xl:h-full xl:min-h-0'>
             <div className='flex items-center justify-between mb-5'>
               <h3 className='text-[13px] font-bold text-gray-900'>Daftar Hasil Lomba</h3>
               <button
+                type="button"
+                aria-label="Unduh Buku Hasil Sementara"
                 onClick={handleDownloadTempBook}
                 disabled={isDownloadingTemp}
-                className='text-gray-900 hover:text-[#198182] transition-colors cursor-pointer disabled:opacity-50'
-                title="Unduh Buku Hasil Sementara (Temp)"
+                className='min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-gray-900 hover:text-[#198182] hover:bg-abu transition-colors focus-visible:outline-2 focus-visible:outline-blue-gsc cursor-pointer disabled:opacity-50'
+                title="Unduh Buku Hasil Sementara & Klasemen (PDF)"
               >
-                <Icon icon={isDownloadingTemp ? 'mdi:loading' : 'material-symbols:upload-rounded'} className={`text-xl ${isDownloadingTemp ? 'animate-spin' : ''}`} />
+                <Icon icon={isDownloadingTemp ? 'mdi:loading' : 'mdi:download'} className={`text-xl ${isDownloadingTemp ? 'animate-spin motion-reduce:animate-none' : ''}`} />
               </button>
             </div>
 
-            <div className='flex flex-col gap-y-3 overflow-y-auto max-h-[600px] pr-1 custom-scrollbar'>
-              {isLoadingList ? (
-                <div className='text-center text-xs text-gray-400 py-8'>Memuat daftar hasil lomba...</div>
+            {isLoadingList && categories.length > 0 && (
+              <div className='mb-3'>
+                <ProgressIndicator label="Memperbarui daftar hasil..." />
+              </div>
+            )}
+
+            <div className='flex flex-col gap-y-3 overflow-y-auto max-h-[600px] xl:max-h-none xl:flex-1 xl:min-h-0 pr-1 custom-scrollbar'>
+              {isLoadingList && categories.length === 0 ? (
+                <>
+                  <CardSkeleton minHeightClass="min-h-[120px]" lines={2} label="Memuat daftar hasil lomba..." />
+                  <CardSkeleton minHeightClass="min-h-[120px]" lines={2} label="Memuat daftar hasil lomba..." />
+                  <CardSkeleton minHeightClass="min-h-[120px]" lines={2} label="Memuat daftar hasil lomba..." />
+                </>
               ) : categories.length === 0 ? (
                 <div className='text-center text-xs text-gray-400 py-8'>
                   Belum ada hasil yang dikurasi admin.
@@ -347,7 +510,12 @@ export default function HasilAcaraPage() {
                       <div className='flex items-center justify-between'>
                         <div className='flex flex-col gap-y-1 text-left'>
                           <span className={`text-[11px] font-bold ${isActiveMenu ? 'text-[#124747]' : 'text-gray-800'}`}>
-                            {item.distance_meters}m {item.stroke} {GENDER_LABEL[item.gender]}
+                            {item.event_number != null && (
+                              <span className='text-[#198182] font-black mr-1.5 tabular-nums'>
+                                #{item.event_number}
+                              </span>
+                            )}
+                            {formatEventTitleText(item)}
                           </span>
                           <span className='text-[10px] font-semibold text-[#198182]'>
                             {item.finished_heats}/{item.total_heats} Heat
@@ -366,8 +534,9 @@ export default function HasilAcaraPage() {
                         {/* Hasil Sementara */}
                         {!item.is_final && (
                           <button
+                            type="button"
                             onClick={() => handleSelectCategory(item, 'sementara')}
-                            className={`flex justify-between items-center px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+                            className={`min-h-11 flex justify-between items-center px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-blue-gsc cursor-pointer ${
                               isActiveMenu && activeTab === 'sementara'
                                 ? 'bg-[#198182] text-white'
                                 : 'bg-transparent border border-[#198182] text-[#198182] hover:bg-teal-50'
@@ -378,9 +547,10 @@ export default function HasilAcaraPage() {
                         )}
                         {/* Hasil Final — disabled kalau belum is_final */}
                         <button
+                          type="button"
                           onClick={() => item.is_final && handleSelectCategory(item, 'final')}
                           disabled={!item.is_final}
-                          className={`flex justify-between items-center px-3 py-1.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+                          className={`min-h-11 flex justify-between items-center px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-blue-gsc cursor-pointer ${
                             !item.is_final
                               ? 'bg-gray-100 text-gray-400 border-none cursor-not-allowed'
                               : isActiveMenu && activeTab === 'final'
@@ -399,18 +569,15 @@ export default function HasilAcaraPage() {
           </div>
 
           {/* Right Column: Detail Table */}
-          <div className='flex-1 w-full min-w-0 bg-white rounded-2xl border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] overflow-hidden flex flex-col'>
+          <div className='flex-1 w-full min-w-0 gsc-table-card flex flex-col xl:h-full xl:min-h-0'>
             {/* Header Right Column */}
-            <div className='bg-[#198182] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2'>
-              <div className='flex items-center gap-x-4'>
+            <div className='bg-[#198182] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0'>
+              <div className='flex items-center gap-x-3 flex-wrap'>
                 <h2 className='text-sm font-bold text-white'>
                   {selectedCategoryMeta
-                    ? `${selectedCategoryMeta.distance_meters}m ${selectedCategoryMeta.stroke}`
+                    ? `${selectedCategoryMeta.event_number != null ? `#${selectedCategoryMeta.event_number} ` : ''}${formatEventTitleText(selectedCategoryMeta)}`
                     : 'Pilih nomor lomba'}
                 </h2>
-                {selectedCategoryMeta && (
-                  <span className='text-xs font-medium text-white/80'>{GENDER_LABEL[selectedCategoryMeta.gender]}</span>
-                )}
               </div>
               {selectedCategoryMeta && (
                 <span className={`text-[11px] font-bold ${activeTab === 'final' ? 'text-[#F1C40F]' : 'text-white'}`}>
@@ -420,10 +587,12 @@ export default function HasilAcaraPage() {
             </div>
 
             {/* Content Table (Scrollable) */}
-            <div className='flex flex-col flex-1 overflow-y-auto max-h-[660px] custom-scrollbar'>
+            <div className='flex flex-col flex-1 min-h-0 overflow-y-auto max-h-[660px] xl:max-h-none custom-scrollbar'>
 
               {isLoadingDetail ? (
-                <div className='py-16 text-center text-xs text-gray-400'>Memuat data hasil...</div>
+                <div className='p-4'>
+                  <TableSkeleton rows={6} columns={6} label="Memuat data hasil..." />
+                </div>
               ) : !selectedCategoryId ? (
                 <div className='py-16 text-center text-xs text-gray-400'>Pilih nomor lomba dari daftar di sebelah kiri.</div>
               ) : !detail ? (
@@ -433,13 +602,13 @@ export default function HasilAcaraPage() {
                   <div className='py-16 text-center text-xs text-gray-400'>Belum ada data hasil sementara.</div>
                 ) : (
                   <div className='w-full overflow-x-auto'>
-                    <table className='w-full min-w-[680px] text-left border-collapse'>
+                    <table className='w-full min-w-[740px] text-left border-collapse'>
                       <thead>
                         <tr className='text-[10px] font-bold text-gray-400 border-b border-gray-100'>
                           <th className='py-3 px-4 w-14 text-center'>Seri</th>
                           <th className='py-3 px-4 w-14 text-center'>Lane</th>
                           {!isEstafet && <th className='py-3 px-4'>Nama Atlet</th>}
-                          <th className='py-3 px-4'>Institusi</th>
+                          <th className='py-3 px-4'>{isEstafet ? 'Tim / Institusi' : 'Institusi'}</th>
                           <th className='py-3 px-4'>Jenjang</th>
                           <th className='py-3 px-4 w-28 text-center'>Waktu</th>
                           <th className='py-3 px-4 w-24 text-center'>Rank Heat</th>
@@ -452,7 +621,16 @@ export default function HasilAcaraPage() {
                             <td className='py-3 px-4 text-center text-xs font-bold text-gray-600'>{row.heat_number ?? 1}</td>
                             <td className='py-3 px-4 text-center text-xs font-bold text-gray-800'>{row.lintasan}</td>
                             {!isEstafet && <td className='py-3 px-4 text-xs font-bold text-gray-800'>{row.nama}</td>}
-                            <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>{row.institusi}</td>
+                            <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>
+                              {isEstafet && row.team_name ? (
+                                <div className='flex flex-col'>
+                                  <span className='font-bold text-gray-800'>{row.team_name}</span>
+                                  <span className='text-[10px] text-gray-500'>{row.institusi}</span>
+                                </div>
+                              ) : (
+                                row.institusi
+                              )}
+                            </td>
                             <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>{row.kategori}</td>
                             <td className='py-3 px-4 text-center text-[11px] font-bold text-gray-700 tabular-nums'>
                               <div className="flex items-center justify-center gap-x-1.5">
@@ -496,14 +674,13 @@ export default function HasilAcaraPage() {
                           <tr className='text-[10px] font-bold text-gray-400 border-b border-gray-100'>
                             <th className='py-3 px-6 w-20 text-center'>Rank</th>
                             {!isEstafet && <th className='py-3 px-4 w-[35%]'>Nama Atlet</th>}
-                            <th className='py-3 px-4'>Institusi</th>
+                            <th className='py-3 px-4'>{isEstafet ? 'Tim / Institusi' : 'Institusi'}</th>
                             <th className='py-3 px-6 w-32'>Waktu</th>
                           </tr>
                         </thead>
                         <tbody className='divide-y divide-gray-100/50'>
                           {(() => {
-                            const isEstafet = (selectedCategoryMeta?.stroke?.toLowerCase().match(/estafet|4x|4 x/i) || selectedCategoryMeta?.name?.toLowerCase().match(/estafet|4x|4 x/i));
-                            let displayRows = group.rows;
+                            const displayRows = group.rows;
                             
                             return displayRows.map((row, rIdx) => {
                               const athleteName = row.nama;
@@ -513,7 +690,16 @@ export default function HasilAcaraPage() {
                                     {renderRankBadge(row.rank)}
                                   </td>
                                   {!isEstafet && <td className='py-3 px-4 text-xs font-bold text-gray-800'>{athleteName}</td>}
-                                  <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>{row.institusi}</td>
+                                  <td className='py-3 px-4 text-[11px] font-medium text-gray-500'>
+                                    {isEstafet && row.team_name ? (
+                                      <div className='flex flex-col'>
+                                        <span className='font-bold text-gray-800'>{row.team_name}</span>
+                                        <span className='text-[10px] text-gray-500'>{row.institusi}</span>
+                                      </div>
+                                    ) : (
+                                      row.institusi
+                                    )}
+                                  </td>
                                 <td className='py-3 px-6 text-[11px] font-bold text-gray-700 tabular-nums'>
                                   <div className="flex items-center gap-x-2">
                                     <span>{row.waktu ?? '—'}</span>
@@ -522,6 +708,9 @@ export default function HasilAcaraPage() {
                                     )}
                                     {row.is_sparing && (
                                       <span className='px-1.5 py-0.5 border border-orange-500 text-orange-500 rounded text-[9px] font-extrabold'>SP</span>
+                                    )}
+                                    {row.is_dns && (
+                                      <span className='px-1.5 py-0.5 border border-gray-400 text-gray-500 rounded text-[9px] font-extrabold'>DNS</span>
                                     )}
                                   </div>
                                 </td>
@@ -542,6 +731,7 @@ export default function HasilAcaraPage() {
           </div>
 
         </div>
+        )}
 
       </main>
 

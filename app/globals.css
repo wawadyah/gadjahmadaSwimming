@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
---background: #ffffff;
---foreground: #171717;
-color-scheme: light;
+  --background: #ffffff;
+  --foreground: #171717;
+  color-scheme: light;
 }
 
 @theme {
@@ -28,6 +28,10 @@ color-scheme: light;
   --color-input-gray: #6C6C6C;
   --color-seed: #D6E4DC;
 
+  /* Foundation surface & loading tokens */
+  --color-skeleton-base: #E4EFEF;
+  --color-skeleton-highlight: #F0F7F7;
+
   /* padding */
   --my-padding: 265px;
 
@@ -35,19 +39,17 @@ color-scheme: light;
   --icon-peserta: 57px;
 }
 
-
 @theme inline {
---color-background: var(--background);
---color-foreground: var(--foreground);
---shadow-glass: 0 8px 32px 0 rgba(255, 193, 0, 0.04); 
---font-sans: var(--font-instrument), sans-serif;
---font-serif: var(--font-instrument), sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-background: var(--background);
-color: var(--foreground);
-font-family: "Instument Sans", sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 }
 
 .effect-glass {
@@ -56,10 +58,80 @@ font-family: "Instument Sans", sans-serif;
   -webkit-backdrop-filter: blur(4px);
 }
 
+/* Shared Design System Surfaces & Shadows */
+.gsc-card {
+  background-color: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid #f3f4f6;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+}
+
+.gsc-card-elevated {
+  background-color: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid #f3f4f6;
+  box-shadow: 0 4px 16px rgba(16, 24, 40, 0.06);
+}
+
+.gsc-table-card {
+  background-color: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid #f3f4f6;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+  overflow: hidden;
+}
+
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .hide-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@keyframes gsc-skeleton-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.gsc-skeleton {
+  background-color: var(--color-skeleton-base);
+  animation: gsc-skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes gsc-progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.gsc-progress-indeterminate {
+  animation: gsc-progress-indeterminate 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .gsc-skeleton,
+  .gsc-progress-indeterminate {
+    animation: none !important;
+  }
 }

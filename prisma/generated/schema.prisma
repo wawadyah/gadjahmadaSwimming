@@ -33,18 +33,25 @@ model User {
   created_users User[] @relation("UserCreatedBy")
 
   // Relasi ke tabel lain
-  referee_logs       RefereeLog[]
-  athletes           Athlete[]         @relation("ManagerAthletes")
-  registrations      Registration[]    @relation("ManagerRegistrations")
-  payments           Payment[]         @relation("ManagerPayments")
-  assigned_heats     RaceHeat[]        @relation("RefereeHeats")
-  recorded_results   RaceResult[]      @relation("RefereeResults")
-  notifications      Notification[]    @relation("RecipientNotifications")
-  sent_notifications Notification[]    @relation("SenderNotifications")
-  verified_athletes  Athlete[]         @relation("AdminVerifiedAthletes")
-  verified_docs      AthleteDocument[] @relation("AdminVerifiedDocs")
-  verified_payments  Payment[]         @relation("AdminVerifiedPayments")
-  curated_books      EventBook[]       @relation("AdminCuratedBooks")
+  referee_logs            RefereeLog[]
+  athletes                Athlete[]             @relation("ManagerAthletes")
+  registrations           Registration[]        @relation("ManagerRegistrations")
+  payments                Payment[]             @relation("ManagerPayments")
+  assigned_heats          RaceHeat[]            @relation("RefereeHeats")
+  recorded_results        RaceResult[]          @relation("RefereeResults")
+  notifications           Notification[]        @relation("RecipientNotifications")
+  sent_notifications      Notification[]        @relation("SenderNotifications")
+  verified_athletes       Athlete[]             @relation("AdminVerifiedAthletes")
+  verified_docs           AthleteDocument[]     @relation("AdminVerifiedDocs")
+  verified_payments       Payment[]             @relation("AdminVerifiedPayments")
+  curated_books           EventBook[]           @relation("AdminCuratedBooks")
+  athlete_relationships   AthleteRelationship[] @relation("UserAthleteRelationships")
+  coordinated_relay_teams RelayTeam[]           @relation("RelayCoordinator")
+  approved_relay_teams    RelayTeam[]           @relation("RelayApprover")
+  requested_relay_members RelayTeamMember[]     @relation("RelayRequestedBy")
+  confirmed_relay_members RelayTeamMember[]     @relation("RelayConfirmedBy")
+  paid_relay_payments     RelayPayment[]        @relation("RelayPaymentPayer")
+  verified_relay_payments RelayPayment[]        @relation("RelayPaymentVerifier")
 }
 
 enum Role {
@@ -149,8 +156,24 @@ enum DocType {
   OTHER
 }
 
+model EventNumber {
+  id              String   @id @default(uuid()) @db.Uuid
+  event_number    Int      @unique
+  name            String   @db.VarChar
+  stroke          String   @db.VarChar
+  distance_meters Int
+  gender          Gender
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  categories         SwimmingCategory[]
+  relay_teams        RelayTeam[]
+  relay_team_members RelayTeamMember[]
+}
+
 model SwimmingCategory {
   id               String         @id @default(uuid()) @db.Uuid
+  event_number_id  String?        @db.Uuid
   name             String         @db.VarChar
   stroke           String         @db.VarChar
   distance_meters  Int
@@ -161,9 +184,11 @@ model SwimmingCategory {
   result_visible   Boolean        @default(false)
   created_at       DateTime       @default(now())
 
+  event_number  EventNumber?   @relation(fields: [event_number_id], references: [id], onDelete: SetNull)
   registrations Registration[]
   race_heats    RaceHeat[]
   event_books   EventBook[]
+  relay_teams   RelayTeam[]
 }
 
 model Athlete {
@@ -185,21 +210,29 @@ model Athlete {
   verified_at         DateTime?
   created_at          DateTime      @default(now())
 
-  manager       User              @relation("ManagerAthletes", fields: [manager_id], references: [id])
-  verifier      User?             @relation("AdminVerifiedAthletes", fields: [verified_by], references: [id])
-  documents     AthleteDocument[]
-  registrations Registration[]
+  manager            User                  @relation("ManagerAthletes", fields: [manager_id], references: [id])
+  verifier           User?                 @relation("AdminVerifiedAthletes", fields: [verified_by], references: [id])
+  documents          AthleteDocument[]
+  registrations      Registration[]
+  relationships      AthleteRelationship[]
+  relay_team_members RelayTeamMember[]
+}
+
+enum ParticipationType {
+  OFFICIAL
+  SPARING
 }
 
 model Registration {
-  id            String             @id @default(uuid()) @db.Uuid
-  athlete_id    String             @db.Uuid
-  category_id   String             @db.Uuid
-  manager_id    String             @db.Uuid
-  bib_number    String?            @db.VarChar
-  status        RegistrationStatus @default(PENDING)
-  fee_amount    Decimal            @db.Decimal(10, 2)
-  registered_at DateTime           @default(now())
+  id                 String             @id @default(uuid()) @db.Uuid
+  athlete_id         String             @db.Uuid
+  category_id        String             @db.Uuid
+  manager_id         String             @db.Uuid
+  bib_number         String?            @db.VarChar
+  status             RegistrationStatus @default(PENDING)
+  participation_type ParticipationType  @default(OFFICIAL)
+  fee_amount         Decimal            @db.Decimal(10, 2)
+  registered_at      DateTime           @default(now())
 
   seed_time    String           @default("00:00:00:00") @db.VarChar(20)
   athlete      Athlete          @relation(fields: [athlete_id], references: [id])
@@ -207,6 +240,8 @@ model Registration {
   manager      User             @relation("ManagerRegistrations", fields: [manager_id], references: [id])
   payment      Payment?
   race_results RaceResult[]
+
+  @@unique([athlete_id, category_id])
 }
 
 model Payment {
@@ -246,7 +281,8 @@ model RaceHeat {
 model RaceResult {
   id                      String   @id @default(uuid()) @db.Uuid
   heat_id                 String   @db.Uuid
-  registration_id         String   @db.Uuid
+  registration_id         String?  @db.Uuid
+  relay_team_id           String?  @db.Uuid
   lane_number             Int
   finish_position         Int?
   finish_time             String?  @db.VarChar
@@ -258,9 +294,12 @@ model RaceResult {
   recorded_by             String?  @db.Uuid
   recorded_at             DateTime @default(now())
 
-  heat         RaceHeat     @relation(fields: [heat_id], references: [id])
-  registration Registration @relation(fields: [registration_id], references: [id])
-  recorder     User?        @relation("RefereeResults", fields: [recorded_by], references: [id])
+  heat         RaceHeat      @relation(fields: [heat_id], references: [id])
+  registration Registration? @relation(fields: [registration_id], references: [id])
+  relay_team   RelayTeam?    @relation(fields: [relay_team_id], references: [id])
+  recorder     User?         @relation("RefereeResults", fields: [recorded_by], references: [id])
+
+  @@index([relay_team_id])
 }
 
 model Notification {
@@ -279,15 +318,20 @@ model Notification {
 }
 
 model EventConfig {
-  id                   String   @id @default(uuid()) @db.Uuid
-  event_name           String   @db.VarChar
-  registration_open    DateTime // Waktu pendaftaran dibuka
-  registration_close   DateTime // Deadline pendaftaran (untuk countdown)
-  event_date           DateTime // Tanggal pelaksanaan lomba
-  location             String   @db.VarChar
-  is_registration_open Boolean  @default(true)
-  created_at           DateTime @default(now())
-  updated_at           DateTime @updatedAt
+  id                      String    @id @default(uuid()) @db.Uuid
+  event_name              String    @db.VarChar
+  registration_open       DateTime // Waktu pendaftaran dibuka
+  registration_close      DateTime // Deadline pendaftaran (untuk countdown)
+  event_date              DateTime // Tanggal pelaksanaan lomba
+  location                String    @db.VarChar
+  is_registration_open    Boolean   @default(true)
+  quorum_enabled          Boolean   @default(true)
+  quorum_min_participants Int       @default(4)
+  include_dq_in_quorum    Boolean   @default(true)
+  rules_updated_by        String?   @db.Uuid
+  rules_updated_at        DateTime?
+  created_at              DateTime  @default(now())
+  updated_at              DateTime  @updatedAt
 
   @@map("event_config")
 }
@@ -318,4 +362,248 @@ model VerificationToken {
   created_at DateTime @default(now())
 
   @@index([email])
+}
+
+enum AthleteRelationType {
+  SELF
+  MANAGER
+  COACH
+  PARENT
+}
+
+enum AthletePermission {
+  OWNER
+  MANAGE
+  VIEW
+}
+
+model AthleteRelationship {
+  id                String              @id @default(uuid()) @db.Uuid
+  athlete_id        String              @db.Uuid
+  user_id           String              @db.Uuid
+  relationship_type AthleteRelationType
+  permission        AthletePermission
+  is_active         Boolean             @default(true)
+  created_at        DateTime            @default(now())
+  updated_at        DateTime            @updatedAt
+
+  athlete Athlete @relation(fields: [athlete_id], references: [id], onDelete: Cascade)
+  user    User    @relation("UserAthleteRelationships", fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([athlete_id, user_id])
+  @@index([user_id, is_active])
+  @@index([athlete_id, is_active])
+}
+
+enum RelayTeamStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED_LOCKED
+  REJECTED
+  REPLACEMENT_REQUESTED
+}
+
+enum RelayPaymentStatus {
+  UNPAID
+  PENDING_VERIFICATION
+  PAID
+  REJECTED
+}
+
+enum RelayMemberStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  DECLINED
+  EXPIRED
+  REMOVED
+}
+
+model RelayTeam {
+  id                  String             @id @default(uuid()) @db.Uuid
+  event_number_id     String             @db.Uuid
+  category_id         String?            @db.Uuid
+  coordinator_user_id String             @db.Uuid
+  team_name           String             @db.VarChar
+  invite_code         String             @unique @db.VarChar(16)
+  participation_type  ParticipationType  @default(OFFICIAL)
+  team_status         RelayTeamStatus    @default(DRAFT)
+  payment_status      RelayPaymentStatus @default(UNPAID)
+  seed_time           String             @default("00:00:00:00") @db.VarChar(20)
+  rejection_reason    String?            @db.VarChar
+  submitted_at        DateTime?
+  approved_at         DateTime?
+  locked_at           DateTime?
+  approved_by         String?            @db.Uuid
+  created_at          DateTime           @default(now())
+  updated_at          DateTime           @updatedAt
+
+  event_number EventNumber       @relation(fields: [event_number_id], references: [id])
+  category     SwimmingCategory? @relation(fields: [category_id], references: [id], onDelete: SetNull)
+  coordinator  User              @relation("RelayCoordinator", fields: [coordinator_user_id], references: [id])
+  approver     User?             @relation("RelayApprover", fields: [approved_by], references: [id])
+  members      RelayTeamMember[]
+  payment      RelayPayment?
+  results      RaceResult[]
+
+  @@index([event_number_id, team_status])
+  @@index([coordinator_user_id])
+}
+
+model RelayTeamMember {
+  id                String            @id @default(uuid()) @db.Uuid
+  relay_team_id     String            @db.Uuid
+  event_number_id   String            @db.Uuid
+  athlete_id        String            @db.Uuid
+  gender_snapshot   Gender
+  requested_by_id   String            @db.Uuid
+  confirmed_by_id   String?           @db.Uuid
+  membership_status RelayMemberStatus @default(PENDING_CONFIRMATION)
+  expires_at        DateTime?
+  confirmed_at      DateTime?
+  created_at        DateTime          @default(now())
+  updated_at        DateTime          @updatedAt
+
+  relay_team   RelayTeam   @relation(fields: [relay_team_id], references: [id], onDelete: Cascade)
+  event_number EventNumber @relation(fields: [event_number_id], references: [id])
+  athlete      Athlete     @relation(fields: [athlete_id], references: [id])
+  requested_by User        @relation("RelayRequestedBy", fields: [requested_by_id], references: [id])
+  confirmed_by User?       @relation("RelayConfirmedBy", fields: [confirmed_by_id], references: [id])
+
+  @@unique([relay_team_id, athlete_id])
+  @@index([relay_team_id, membership_status])
+  @@index([athlete_id, event_number_id, membership_status])
+}
+
+model RelayPayment {
+  id               String             @id @default(uuid()) @db.Uuid
+  relay_team_id    String             @unique @db.Uuid
+  payer_user_id    String             @db.Uuid
+  invoice_number   String             @unique @db.VarChar
+  amount           Decimal            @db.Decimal(10, 2)
+  screenshot_path  String             @db.VarChar
+  status           RelayPaymentStatus @default(PENDING_VERIFICATION)
+  rejection_reason String?            @db.VarChar
+  verified_by      String?            @db.Uuid
+  verified_at      DateTime?
+  submitted_at     DateTime           @default(now())
+  created_at       DateTime           @default(now())
+  updated_at       DateTime           @updatedAt
+
+  relay_team RelayTeam @relation(fields: [relay_team_id], references: [id], onDelete: Cascade)
+  payer      User      @relation("RelayPaymentPayer", fields: [payer_user_id], references: [id])
+  verifier   User?     @relation("RelayPaymentVerifier", fields: [verified_by], references: [id])
+
+  @@index([payer_user_id])
+  @@index([status])
+}
+
+enum PublicationStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  SUPERSEDED
+  ARCHIVED
+}
+
+enum ApprovalAction {
+  SUBMIT_REVIEW
+  REQUEST_CHANGES
+  APPROVE_PUBLISH
+  SUPERSEDE
+}
+
+enum ArtifactFormat {
+  PDF
+  EXCEL
+}
+
+model ResultAuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  race_result_id String?  @db.Uuid
+  category_id    String?  @db.Uuid
+  actor_id       String   @db.Uuid
+  actor_role     String   @db.VarChar(32)
+  action_type    String   @db.VarChar(64)
+  old_value_json Json?
+  new_value_json Json?
+  reason         String?  @db.Text
+  created_at     DateTime @default(now())
+
+  @@index([category_id, created_at])
+  @@index([race_result_id, created_at])
+  @@index([action_type, created_at])
+}
+
+model Publication {
+  id          String   @id @default(uuid()) @db.Uuid
+  public_slug String   @unique @db.VarChar(120)
+  title       String   @db.VarChar(200)
+  created_by  String   @db.Uuid
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  versions PublicationVersion[]
+}
+
+model PublicationVersion {
+  id               String            @id @default(uuid()) @db.Uuid
+  publication_id   String            @db.Uuid
+  version_number   Int
+  publication_code String            @unique @db.VarChar(64)
+  status           PublicationStatus @default(DRAFT)
+  release_notes    String?           @db.Text
+  created_by       String            @db.Uuid
+  published_by     String?           @db.Uuid
+  published_at     DateTime?
+  superseded_at    DateTime?
+  created_at       DateTime          @default(now())
+
+  publication Publication           @relation(fields: [publication_id], references: [id], onDelete: Restrict)
+  snapshot    PublicationSnapshot?
+  approvals   PublicationApproval[]
+  artifacts   PublicationArtifact[]
+
+  @@unique([publication_id, version_number])
+  @@index([publication_id, status])
+}
+
+model PublicationSnapshot {
+  id                     String   @id @default(uuid()) @db.Uuid
+  publication_version_id String   @unique @db.Uuid
+  schema_version         Int      @default(1)
+  rules_snapshot_json    Json
+  payload_json           Json
+  payload_sha256         String   @db.Char(64)
+  source_fingerprint     String   @db.Char(64)
+  generated_at           DateTime @default(now())
+
+  version PublicationVersion @relation(fields: [publication_version_id], references: [id], onDelete: Restrict)
+}
+
+model PublicationApproval {
+  id                     String         @id @default(uuid()) @db.Uuid
+  publication_version_id String         @db.Uuid
+  actor_id               String         @db.Uuid
+  action                 ApprovalAction
+  notes                  String?        @db.Text
+  created_at             DateTime       @default(now())
+
+  version PublicationVersion @relation(fields: [publication_version_id], references: [id], onDelete: Restrict)
+
+  @@index([publication_version_id, created_at])
+}
+
+model PublicationArtifact {
+  id                     String         @id @default(uuid()) @db.Uuid
+  publication_version_id String         @db.Uuid
+  format                 ArtifactFormat
+  storage_path           String         @db.VarChar(500)
+  file_size_bytes        Int
+  file_sha256            String         @db.Char(64)
+  generated_by           String         @db.Uuid
+  generated_at           DateTime       @default(now())
+
+  version PublicationVersion @relation(fields: [publication_version_id], references: [id], onDelete: Restrict)
+
+  @@unique([publication_version_id, format])
 }

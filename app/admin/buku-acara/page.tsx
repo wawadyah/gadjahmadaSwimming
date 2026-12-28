@@ -2,13 +2,21 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 import { Icon } from '@iconify/react'
-import Image from 'next/image'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { getCategoryNumber } from '@/lib/sortRundown'
 import { normalizeInstitutionName } from '@/lib/formatInstitution'
 import { toTitleCase } from '@/lib/formatName'
 import { formatSeedTime } from '@/lib/formatTime'
 import ModalApprovalBukuAcara from '@/components/admin/ModalApprovalBukuAcara'
+import { ConfirmDialog, AppDialog } from '@/components/ui/overlays'
+import { HoldToConfirmButton } from '@/components/ui/interaction'
+import { TableSkeleton, Skeleton, ProgressIndicator } from '@/components/ui/loading'
+import {
+  AdminPageLayout,
+  AdminPageHeader,
+  AdminPagination,
+} from '@/components/admin/ui'
+import { notify } from '@/lib/toast'
 import jsPDF from 'jspdf' // Menggunakan huruf kecil 'jspdf' agar tidak error module ts(2306)
 import autoTable from 'jspdf-autotable'
 import { prependCoverPage } from '@/lib/pdfCover'
@@ -42,6 +50,8 @@ export default function AdminBukuAcaraPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isExporting, setIsExporting] = useState(false) 
   const [isPublishing, setIsPublishing] = useState(false)
+  const [isRegenerateConfirmOpen, setIsRegenerateConfirmOpen] = useState(false)
+  const [isPublishConfirmOpen, setIsPublishConfirmOpen] = useState(false)
   const [stats, setStats] = useState({ total_atlet: 0, total_heats: 0, total_kategori: 0 })
 
   const [mounted, setMounted] = useState(false)
@@ -126,27 +136,35 @@ export default function AdminBukuAcaraPage() {
   }
 
   const handleGenerateBukuAcara = async () => {
+    if (isLoading) return
     try {
       setIsLoading(true)
       const res = await fetchWithAuth('/api/admin/buku-acara/generate', { method: 'POST' })
       if (res.ok) {
-        alert('Buku acara sukses di-generate!')
-        fetchBukuAcaraData(1)
+        notify.success('Buku acara sukses di-generate!')
+        await fetchBukuAcaraData(1)
       } else {
-        const err = await res.json()
-        alert(err.message || 'Gagal membuat buku acara.')
+        const err = await res.json().catch(() => ({}))
+        const message = err.message || 'Gagal membuat buku acara.'
+        notify.error(message)
+        throw new Error(message)
       }
     } catch (error) {
       console.error(error)
+      if (!(error instanceof Error && error.message !== 'Failed to fetch')) {
+        notify.error('Terjadi kesalahan saat membuat buku acara.')
+      }
+      throw error
     } finally {
       setIsLoading(false)
     }
   }
 
   const handleApproveClick = (lomba: CategoryBukuAcara) => {
+    const catNum = getCategoryNumber(lomba.distance_meters, lomba.stroke, lomba.gender)
     setSelectedLomba({
       id: lomba.id,
-      nomor: `${lomba.distance_meters}m ${lomba.stroke}`,
+      nomor: `#${catNum} — ${lomba.distance_meters}m ${lomba.stroke}`,
       kategoriGender: lomba.gender === 'MALE' ? 'Putra' : lomba.gender === 'FEMALE' ? 'Putri' : 'Campuran',
       isCurated: lomba.is_curated,
     })
@@ -162,21 +180,20 @@ export default function AdminBukuAcaraPage() {
 }
 
   const handlePublish = async () => {
-    if (!isAllApproved) return
-    const confirmed = window.confirm('Tampilkan semua data buku acara ke manajer? Tindakan ini tidak dapat dibatalkan.')
-    if (!confirmed) return
+    if (!isAllApproved || isPublishing) return
     try {
       setIsPublishing(true)
       const res = await fetchWithAuth('/api/admin/buku-acara/publish', { method: 'POST' })
       if (res.ok) {
-        alert('Buku acara berhasil dipublikasikan ke manajer!')
-        fetchBukuAcaraData(currentPage)
+        notify.success('Buku acara berhasil dipublikasikan ke manajer!')
+        setIsPublishConfirmOpen(false)
+        await fetchBukuAcaraData(currentPage)
       } else {
-        const err = await res.json()
-        alert(err.message || 'Gagal mempublikasikan buku acara.')
+        const err = await res.json().catch(() => ({}))
+        notify.error(err.message || 'Gagal mempublikasikan buku acara.')
       }
-    } catch (e) {
-      alert('Terjadi kesalahan.')
+    } catch {
+      notify.error('Terjadi kesalahan saat mempublikasikan buku acara.')
     } finally {
       setIsPublishing(false)
     }
@@ -197,7 +214,7 @@ export default function AdminBukuAcaraPage() {
       const verifiedCategories = allCategories.filter(cat => cat.is_curated === true)
 
       if (verifiedCategories.length === 0) {
-        alert("Tidak ada nomor lomba yang telah terverifikasi untuk diekspor saat ini.")
+        notify.warning('Tidak ada nomor lomba yang telah terverifikasi untuk diekspor saat ini.')
         return
       }
 
@@ -290,7 +307,9 @@ export default function AdminBukuAcaraPage() {
           });
 
           heats.forEach((h: any) => {
-            const isRelay = h.results.some((row: any, i: number, arr: any[]) => arr.indexOf(arr.find((r: any) => r.lane_number === row.lane_number)!) !== i);
+            const isRelay =
+              h.results.some((r: any) => Boolean(r.team_name) || (Array.isArray(r.relay_members) && r.relay_members.length > 0)) ||
+              h.results.some((row: any, i: number, arr: any[]) => arr.indexOf(arr.find((r: any) => r.lane_number === row.lane_number)!) !== i);
 
             if (isRelay) {
               const grouped = new Map<number, any[]>();
@@ -301,23 +320,36 @@ export default function AdminBukuAcaraPage() {
               
               const relayBody: any[] = [];
               Array.from(grouped.entries()).forEach(([lane, members]) => {
+                const namedTeam = members.find((m: any) => Boolean(m.team_name));
                 const defaultTeamName = `${normalizeInstitutionName(members[0]?.institution)} - Tim ${lane}`;
-                const teamName = teamNamesMap.get(`${h.num}-${lane}`) || defaultTeamName;
+                const teamName = namedTeam?.team_name || teamNamesMap.get(`${h.num}-${lane}`) || defaultTeamName;
                 
                 relayBody.push([
                   { content: teamName.toUpperCase(), colSpan: 4, styles: { fillColor: [230, 243, 243], fontStyle: 'bold', textColor: [25, 129, 130], halign: 'center' } },
                   { content: formatSeedTime(members[0]?.seed_time), styles: { fillColor: [230, 243, 243], fontStyle: 'bold', textColor: [25, 129, 130], halign: 'center' } }
                 ]);
                 
-                members.forEach((m: any) => {
-                  relayBody.push([
-                    m.lane_number.toString(),
-                    toTitleCase(m.athlete_name),
-                    normalizeInstitutionName(m.institution),
-                    (m.age !== null && m.age !== undefined) ? m.age.toString() : '-',
-                    ""
-                  ]);
-                });
+                if (namedTeam && Array.isArray(namedTeam.relay_members) && namedTeam.relay_members.length > 0) {
+                  namedTeam.relay_members.forEach((rm: any) => {
+                    relayBody.push([
+                      namedTeam.lane_number.toString(),
+                      toTitleCase(rm.full_name),
+                      normalizeInstitutionName(rm.institution),
+                      (rm.age !== null && rm.age !== undefined) ? rm.age.toString() : '-',
+                      ""
+                    ]);
+                  });
+                } else {
+                  members.forEach((m: any) => {
+                    relayBody.push([
+                      m.lane_number.toString(),
+                      toTitleCase(m.athlete_name),
+                      normalizeInstitutionName(m.institution),
+                      (m.age !== null && m.age !== undefined) ? m.age.toString() : '-',
+                      ""
+                    ]);
+                  });
+                }
               });
               
               autoTable(doc, {
@@ -369,14 +401,15 @@ export default function AdminBukuAcaraPage() {
       }
 
       if (validTablesCount === 0) {
-        alert("Gagal mengekspor: Data detail lintasan dari nomor lomba terkait belum siap/kosong di server.")
+        notify.error('Gagal mengekspor: Data detail lintasan dari nomor lomba terkait belum siap/kosong di server.')
         return
       }
 
       doc.save(`Buku_Acara_Terverifikasi_${new Date().toISOString().split('T')[0]}.pdf`)
+      notify.success('PDF Buku Acara berhasil diekspor!')
     } catch (err) {
       console.error(err)
-      alert("Terjadi kesalahan sistem saat mengekspor PDF.")
+      notify.error('Terjadi kesalahan sistem saat mengekspor PDF.')
     } finally {
       setIsExporting(false)
     }
@@ -384,27 +417,15 @@ export default function AdminBukuAcaraPage() {
 
   return (
     <>
-      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
-
-        {/* Header */}
-        <div className='flex items-start justify-between'>
-          <div className='flex flex-col gap-y-1.5'>
-            <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Buku Acara</h1>
-            <p className='text-xs text-gray-500 font-medium'>Informasi urutan heat dan lane sebelum pertandingan dimulai</p>
-          </div>
-          
-          <div className="flex items-center gap-x-4 flex-shrink-0">
-            {/* Tombol ekspor di sini sudah dihapus karena dipindahkan ke card kuning */}
-            <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
-          </div>
-        </div>
+      <AdminPageLayout>
+        <AdminPageHeader title="Buku Acara" showLogo={false} />
 
         {/* Dynamic Content Based on State */}
         {derivedPageState !== 'generated' && (
           <div className='flex flex-col gap-y-6'>
-            <div className='flex gap-x-4 h-[160px]'>
+            <div className='grid grid-cols-1 lg:grid-cols-5 gap-4 items-stretch'>
               {/* Left Card: Status Pendaftaran */}
-              <div className='flex-[3] bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-center gap-y-6'>
+              <div className='lg:col-span-3 gsc-card p-6 flex flex-col justify-center gap-y-6'>
                 <div className='flex items-center justify-between'>
                   <h2 className='text-lg font-bold text-gray-900'>Status Pendaftaran</h2>
                   <span className={`text-[10px] font-bold px-3 py-1 rounded-lg ${derivedPageState === 'dibuka' ? 'bg-[#E8F8F0] text-[#2ECC71]' : 'bg-[#FCE8E6] text-[#E63946]'}`}>
@@ -414,20 +435,20 @@ export default function AdminBukuAcaraPage() {
                 <div className='flex items-center gap-x-8'>
                   <div className='flex flex-col gap-y-2'>
                     <span className='text-[13px] text-gray-500 font-medium'>Deadline Pendaftaran</span>
-                    <p className='text-[16px] font-bold text-gray-900'>{mounted ? displayDeadline : 'Memuat...'}</p>
+                    <div className='text-[16px] font-bold text-gray-900'>{mounted ? displayDeadline : <Skeleton className="h-5 w-32 rounded inline-block align-middle" />}</div>
                   </div>
                   <div className='w-px h-12 bg-gray-200'></div>
                   <div className='flex flex-col gap-y-2'>
                     <span className='text-[13px] text-gray-500 font-medium'>Sisa Waktu</span>
-                    <p className={`text-[16px] font-bold ${derivedPageState === 'dibuka' ? 'text-[#198182]' : 'text-[#E63946]'}`}>
-                      {mounted ? `${days} Hari ${hours} Jam ${minutes} Menit` : 'Memuat...'}
-                    </p>
+                    <div className={`text-[16px] font-bold ${derivedPageState === 'dibuka' ? 'text-[#198182]' : 'text-[#E63946]'}`}>
+                      {mounted ? `${days} Hari ${hours} Jam ${minutes} Menit` : <Skeleton className="h-5 w-36 rounded inline-block align-middle" />}
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Right Card: Tentang Buku Acara */}
-              <div className='flex-[2] bg-[#E8F8F0]/40 rounded-xl p-5 border border-[#D1F2DF] shadow-sm flex flex-col justify-between h-full'>
+              <div className='lg:col-span-2 bg-[#E8F8F0]/40 rounded-2xl p-5 border border-[#D1F2DF] flex flex-col justify-between h-full'>
                 <div>
                   <div className='flex items-center gap-x-2 text-[#124747]'>
                     <div className='w-5 h-5 rounded-full bg-[#124747] text-white flex items-center justify-center font-bold text-xs'>!</div>
@@ -439,8 +460,8 @@ export default function AdminBukuAcaraPage() {
                 </div>
                 <button
                   type="button"
+                  onClick={() => handleGenerateBukuAcara().catch(() => {})}
                   disabled={derivedPageState === 'dibuka' || isLoading}
-                  onClick={handleGenerateBukuAcara}
                   className={`mt-3 text-[11px] font-bold py-2.5 px-6 rounded-xl flex items-center justify-center gap-x-2 transition-all w-fit self-end ${
                     derivedPageState === 'dibuka' ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-[#124747] text-white hover:bg-[#198182] shadow-sm cursor-pointer'
                   }`}>
@@ -451,7 +472,7 @@ export default function AdminBukuAcaraPage() {
 
             {/* 3 Stats Cards */}
             <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'>
-              <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-x-4'>
+              <div className='gsc-card p-5 flex items-center gap-x-4'>
                 <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl flex-shrink-0'>
                   <Icon icon="mdi:users" />
                 </div>
@@ -461,7 +482,7 @@ export default function AdminBukuAcaraPage() {
                   <span className='text-[10px] font-medium text-gray-500 mt-1'>Terdaftar</span>
                 </div>
               </div>
-              <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-x-4'>
+              <div className='gsc-card p-5 flex items-center gap-x-4'>
                 <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl flex-shrink-0'>
                   <Icon icon="fa-solid:swimmer" />
                 </div>
@@ -471,7 +492,7 @@ export default function AdminBukuAcaraPage() {
                   <span className='text-[10px] font-medium text-gray-500 mt-1'>Heat</span>
                 </div>
               </div>
-              <div className='bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-x-4'>
+              <div className='gsc-card p-5 flex items-center gap-x-4'>
                 <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl flex-shrink-0'>
                   <Icon icon="mdi:trophy" />
                 </div>
@@ -489,15 +510,15 @@ export default function AdminBukuAcaraPage() {
                 <Icon icon="mdi:alert" className='text-[#F39C12] text-2xl ml-2' />
                 <div className='flex flex-col'>
                   <span className='text-xs font-bold text-gray-900'>Buku Acara Belum Tersedia</span>
-                  <span className='text-[11px] font-medium text-gray-600 mt-0.5'>Buku acara belum dapat dibuat setelah pendaftaran ditutup.</span>
+                  <span className='text-[11px] font-medium text-gray-600 mt-0.5'>Buku acara dapat dibuat setelah pendaftaran ditutup.</span>
                 </div>
               </div>
             ) : (
               <div className='bg-[#E8F8F0] border border-[#D1F2DF] rounded-xl p-4 flex items-center gap-x-4'>
                 <Icon icon="mdi:alert" className='text-[#F39C12] text-2xl ml-2' />
                 <div className='flex flex-col'>
-                  <span className='text-xs font-bold text-gray-900'>Buku Acara Sudah Tersedia</span>
-                  <span className='text-[11px] font-medium text-gray-600 mt-0.5'>Buku acara akan dapat langsung di-generate setelah pendaftaran ditutup.</span>
+                  <span className='text-xs font-bold text-gray-900'>Buku Acara Siap Disusun</span>
+                  <span className='text-[11px] font-medium text-gray-600 mt-0.5'>Pendaftaran sudah ditutup. Klik Generate Buku Acara untuk menyusun jadwal.</span>
                 </div>
               </div>
             )}
@@ -506,9 +527,9 @@ export default function AdminBukuAcaraPage() {
 
         {derivedPageState === 'generated' && (
           <div className='flex flex-col gap-y-6'>
-            <div className='flex gap-x-4 h-[160px]'>
+            <div className='grid grid-cols-1 lg:grid-cols-5 gap-4 items-stretch'>
               {/* Left Card: Status Buku Acara */}
-            <div className='flex-[3] bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col justify-center gap-y-6'>
+            <div className='lg:col-span-3 gsc-card p-6 flex flex-col justify-center gap-y-6'>
               <div className='flex items-center justify-between'>
                 <h2 className='text-lg font-bold text-gray-900'>Status Buku Acara</h2>
                 <span className='bg-[#FFF9E6] text-[#F59E0B] text-[10px] font-bold px-3 py-1 rounded-lg'>
@@ -517,34 +538,35 @@ export default function AdminBukuAcaraPage() {
               </div>
               <div className='flex items-center gap-x-8'>
                 <div className='flex flex-col gap-y-2'>
-                  <span className='text-[13px] text-gray-500 font-medium'>Terakhir dilihat</span>
-                  <p className='text-[16px] font-bold text-gray-900'>{mounted ? displayDeadline : 'Memuat...'}</p>
+                  <span className='text-[13px] text-gray-500 font-medium'>Deadline Pendaftaran</span>
+                  <div className='text-[16px] font-bold text-gray-900'>{mounted ? displayDeadline : <Skeleton className="h-5 w-32 rounded inline-block align-middle" />}</div>
                 </div>
                 <div className='w-px h-12 bg-gray-200'></div>
                 <div className='flex flex-col gap-y-2'>
-                  <span className='text-[13px] text-gray-500 font-medium'>Dibuat oleh</span>
-                  <p className='text-[16px] font-bold text-gray-900'>Admin #001A</p>
+                  <span className='text-[13px] text-gray-500 font-medium'>Penyusun</span>
+                  <p className='text-[16px] font-bold text-gray-900'>Panitia GSC</p>
                 </div>
               </div>
             </div>
 
             {/* Right Card: Tentang Buku Acara */}
-            <div className='flex-[2] flex flex-col justify-between h-full'>
+            <div className='lg:col-span-2 flex flex-col justify-between h-full'>
               <div className='bg-[#FFF9E6] rounded-xl p-5 border border-[#FDEBD0] flex flex-col gap-y-2'>
                 <div className='flex items-center gap-x-2 text-[#F39C12]'>
                   <div className='w-5 h-5 rounded-full bg-[#F39C12] text-white flex items-center justify-center font-bold text-xs'>!</div>
                   <h2 className='text-[14px] font-bold'>Tentang Buku Acara</h2>
                 </div>
                 <p className='text-[12px] font-medium text-gray-700 leading-relaxed mt-1'>
-                  Buku acara masih dalam tahap draft. Silahkan review sebelum ditampilkan ke publik!
+                  Periksa seluruh nomor lomba sebelum dipublikasikan.
                 </p>
               </div>
-              <div className='flex items-center gap-x-3 mt-3'>
-                <button 
-                  onClick={handlePublish}
+              <div className='flex flex-wrap items-center gap-2.5 mt-3'>
+                <button
+                  type="button"
+                  onClick={() => setIsPublishConfirmOpen(true)}
                   disabled={!isAllApproved || isPublishing}
                   title={!isAllApproved ? 'Semua nomor lomba harus disetujui terlebih dahulu' : ''}
-                  className={`flex-1 text-[12px] font-bold py-2.5 rounded-xl cursor-pointer transition-colors shadow-sm ${
+                  className={`flex-1 min-w-[130px] text-[12px] font-bold py-2.5 px-3 rounded-xl cursor-pointer transition-colors shadow-sm ${
                     isAllApproved && !isPublishing
                       ? 'bg-[#124747] hover:bg-[#198182] text-white'
                       : 'bg-gray-200 text-gray-400 cursor-not-allowed'
@@ -556,21 +578,18 @@ export default function AdminBukuAcaraPage() {
                   type="button"
                   onClick={downloadAllBukuAcaraPdf}
                   disabled={isExporting}
-                  className={`flex-1 bg-white text-[#198182] border border-[#198182] text-[12px] font-bold py-2.5 rounded-xl flex items-center justify-center gap-x-1 transition-colors shadow-sm ${
+                  className={`flex-1 min-w-[110px] bg-white text-[#198182] border border-[#198182] text-[12px] font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-x-1 transition-colors shadow-sm ${
                     isExporting ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#E8F8F0] cursor-pointer'
                   }`}
                 >
                   <Icon icon="mdi:export-variant" className='text-sm' />
-                  <span>{isExporting ? 'Proses...' : 'Ekspor'}</span>
+                  <span>{isExporting ? 'Memproses...' : 'Unduh PDF'}</span>
                 </button>
                 <button
                   type="button"
-                  onClick={async () => {
-                    const confirm = window.confirm("Perhatian! Men-generate ulang akan menghapus semua status kurasi/verifikasi yang ada. Lanjutkan?");
-                    if (confirm) handleGenerateBukuAcara();
-                  }}
+                  onClick={() => setIsRegenerateConfirmOpen(true)}
                   disabled={isLoading}
-                  className={`flex-1 bg-[#FCE8E6] text-[#E63946] border border-[#FCE8E6] text-[12px] font-bold py-2.5 rounded-xl flex items-center justify-center gap-x-1 transition-colors shadow-sm hover:bg-[#F8D7DA] cursor-pointer`}
+                  className={`flex-1 min-w-[130px] bg-[#FCE8E6] text-[#E63946] border border-[#FCE8E6] text-[12px] font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-x-1 transition-colors shadow-sm hover:bg-[#F8D7DA] cursor-pointer`}
                 >
                   <Icon icon="mdi:refresh" className='text-sm' />
                   <span>Generate Ulang</span>
@@ -583,18 +602,22 @@ export default function AdminBukuAcaraPage() {
         )}
 
 {/* Tabel Daftar Kategori */}
-            <div className='w-full drop-shadow-gsc bg-white rounded-2xl p-6 border border-gray-100 flex flex-col gap-y-4 relative'>
+            <div className='w-full gsc-table-card p-5 sm:p-6 flex flex-col gap-y-4 relative'>
+              {isLoading && categories.length === 0 ? (
+                <TableSkeleton rows={5} columns={5} showToolbar label="Memuat daftar buku acara..." />
+              ) : (
+                <>
               {isLoading && (
-                <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-2xl">
-                  <span className="text-gray-500 font-bold text-sm">Memuat data...</span>
+                <div className="flex justify-end">
+                  <ProgressIndicator label="Memperbarui daftar buku acara..." />
                 </div>
               )}
-              <div className='flex items-center gap-x-3 mb-2'>
-                <div className="relative">
+              <div className='flex flex-wrap items-center gap-2.5 mb-2'>
+                <div className="relative w-full sm:w-auto">
                   <select 
                     value={filterGaya} 
                     onChange={e => {setFilterGaya(e.target.value); setCurrentPage(1)}}
-                    className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
+                    className="w-full sm:w-auto h-10 appearance-none bg-white border border-gray-200 text-gray-700 text-xs font-semibold px-3.5 pr-8 rounded-xl focus:outline-none focus:border-[#198182] cursor-pointer">
                     <option value="">Semua Gaya</option>
                     <option value="Bebas">Gaya Bebas</option>
                     <option value="Dada">Gaya Dada</option>
@@ -602,13 +625,13 @@ export default function AdminBukuAcaraPage() {
                     <option value="Kupu-kupu">Gaya Kupu-kupu</option>
                     <option value="Ganti">Gaya Ganti</option>
                   </select>
-                  <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Icon icon="mdi:chevron-down" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                 </div>
-                <div className="relative">
+                <div className="relative w-full sm:w-auto">
                   <select 
                     value={filterNomor} 
                     onChange={e => {setFilterNomor(e.target.value); setCurrentPage(1)}}
-                    className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
+                    className="w-full sm:w-auto h-10 appearance-none bg-white border border-gray-200 text-gray-700 text-xs font-semibold px-3.5 pr-8 rounded-xl focus:outline-none focus:border-[#198182] cursor-pointer">
                     <option value="">Semua Kategori Nomor</option>
                     <option value="25">25m</option>
                     <option value="50">50m</option>
@@ -620,26 +643,26 @@ export default function AdminBukuAcaraPage() {
                     <option value="Individu">Individu</option>
                     <option value="Estafet">Estafet</option>
                   </select>
-                  <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Icon icon="mdi:chevron-down" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                 </div>
-                <div className="relative">
+                <div className="relative w-full sm:w-auto">
                   <select 
                     value={filterGender} 
                     onChange={e => {setFilterGender(e.target.value); setCurrentPage(1)}}
-                    className="appearance-none bg-white border border-gray-200 text-gray-700 text-[11px] font-bold py-2 pl-4 pr-8 rounded-xl focus:outline-none focus:border-[#198182]">
+                    className="w-full sm:w-auto h-10 appearance-none bg-white border border-gray-200 text-gray-700 text-xs font-semibold px-3.5 pr-8 rounded-xl focus:outline-none focus:border-[#198182] cursor-pointer">
                     <option value="">Semua Jenis Kelamin</option>
                     <option value="MALE">Putra</option>
                     <option value="FEMALE">Putri</option>
                     <option value="MIXED">Campuran</option>
                   </select>
-                  <Icon icon="mdi:chevron-down" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Icon icon="mdi:chevron-down" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                 </div>
               </div>
 
-              <div className="w-full overflow-x-auto">
+              <div className="w-full overflow-auto max-h-[60vh] custom-scrollbar">
                 <table className='w-full text-left text-xs border-collapse'>
-                  <thead>
-                    <tr className='bg-[#E8F8F0] border-b border-[#D1F2DF] font-bold text-gray-900'>
+                  <thead className='sticky top-0 z-10'>
+                    <tr className='bg-[#E8F8F0] border-b border-[#D1F2DF] text-[11px] font-bold text-gray-800 uppercase tracking-wider'>
                       <th className='py-4 px-6 text-center w-48'>Nomor Lomba</th>
                       <th className='py-4 px-6 text-center'>Kategori</th>
                       <th className='py-4 px-6 text-center'>Peserta</th>
@@ -675,13 +698,14 @@ export default function AdminBukuAcaraPage() {
                         <td className='py-4 px-6 text-center'>
                           <button
                             type="button"
-                            onClick={() => !lomba.is_curated && handleApproveClick(lomba)}
-                            disabled={lomba.is_curated}
-                            className={`text-[10px] font-bold py-2 px-5 rounded-lg flex items-center justify-center gap-x-2 mx-auto transition-all ${
-                              lomba.is_curated ? 'bg-gray-200 text-gray-500 cursor-not-allowed' : 'bg-[#198182] hover:bg-[#124747] text-white cursor-pointer shadow-sm'
+                            onClick={() => handleApproveClick(lomba)}
+                            className={`text-[10px] font-bold py-2 px-5 rounded-lg flex items-center justify-center gap-x-2 mx-auto transition-all cursor-pointer ${
+                              lomba.is_curated
+                                ? 'bg-[#E8F8F0] text-[#198182] border border-[#D1F2DF] hover:bg-[#D1F2DF]'
+                                : 'bg-[#198182] hover:bg-[#124747] text-white shadow-sm'
                             }`}>
-                            {lomba.is_curated ? 'Approved' : 'Approve Buku Acara'}
-                            {!lomba.is_curated && <Icon icon="mdi:arrow-right" className='text-sm' />}
+                            {lomba.is_curated ? 'Disetujui · Lihat' : 'Tinjau & Setujui'}
+                            <Icon icon={lomba.is_curated ? 'mdi:eye-outline' : 'mdi:arrow-right'} className='text-sm' />
                           </button>
                         </td>
                       </tr>
@@ -694,37 +718,77 @@ export default function AdminBukuAcaraPage() {
 
             {/* Pagination */}
               {pagination.totalPages >= 1 && (
-                <div className='pt-4 flex items-center justify-between'>
-                  <span className='text-[10px] font-bold text-[#198182]'>
-                    Menampilkan {((currentPage - 1) * pagination.limit) + 1} - {Math.min(currentPage * pagination.limit, pagination.totalItems)} dari {pagination.totalItems} data
-                  </span>
-                  <div className='flex items-center gap-x-3'>
-                    <button
-                      type="button"
-                      disabled={currentPage === 1}
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      className="text-[#198182] hover:text-[#124747] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer">
-                      <Icon icon="mdi:chevron-left" className='text-xl' />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={currentPage === pagination.totalPages}
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      className="text-[#198182] hover:text-[#124747] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer">
-                      <Icon icon="mdi:chevron-right" className='text-xl' />
-                    </button>
-                  </div>
-                </div>
+                <AdminPagination
+                  currentPage={currentPage}
+                  totalPages={pagination.totalPages}
+                  totalItems={pagination.totalItems}
+                  pageSize={pagination.limit}
+                  onPageChange={handlePageChange}
+                  sticky={false}
+                />
+              )}
+                </>
               )}
             </div>
-      </main>
+      </AdminPageLayout>
+
+      <ConfirmDialog
+        open={isRegenerateConfirmOpen}
+        onOpenChange={setIsRegenerateConfirmOpen}
+        variant="destructive"
+        title="Generate Ulang Buku Acara?"
+        description="Perhatian! Men-generate ulang akan menyusun ulang seluruh heat dan lintasan serta menghapus semua status kurasi/verifikasi (Approved) Buku Acara yang ada."
+        confirmLabel="Ya, Generate Ulang"
+        cancelLabel="Batal"
+        loading={isLoading}
+        onConfirm={handleGenerateBukuAcara}
+      />
+
+      <AppDialog
+        open={isPublishConfirmOpen}
+        onOpenChange={(open) => {
+          if (isPublishing && !open) return
+          setIsPublishConfirmOpen(open)
+        }}
+        size="sm"
+        disableBackdropDismiss={isPublishing}
+        hideCloseButton={isPublishing}
+        title="Publikasikan Buku Acara ke Manajer?"
+        description="Setelah dipublikasikan, seluruh susunan heat dan lintasan dapat dilihat oleh semua manajer tim. Tindakan ini tidak dapat dibatalkan."
+        footer={
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+            <button
+              type="button"
+              disabled={isPublishing}
+              onClick={() => setIsPublishConfirmOpen(false)}
+              className="min-h-11 px-4 py-2 rounded-xl border border-blue-gsc/20 bg-white text-sm font-semibold text-hijau-tua hover:bg-abu transition-colors focus-visible:outline-2 focus-visible:outline-blue-gsc disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+            >
+              Batal
+            </button>
+            <HoldToConfirmButton
+              variant="default"
+              label="Tahan untuk Publikasikan"
+              holdingLabel="Menahan... lepaskan untuk batal"
+              pendingLabel="Mempublikasikan..."
+              loading={isPublishing}
+              disabled={!isAllApproved || isPublishing}
+              onConfirm={handlePublish}
+            />
+          </div>
+        }
+      >
+        <p className="text-sm text-input-gray leading-relaxed">
+          Pastikan seluruh nomor lomba sudah diperiksa dan berstatus <strong className="text-hijau-tua">Approved</strong>. Tahan tombol di bawah untuk mengonfirmasi publikasi.
+        </p>
+      </AppDialog>
 
       {selectedLomba && (
         <ModalApprovalBukuAcara
           isOpen={isModalOpen}
           onClose={() => { setIsModalOpen(false); setSelectedLomba(null) }}
-          onApproved={handleAfterApproved} // ─── Kirim fungsi yang sudah menerima parameter
+          onApproved={handleAfterApproved}
           lombaData={selectedLomba}
+          readOnly={Boolean(selectedLomba.isCurated)}
         />
       )}
     

@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { signJwt } from '@/lib/jwt'
+import { checkRateLimit, getClientIpKey, rateLimitExceededResponse } from '@/lib/rateLimit'
 import bcrypt from 'bcryptjs'
-import jwt from 'jsonwebtoken'
-
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 export async function POST(req: Request) {
   try {
@@ -11,6 +10,15 @@ export async function POST(req: Request) {
 
     if (!identifier || !password) {
       return NextResponse.json({ error: 'Username/Email dan Password wajib diisi' }, { status: 400 })
+    }
+
+    const rl = checkRateLimit(
+      `login:${getClientIpKey(req)}:${String(identifier).trim().toLowerCase()}`,
+      15,
+      15 * 60 * 1000
+    )
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(rl.retryAfterSeconds)
     }
 
     // Cari user berdasarkan username atau email
@@ -58,7 +66,7 @@ export async function POST(req: Request) {
     }
 
     // Buat JWT Token
-    const token = jwt.sign(
+    const token = signJwt(
       {
         id: user.id,
         email: user.email,
@@ -66,7 +74,6 @@ export async function POST(req: Request) {
         role: user.role,
         name: user.name
       },
-      JWT_SECRET,
       { expiresIn: '2h' } // Token berlaku 2 jam
     )
 

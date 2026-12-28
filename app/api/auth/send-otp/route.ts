@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { sendOTP } from '@/lib/email'
+import { checkRateLimit, getClientIpKey, rateLimitExceededResponse } from '@/lib/rateLimit'
 
 export async function POST(req: Request) {
   try {
@@ -8,6 +9,15 @@ export async function POST(req: Request) {
 
     if (!email) {
       return NextResponse.json({ error: 'Email wajib diisi' }, { status: 400 })
+    }
+
+    const rl = checkRateLimit(
+      `send-otp:${getClientIpKey(req)}:${String(email).trim().toLowerCase()}`,
+      5,
+      15 * 60 * 1000
+    )
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(rl.retryAfterSeconds)
     }
 
     // 1. Cek apakah email sudah terdaftar
@@ -40,7 +50,9 @@ export async function POST(req: Request) {
     })
 
     // 6. Kirim OTP via email
-    console.log(`\n\n[DEVELOPMENT BACKUP] OTP untuk ${email} adalah: ${otp}\n\n`)
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`\n\n[DEVELOPMENT BACKUP] OTP untuk ${email} adalah: ${otp}\n\n`)
+    }
     const emailSent = await sendOTP(email, otp)
 
     if (!emailSent) {

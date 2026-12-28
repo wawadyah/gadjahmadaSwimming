@@ -1,12 +1,42 @@
 'use client'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
-import Image from 'next/image'
+import { CardSkeleton } from '@/components/ui/loading'
+import { notify } from '@/lib/toast'
+import { AdminPageLayout, AdminPageHeader } from '@/components/admin/ui'
+
+function InputField({
+  label,
+  type = 'text',
+  value,
+  onChange,
+  hint,
+}: {
+  label: string
+  type?: string
+  value: string
+  onChange: (v: string) => void
+  hint?: string
+}) {
+  return (
+    <div className="flex flex-col gap-y-1.5">
+      <label className="text-xs font-bold text-[#198182]">{label}</label>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full h-10 border border-gray-200 rounded-xl px-3.5 text-xs font-medium text-gray-700 focus:outline-none focus:border-[#198182] bg-white"
+      />
+      {hint && <p className="text-[10px] text-gray-400">{hint}</p>}
+    </div>
+  )
+}
 
 export default function PengaturanEventPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const saveLockRef = useRef(false)
 
   const [form, setForm] = useState({
     event_name: '',
@@ -47,11 +77,13 @@ export default function PengaturanEventPage() {
   }, [])
 
   const handleSave = async () => {
+    if (saveLockRef.current || saving) return
     if (!form.registration_close) {
-      alert('Deadline pendaftaran wajib diisi')
+      notify.warning('Deadline pendaftaran wajib diisi.')
       return
     }
 
+    saveLockRef.current = true
     setSaving(true)
     try {
       const res = await fetchWithAuth('/api/event-config', {
@@ -67,57 +99,34 @@ export default function PengaturanEventPage() {
             : null,
         }),
       })
-      const result = await res.json()
+      const result = await res.json().catch(() => ({}))
       if (res.ok) {
-        alert('✅ Konfigurasi event berhasil disimpan!')
+        notify.success('Pengaturan event berhasil disimpan.')
       } else {
-        alert(`❌ ${result.message}`)
+        notify.error(result.message || 'Gagal menyimpan pengaturan event.')
       }
+    } catch {
+      notify.error('Terjadi kesalahan saat menyimpan pengaturan event.')
     } finally {
+      saveLockRef.current = false
       setSaving(false)
     }
   }
 
-  const InputField = ({
-    label, type = 'text', value, onChange, hint,
-  }: {
-    label: string
-    type?: string
-    value: string
-    onChange: (v: string) => void
-    hint?: string
-  }) => (
-    <div className="flex flex-col gap-y-1.5">
-      <label className="text-xs font-bold text-[#198182]">{label}</label>
-      <input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs font-medium text-gray-700 focus:outline-none focus:border-[#198182] bg-white"
-      />
-      {hint && <p className="text-[9px] text-gray-400">{hint}</p>}
-    </div>
-  )
-
   return (
-    <>
-      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
-
-        <div className='flex items-start justify-between'>
-          <div>
-            <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Pengaturan Event</h1>
-            <p className='text-xs text-gray-500 font-medium'>Atur jadwal dan konfigurasi kompetisi renang</p>
-          </div>
-          <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
-        </div>
+    <AdminPageLayout>
+      <AdminPageHeader title="Pengaturan Event" showLogo={false} />
 
         {loading ? (
-          <div className="py-16 text-center text-xs text-gray-400">Memuat konfigurasi...</div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <CardSkeleton minHeightClass="min-h-[280px]" lines={4} label="Memuat informasi event..." />
+            <CardSkeleton minHeightClass="min-h-[280px]" lines={4} label="Memuat jadwal pendaftaran..." />
+          </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
             {/* Card Info Event */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-4">
+            <div className="gsc-card p-6 flex flex-col gap-y-4">
               <div className="flex items-center gap-x-2 border-b border-gray-100 pb-3">
                 <Icon icon="mdi:trophy-outline" className="text-[#198182] text-lg" />
                 <h2 className="text-sm font-bold text-[#124747]">Informasi Event</h2>
@@ -142,7 +151,7 @@ export default function PengaturanEventPage() {
             </div>
 
             {/* Card Jadwal Pendaftaran */}
-            <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col gap-y-4">
+            <div className="gsc-card p-6 flex flex-col gap-y-4">
               <div className="flex items-center gap-x-2 border-b border-gray-100 pb-3">
                 <Icon icon="mdi:calendar-clock" className="text-[#198182] text-lg" />
                 <h2 className="text-sm font-bold text-[#124747]">Jadwal Pendaftaran</h2>
@@ -157,7 +166,7 @@ export default function PengaturanEventPage() {
               />
 
               <InputField
-                label="Deadline Pendaftaran ✱"
+                label="Deadline Pendaftaran *"
                 type="datetime-local"
                 value={form.registration_close}
                 onChange={(v) => setForm(f => ({ ...f, registration_close: v }))}
@@ -173,12 +182,16 @@ export default function PengaturanEventPage() {
                   </p>
                 </div>
                 <button
+                  type="button"
+                  role="switch"
+                  aria-checked={form.is_registration_open}
+                  aria-label="Toggle status pendaftaran"
                   onClick={() => setForm(f => ({ ...f, is_registration_open: !f.is_registration_open }))}
-                  className={`relative w-12 h-6 rounded-full transition-colors cursor-pointer ${
+                  className={`relative w-12 h-7 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-gsc cursor-pointer ${
                     form.is_registration_open ? 'bg-[#198182]' : 'bg-gray-300'
                   }`}>
-                  <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all ${
-                    form.is_registration_open ? 'left-6' : 'left-0.5'
+                  <div className={`absolute top-1 w-5 h-5 bg-white rounded-full shadow transition-all ${
+                    form.is_registration_open ? 'left-6' : 'left-1'
                   }`} />
                 </button>
               </div>
@@ -204,19 +217,17 @@ export default function PengaturanEventPage() {
         {!loading && (
           <div className="flex justify-end">
             <button
+              type="button"
               onClick={handleSave}
               disabled={saving}
-              className="bg-[#198182] hover:bg-[#124747] disabled:opacity-50 text-white text-xs font-bold px-6 py-3 rounded-xl flex items-center gap-x-2 transition-colors cursor-pointer shadow-sm">
-              <Icon icon="fluent:save-24-filled" className="text-base" />
-              {saving ? 'Menyimpan...' : 'Simpan Konfigurasi'}
+              aria-busy={saving}
+              className="min-h-11 bg-[#198182] hover:bg-[#124747] disabled:opacity-50 text-white text-xs font-bold px-6 py-3 rounded-xl flex items-center gap-x-2 transition-colors focus-visible:outline-2 focus-visible:outline-blue-gsc cursor-pointer">
+              <Icon icon={saving ? 'mdi:loading' : 'fluent:save-24-filled'} className={`text-base ${saving ? 'animate-spin motion-reduce:animate-none' : ''}`} />
+              {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
             </button>
           </div>
         )}
-
-      </main>
-    
-  
-    </>
+    </AdminPageLayout>
   )
 }
 

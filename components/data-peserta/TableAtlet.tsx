@@ -9,8 +9,8 @@ interface AthleteFromServer {
   gender: string
   institution: string
   status: 'PENDING' | 'VERIFIED' | 'REJECTED'
-  documents?: any[]
-  registrations?: any[]
+  documents?: unknown[]
+  registrations?: unknown[]
 }
 
 interface TableAtletProps {
@@ -62,7 +62,7 @@ function TableAtlet({ data, isLoading, onOpenDetail }: TableAtletProps) {
   }
 
   return (
-    <div className="w-full bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col gap-y-6">
+    <div className="w-full gsc-card p-6 flex flex-col gap-y-6">
       
       {/* ================= BARIS FILTER & PENCARIAN ================= */}
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -189,11 +189,26 @@ function TableAtlet({ data, isLoading, onOpenDetail }: TableAtletProps) {
       {/* ================= PAGINATION & FOOTER TABEL ================= */}
       <div className="flex items-center justify-between border-t border-gray-100 pt-4 mt-2">
         <div className="flex items-center gap-x-2">
-          <button className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 text-xs cursor-pointer">‹</button>
-          <button className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 text-xs cursor-pointer">›</button>
+          <button
+            type="button"
+            aria-label="Halaman sebelumnya"
+            className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 text-sm cursor-pointer"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            aria-label="Halaman berikutnya"
+            className="w-11 h-11 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 text-sm cursor-pointer"
+          >
+            ›
+          </button>
         </div>
         
-        <button className="bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-x-2 transition-colors cursor-pointer group">
+        <button
+          type="button"
+          className="min-h-11 bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-x-2 transition-colors cursor-pointer group"
+        >
           Tampilkan Selengkapnya <span className="transform transition-transform group-hover:translate-x-0.5">→</span>
         </button>
       </div>

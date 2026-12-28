@@ -1,46 +1,58 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import {
+  canManageAthlete,
+  canViewAthlete,
+  getAthleteAccess,
+  resolveRequestUser,
+} from '@/lib/athleteAuth'
 
 // GET /api/athletes/[id]/documents
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
-    const userId = req.headers.get('x-user-id')!
+    const auth = resolveRequestUser(req)
+    if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
-    const athlete = await prisma.athlete.findUnique({ where: { id: (await params).id } })
-    if (!athlete) return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
+    const athleteId = (await params).id
+    const { exists, access } = await getAthleteAccess(athleteId, auth.id)
+    if (!exists) return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
 
-    if (role === 'MANAGER' && athlete.manager_id !== userId) {
+    const isAdmin = auth.role === 'ADMIN' || auth.role === 'SUPER_ADMIN'
+    if (!isAdmin && !canViewAthlete(access)) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
     const documents = await prisma.athleteDocument.findMany({
-      where: { athlete_id: (await params).id },
+      where: { athlete_id: athleteId },
       orderBy: { uploaded_at: 'desc' },
     })
 
-    return NextResponse.json({ data: documents })
+    const safeDocs =
+      isAdmin || canManageAthlete(access)
+        ? documents
+        : documents.map((d) => ({ ...d, file_path: null }))
+
+    return NextResponse.json({ data: safeDocs })
   } catch (error) {
     console.error(error)
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 })
   }
 }
 
-// POST /api/athletes/[id]/documents — Upload dokumen (Manager only)
-// POST /api/athletes/[id]/documents — Upload dokumen (Manager only)
+// POST /api/athletes/[id]/documents — Upload dokumen (Manager OWNER/MANAGE)
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
-    const userId = req.headers.get('x-user-id')!
-    const athleteId = (await params).id
+    const auth = resolveRequestUser(req)
+    if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
-    if (role !== 'MANAGER') {
+    if (auth.role !== 'MANAGER') {
       return NextResponse.json({ message: 'Hanya Manager yang bisa upload dokumen' }, { status: 403 })
     }
 
-    const athlete = await prisma.athlete.findUnique({ where: { id: athleteId } })
-    if (!athlete) return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
-    if (athlete.manager_id !== userId) {
+    const athleteId = (await params).id
+    const { exists, access } = await getAthleteAccess(athleteId, auth.id)
+    if (!exists) return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
+    if (!canManageAthlete(access)) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
@@ -53,26 +65,22 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       )
     }
 
-    // 💡 CEK APAKAH DOKUMEN DENGAN TIPE INI SUDAH PERNAH ADA
     const existingDoc = await prisma.athleteDocument.findFirst({
-      where: { athlete_id: athleteId, doc_type }
+      where: { athlete_id: athleteId, doc_type },
     })
 
-    let doc;
-
+    let doc
     if (existingDoc) {
-      // Jika dokumen sudah ada, perbarui file & reset statusnya ke PENDING
       doc = await prisma.athleteDocument.update({
         where: { id: existingDoc.id },
         data: {
           file_path,
           file_name,
           status: 'PENDING',
-          uploaded_at: new Date() // Perbarui waktu unggah jika field ini ada
-        }
+          uploaded_at: new Date(),
+        },
       })
     } else {
-      // Jika benar-benar berkas baru, lakukan create
       doc = await prisma.athleteDocument.create({
         data: {
           athlete_id: athleteId,
@@ -84,10 +92,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       })
     }
 
-    // 💡 SEKALIGUS RESET STATUS ATLET MENJADI PENDING AGAR DILIRIK KEMBALI OLEH ADMIN
     await prisma.athlete.update({
       where: { id: athleteId },
-      data: { status: 'PENDING' }
+      data: { status: 'PENDING' },
     })
 
     return NextResponse.json({ message: 'Dokumen berhasil diupload', data: doc }, { status: 201 })

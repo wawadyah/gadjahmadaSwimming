@@ -1,6 +1,8 @@
 'use client'
 import React, { useState, useEffect } from 'react'
 import { Icon } from '@iconify/react'
+import { AppDialog } from '@/components/ui/overlays'
+import { notify } from '@/lib/toast'
 
 export interface NomorLombaFormData {
   id?: string;
@@ -19,7 +21,8 @@ interface ModalNomorLombaProps {
   onClose: () => void;
   mode: 'add' | 'edit';
   initialData?: NomorLombaFormData | null;
-  onSubmit?: (data: NomorLombaFormData) => void;
+  onSubmit?: (data: NomorLombaFormData) => Promise<boolean | void> | boolean | void;
+  isSubmitting?: boolean;
 }
 
 const STROKE_OPTIONS = [
@@ -32,7 +35,14 @@ const STROKE_OPTIONS = [
   '4 x 50 M Gaya Ganti Estafet',
 ]
 
-export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, onSubmit }: ModalNomorLombaProps) {
+export default function ModalNomorLomba({
+  isOpen,
+  onClose,
+  mode,
+  initialData,
+  onSubmit,
+  isSubmitting = false,
+}: ModalNomorLombaProps) {
   const [eventNumber, setEventNumber] = useState('');
   const [educationLevel, setEducationLevel] = useState<'SMA' | 'PERGURUAN_TINGGI'>('SMA');
   const [namaLomba, setNamaLomba] = useState('');
@@ -66,29 +76,28 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
     }
   }, [isOpen, mode, initialData]);
 
-  if (!isOpen) return null;
-
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (isSubmitting) return;
     if (!namaLomba.trim()) {
-      alert('Mohon isi nama nomor lomba terlebih dahulu!');
+      notify.warning('Mohon isi nama nomor lomba terlebih dahulu!');
       return;
     }
     if (!jarak || isNaN(parseInt(jarak, 10)) || parseInt(jarak, 10) <= 0) {
-      alert('Mohon isi jarak (meter) dengan angka yang valid!');
+      notify.warning('Mohon isi jarak (meter) dengan angka yang valid!');
       return;
     }
     if (!stroke) {
-      alert('Mohon pilih gaya renang!');
+      notify.warning('Mohon pilih gaya renang!');
       return;
     }
 
     if (eventNumber && (isNaN(parseInt(eventNumber, 10)) || parseInt(eventNumber, 10) <= 0)) {
-      alert('Nomor lomba harus berupa angka bulat positif (contoh: 101)!');
+      notify.warning('Nomor lomba harus berupa angka bulat positif (contoh: 101)!');
       return;
     }
 
     if (onSubmit) {
-      onSubmit({
+      const ok = await onSubmit({
         id: initialData?.id,
         eventNumber: eventNumber.trim(),
         educationLevel,
@@ -99,29 +108,39 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
         jarak,
         biaya,
       });
+      if (ok === false) return;
     }
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white w-full max-w-[400px] rounded-3xl p-7 shadow-2xl relative flex flex-col gap-y-4 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-
-        {/* Header Modal */}
-        <div className="flex items-center justify-between pb-2">
-          <h3 className="text-sm font-bold text-[#124747]">
-            {mode === 'add' ? 'Tambah Nomor Lomba' : 'Edit Nomor Lomba'}
-          </h3>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-red-500 text-xl font-black p-1 cursor-pointer transition-colors"
-          >
-            <Icon icon="mdi:close" />
-          </button>
-        </div>
-
-        {/* Form Inputs */}
-        <div className="flex flex-col gap-y-4">
+    <AppDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isSubmitting) onClose();
+      }}
+      size="sm"
+      disableBackdropDismiss={isSubmitting}
+      hideCloseButton={isSubmitting}
+      title={mode === 'add' ? 'Tambah Nomor Lomba' : 'Edit Nomor Lomba'}
+      footer={
+        <button
+          type="button"
+          disabled={isSubmitting}
+          onClick={handleSubmit}
+          className="min-h-11 bg-[#198182] hover:bg-[#124747] disabled:opacity-50 text-white font-bold text-xs py-3 px-6 rounded-xl flex items-center justify-center gap-x-2 transition-all focus-visible:outline-2 focus-visible:outline-blue-gsc cursor-pointer shadow-sm w-full"
+        >
+          {isSubmitting ? (
+            <Icon icon="mdi:loading" className="text-base animate-spin motion-reduce:animate-none" />
+          ) : (
+            <Icon icon={mode === 'add' ? "mdi:plus" : "mdi:check"} className="text-base" />
+          )}
+          <span>{isSubmitting ? 'Menyimpan...' : mode === 'add' ? 'Tambah Nomor' : 'Simpan Perubahan Nomor'}</span>
+        </button>
+      }
+    >
+      {/* Form Inputs */}
+      <div className="flex flex-col gap-y-4">
 
           {/* Nomor Lomba & Jenjang */}
           <div className="grid grid-cols-2 gap-3">
@@ -249,20 +268,7 @@ export default function ModalNomorLomba({ isOpen, onClose, mode, initialData, on
             />
           </div>
 
-        </div>
-
-        {/* Action Button */}
-        <div className="flex justify-center mt-2">
-          <button
-            onClick={handleSubmit}
-            className="bg-[#198182] hover:bg-[#124747] text-white font-bold text-[11px] py-3 px-6 rounded-xl flex items-center justify-center gap-x-2 transition-all cursor-pointer shadow-sm w-full"
-          >
-            <Icon icon={mode === 'add' ? "mdi:plus" : "mdi:check"} className="text-base" />
-            {mode === 'add' ? 'Tambah Nomor' : 'Simpan Perubahan Nomor'}
-          </button>
-        </div>
-
       </div>
-    </div>
+    </AppDialog>
   )
 }

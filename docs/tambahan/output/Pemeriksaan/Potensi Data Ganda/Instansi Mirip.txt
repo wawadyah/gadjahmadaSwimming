@@ -1,0 +1,22 @@
+POTENSI INSTANSI MIRIP
+======================================================================
+
+Total pasangan: 3
+
+[1]
+Kemiripan : 92.68%
+A : SMA NEGERI 10 YOGYAKARTA
+B : SMA NEGERI 4 YOGYAKARTA
+----------------------------------------------------------------------
+
+[2]
+Kemiripan : 90.91%
+A : MA NEGERI 1 KEBUMEN
+B : SMA NEGERI 2 KEBUMEN
+----------------------------------------------------------------------
+
+[3]
+Kemiripan : 90.20%
+A : UNIVERSITAS NEGERI JAKARTA
+B : UNIVERSITAS NEGERI YOGYAKARTA
+----------------------------------------------------------------------

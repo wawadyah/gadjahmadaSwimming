@@ -1,8 +1,10 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { notify } from '@/lib/toast'
+import { AppDialog } from '@/components/ui/overlays'
 
 interface DocumentItem {
   id: string
@@ -75,6 +77,7 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
   const [loading, setLoading]       = useState(false)
   const [docStates, setDocStates]   = useState<Record<string, DocState>>({})
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const saveLockRef = useRef(false)
 
   // Init state dokumen saat modal dibuka
   useEffect(() => {
@@ -101,32 +104,36 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
 
   // ── Submit verifikasi ────────────────────────────────────────────────────────
   const handleSave = async () => {
+    if (loading || saveLockRef.current || !athlete) return
     // Validasi: REJECTED wajib ada catatan
     for (const [docId, state] of Object.entries(docStates)) {
       if (state.status === 'REJECTED' && !state.notes.trim()) {
         const doc = athlete?.documents.find(d => d.id === docId)
-        alert(`Harap isi catatan penolakan untuk dokumen "${doc?.file_name || doc?.doc_type}"`)
+        notify.warning(`Harap isi catatan penolakan untuk dokumen "${doc?.file_name || doc?.doc_type}"`)
         return
       }
     }
 
+    saveLockRef.current = true
     try {
       setLoading(true)
 
       // FIX: endpoint yang benar + format body yang sesuai route baru
-      const res = await fetchWithAuth(`/api/athletes/${athlete!.id}/documents/verify`, {
+      const res = await fetchWithAuth(`/api/athletes/${athlete.id}/documents/verify`, {
         method: 'PATCH',
         body:   JSON.stringify({ verifications: docStates }),
       })
 
-      const result = await res.json()
+      const result = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(result.message || 'Gagal menyimpan verifikasi')
 
+      notify.success('Verifikasi dokumen atlet berhasil disimpan.')
       onSuccess()
       onClose()
-    } catch (error: any) {
-      alert(`Error: ${error.message}`)
+    } catch (error: unknown) {
+      notify.error(error instanceof Error ? error.message : 'Gagal menyimpan verifikasi')
     } finally {
+      saveLockRef.current = false
       setLoading(false)
     }
   }
@@ -147,25 +154,22 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
     : hasRejected ? `${docValues.filter(d => d.status === 'REJECTED').length} dokumen akan ditolak`
     : 'Menunggu keputusan'
 
-  if (!isOpen || !athlete) return null
+  if (!athlete) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="bg-white w-full max-w-[560px] rounded-3xl shadow-2xl relative flex flex-col max-h-[92vh]">
-
-        {/* Header */}
-        <div className="flex items-center justify-between px-7 py-5 border-b border-gray-100 flex-shrink-0">
-          <div>
-            <h3 className="text-base font-black text-[#124747]">Detail Verifikasi Atlet</h3>
-            <p className="text-[10px] text-gray-400 mt-0.5">Tinjau dan verifikasi dokumen yang diunggah</p>
-          </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer p-1">
-            <Icon icon="mdi:close" className="text-xl" />
-          </button>
-        </div>
+    <AppDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !loading) onClose()
+      }}
+      title="Detail Verifikasi Atlet"
+      size="lg"
+      disableBackdropDismiss={loading}
+    >
+      <div className="flex flex-col max-h-[75vh]">
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-7 py-5 flex flex-col gap-y-5">
+        <div className="flex-1 overflow-y-auto pr-1 flex flex-col gap-y-5">
 
           {/* Info Atlet */}
           <div className="grid grid-cols-2 gap-3">
@@ -252,7 +256,7 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
                           state.status === 'REJECTED' ? 'bg-red-500 text-white' :
                           'bg-amber-100 text-amber-600'
                         }`}>
-                          {state.status === 'VERIFIED' ? '✓ Terverifikasi' :
+                          {state.status === 'VERIFIED' ? 'Terverifikasi' :
                            state.status === 'REJECTED' ? '✕ Ditolak' : '⏳ Menunggu'}
                         </span>
                       </div>
@@ -292,7 +296,7 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
                           <div className="flex gap-x-2">
                             <button type="button"
                               onClick={() => handleStatusChange(doc.id, 'VERIFIED')}
-                              className={`flex-1 border text-[10px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-x-1 transition-all cursor-pointer
+                              className={`flex-1 min-h-10 border text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-1 transition-all cursor-pointer
                                 ${state.status === 'VERIFIED'
                                   ? 'bg-[#2ECC71] text-white border-[#2ECC71]'
                                   : 'border-[#2ECC71] text-[#2ECC71] hover:bg-[#2ECC71] hover:text-white'}`}
@@ -301,7 +305,7 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
                             </button>
                             <button type="button"
                               onClick={() => handleStatusChange(doc.id, 'REJECTED')}
-                              className={`flex-1 border text-[10px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-x-1 transition-all cursor-pointer
+                              className={`flex-1 min-h-10 border text-[10px] font-bold py-2 rounded-lg flex items-center justify-center gap-x-1 transition-all cursor-pointer
                                 ${state.status === 'REJECTED'
                                   ? 'bg-[#E63946] text-white border-[#E63946]'
                                   : 'border-[#E63946] text-[#E63946] hover:bg-[#E63946] hover:text-white'}`}
@@ -346,7 +350,7 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
         </div>
 
         {/* Footer */}
-        <div className="px-7 py-4 border-t border-gray-100 flex-shrink-0 flex flex-col gap-y-2">
+        <div className="pt-4 mt-4 border-t border-gray-100 flex-shrink-0 flex flex-col gap-y-2">
           {/* Peringatan jika ada yang ditolak */}
           {hasRejected && (
             <div className="flex items-start gap-x-2 bg-[#FFF3CD] border border-[#FDE68A] rounded-xl px-3 py-2.5">
@@ -361,7 +365,8 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
             type="button"
             onClick={handleSave}
             disabled={loading || hasPending}
-            className="w-full border-2 border-[#198182] bg-white text-[#198182] font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-2 hover:bg-[#198182] hover:text-white transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            aria-busy={loading}
+            className="w-full min-h-11 border-2 border-[#198182] bg-white text-[#198182] font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-x-2 hover:bg-[#198182] hover:text-white transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Icon icon="fluent:save-24-filled" className="text-lg" />
             {loading
@@ -372,6 +377,6 @@ export default function ModalDetailAtlet({ isOpen, athlete, onClose, onSuccess }
           </button>
         </div>
       </div>
-    </div>
+    </AppDialog>
   )
 }

@@ -1,11 +1,19 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { resolveRequestUser } from '@/lib/athleteAuth';
 import * as XLSX from 'xlsx';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const user = resolveRequestUser(req);
+    if (!user) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+    if (user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+    }
     const payments = await prisma.payment.findMany({
       where: { status: 'SUCCESS' },
       include: { manager: true }

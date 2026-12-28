@@ -1,0 +1,5 @@
+66 4D5CADF7 INI SALAH INPUT GENDER JGN ACC universitas gadjah mada Sedang Ditinjau (0/2)
+76 6179BC06 INI SALAH INPUT JENJANG JGN ACC UNIVERSITAS GADJAH MADA Sedang Ditinjau (0/2)
+77 05AB30F0 INI JUGA SALAH INPUT JENJANG UNIVERSITAS GADJAH MADA Sedang Ditinjau (0/2)
+169 8257D47A - Universitas Airlangga Terverifikasi (2/2)
+172 66043A6B Azwa Narindra Maharani SMA azwa Sedang Ditinjau (0/2)

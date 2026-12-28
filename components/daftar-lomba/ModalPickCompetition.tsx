@@ -1,9 +1,11 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
-import { createPortal } from 'react-dom'
+import React, { useState, useEffect, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { notify } from '@/lib/toast'
+import { AppDialog } from '@/components/ui/overlays'
+import { CardSkeleton } from '@/components/ui/loading'
 
 interface ModalPickCompetitionProps {
   isOpen: boolean
@@ -17,19 +19,23 @@ interface ModalPickCompetitionProps {
   } | null
   onSuccess: () => void
   registeredCategoryIds?: string[]
+  registeredEventNumberIds?: string[]
 }
 
 interface SwimmingCategory {
   id: string
+  event_number_id?: string | null
   name: string
   stroke: string
   distance_meters: number
   registration_fee: number
   gender: 'MALE' | 'FEMALE'
+  education_level?: 'SMA' | 'PERGURUAN_TINGGI'
 }
 
 interface RowState {
   categoryId: string
+  participationType: 'OFFICIAL' | 'SPARING'
   seedDigits: string[] // Length 6: [m1, m2, s1, s2, ms1, ms2]
   isDropdownOpen?: boolean
   error?: string
@@ -38,7 +44,12 @@ interface RowState {
 const EMPTY_DIGITS = ['', '', '', '', '', '']
 
 function createEmptyRow(): RowState {
-  return { categoryId: '', seedDigits: [...EMPTY_DIGITS], isDropdownOpen: false }
+  return {
+    categoryId: '',
+    participationType: 'OFFICIAL',
+    seedDigits: [...EMPTY_DIGITS],
+    isDropdownOpen: false,
+  }
 }
 
 function digitsToString(digits: string[]): string {
@@ -50,17 +61,14 @@ function digitsToString(digits: string[]): string {
 }
 
 export default function ModalPickCompetition({
-  isOpen, onClose, athlete, onSuccess, registeredCategoryIds = []
+  isOpen, onClose, athlete, onSuccess, registeredCategoryIds = [], registeredEventNumberIds = []
 }: ModalPickCompetitionProps) {
 
   const [submitting, setSubmitting] = useState(false)
+  const [loadingCategories, setLoadingCategories] = useState(false)
   const [categories, setCategories] = useState<SwimmingCategory[]>([])
   const [rows, setRows] = useState<RowState[]>([createEmptyRow()])
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const submitLockRef = useRef(false)
 
   const atletCategory = (athlete?.institution_type === 'PT' || athlete?.institution_type === 'PERGURUAN_TINGGI' || athlete?.institution_type === 'PERGURUAN TINGGI')
                         ? 'PERGURUAN TINGGI' 
@@ -69,6 +77,7 @@ export default function ModalPickCompetition({
   useEffect(() => {
     if (isOpen && athlete) {
       const fetchCategories = async () => {
+        setLoadingCategories(true)
         try {
           const res = await fetchWithAuth(`/api/categories`)
           if (res.ok) {
@@ -80,15 +89,22 @@ export default function ModalPickCompetition({
               const isEstafet = cat.stroke.toUpperCase().includes('ESTAFET') || 
                                 cat.name.toUpperCase().includes('ESTAFET')
               const isMatchingGender = cat.gender === athlete.gender
-              const isAlreadyRegistered = registeredCategoryIds?.includes(cat.id) || false
+              const isAlreadyRegistered =
+                (registeredCategoryIds?.includes(cat.id) || false) ||
+                Boolean(cat.event_number_id && registeredEventNumberIds?.includes(cat.event_number_id))
 
               return matchesInstitution && !isEstafet && isMatchingGender && !isAlreadyRegistered
             })
 
             setCategories(filtered)
+          } else {
+            notify.error('Gagal memuat daftar nomor lomba')
           }
         } catch (err) {
           console.error('Gagal memuat kategori:', err)
+          notify.error('Gagal memuat daftar nomor lomba')
+        } finally {
+          setLoadingCategories(false)
         }
       }
       fetchCategories()
@@ -96,13 +112,13 @@ export default function ModalPickCompetition({
     }
   }, [isOpen, athlete, atletCategory])
 
-  if (!isOpen || !athlete || !mounted) return null
+  if (!athlete) return null
 
   const MAX_ROWS = 10
 
   const handleAddRow = () => {
     if (rows.length >= MAX_ROWS) {
-      alert(`Batas maksimal pendaftaran atlet adalah ${MAX_ROWS} nomor lomba!`)
+      notify.warning(`Batas maksimal pendaftaran atlet adalah ${MAX_ROWS} nomor lomba.`)
       return
     }
     setRows([...rows, createEmptyRow()])
@@ -116,6 +132,12 @@ export default function ModalPickCompetition({
   const handleCategoryChange = (index: number, value: string) => {
     const updated = [...rows]
     updated[index] = { ...updated[index], categoryId: value, isDropdownOpen: false }
+    setRows(updated)
+  }
+
+  const handleParticipationChange = (index: number, type: 'OFFICIAL' | 'SPARING') => {
+    const updated = [...rows]
+    updated[index] = { ...updated[index], participationType: type }
     setRows(updated)
   }
 
@@ -159,29 +181,35 @@ export default function ModalPickCompetition({
   }
 
   const handleSubmit = async () => {
+    if (submitLockRef.current || submitting) return
+
     const validRows = rows.filter((row) => row.categoryId !== '')
     if (validRows.length === 0) {
-      alert('Silakan pilih minimal 1 nomor lomba terlebih dahulu!')
+      notify.warning('Silakan pilih minimal 1 nomor lomba terlebih dahulu.')
       return
     }
 
     const hasErrors = validRows.some(row => row.error !== undefined)
     if (hasErrors) {
-      return // Cegah submit jika masih ada error format waktu
+      notify.warning('Periksa kembali format seed time yang belum sesuai.')
+      return
     }
 
     const categoryIds = validRows.map((r) => r.categoryId)
     const uniqueCategoryIds = new Set(categoryIds)
     if (uniqueCategoryIds.size !== categoryIds.length) {
-      alert('Atlet tidak dapat memilih nomor lomba yang sama lebih dari satu kali!')
+      notify.warning('Atlet tidak dapat memilih nomor lomba yang sama lebih dari satu kali.')
       return
     }
 
+    submitLockRef.current = true
     setSubmitting(true)
     try {
       const seedTimes: Record<string, string> = {}
+      const participationTypes: Record<string, 'OFFICIAL' | 'SPARING'> = {}
       validRows.forEach((r) => {
         seedTimes[r.categoryId] = digitsToString(r.seedDigits)
+        participationTypes[r.categoryId] = r.participationType
       })
 
       const res = await fetchWithAuth('/api/registrations', {
@@ -190,35 +218,38 @@ export default function ModalPickCompetition({
           athlete_id: athlete.id,
           category_ids: categoryIds,
           seed_times: seedTimes,
+          participation_types: participationTypes,
         }),
       })
 
-      if (!res.ok) throw new Error('Gagal menyimpan pendaftaran lomba')
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.message || 'Gagal menyimpan pendaftaran lomba')
+      }
 
-      window.location.href = '/daftar-lomba'
+      notify.success('Nomor lomba berhasil didaftarkan ke keranjang pendaftaran.')
       onSuccess()
       onClose()
     } catch (err: any) {
-      alert(err.message)
+      notify.error(err?.message || 'Gagal menyimpan pendaftaran lomba')
     } finally {
+      submitLockRef.current = false
       setSubmitting(false)
     }
   }
 
-  const modalContent = (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white w-full max-w-[540px] max-h-[90vh] flex flex-col rounded-[24px] p-8 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-
-        {/* Header Modal */}
-        <div className="flex items-center justify-between mb-6 shrink-0">
-          <h3 className="text-[17px] font-black text-[#124747]">Pilih Nomor Lomba Individu</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-900 hover:text-red-500 text-2xl font-black p-1 cursor-pointer transition-colors"
-          >
-            <Icon icon="mdi:close" />
-          </button>
-        </div>
+  return (
+    <AppDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !submitting) onClose()
+      }}
+      title="Pilih Nomor Lomba Individu"
+      description={`${athlete.full_name} — ${athlete.institution} (${atletCategory})`}
+      size="md"
+      disableBackdropDismiss={submitting}
+    >
+      <div className="flex flex-col">
 
         {/* Data Atlet (Read Only) */}
         <div className="flex flex-col gap-y-4 shrink-0 mb-6">
@@ -244,7 +275,16 @@ export default function ModalPickCompetition({
         </div>
 
         {/* List Nomor Lomba (Scrollable) */}
-        <div className="flex flex-col gap-y-4 overflow-y-auto pr-2 custom-scrollbar flex-1 min-h-0 max-h-[320px]">
+        {loadingCategories ? (
+          <div className="py-2">
+            <CardSkeleton lines={4} />
+          </div>
+        ) : categories.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50/70 p-6 text-center text-xs text-gray-500">
+            Semua nomor lomba individu yang sesuai kategori dan gender atlet ini sudah terdaftar.
+          </div>
+        ) : (
+        <div className="flex flex-col gap-y-4 overflow-y-auto pr-1 custom-scrollbar flex-1 min-h-0 max-h-[320px]">
           {rows.map((row, index) => (
             <div key={index} className="bg-[#E6F3F3]/40 border border-[#D1F2DF] rounded-[16px] p-5 flex flex-col gap-y-4">
               <div className="flex items-center justify-between">
@@ -282,16 +322,20 @@ export default function ModalPickCompetition({
                     </button>
 
                     {row.isDropdownOpen && (
-                      <div className="absolute top-full left-0 w-[150%] bg-white border border-gray-200 rounded-b-xl rounded-tr-xl shadow-xl z-20 max-h-48 overflow-y-auto flex flex-col p-1.5 gap-y-0.5">
+                      <div className="absolute top-full left-0 w-full sm:w-[140%] bg-white border border-gray-200 rounded-b-xl sm:rounded-tr-xl shadow-xl z-20 max-h-48 overflow-y-auto flex flex-col p-1.5 gap-y-0.5">
                         {categories
                           .filter(cat => !rows.some((r, i) => i !== index && r.categoryId === cat.id))
                           .map((cat) => (
                           <button
                             key={cat.id}
+                            type="button"
                             onClick={() => handleCategoryChange(index, cat.id)}
-                            className="w-full text-left px-3 py-2 text-[11px] font-bold text-gray-700 hover:bg-[#F4F9F9] hover:text-[#198182] rounded-lg transition-colors cursor-pointer"
+                            className="w-full text-left px-3 py-2 text-[11px] font-bold text-gray-700 hover:bg-[#F4F9F9] hover:text-[#198182] rounded-lg transition-colors cursor-pointer flex items-center justify-between gap-2"
                           >
-                            {cat.name}
+                            <span className="truncate">{cat.name}</span>
+                            <span className="text-[10px] font-semibold text-gray-400 shrink-0">
+                              Rp{Number(cat.registration_fee || 0).toLocaleString('id-ID')}
+                            </span>
                           </button>
                         ))}
                       </div>
@@ -349,25 +393,83 @@ export default function ModalPickCompetition({
                 </div>
 
               </div>
+
+              {/* Pilihan Jenis Keikutsertaan (Official vs Sparing Partner) */}
+              <div className="flex flex-col gap-y-1.5 pt-2 border-t border-[#D1F2DF]/70">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold text-[#124747]">Jenis Keikutsertaan</span>
+                  {row.categoryId && (
+                    <span className="text-[10px] font-bold text-[#198182]">
+                      Biaya: Rp{Number(categories.find(c => c.id === row.categoryId)?.registration_fee || 0).toLocaleString('id-ID')}
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-2 bg-white p-1 rounded-xl border border-gray-200">
+                  <button
+                    type="button"
+                    onClick={() => handleParticipationChange(index, 'OFFICIAL')}
+                    className={`py-2 px-3 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      row.participationType === 'OFFICIAL'
+                        ? 'bg-[#198182] text-white shadow-xs'
+                        : 'text-gray-600 hover:bg-gray-50'
+                    }`}
+                  >
+                    Official
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleParticipationChange(index, 'SPARING')}
+                    className={`py-2 px-3 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      row.participationType === 'SPARING'
+                        ? 'bg-amber-500 text-white shadow-xs'
+                        : 'text-gray-600 hover:bg-gray-50'
+                    }`}
+                  >
+                    Sparing Partner
+                  </button>
+                </div>
+                <p className="text-[10px] font-medium text-gray-500">
+                  {row.participationType === 'OFFICIAL'
+                    ? 'Dihitung dalam klasemen juara, perolehan medali, dan poin institusi.'
+                    : 'Tetap bertanding dan membayar biaya pendaftaran, tetapi tidak dihitung sebagai juara.'}
+                </p>
+              </div>
             </div>
           ))}
         </div>
+        )}
+
+        {/* Ringkasan Pilihan & Biaya */}
+        <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-[#124747] shrink-0">
+          <span>
+            Total dipilih: {rows.filter(r => r.categoryId !== '').length} nomor
+          </span>
+          <span className="tabular-nums">
+            Estimasi: Rp
+            {rows
+              .filter(r => r.categoryId !== '')
+              .reduce((sum, r) => sum + Number(categories.find(c => c.id === r.categoryId)?.registration_fee || 0), 0)
+              .toLocaleString('id-ID')}
+          </span>
+        </div>
 
         {/* Tombol Aksi Bawah */}
-        <div className="flex items-center gap-x-4 mt-6 shrink-0 pt-4">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-4 shrink-0">
           <button
             type="button"
             onClick={handleAddRow}
-            className="flex-1 bg-[#198182] text-white font-bold text-xs py-3.5 rounded-xl flex items-center justify-center gap-x-2 transition-all active:scale-95 cursor-pointer shadow-md hover:bg-[#124747]"
+            disabled={submitting || loadingCategories || categories.length === 0}
+            className="flex-1 min-h-11 bg-[#198182] text-white font-bold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-x-2 transition-all active:scale-95 cursor-pointer shadow-md hover:bg-[#124747] disabled:opacity-50"
           >
             <Icon icon="mdi:plus" className="text-base font-black" /> Tambah Nomor
           </button>
 
           <button
             type="button"
-            disabled={submitting}
+            disabled={submitting || loadingCategories || categories.length === 0}
+            aria-busy={submitting}
             onClick={handleSubmit}
-            className="flex-1 bg-white border border-[#198182] text-[#198182] font-bold text-xs py-3.5 rounded-xl flex items-center justify-center gap-x-2 transition-all active:scale-95 shadow-md hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+            className="flex-1 min-h-11 bg-white border border-[#198182] text-[#198182] font-bold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-x-2 transition-all active:scale-95 shadow-md hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
           >
             <Icon icon="mdi:content-save-outline" className="text-base" />
             {submitting ? 'Menyimpan...' : 'Daftarkan Nomor'}
@@ -391,8 +493,6 @@ export default function ModalPickCompetition({
           background: #9ca3af;
         }
       `}} />
-    </div>
+    </AppDialog>
   )
-
-  return createPortal(modalContent, document.body)
 }

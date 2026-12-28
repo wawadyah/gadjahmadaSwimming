@@ -2,8 +2,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
+import { isValidSwimTimeFormat, normalizeSwimTimeInput } from '@/lib/ranking'
+import { invalidateStandingsCache } from '@/lib/standingsService'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function getDecoded(req: NextRequest): { id: string; role: string } | null {
   const authHeader = req.headers.get('authorization')
@@ -12,14 +14,16 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
     : req.cookies.get('auth_token')?.value || ''
   if (!token) return null
   try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
+    return jwt.verify(token, getJwtSecret()) as { id: string; role: string }
   } catch {
     return null
   }
 }
 
 interface ResultPayload {
-  registration_id: string
+  result_id?: string
+  registration_id?: string | null
+  relay_team_id?: string | null
   finish_time?: string | null
   is_disqualified?: boolean
   is_sparing?: boolean
@@ -67,51 +71,87 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Heat sudah selesai, data tidak dapat diubah' }, { status: 400 })
     }
 
-    // Validasi format waktu: mm:ss.cc
-    const timeRegex = /^\d{2}:\d{2}\.\d{2}$/
+    // Validasi format waktu ketat: mm:ss.cc (00 <= mm < 60, 00 <= ss < 60, total > 0)
     for (const r of results) {
-      if (r.finish_time && !timeRegex.test(r.finish_time.trim())) {
+      const normalized = normalizeSwimTimeInput(r.finish_time)
+      if (normalized && !isValidSwimTimeFormat(normalized)) {
         return NextResponse.json(
-          { message: `Format waktu salah: "${r.finish_time}". Gunakan mm:ss.cc (contoh: 00:27.15)` },
+          { message: `Format waktu salah: "${r.finish_time}". Gunakan mm:ss.cc dengan menit & detik < 60 (contoh: 00:27.15)` },
           { status: 400 }
         )
       }
     }
 
-    // Validasi: semua registration_id yang dikirim harus benar-benar terdaftar
-    // di kategori yang sama dengan heat ini (mencegah wasit submit hasil untuk
-    // registration_id yang tidak relevan/dari kategori lain)
-    const registrationIds = results.map((r) => r.registration_id)
-    const validRegistrations = await prisma.registration.findMany({
-      where: {
-        id: { in: registrationIds },
-      },
-      select: { id: true },
-    })
-    const validIdSet = new Set(validRegistrations.map((r) => r.id))
-    const invalidIds = registrationIds.filter((id) => !validIdSet.has(id))
-    if (invalidIds.length > 0) {
-      return NextResponse.json(
-        { message: `registration_id tidak valid: ${invalidIds.join(', ')}` },
-        { status: 400 }
-      )
+    const registrationIds = results
+      .map((r) => r.registration_id)
+      .filter((id): id is string => typeof id === 'string' && id.length > 0)
+    const relayTeamIds = results
+      .map((r) => r.relay_team_id)
+      .filter((id): id is string => typeof id === 'string' && id.length > 0)
+    const resultIds = results
+      .map((r) => r.result_id)
+      .filter((id): id is string => typeof id === 'string' && id.length > 0)
+
+    if (registrationIds.length > 0) {
+      const validRegistrations = await prisma.registration.findMany({
+        where: { id: { in: registrationIds } },
+        select: { id: true },
+      })
+      const validIdSet = new Set(validRegistrations.map((r) => r.id))
+      const invalidIds = registrationIds.filter((id) => !validIdSet.has(id))
+      if (invalidIds.length > 0) {
+        return NextResponse.json(
+          { message: `registration_id tidak valid: ${invalidIds.join(', ')}` },
+          { status: 400 }
+        )
+      }
     }
 
-    // UPSERT sungguhan dalam satu transaksi.
-    // Kunci unik kombinasi (heat_id, registration_id) tidak dijamin oleh
-    // constraint database (tidak ada @@unique di schema RaceResult), jadi
-    // kita cek manual per baris: ambil yang sudah ada, lalu create atau
-    // update sesuai hasil cek.
+    if (relayTeamIds.length > 0) {
+      const validTeams = await prisma.relayTeam.findMany({
+        where: { id: { in: relayTeamIds } },
+        select: { id: true },
+      })
+      const validTeamSet = new Set(validTeams.map((t) => t.id))
+      const invalidTeamIds = relayTeamIds.filter((id) => !validTeamSet.has(id))
+      if (invalidTeamIds.length > 0) {
+        return NextResponse.json(
+          { message: `relay_team_id tidak valid: ${invalidTeamIds.join(', ')}` },
+          { status: 400 }
+        )
+      }
+    }
+
     await prisma.$transaction(async (tx) => {
       const existingResults = await tx.raceResult.findMany({
-        where: { heat_id, registration_id: { in: registrationIds } },
-        select: { id: true, registration_id: true },
+        where: {
+          heat_id,
+          OR: [
+            ...(registrationIds.length > 0 ? [{ registration_id: { in: registrationIds } }] : []),
+            ...(relayTeamIds.length > 0 ? [{ relay_team_id: { in: relayTeamIds } }] : []),
+            ...(resultIds.length > 0 ? [{ id: { in: resultIds } }] : []),
+          ],
+        },
+        select: { id: true, registration_id: true, relay_team_id: true },
       })
-      const existingByRegId = new Map(existingResults.map((r) => [r.registration_id, r.id]))
+      const existingByRegId = new Map(
+        existingResults
+          .filter((r) => r.registration_id)
+          .map((r) => [r.registration_id!, r.id])
+      )
+      const existingByRelayId = new Map(
+        existingResults
+          .filter((r) => r.relay_team_id)
+          .map((r) => [r.relay_team_id!, r.id])
+      )
+      const existingById = new Set(existingResults.map((r) => r.id))
 
       for (const r of results) {
-        const existingId = existingByRegId.get(r.registration_id)
-        const trimmedTime = r.finish_time?.trim() || null
+        const existingId =
+          (r.result_id && existingById.has(r.result_id) ? r.result_id : undefined) ||
+          (r.registration_id ? existingByRegId.get(r.registration_id) : undefined) ||
+          (r.relay_team_id ? existingByRelayId.get(r.relay_team_id) : undefined)
+        const trimmedTime = normalizeSwimTimeInput(r.finish_time)
         const isDq = r.is_disqualified === true
         const isSp = r.is_sparing === true
         const isDns = r.is_dns === true
@@ -128,11 +168,12 @@ export async function POST(req: NextRequest) {
               recorded_at: new Date(),
             },
           })
-        } else {
+        } else if (r.registration_id || r.relay_team_id) {
           await tx.raceResult.create({
             data: {
               heat_id,
-              registration_id: r.registration_id,
+              registration_id: r.registration_id || null,
+              relay_team_id: r.relay_team_id || null,
               lane_number: 0,
               finish_time: trimmedTime,
               is_disqualified: isDq,
@@ -145,28 +186,44 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const wasit = await tx.user.findUnique({
-        where: { id: decoded.id },
-        select: { username: true, name: true },
-      })
-      const label = wasit?.username ?? wasit?.name ?? decoded.id
+      const [wasit, heatInfo] = await Promise.all([
+        tx.user.findUnique({
+          where: { id: decoded.id },
+          select: { name: true },
+        }),
+        tx.raceHeat.findUnique({
+          where: { id: heat_id },
+          select: {
+            heat_number: true,
+            category: {
+              select: { name: true, event_number: true },
+            },
+          },
+        }),
+      ])
+      const actorName = wasit?.name?.trim() || 'Wasit'
+      const actionText = heatInfo?.category?.name
+        ? `${actorName} menginput hasil ${heatInfo.category.name}, Heat ${heatInfo.heat_number}`
+        : `${actorName} menginput hasil lomba`
 
       await tx.refereeLog.create({
         data: {
           referee_id: decoded.id,
-          action_text: `Wasit ${label} telah menginputkan hasil untuk heat ${heat_id}`,
+          action_text: actionText,
         },
       })
     })
+
+    invalidateStandingsCache()
 
     return NextResponse.json({
       success: true,
       message: 'Data hasil berhasil dikirim ke Admin',
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('❌ POST referee/results error:', error)
     return NextResponse.json(
-      { success: false, message: error.message || 'Internal server error' },
+      { success: false, message: error instanceof Error ? error.message : 'Internal server error' },
       { status: 500 }
     )
   }

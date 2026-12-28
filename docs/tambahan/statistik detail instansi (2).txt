@@ -1,0 +1,1495 @@
+# STATISTIK - DETAIL INSTANSI
+==========================================================================================
+DETAIL INSTANSI
+==========================================================================================
+
+UNIVERSITAS NEGERI JAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 9
+Jumlah event   : 24
+Gold           : 5
+Silver         : 7
+Bronze         : 4
+DQ             : 0
+
+EVENT:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | 1 entry
+  ACARA 102 - 200M GAYA BEBAS PUTRI | 2 entry
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | 2 entry
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+  ACARA 108 - 100M GAYA BEBAS PUTRI | 2 entry
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | 1 entry
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | 2 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 114 - 50M GAYA DADA PUTRI | 1 entry
+  ACARA 115 - 200M GAYA GANTI PUTRA | 2 entry
+  ACARA 116 - 200M GAYA GANTI PUTRI | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 3 entry
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 3 entry
+  ACARA 121 - 200M GAYA DADA PUTRA | 1 entry
+  ACARA 122 - 200M GAYA DADA PUTRI | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 2 entry
+
+ATLET:
+  ARRCHELA AL FAJR SUPRIADI
+  DZAHABI FALAH ABDILLAH
+  KHAIRUNNISA ALYA AZIZAH
+  LUCIENNE BENEDETTA VALERIE ARIVIANTO
+  MAYCHEILLA RINDU ANDIRA
+  PARISHA BANDERASH
+  SYAHREZA AZHAR NASUTION
+  TANIA SHIFA AQILA
+  ZELDI OKTAVIANSYAH
+
+UNIVERSITAS PADJADJARAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 9
+Jumlah event   : 19
+Gold           : 7
+Silver         : 5
+Bronze         : 3
+DQ             : 0
+
+EVENT:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | 1 entry
+  ACARA 102 - 200M GAYA BEBAS PUTRI | 3 entry
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+  ACARA 108 - 100M GAYA BEBAS PUTRI | 3 entry
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | 2 entry
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 2 entry
+  ACARA 114 - 50M GAYA DADA PUTRI | 2 entry
+  ACARA 116 - 200M GAYA GANTI PUTRI | 2 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 2 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 3 entry
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | 2 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 2 entry
+  ACARA 121 - 200M GAYA DADA PUTRA | 1 entry
+  ACARA 122 - 200M GAYA DADA PUTRI | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 2 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 2 entry
+
+ATLET:
+  ALEGRA LINETTE SRUY
+  DZULKIFLI RASYIQ
+  ERVIN ALVIANA
+  GLENN BRANDON HALOMOAN SINAGA
+  HUTAPEA, FENESIA CLEOPATRA
+  KAFKA MU'IZZA
+  MUTIARA SHAFIRA ISLAMI PUTRI
+  NAYLA LATISHA KURNIA
+  RASYAD SATYA MUTTAQIN
+
+SMA NEGERI 1 SEWON
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 2
+Jumlah event   : 9
+Gold           : 7
+Silver         : 1
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | 1 entry
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 108 - 100M GAYA BEBAS PUTRI | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 1 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 121 - 200M GAYA DADA PUTRA | 1 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 1 entry
+
+ATLET:
+  MUH ALIF ABDI NEGARA
+  NACHRASYA ALINEA AZWA
+
+SMA NEGERI 4 YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 2
+Jumlah event   : 7
+Gold           : 2
+Silver         : 2
+Bronze         : 2
+DQ             : 0
+
+EVENT:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 108 - 100M GAYA BEBAS PUTRI | 1 entry
+  ACARA 114 - 50M GAYA DADA PUTRI | 2 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 1 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 122 - 200M GAYA DADA PUTRI | 1 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 2 entry
+
+ATLET:
+  ALEESYA DANIA NUGRAHENI
+  FAHRIZA DEWI FITRIANI
+
+UNIVERSITAS INDONESIA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 5
+Gold           : 4
+Silver         : 0
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  EMIRSHAH AFLACH FADHIL
+
+MADE BUDIARTINI BANDEM UNIVERSITAS PENDIDIKAN GANESHA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 7
+Gold           : 2
+Silver         : 2
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | 1 entry
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 108 - 100M GAYA BEBAS PUTRI | 1 entry
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 116 - 200M GAYA GANTI PUTRI | 1 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 1 entry
+
+ATLET:
+  LUH
+
+MA VARDANA PRIYANDONO UNIVERSITAS NEGERI YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 5
+Gold           : 1
+Silver         : 3
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | 1 entry
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 115 - 200M GAYA GANTI PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+
+ATLET:
+  RA
+
+SMA NEGERI 2 PLAYEN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 4
+Gold           : 2
+Silver         : 1
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  NAJMI ATHWI FATHIN
+
+UNIVERSITAS GADJAH MADA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 9
+Jumlah event   : 13
+Gold           : 0
+Silver         : 2
+Bronze         : 2
+DQ             : 0
+
+EVENT:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | 1 entry
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | 2 entry
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 108 - 100M GAYA BEBAS PUTRI | 2 entry
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | 2 entry
+  ACARA 114 - 50M GAYA DADA PUTRI | 2 entry
+  ACARA 115 - 200M GAYA GANTI PUTRA | 1 entry
+  ACARA 116 - 200M GAYA GANTI PUTRI | 2 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 4 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 3 entry
+  ACARA 122 - 200M GAYA DADA PUTRI | 1 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 6 entry
+
+ATLET:
+  ANINDYA HAZA LARIZQUNA MINNAFADIN
+  AULIYA KHAIRUNNISA
+  BRILLIANT SYAH LUTHAR
+  NARA NANDHITYA IQBAL
+  NAYLA GRIZHELDA PUTRI SALSABILA
+  PRADIPTA CAHYA ANGGRAINI
+  SHIFI SHIFNA JAYYID
+  SYABILLA RIZKIA PUTRI R
+  ZHAFIRA PUTRI ATHA NASYA
+
+MADRASAH ALIYAH NEGERI 2 YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 3
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | 1 entry
+
+ATLET:
+  ARYANSYAH NUR ARSYAD
+
+MAN JOKO HUTOMO UNIVERSITAS AIRLANGGA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 2
+Silver         : 1
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | 1 entry
+
+ATLET:
+  OTTOHAR
+
+SMA BOPKRI 2 YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 2
+Silver         : 1
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 114 - 50M GAYA DADA PUTRI | 1 entry
+  ACARA 122 - 200M GAYA DADA PUTRI | 1 entry
+
+ATLET:
+  MAYSA AMELDA KRISANTI
+
+SMA NEGERI 1 GAMPING
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 3
+Jumlah event   : 4
+Gold           : 2
+Silver         : 0
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 116 - 200M GAYA GANTI PUTRI | 1 entry
+  ACARA 121 - 200M GAYA DADA PUTRA | 2 entry
+
+ATLET:
+  ADELLINO PUTRA ADRIANTOKO
+  GRACE APRILIA LEISUBUN
+  NATHANIEL ADRIAN YOSUA
+
+MAD AKSA PRADYPTA SMA NEGERI 4 YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 1
+Silver         : 1
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  MOCHAM
+
+SMA BOPKRI SATU YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 1
+Silver         : 1
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | 1 entry
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  DIONISIUS CHANDRA KURNIAWAN
+
+SMA KOLESE DE BRITTO
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 6
+Gold           : 1
+Silver         : 1
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 115 - 200M GAYA GANTI PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 121 - 200M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  ALOYSIUS FREDERICK CLYTON AGUNG
+
+SMA NEGERI 1 KASIHAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 1
+Silver         : 1
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 1 entry
+
+ATLET:
+  ASFA AULIA WULANDARI
+
+MAULANA RAHARJA SMA KESATUAN BANGSA YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 4
+Gold           : 0
+Silver         : 2
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  SATRIA SYAIKH
+
+PKBM BINA KARYA SUNAN PANDANARAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 0
+Silver         : 2
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | 1 entry
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 1 entry
+
+ATLET:
+  KINARA RAFATHIYA AILA
+
+UNIVERSITAS STIKUBANK
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 3
+Jumlah event   : 5
+Gold           : 1
+Silver         : 1
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | 2 entry
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 115 - 200M GAYA GANTI PUTRA | 1 entry
+
+ATLET:
+  ALVINO DIKA WIJAYA
+  SAMUEL REVAN HARSONO
+  SEBASTIAN FREDERICK HARSONO
+
+MAN ADITYA ARSITO SMA NEGERI 2 NGAGLIK
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 1
+Silver         : 1
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  NOR
+
+MADHANI UNIVERSITAS PADJADJARAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 1
+Silver         : 0
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | 1 entry
+  ACARA 108 - 100M GAYA BEBAS PUTRI | 1 entry
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | 1 entry
+
+ATLET:
+  SHADILLA RIZKI RA
+
+MAD ABYAN IRSYAD UNIVERSITAS NEGERI SEMARANG
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 4
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  MUHAM
+
+MAD SYATHO MAN 1 KEBUMEN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 4
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 121 - 200M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  GINANJAR MUHAM
+
+MADHAN PUTRA UIN SUNAN KALIJAGA YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 8
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | 1 entry
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 115 - 200M GAYA GANTI PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | 1 entry
+
+ATLET:
+  BRYAN RA
+
+SMA LABSCHOOL UNY
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | 1 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 1 entry
+
+ATLET:
+  ALOYSIA NAYUNDYA PUTRI UMBARA
+
+SMA NEGERI 1 WATES
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 108 - 100M GAYA BEBAS PUTRI | 1 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 1 entry
+
+ATLET:
+  WIAN WIGUNI EKOHADI
+
+UNIVERSITAS NGUDI WALUYO
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 5
+Gold           : 0
+Silver         : 1
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | 1 entry
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | 1 entry
+  ACARA 112 - 200M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 116 - 200M GAYA GANTI PUTRI | 1 entry
+
+ATLET:
+  NAYLA SHOFIARANI
+
+MAHARANI UNIVERSITAS DIPONEGORO
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 2
+DQ             : 0
+
+EVENT:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 1 entry
+
+ATLET:
+  PUTU DYASTI ANINDYA
+
+SMA NEGERI 1 PENGASIH
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 4
+Jumlah event   : 4
+Gold           : 1
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | 1 entry
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 2 entry
+
+ATLET:
+  AXEL KEZI SANTOSO
+  NAJLA RIZKI AGUSTINA
+  RANAA RAISYA DHIYA'ULHAQ
+  REZVAN NARENDRA
+
+MALIKIL ALIM UNIVERSITAS STIKUBANK
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 1
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+
+ATLET:
+  SHOBRUL
+
+SMA BUDI MULIA DUA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 3
+Jumlah event   : 3
+Gold           : 0
+Silver         : 1
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 116 - 200M GAYA GANTI PUTRI | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 2 entry
+
+ATLET:
+  IBRAHIM SHAH AKBAR
+  MAULA AKSA PRAMADHA
+  PRAMESTI AQILA DARLENE
+
+MAR PRAMOEDYA SMA LABSCHOOL UNY
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 1
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+
+ATLET:
+  AGASTYA DA
+
+SMA NEGERI 2 KEBUMEN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 1
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | 1 entry
+
+ATLET:
+  NATHANIA ALUNA KINANTHI
+
+SMA SMA NEGERI 2 NGAGLIK
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 1
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 1 entry
+
+ATLET:
+  INDIRA KHANSA ADWA KHARI
+
+MAN UNIVERSITAS GADJAH MADA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 2
+Jumlah event   : 4
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 121 - 200M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  IRSYAD TAUFIQURRAH
+  RIDHO FADHURROH
+
+MA ZARLI UNIVERSITAS NEGERI JAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+
+ATLET:
+  DAFFA ARRIDHO PRATA
+
+MAD UNIVERSITAS NEGERI JAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 4
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | 1 entry
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 115 - 200M GAYA GANTI PUTRA | 1 entry
+
+ATLET:
+  KHALIF ZULFAHMI AH
+
+MANA SMK NEGERI 1 WONOSARI
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  MARVEL NUR PUTRA PER
+
+MARIMBI UNESA 5 MAGETAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | 1 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 1 entry
+
+ATLET:
+  DAYANG AYU
+
+MARTA UNIVERSITAS GADJAH MADA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 110 - 100M GAYA KUPU-KUPU PUTRI | 1 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 1 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 1 entry
+
+ATLET:
+  EIFFELYN KARINZA KU
+
+SMA NEGRI 10 YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | 1 entry
+
+ATLET:
+  MALVA LATISHA
+
+UNIVERSITAS PERTAMINA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 5
+Gold           : 0
+Silver         : 0
+Bronze         : 1
+DQ             : 0
+
+EVENT:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | 1 entry
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 115 - 200M GAYA GANTI PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  XAVIERO SHAFREY PARENGKUAN
+
+AKADEMI KEPOLISIAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 6
+Jumlah event   : 13
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | 1 entry
+  ACARA 105 - 100M GAYA DADA PUTRA | 2 entry
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 2 entry
+  ACARA 108 - 100M GAYA BEBAS PUTRI | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 2 entry
+  ACARA 114 - 50M GAYA DADA PUTRI | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 2 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 1 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 121 - 200M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 3 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 2 entry
+
+ATLET:
+  ALVINA ALYA SALSABILA
+  FRANCESCO XAVIER RAJA KARO SEKALI
+  M. HARSEN NUR FADLI
+  NAUFAL RIZKY NUGROHO
+  PARLINDUNGAN MULIA NST
+  VIONA ALTA ZEVINA
+
+UNIVERSITAS DIPONEGORO
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 6
+Jumlah event   : 8
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 2 entry
+  ACARA 115 - 200M GAYA GANTI PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 3 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 1 entry
+
+ATLET:
+  AWWALINUUR RAAFI ARYADI
+  DANUR WINDO
+  JEREMY RAFAEL SANTOSO
+  NAUFAL ADRIAN AGDYANSYACH
+  NAYRA ALIIFA ASMORO
+  RAISYA GHANTARI
+
+UNIVERSITAS SEBELAS MARET
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 6
+Jumlah event   : 10
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+  ACARA 108 - 100M GAYA BEBAS PUTRI | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 3 entry
+  ACARA 114 - 50M GAYA DADA PUTRI | 1 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 1 entry
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 3 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 1 entry
+
+ATLET:
+  ALIKA DAFFA ZAHROTUSSITA
+  ALIVIA PRAMESTI
+  ARGALANG ICHSANANDRI
+  ATHAR RAJENDRA PUTRA
+  ATHAYA RAISSYAFI
+  JAVIER FARHAN SYARIF
+
+UNIVERSITAS AIRLANGGA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 4
+Jumlah event   : 6
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 118 - 50M GAYA KUPU-KUPU PUTRI | 2 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 2 entry
+
+ATLET:
+  BERNADETHA AMELIA WIDIANTO
+  DANESS DEWI FORTUNA WIDODO
+  DANISH RAFIE PURWANTONO
+  DEAN KAYLA AVERILL AGISCA PUTRI
+
+UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 3
+Jumlah event   : 8
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 2 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 114 - 50M GAYA DADA PUTRI | 1 entry
+  ACARA 115 - 200M GAYA GANTI PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  ANANDA MAHARANI
+  ANDI RHAFLI SIDUPPA
+  SULTHAN SIRAJH DHAIFULLAH
+
+UNIVERSITAS NEGERI SEMARANG
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 2
+Jumlah event   : 6
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 116 - 200M GAYA GANTI PUTRI | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 120 - 50M GAYA PUNGGUNG PUTRI | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  CLAUDIA IVONNE PURWANTO
+  M. RIDWAN
+
+INSTITUT TEKNOLOGI SEPULUH NOPEMBER
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  ALEXANDER BRAMANTIO WIDIANTO
+
+MA SMA NEGERI 1 KALASAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 1 entry
+
+ATLET:
+  NAHARI NIHAYATUR RAH
+
+MA SUNAN PANDANARAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  ABDULLAH KISHA VIENTIANE DEYUNO
+
+MA UNIVERSITAS SEBELAS MARET
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 121 - 200M GAYA DADA PUTRA | 1 entry
+
+ATLET:
+  ALDYAZ BUDI PRATA
+
+MAD AKHTAR UNIVERSITAS GADJAH MADA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  DIFIE MUHAM
+
+MAD FAJAR NUGROHO AKADEMI KEPOLISIAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+
+ATLET:
+  MOHAM
+
+MAD FARIZ AL FAREL UNIVERSITAS DIPONEGORO
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  MUHAM
+
+MAD GANIS SAYOGYO UNIVERSITAS AIRLANGGA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  MUHAM
+
+MAD LAGUNA ARYANTA UNIVERSITAS NEGERI SEMARANG
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 121 - 200M GAYA DADA PUTRA | 1 entry
+
+ATLET:
+  MUHAM
+
+MAD NGAFIF SYUKRI UNIVERSITAS NEGERI SEMARANG
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 121 - 200M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  MUHA
+
+MAD RAMADHAN ISLAMI PUTRA UNIVERSITAS PADJADJARAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 109 - 100M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  MUHAM
+
+MAD RIFQI HUMAM ALREDO UNIVERSITAS SEBELAS MARET
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  MUHAM
+
+MAD RIZAL FADHILAH UNIVERSITAS PADJADJARAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 115 - 200M GAYA GANTI PUTRA | 1 entry
+
+ATLET:
+  MOCHAM
+
+MAD SATRIA GUMILANG UNIVERSITAS NEGERI JAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | 1 entry
+
+ATLET:
+  MUHA
+
+MADANIA PRIHATNI UNIVERSITAS NEGERI YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 102 - 200M GAYA BEBAS PUTRI | 1 entry
+  ACARA 104 - 100M GAYA PUNGGUNG PUTRI | 1 entry
+
+ATLET:
+  RISNA RA
+
+MAHESSA KURNIAWAN SMA NEGRI 4 YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 119 - 50M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  SHAIN
+
+MAJA UNIVERSITAS TUNAS PEMBANGUNAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  ANDIKA BINTANG AT
+
+MARBISUK PANDJAITAN AKADEMI KEPOLISIAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  BARA
+
+MARCELIA SUNDAWA UNIVERSITAS AIRLANGGA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 114 - 50M GAYA DADA PUTRI | 1 entry
+
+ATLET:
+  CHELSEA HANI
+
+MARCHMAURREL DIRANGGA AL SHERARD UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+
+ATLET:
+  DAINOVIEN
+
+MARTA LULA ANISA UNIVERSITAS GADJAH MADA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 124 - 50M GAYA BEBAS PUTRI | 1 entry
+
+ATLET:
+  DENITA DWITIYA
+
+MAWATI UNIVERSITAS NEGERI SEMARANG
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 106 - 100M GAYA DADA PUTRI | 1 entry
+  ACARA 114 - 50M GAYA DADA PUTRI | 1 entry
+
+ATLET:
+  RESTIKA ARI FAT
+
+POLITEKNIK LPP
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  AKRAM ZIYAD
+
+SMA DIMITRI HADI SULISTYO SMA LABSCHOOL UNY
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  BHI
+
+SMA NEGERI 2 PURWOREJO
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 4
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 105 - 100M GAYA DADA PUTRA | 1 entry
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 121 - 200M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  RAFA ADITYA NUGRAHA
+
+SMK MUHAMMADIYAH PRAMBANAN
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 1
+
+EVENT:
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  FABREGAS AZMI NARARYA
+
+UNIVERSITAS ADHYAKSA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 3
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 101 - 200M GAYA BEBAS PUTRA | 1 entry
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+  ACARA 123 - 50M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  RAFA IBRAHIM SIREGAR
+
+UNIVERSITAS ATMA JAYA YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 1
+
+EVENT:
+  ACARA 103 - 100M GAYA PUNGGUNG PUTRA | 1 entry
+  ACARA 111 - 200M GAYA PUNGGUNG PUTRA | 1 entry
+
+ATLET:
+  I GEDE SHRI SUBAGIA SUNO H.
+
+UNIVERSITAS ISLAM INDONESIA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 113 - 50M GAYA DADA PUTRA | 1 entry
+  ACARA 117 - 50M GAYA KUPU-KUPU PUTRA | 1 entry
+
+ATLET:
+  ABDILLAH KURDI
+
+UNIVERSITAS NEGERI YOGYAKARTA
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 1
+Jumlah event   : 1
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 107 - 100M GAYA BEBAS PUTRA | 1 entry
+
+ATLET:
+  SEPTIAN NUR SYABANA
+
+SPARING PARTNER
+------------------------------------------------------------------------------------------
+Jumlah atlet   : 0
+Jumlah event   : 2
+Gold           : 0
+Silver         : 0
+Bronze         : 0
+DQ             : 0
+
+EVENT:
+  ACARA 125 - 50M 4 X 50 M ESTAFET GAYA BEBAS CAMPURAN | 1 entry
+  ACARA 126 - 50M 4 X 50 M ESTAFET GAYA GANTI CAMPURAN | 1 entry
+
+ATLET:

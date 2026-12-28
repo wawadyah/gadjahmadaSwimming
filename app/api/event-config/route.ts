@@ -2,8 +2,8 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function getDecoded(req: NextRequest) {
   const authHeader = req.headers.get('authorization')
@@ -11,12 +11,12 @@ function getDecoded(req: NextRequest) {
     ? authHeader.split(' ')[1]
     : req.cookies.get('auth_token')?.value || ''
   if (!token) return null
-  try { return jwt.verify(token, SECRET) as { id: string; role: string } }
+  try { return jwt.verify(token, getJwtSecret()) as { id: string; role: string } }
   catch { return null }
 }
 
 // GET /api/event-config — semua role bisa akses (untuk countdown)
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     let config = await prisma.eventConfig.findFirst()
 
@@ -26,21 +26,21 @@ export async function GET(req: NextRequest) {
         data: {
           event_name: 'Kompetisi Renang UKM',
           registration_open: new Date(),
-          registration_close: new Date('2024-01-01'), // HACK: forced closed
+          registration_close: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
           event_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
           location: 'Kolam Renang Universitas',
           is_registration_open: false,
         },
       })
-    } else {
-      // HACK: Force it closed for generation
-      config.registration_close = new Date('2024-01-01');
     }
 
     return NextResponse.json({ success: true, data: config })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('GET event-config error:', error)
-    return NextResponse.json({ message: error.message }, { status: 500 })
+    return NextResponse.json(
+      { message: error instanceof Error ? error.message : 'Internal server error' },
+      { status: 500 }
+    )
   }
 }
 
@@ -91,8 +91,11 @@ export async function PUT(req: NextRequest) {
       message: 'Konfigurasi event berhasil disimpan',
       data: config,
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('PUT event-config error:', error)
-    return NextResponse.json({ message: error.message }, { status: 500 })
+    return NextResponse.json(
+      { message: error instanceof Error ? error.message : 'Internal server error' },
+      { status: 500 }
+    )
   }
 }

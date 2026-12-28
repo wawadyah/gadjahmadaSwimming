@@ -1,0 +1,353 @@
+STATISTIK INSTANSI
+======================================================================
+
+Total instansi : 49
+Total atlet    : 141
+
+RANKING INSTANSI
+----------------------------------------------------------------------
+
+1. UNIVERSITAS GADJAH MADA
+   Atlet           : 14
+   Persentase      : 9.93%
+   Terverifikasi   : 14 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+2. UNIVERSITAS NEGERI JAKARTA
+   Atlet           : 12
+   Persentase      : 8.51%
+   Terverifikasi   : 11 (91.67%)
+   Perlu Revisi    : 1 (8.33%)
+   Sedang Ditinjau : 0 (0.00%)
+
+3. UNIVERSITAS PADJADJARAN
+   Atlet           : 12
+   Persentase      : 8.51%
+   Terverifikasi   : 12 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+4. AKADEMI KEPOLISIAN
+   Atlet           : 8
+   Persentase      : 5.67%
+   Terverifikasi   : 8 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+5. UNIVERSITAS AIRLANGGA
+   Atlet           : 8
+   Persentase      : 5.67%
+   Terverifikasi   : 8 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+6. UNIVERSITAS DIPONEGORO
+   Atlet           : 8
+   Persentase      : 5.67%
+   Terverifikasi   : 8 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+7. UNIVERSITAS NEGERI YOGYAKARTA
+   Atlet           : 7
+   Persentase      : 4.96%
+   Terverifikasi   : 7 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+8. UNIVERSITAS NEGERI SEMARANG
+   Atlet           : 6
+   Persentase      : 4.26%
+   Terverifikasi   : 6 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+9. UNIVERSITAS NEGERI SEBELAS MARET
+   Atlet           : 5
+   Persentase      : 3.55%
+   Terverifikasi   : 5 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+10. UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+   Atlet           : 5
+   Persentase      : 3.55%
+   Terverifikasi   : 5 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+11. SMA BUDI MULIA DUA
+   Atlet           : 4
+   Persentase      : 2.84%
+   Terverifikasi   : 3 (75.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 1 (25.00%)
+
+12. SMA NEGERI 1 PENGASIH
+   Atlet           : 4
+   Persentase      : 2.84%
+   Terverifikasi   : 3 (75.00%)
+   Perlu Revisi    : 1 (25.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+13. SMA NEGERI 4 YOGYAKARTA
+   Atlet           : 4
+   Persentase      : 2.84%
+   Terverifikasi   : 2 (50.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 2 (50.00%)
+
+14. UNIVERSITAS STIKUBANK
+   Atlet           : 4
+   Persentase      : 2.84%
+   Terverifikasi   : 4 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+15. UNIVERSITAS SEBELAS MARET
+   Atlet           : 3
+   Persentase      : 2.13%
+   Terverifikasi   : 3 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+16. SMA NEGERI 1 GAMPING
+   Atlet           : 2
+   Persentase      : 1.42%
+   Terverifikasi   : 1 (50.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 1 (50.00%)
+
+17. SMA NEGERI 1 SEWON
+   Atlet           : 2
+   Persentase      : 1.42%
+   Terverifikasi   : 2 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+18. SMA NEGERI 2 NGAGLIK
+   Atlet           : 2
+   Persentase      : 1.42%
+   Terverifikasi   : 2 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+19. INSTITUT TEKNOLOGI SEPULUH NOPEMBER
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+20. MA NEGERI 1 KEBUMEN
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+21. MA SUNAN PANDANARAN
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+22. MADRASAH ALIYAH NEGERI 2 YOGYAKARTA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+23. PKBM BINA KARYA SUNAN PANDANARAN
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+24. POLITEKNIK LPP
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+25. POLITEKNIK PEMBANGUNAN PERTANIAN YOGYAKARTA - MAGELANG
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+26. SMA 1 GAMPING
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+27. SMA BOPKRI 2 YOGYAKARTA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 0 (0.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 1 (100.00%)
+
+28. SMA BOPKRI SATU YOGYAKARTA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+29. SMA KESATUAN BANGSA YOGYAKARTA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+30. SMA KOLESE DE BRITTO
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+31. SMA NEGERI 1 KALASAN
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+32. SMA NEGERI 1 KASIHAN
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+33. SMA NEGERI 1 WATES
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+34. SMA NEGERI 10 YOGYAKARTA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+35. SMA NEGERI 2 KEBUMEN
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+36. SMA NEGERI 2 PLAYEN
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+37. SMA NEGERI 2 PURWOREJO
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+38. SMK MUHAMMADIYAH PRAMBANAN
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+39. SMK NEGERI 1 WONOSARI
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+40. UIN SUNAN KALIJAGA YOGYAKARTA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+41. UNIVERSITAS ADHYAKSA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+42. UNIVERSITAS ATMA JAYA YOGYAKARTA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+43. UNIVERSITAS INDONESIA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+44. UNIVERSITAS ISLAM INDONESIA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 0 (0.00%)
+   Perlu Revisi    : 1 (100.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+45. UNIVERSITAS NEGERI SURABAYA 5 MAGETAN
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+46. UNIVERSITAS NGUDI WALUYO
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+47. UNIVERSITAS PENDIDIKAN GANESHA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+48. UNIVERSITAS PERTAMINA
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+49. UNIVERSITAS TUNAS PEMBANGUNAN
+   Atlet           : 1
+   Persentase      : 0.71%
+   Terverifikasi   : 1 (100.00%)
+   Perlu Revisi    : 0 (0.00%)
+   Sedang Ditinjau : 0 (0.00%)
+
+======================================================================

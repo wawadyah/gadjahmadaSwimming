@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { resolveRequestUser } from '@/lib/athleteAuth'
 
 // PATCH /api/payments/[id]/verify — Verifikasi pembayaran (Admin only)
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
-    const adminId = req.headers.get('x-user-id')!
+    const auth = resolveRequestUser(req)
+    if (!auth) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
-    if (role !== 'ADMIN') {
+    if (auth.role !== 'ADMIN' && auth.role !== 'SUPER_ADMIN') {
       return NextResponse.json({ message: 'Hanya Admin yang bisa verifikasi pembayaran' }, { status: 403 })
     }
+    const adminId = auth.id
 
     const { status, rejection_reason } = await req.json()
 

@@ -1,29 +1,44 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { resolveRequestUser } from '@/lib/athleteAuth'
 
-// GET /api/heats
+// GET /api/heats — Hanya ADMIN, SUPER_ADMIN, atau REFEREE (heat yang ditugaskan)
 export async function GET(req: NextRequest) {
   try {
-    const role = req.headers.get('x-user-role')
-    const userId = req.headers.get('x-user-id')!
+    const user = resolveRequestUser(req)
+    if (!user) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
+
+    const isAdmin = user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
+    const isReferee = user.role === 'REFEREE'
+    if (!isAdmin && !isReferee) {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
+    }
 
     const { searchParams } = new URL(req.url)
     const category_id = searchParams.get('category_id')
 
-    const where: any = {}
+    const where: { category_id?: string; assigned_referee_id?: string } = {}
     if (category_id) where.category_id = category_id
     // Wasit hanya lihat heat yang ditugaskan kepadanya
-    if (role === 'REFEREE') where.assigned_referee_id = userId
+    if (isReferee) where.assigned_referee_id = user.id
 
     const heats = await prisma.raceHeat.findMany({
       where,
       include: {
         category: { select: { name: true, stroke: true, distance_meters: true, gender: true } },
-        assigned_referee: { select: { id: true, name: true } },
+        assigned_referee: { select: { name: true } },
         results: {
-          include: {
+          select: {
+            id: true,
+            lane_number: true,
+            finish_time: true,
+            is_disqualified: true,
+            is_sparing: true,
+            is_dns: true,
             registration: {
-              include: { athlete: { select: { full_name: true } } },
+              select: { athlete: { select: { full_name: true } } },
             },
           },
         },
@@ -38,13 +53,16 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/heats — Buat heat baru (Admin only)
+// POST /api/heats — Buat heat baru (Admin & Super Admin)
 export async function POST(req: NextRequest) {
   try {
-    const role = req.headers.get('x-user-role')
+    const user = resolveRequestUser(req)
+    if (!user) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
 
-    if (role !== 'ADMIN') {
-      return NextResponse.json({ message: 'Hanya Admin yang bisa membuat heat' }, { status: 403 })
+    if (user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
+      return NextResponse.json({ message: 'Hanya Admin atau Super Admin yang bisa membuat heat' }, { status: 403 })
     }
 
     const { category_id, heat_number, assigned_referee_id, scheduled_at } = await req.json()

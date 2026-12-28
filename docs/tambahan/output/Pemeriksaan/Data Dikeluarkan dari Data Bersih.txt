@@ -1,0 +1,433 @@
+DATA YANG DIKELUARKAN DARI DATA BERSIH FINAL
+======================================================================
+
+Total data dikeluarkan : 28
+
+[1] NAMA DUPLIKAT
+
+Nama     : ADELLINO PUTRA ADRIANTOKO
+ID       : 87EB4C7C
+Instansi : SMA NEGERI 1 GAMPING
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : ADELLINO PUTRA ADRIANTOKO
+ID       : 30374B97
+Instansi : SMA NEGERI 1 GAMPING
+
+RAW      : 151 87EB4C7C ADELLINO PUTRA ADRIANTOKO SMA NEGERI 1 GAMPING Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[2] NAMA DUPLIKAT
+
+Nama     : ALEESYA DANIA NUGRAHENI
+ID       : A0652DE2
+Instansi : SMA NEGERI 4 YOGYAKARTA
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : ALEESYA DANIA NUGRAHENI
+ID       : 024AD475
+Instansi : SMA NEGERI 4 YOGYAKARTA
+
+RAW      : 133 A0652DE2 Aleesya Dania Nugraheni SMA N 4 YOGYAKARTA Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[3] NAMA DUPLIKAT
+
+Nama     : ALVINO DIKA WIJAYA
+ID       : 865C64A0
+Instansi : UNIVERSITAS STIKUBANK
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : ALVINO DIKA WIJAYA
+ID       : 14310529
+Instansi : UNIVERSITAS STIKUBANK
+
+RAW      : 27 865C64A0 ALVINO DIKA WIJAYA UNIVERSITAS STIKUBANK Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[4] NAMA MIRIP / INSTITUSI SAMA
+
+Nama     : ANDI RHAFLI SIDUPPA
+ID       : 97529E2E
+Instansi : UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : ANDI RAFLI SIDUPPA
+ID       : AE307FC4
+Instansi : UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+Kemiripan: 96.97%
+
+RAW      : 22 97529E2E ANDI RHAFLI SIDUPPA UPNVYK Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[5] NAMA DUPLIKAT
+
+Nama     : ARGALANG ICHSANANDRI
+ID       : F65634A2
+Instansi : UNIVERSITAS SEBELAS MARET
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : ARGALANG ICHSANANDRI
+ID       : 2693D363
+Instansi : UNIVERSITAS NEGERI SEBELAS MARET
+
+RAW      : 43 F65634A2 Argalang Ichsanandri UNIVERSITAS SEBELAS MARET Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[6] NAMA DUPLIKAT
+
+Nama     : ATHAR RAJENDRA PUTRA
+ID       : B29D23F7
+Instansi : UNIVERSITAS SEBELAS MARET
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : ATHAR RAJENDRA PUTRA
+ID       : 549561DE
+Instansi : UNIVERSITAS NEGERI SEBELAS MARET
+
+RAW      : 40 B29D23F7 Athar Rajendra Putra UNIVERSITAS SEBELAS MARET Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[7] NAMA DUPLIKAT
+
+Nama     : ATHAYA RAISSYAFI
+ID       : ACC5D31D
+Instansi : UNIVERSITAS SEBELAS MARET
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : ATHAYA RAISSYAFI
+ID       : 9DBE39CA
+Instansi : UNIVERSITAS NEGERI SEBELAS MARET
+
+RAW      : 41 ACC5D31D Athaya Raissyafi UNIVERSITAS SEBELAS MARET Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[8] NAMA MIRIP / INSTITUSI SAMA
+
+Nama     : AXEL KEZI SANTOSO
+ID       : 228D5EEB
+Instansi : SMA NEGERI 1 PENGASIH
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : AXEL KEZI AANTOSO
+ID       : 93441863
+Instansi : SMA NEGERI 1 PENGASIH
+Kemiripan: 93.33%
+
+RAW      : 99 228D5EEB AXEL KEZI SANTOSO SMAN 1 PENGASIH Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[9] NAMA DUPLIKAT
+
+Nama     : FAHRIZA DEWI FITRIANI
+ID       : E67C88F7
+Instansi : SMA NEGERI 4 YOGYAKARTA
+Status   : Sedang Ditinjau (0/2)
+
+DIPERTAHANKAN:
+Nama     : FAHRIZA DEWI FITRIANI
+ID       : A0529467
+Instansi : SMA NEGERI 4 YOGYAKARTA
+
+RAW      : 111 E67C88F7 Fahriza Dewi Fitriani SMA N 4 YOGYAKARTA Sedang Ditinjau (0/2)
+----------------------------------------------------------------------
+
+[10] NAMA DUPLIKAT
+
+Nama     : FRANCESCO XAVIER RAJA KARO SEKALI
+ID       : D1229EDA
+Instansi : AKADEMI KEPOLISIAN
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : FRANCESCO XAVIER RAJA KARO SEKALI
+ID       : 5DDA6BFB
+Instansi : AKADEMI KEPOLISIAN
+
+RAW      : 2 D1229EDA Francesco xavier raja Karo sekali Akademi kepolisian Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[11] NAMA MIRIP / INSTITUSI SAMA
+
+Nama     : FRANCESCO ZAVIRA RAJA KARO SEKALI
+ID       : E1C114E9
+Instansi : AKADEMI KEPOLISIAN
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : FRANCESCO XAVIER RAJA KARO SEKALI
+ID       : 5DDA6BFB
+Instansi : AKADEMI KEPOLISIAN
+Kemiripan: 93.10%
+
+RAW      : 4 E1C114E9 Francesco Zavira raja Karo sekali Akademi kepolisian Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[12] NAMA DUPLIKAT
+
+Nama     : JAVIER FARHAN SYARIF
+ID       : A57E74B3
+Instansi : UNIVERSITAS SEBELAS MARET
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : JAVIER FARHAN SYARIF
+ID       : 0E81E3C9
+Instansi : UNIVERSITAS NEGERI SEBELAS MARET
+
+RAW      : 44 A57E74B3 Javier Farhan syarif UNIVERSITAS SEBELAS MARET Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[13] NAMA DUPLIKAT
+
+Nama     : MAULA AKSA PRAMADHA
+ID       : 7CF93F21
+Instansi : SMA BUDI MULIA DUA
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : MAULA AKSA PRAMADHA
+ID       : 205BF03F
+Instansi : SMA BUDI MULIA DUA
+
+RAW      : 57 7CF93F21 MAULA AKSA PRAMADHA SMA Budi Mulia Dua Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[14] NAMA MIRIP / INSTITUSI SAMA
+
+Nama     : MAYCHEILLA RINDU ANDYRA
+ID       : 3D76FCC6
+Instansi : UNIVERSITAS NEGERI JAKARTA
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : MAYCHEILLA RINDU ANDIRA
+ID       : 6D146DD8
+Instansi : UNIVERSITAS NEGERI JAKARTA
+Kemiripan: 95.24%
+
+RAW      : 140 3D76FCC6 Maycheilla Rindu Andyra UNIVERSITAS NEGERI JAKARTA Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[15] NAMA DUPLIKAT
+
+Nama     : MAYSA AMELDA KRISANTI
+ID       : C07B89F4
+Instansi : SMA BOPKRI 2 YOGYAKARTA
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : MAYSA AMELDA KRISANTI
+ID       : B4E75462
+Instansi : SMA BOPKRI 2 YOGYAKARTA
+
+RAW      : 87 C07B89F4 Maysa Amelda Krisanti SMA BOPKRI 2 YOGYAKARTA Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[16] NAMA DUPLIKAT
+
+Nama     : MOCHAMMAD AKSA PRADYPTA
+ID       : 332633A9
+Instansi : SMA NEGERI 4 YOGYAKARTA
+Status   : Sedang Ditinjau (0/2)
+
+DIPERTAHANKAN:
+Nama     : MOCHAMMAD AKSA PRADYPTA
+ID       : 30306D15
+Instansi : SMA NEGERI 4 YOGYAKARTA
+
+RAW      : 120 332633A9 MOCHAMMAD AKSA PRADYPTA SMA NEGERI 4 YOGYAKARTA Sedang Ditinjau (0/2)
+----------------------------------------------------------------------
+
+[17] NAMA DUPLIKAT
+
+Nama     : MOCHAMMAD AKSA PRADYPTA
+ID       : 3B942281
+Instansi : SMA NEGERI 4 YOGYAKARTA
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : MOCHAMMAD AKSA PRADYPTA
+ID       : 30306D15
+Instansi : SMA NEGERI 4 YOGYAKARTA
+
+RAW      : 132 3B942281 MOCHAMMAD AKSA PRADYPTA Sma N 4 Yogyakarta Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[18] NAMA DUPLIKAT
+
+Nama     : MUHAMMAD RIFQI HUMAM ALREDO
+ID       : C6C6B9BA
+Instansi : UNIVERSITAS SEBELAS MARET
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : MUHAMMAD RIFQI HUMAM ALREDO
+ID       : 79103876
+Instansi : UNIVERSITAS NEGERI SEBELAS MARET
+
+RAW      : 42 C6C6B9BA Muhammad Rifqi Humam Alredo UNIVERSITAS SEBELAS MARET Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[19] NAMA DUPLIKAT
+
+Nama     : NAJLA RIZKI AGUSTINA
+ID       : FF6F6BDF
+Instansi : SMA NEGERI 1 PENGASIH
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : NAJLA RIZKI AGUSTINA
+ID       : 8EFE697D
+Instansi : SMA NEGERI 1 PENGASIH
+
+RAW      : 103 FF6F6BDF NAJLA RIZKI AGUSTINA SMA N 1 PENGASIH Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[20] NAMA DUPLIKAT
+
+Nama     : NAYRA ALIIFA ASMORO
+ID       : 7712660D
+Instansi : UNIVERSITAS DIPONEGORO
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : NAYRA ALIIFA ASMORO
+ID       : 4350FDED
+Instansi : UNIVERSITAS DIPONEGORO
+
+RAW      : 100 7712660D NAYRA ALIIFA ASMORO Universitas Diponegoro Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[21] NAMA MIRIP / INSTITUSI SAMA
+
+Nama     : NORMAN ADITYA ARSITO
+ID       : CF07BB7A
+Instansi : SMA NEGERI 2 NGAGLIK
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : NORMAN ADITYA ARISTO
+ID       : 5F98D2CB
+Instansi : SMA NEGERI 2 NGAGLIK
+Kemiripan: 94.44%
+
+RAW      : 142 CF07BB7A Norman Aditya Arsito SMA Negeri 2 Ngaglik Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[22] NAMA MIRIP / INSTITUSI SAMA
+
+Nama     : PERLINDUNGAN MULIA NST
+ID       : BA522129
+Instansi : AKADEMI KEPOLISIAN
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : PARLINDUNGAN MULIA NST
+ID       : D32133E1
+Instansi : AKADEMI KEPOLISIAN
+Kemiripan: 95.00%
+
+RAW      : 50 BA522129 Perlindungan mulia nst Akademi kepolisian Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[23] NAMA DUPLIKAT
+
+Nama     : RAMA VARDANA PRIYANDONO
+ID       : 92760794
+Instansi : UNIVERSITAS NEGERI YOGYAKARTA
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : RAMA VARDANA PRIYANDONO
+ID       : 1EFA225B
+Instansi : UNIVERSITAS NEGERI YOGYAKARTA
+
+RAW      : 112 92760794 RAMA VARDANA PRIYANDONO UNIVERSITAS NEGERI YOGYAKARTA Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[24] NAMA DUPLIKAT
+
+Nama     : SEBASTIAN FREDERICK HARSONO
+ID       : 300E71FB
+Instansi : UNIVERSITAS STIKUBANK
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : SEBASTIAN FREDERICK HARSONO
+ID       : 1B033405
+Instansi : UNIVERSITAS STIKUBANK
+
+RAW      : 25 300E71FB SEBASTIAN FREDERICK HARSONO UNIVERSITAS STIKUBANK Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[25] NAMA MIRIP / INSTITUSI SAMA
+
+Nama     : SHAIN MAHESSA KURNIAWAN
+ID       : 10DDC809
+Instansi : SMA NEGERI 4 YOGYAKARTA
+Status   : Sedang Ditinjau (0/2)
+
+DIPERTAHANKAN:
+Nama     : SHAIN MAHESSA KURNIAWA
+ID       : F824D68A
+Instansi : SMA NEGERI 4 YOGYAKARTA
+Kemiripan: 97.56%
+
+RAW      : 122 10DDC809 SHAIN MAHESSA KURNIAWAN SMA NEGERI 4 YOGYAKARTA Sedang Ditinjau (0/2)
+----------------------------------------------------------------------
+
+[26] NAMA MIRIP / INSTITUSI SAMA
+
+Nama     : SHAIN MAHESSA KURNIAWAN
+ID       : CACB70C7
+Instansi : SMA NEGERI 4 YOGYAKARTA
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : SHAIN MAHESSA KURNIAWA
+ID       : F824D68A
+Instansi : SMA NEGERI 4 YOGYAKARTA
+Kemiripan: 97.56%
+
+RAW      : 131 CACB70C7 Shain Mahessa Kurniawan SMA NEGRI 4 YOGYAKARTA Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[27] NAMA MIRIP / INSTITUSI SAMA
+
+Nama     : SULTHAN SIRAJH DHAIFULLAH
+ID       : EE35FE9F
+Instansi : UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : SULTHAN SIRAJ DHAIFULLAH
+ID       : 99AE6922
+Instansi : UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+Kemiripan: 97.78%
+
+RAW      : 31 EE35FE9F Sulthan Sirajh Dhaifullah UPNVYK Terverifikasi (2/2)
+----------------------------------------------------------------------
+
+[28] NAMA DUPLIKAT
+
+Nama     : SYAHREZA AZHAR NASUTION
+ID       : F5215CFC
+Instansi : UNIVERSITAS NEGERI JAKARTA
+Status   : Terverifikasi (2/2)
+
+DIPERTAHANKAN:
+Nama     : SYAHREZA AZHAR NASUTION
+ID       : 8DF1D9A0
+Instansi : UNIVERSITAS NEGERI JAKARTA
+
+RAW      : 73 F5215CFC SYAHREZA AZHAR NASUTION UNIVERSITAS NEGERI JAKARTA Terverifikasi (2/2)
+----------------------------------------------------------------------

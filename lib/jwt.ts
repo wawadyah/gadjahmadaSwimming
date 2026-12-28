@@ -1,34 +1,31 @@
-import jwt from 'jsonwebtoken'
-import { cookies } from 'next/headers'
+import jwt, { type SignOptions } from 'jsonwebtoken'
 
-const SECRET = (process.env.JWT_SECRET as string)
-export function signToken(payload: { id: string; role: string }) {
-  return jwt.sign(payload, SECRET, { expiresIn: '7d' })
-}
-
-export function verifyToken(token: string) {
-  return jwt.verify(token, SECRET) as { id: string; role: string }
-}
-
-export async function getAuthUser(req: Request) {
-  try {
-    // 1. Coba ambil token dari Header Authorization (Bearer Token)
-    const authHeader = req.headers.get('authorization')
-    let token = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null
-
-    // 2. Jika tidak ada di header, ambil dari Cookies bawaan browser
-    if (!token) {
-      const cookieStore = await cookies()
-      token = cookieStore.get('token')?.value || null // Ganti 'token' dengan nama key cookie Anda saat login
-    }
-
-    if (!token) return null
-
-    // 3. Verifikasi token menggunakan fungsi bawaan Anda
-    const decoded = verifyToken(token)
-    return decoded // Mengembalikan object { id: string, role: string }
-  } catch (error) {
-    console.error('getAuthUser Error:', error)
-    return null
+/**
+ * Returns the required JWT secret from environment variables.
+ * Fails closed with a clear error when JWT_SECRET is missing or empty.
+ */
+export function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET?.trim()
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is required')
   }
+  return secret
+}
+
+/**
+ * Validates security-critical environment configuration at startup without logging secrets.
+ */
+export function validateSecurityEnv(): void {
+  getJwtSecret()
+}
+
+export function signJwt(
+  payload: string | object | Buffer,
+  options?: SignOptions
+): string {
+  return jwt.sign(payload, getJwtSecret(), options)
+}
+
+export function verifyJwt<T = jwt.JwtPayload>(token: string): T {
+  return jwt.verify(token, getJwtSecret()) as T
 }

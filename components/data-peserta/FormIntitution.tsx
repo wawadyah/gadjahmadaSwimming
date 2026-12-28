@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import SearchableSelect, { SearchableOption } from './SearchableSelect'
 import { normalizeInstitution } from '@/lib/formatInstitution'
+import { notify } from '@/lib/toast'
 
 interface FormInstitusionProps {
   onNext: (data: any) => void
@@ -205,38 +206,38 @@ export default function FormInstitusion({ onNext, defaultValues }: FormInstitusi
     e.preventDefault()
     const normalizedName = normalizeInstitution(formData.name)
     if (!normalizedName) {
-      alert('Mohon isi nama institusi terlebih dahulu')
+      notify.warning('Mohon isi nama institusi terlebih dahulu')
       return
     }
     if (!formData.province || !formData.city) {
-      alert('Mohon pilih provinsi dan kabupaten/kota terlebih dahulu')
+      notify.warning('Mohon pilih provinsi dan kabupaten/kota terlebih dahulu')
       return
     }
     onNext({ institution_type, ...formData, name: normalizedName, district })
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full bg-white rounded-3xl p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
-      <div className="flex justify-end mb-12">
-        <div className="bg-[#E6F3F3] p-1 rounded-xl flex items-center">
+    <form onSubmit={handleSubmit} className="w-full bg-white rounded-3xl p-5 sm:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+      <div className="flex justify-end mb-8 sm:mb-12">
+        <div className="bg-[#E6F3F3] p-1 rounded-xl flex items-center w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setInstitutionType('SMA')}
-            className={`px-6 py-2 rounded-lg text-xs font-bold transition-all ${institution_type === 'SMA' ? 'bg-[#198182] text-white' : 'text-[#198182]'}`}
+            className={`flex-1 sm:flex-initial min-h-10 px-6 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${institution_type === 'SMA' ? 'bg-[#198182] text-white' : 'text-[#198182]'}`}
           >
             SMA
           </button>
           <button
             type="button"
             onClick={() => setInstitutionType('PT')}
-            className={`px-6 py-2 rounded-lg text-xs font-bold transition-all ${institution_type === 'PT' ? 'bg-[#198182] text-white' : 'text-[#198182]'}`}
+            className={`flex-1 sm:flex-initial min-h-10 px-6 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${institution_type === 'PT' ? 'bg-[#198182] text-white' : 'text-[#198182]'}`}
           >
             Perguruan Tinggi
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-x-12 gap-y-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 md:gap-x-12 gap-y-8 md:gap-y-10">
 
         {/* Institusi — search PT via API, SMA langsung manual (tidak ada sumber data resmi) */}
         <div className="col-span-2">
@@ -343,10 +344,10 @@ export default function FormInstitusion({ onNext, defaultValues }: FormInstitusi
         </div>
       </div>
 
-      <div className="flex justify-end mt-16">
+      <div className="flex justify-end mt-10 sm:mt-16">
         <button
           type="submit"
-          className="bg-[#198182] hover:bg-[#124747] text-white px-10 py-3 rounded-xl font-bold text-sm transition-all shadow-md active:scale-95"
+          className="w-full sm:w-auto min-h-11 bg-[#198182] hover:bg-[#124747] text-white px-10 py-3 rounded-xl font-bold text-sm transition-all shadow-md active:scale-95 cursor-pointer"
         >
           Lanjutkan
         </button>

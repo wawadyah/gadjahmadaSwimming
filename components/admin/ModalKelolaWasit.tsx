@@ -1,6 +1,8 @@
 'use client'
 import React, { useState, useEffect } from 'react'
 import { Icon } from '@iconify/react'
+import { notify } from '@/lib/toast'
+import { AppDialog, ConfirmDialog } from '@/components/ui/overlays'
 
 export interface WasitFormData {
   id?: string;
@@ -77,28 +79,21 @@ export default function ModalKelolaWasit({
   // ---------- Mode Delete ----------
   if (mode === 'delete') {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-        <div className="bg-white w-full max-w-[400px] rounded-2xl p-8 shadow-2xl relative flex flex-col items-center gap-y-6 animate-in fade-in zoom-in-95 duration-200 text-center">
-          <h3 className="text-base font-bold text-gray-900">
-            Anda yakin ingin menghapus wasit {initialData?.username ? `"${initialData.username}"` : 'ini'}?
-          </h3>
-          <div className="flex items-center gap-x-4 w-full justify-center">
-            <button
-              disabled={isSubmitting}
-              onClick={() => initialData && onDelete?.(initialData.id)}
-              className="border border-[#E63946] text-[#E63946] hover:bg-[#FCE8E6] font-bold text-xs py-2.5 px-6 rounded-lg flex items-center gap-x-2 transition-colors cursor-pointer disabled:opacity-50"
-            >
-              Ya, hapus <Icon icon="mdi:close-circle-outline" className="text-base" />
-            </button>
-            <button
-              onClick={onClose}
-              className="bg-[#124747] hover:bg-[#198182] text-white font-bold text-xs py-2.5 px-6 rounded-lg transition-colors cursor-pointer shadow-md"
-            >
-              Tidak, batalkan
-            </button>
-          </div>
-        </div>
-      </div>
+      <ConfirmDialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open && !isSubmitting) onClose();
+        }}
+        title={`Hapus wasit ${initialData?.username ? `"${initialData.username}"` : 'ini'}?`}
+        description="Akun wasit yang dihapus tidak dapat digunakan kembali untuk input hasil pertandingan."
+        confirmLabel="Ya, hapus"
+        cancelLabel="Tidak, batalkan"
+        variant="destructive"
+        loading={Boolean(isSubmitting)}
+        onConfirm={() => {
+          if (initialData) onDelete?.(initialData.id);
+        }}
+      />
     );
   }
 
@@ -117,13 +112,14 @@ export default function ModalKelolaWasit({
   };
 
   const handleSubmit = () => {
+    if (isSubmitting) return;
     if (mode === 'reset') {
       if (!passwordLama || !passwordBaru) {
-        alert('Password lama dan password baru wajib diisi!');
+        notify.warning('Password lama dan password baru wajib diisi!');
         return;
       }
       if (passwordBaru.length < 6) {
-        alert('Password baru minimal 6 karakter!');
+        notify.warning('Password baru minimal 6 karakter!');
         return;
       }
       if (!initialData?.id) return;
@@ -133,16 +129,16 @@ export default function ModalKelolaWasit({
 
     // mode add / edit
     if (!name.trim() || !username.trim()) {
-      alert('Nama dan username wajib diisi!');
+      notify.warning('Nama dan username wajib diisi!');
       return;
     }
     if (mode === 'add') {
       if (!email.trim()) {
-        alert('Email wajib diisi!');
+        notify.warning('Email wajib diisi!');
         return;
       }
       if (!password || password.length < 6) {
-        alert('Password minimal 6 karakter!');
+        notify.warning('Password minimal 6 karakter!');
         return;
       }
     }
@@ -156,19 +152,16 @@ export default function ModalKelolaWasit({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white w-full max-w-[400px] rounded-3xl p-7 shadow-2xl relative flex flex-col gap-y-5 animate-in fade-in zoom-in-95 duration-200">
-
-        {/* Header Modal */}
-        <div className="flex items-center justify-between pb-2">
-          <h3 className="text-sm font-bold text-[#124747]">{getTitle()}</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-900 hover:text-red-500 text-xl font-black p-1 cursor-pointer transition-colors"
-          >
-            <Icon icon="mdi:close" />
-          </button>
-        </div>
+    <AppDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isSubmitting) onClose();
+      }}
+      title={getTitle()}
+      size="sm"
+      disableBackdropDismiss={Boolean(isSubmitting)}
+    >
+      <div className="flex flex-col gap-y-5">
 
         {/* Form Inputs */}
         <div className="flex flex-col gap-y-4">
@@ -283,9 +276,11 @@ export default function ModalKelolaWasit({
         {/* Action Button */}
         <div className="flex justify-center mt-2">
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="bg-[#198182] hover:bg-[#124747] text-white font-bold text-[11px] py-3 px-6 rounded-xl flex items-center justify-center gap-x-2 transition-all cursor-pointer shadow-sm disabled:opacity-50"
+            aria-busy={Boolean(isSubmitting)}
+            className="w-full min-h-11 bg-[#198182] hover:bg-[#124747] text-white font-bold text-xs py-3 px-6 rounded-xl flex items-center justify-center gap-x-2 transition-all cursor-pointer shadow-sm disabled:opacity-50"
           >
             <Icon icon={mode === 'add' ? "mdi:plus" : "mdi:check"} className="text-base" />
             {isSubmitting ? 'Memproses...' : getButtonText()}
@@ -293,6 +288,6 @@ export default function ModalKelolaWasit({
         </div>
 
       </div>
-    </div>
+    </AppDialog>
   )
 }

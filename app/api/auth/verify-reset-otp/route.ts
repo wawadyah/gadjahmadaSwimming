@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { checkRateLimit, getClientIpKey, rateLimitExceededResponse } from '@/lib/rateLimit'
 
 export async function POST(req: Request) {
   try {
@@ -7,6 +8,12 @@ export async function POST(req: Request) {
 
     if (!email || !otp) {
       return NextResponse.json({ error: 'Data tidak lengkap' }, { status: 400 })
+    }
+
+    const rateKey = `verify-reset-otp:${getClientIpKey(req)}:${String(email).trim().toLowerCase()}`
+    const rate = checkRateLimit(rateKey, 10, 15 * 60 * 1000)
+    if (!rate.allowed) {
+      return rateLimitExceededResponse(rate.retryAfterSeconds)
     }
 
     const token = await prisma.verificationToken.findFirst({

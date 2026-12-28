@@ -14,7 +14,9 @@
     "test:ranking": "tsx --test tests/ranking.test.ts"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@iconify/react": "^6.0.2",
+    "@number-flow/react": "^0.6.2",
     "@prisma/client": "^7.8.0",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.108.2",
@@ -22,13 +24,16 @@
     "jsonwebtoken": "^9.0.3",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.8",
+    "motion": "^15.0.3",
     "next": "16.2.6",
     "nodemailer": "^9.0.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "sonner": "^2.0.8",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@prisma/adapter-pg": "^7.8.0",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
@@ -50,5 +55,13 @@
   },
   "prisma": {
     "seed": "npx dotenv -e .env -- tsx prisma/seed.ts"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "core-js@3.49.0": true,
+    "esbuild@0.28.1": true,
+    "prisma@7.10.1": true,
+    "sharp@0.34.5": true,
+    "unrs-resolver@1.12.2": true
   }
 }

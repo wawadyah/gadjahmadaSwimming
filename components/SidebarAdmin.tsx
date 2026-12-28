@@ -11,6 +11,7 @@ const ADMIN_MENUS: SidebarMenuItem[] = [
   { name: 'Buku Acara', icon: 'ion:document', path: '/admin/buku-acara' },
   { name: 'Hasil Acara', icon: 'ep:success-filled', path: '/admin/hasil-acara' },
   { name: 'Kelola Wasit', icon: 'stash:arrow-up-solid', path: '/admin/kelola-wasit' },
+  { name: 'Pengaturan', icon: 'mdi:cog', path: '/admin/pengaturan' },
 ]
 
 export default function SidebarAdmin() {

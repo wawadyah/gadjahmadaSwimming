@@ -2,9 +2,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { compareWasitItems, resolveEventNumber, type CanonicalEventStatus } from '@/lib/eventStatus'
+import {
+  RACE_RESULT_PARTICIPANT_INCLUDE,
+  mapRaceResultParticipant,
+} from '@/lib/raceResultMapper'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function getDecoded(req: NextRequest): { id: string; role: string } | null {
   const authHeader = req.headers.get('authorization')
@@ -13,7 +17,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
     : req.cookies.get('auth_token')?.value || ''
   if (!token) return null
   try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
+    return jwt.verify(token, getJwtSecret()) as { id: string; role: string }
   } catch {
     return null
   }
@@ -56,19 +60,7 @@ export async function GET(req: NextRequest) {
           },
         },
         results: {
-          include: {
-            registration: {
-              include: {
-                athlete: {
-                  select: {
-                    full_name: true,
-                    institution: true,
-                    institution_type: true,
-                  },
-                },
-              },
-            },
-          },
+          include: RACE_RESULT_PARTICIPANT_INCLUDE,
           orderBy: { lane_number: 'asc' },
         },
       },
@@ -108,28 +100,35 @@ export async function GET(req: NextRequest) {
         finished_at: heat.finished_at,
         category: heat.category,
         total_heats_in_category: heatCountMap[heat.category_id] ?? 1,
-        results: heat.results.map(r => ({
-          id: r.id,
-          registration_id: r.registration_id,
-          lane_number: r.lane_number,
-          finish_time: r.finish_time,
-          finish_position: r.finish_position,
-          is_disqualified: r.is_disqualified,
-          is_sparing: r.is_sparing,
-          is_dns: r.is_dns,
-          disqualification_reason: r.disqualification_reason,
-          athlete_name: r.registration.athlete.full_name,
-          institution: r.registration.athlete.institution,
-          institution_type: r.registration.athlete.institution_type,
-        })),
+        results: heat.results.map((r) => {
+          const p = mapRaceResultParticipant(r)
+          return {
+            id: r.id,
+            registration_id: r.registration_id,
+            relay_team_id: r.relay_team_id,
+            team_name: p.team_name,
+            relay_members: p.relay_members,
+            lane_number: r.lane_number,
+            finish_time: r.finish_time,
+            finish_position: r.finish_position,
+            is_disqualified: r.is_disqualified,
+            is_sparing: r.is_sparing,
+            is_dns: r.is_dns,
+            disqualification_reason: r.disqualification_reason,
+            athlete_name: p.athlete_name,
+            institution: p.institution,
+            institution_type: p.institution_type,
+          }
+        }),
       }))
       .sort(compareWasitItems)
 
     return NextResponse.json({ success: true, data: formatted })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('❌ GET referee/heats error:', error)
+    const message = error instanceof Error ? error.message : 'Internal server error'
     return NextResponse.json(
-      { success: false, message: error.message || 'Internal server error' },
+      { success: false, message },
       { status: 500 }
     )
   }

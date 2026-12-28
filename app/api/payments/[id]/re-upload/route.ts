@@ -1,15 +1,10 @@
 // app/api/payments/[id]/re-upload/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { createClient } from '@supabase/supabase-js'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
+import { uploadAsset } from '@/lib/storage'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-)
 
 function extractToken(req: NextRequest): string {
   const authHeader = req.headers.get('authorization')
@@ -21,7 +16,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
   const token = extractToken(req)
   if (!token) return null
   try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
+    return jwt.verify(token, getJwtSecret()) as { id: string; role: string }
   } catch {
     return null
   }
@@ -105,26 +100,11 @@ export async function POST(
     const ext = file.name.split('.').pop() || 'jpg'
     const fileName = `payment-reupload/${currentPayment.manager_id}/${Date.now()}-${paymentId.slice(0, 8)}.${ext}`
 
-    const { error: uploadError } = await supabase.storage
-      .from('gsc-assets')
-      .upload(fileName, buffer, {
-        contentType: file.type || 'image/jpeg',
-        upsert: true,
-      })
-
-    if (uploadError) {
-      console.error('Supabase upload error:', uploadError)
-      return NextResponse.json(
-        { message: 'Gagal mengunggah file ke storage.' },
-        { status: 500 }
-      )
-    }
-
-    const { data: publicUrlData } = supabase.storage
-      .from('gsc-assets')
-      .getPublicUrl(fileName)
-
-    const publicUrl = publicUrlData.publicUrl
+    const publicUrl = await uploadAsset(
+      fileName,
+      buffer,
+      file.type || 'image/jpeg'
+    )
 
     // ── 3. Update SEMUA payment milik manager + invoice_number yang sama ──
     // Grouping invoice = manager_id + invoice_number (bukan screenshot_path)
@@ -170,10 +150,12 @@ export async function POST(
       message: 'Bukti pembayaran berhasil diperbarui. Status pembayaran kembali ke PENDING.',
       screenshot_path: publicUrl,
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('❌ re-upload error:', error)
+    const message =
+      error instanceof Error ? error.message : 'Internal server error'
     return NextResponse.json(
-      { message: error.message || 'Internal server error' },
+      { message },
       { status: 500 }
     )
   }

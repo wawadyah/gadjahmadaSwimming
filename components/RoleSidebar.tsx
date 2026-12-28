@@ -30,8 +30,8 @@ export default function RoleSidebar({
   const [isMobileOpen, setIsMobileOpen] = useState(false)
 
   const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false)
-  const userName = isClient ? (localStorage.getItem('userName') || defaultName) : 'Memuat...'
-  const userRole = isClient ? (localStorage.getItem('userUsername') || defaultRole) : ''
+  const userName = isClient ? (localStorage.getItem('userName') || defaultName) : defaultName
+  const userRole = isClient ? (localStorage.getItem('userUsername') || defaultRole) : defaultRole
 
   const handleLogout = async () => {
     try {
@@ -55,8 +55,9 @@ export default function RoleSidebar({
           <span className="font-extrabold text-[#198182] text-lg truncate max-w-[150px]">{userName}</span>
         </div>
         <button
+          type="button"
           onClick={() => setIsMobileOpen(!isMobileOpen)}
-          className="text-[#198182] p-2 focus:outline-none cursor-pointer"
+          className="text-[#198182] min-w-11 min-h-11 flex items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#198182] cursor-pointer"
           aria-label="Toggle Menu"
         >
           <Icon icon={isMobileOpen ? 'mdi:close' : 'mdi:menu'} className="text-3xl" />
@@ -147,8 +148,9 @@ export default function RoleSidebar({
             Hubungi panitia jika terdapat kendala
           </p>
           <button
+            type="button"
             onClick={() => window.open('https://wa.me/6289665874949', '_blank')}
-            className="w-full bg-[#198182] hover:bg-[#124747] transition-colors text-white text-[10px] font-bold py-2.5 rounded-lg flex items-center justify-center gap-x-2 cursor-pointer"
+            className="w-full min-h-11 bg-[#198182] hover:bg-[#124747] transition-colors text-white text-[10px] font-bold py-2.5 rounded-lg flex items-center justify-center gap-x-2 cursor-pointer"
           >
             <Icon icon="mdi:chat" className="text-sm" /> Hubungi Panitia
           </button>

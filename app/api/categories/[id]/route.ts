@@ -1,16 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { resolveRequestUser } from '@/lib/athleteAuth'
 
-// GET /api/categories/[id]
+// GET /api/categories/[id] — Memerlukan JWT; detail registrasi/atlet hanya untuk ADMIN/SUPER_ADMIN
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const user = resolveRequestUser(req)
+    if (!user) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
+
+    const isAdmin = user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
     const category = await prisma.swimmingCategory.findUnique({
       where: { id: (await params).id },
-      include: {
-        registrations: {
-          include: { athlete: true },
-        },
-      },
+      ...(isAdmin
+        ? {
+            include: {
+              registrations: {
+                include: { athlete: true },
+              },
+            },
+          }
+        : {}),
     })
 
     if (!category) return NextResponse.json({ message: 'Nomor lomba tidak ditemukan' }, { status: 404 })
@@ -22,12 +33,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   }
 }
 
-// PUT /api/categories/[id] — Admin only
+// PUT /api/categories/[id] — Admin & Super Admin
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
+    const user = resolveRequestUser(req)
+    if (!user) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
 
-    if (role !== 'ADMIN') {
+    if (user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
@@ -53,12 +67,15 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   }
 }
 
-// DELETE /api/categories/[id] — Admin only
+// DELETE /api/categories/[id] — Admin & Super Admin
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const role = req.headers.get('x-user-role')
+    const user = resolveRequestUser(req)
+    if (!user) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    }
 
-    if (role !== 'ADMIN') {
+    if (user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 

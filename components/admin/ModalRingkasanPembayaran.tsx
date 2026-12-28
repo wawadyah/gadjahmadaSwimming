@@ -1,10 +1,11 @@
 'use client'
 import React from 'react'
-import { Icon } from '@iconify/react'
+import { AppDialog } from '@/components/ui/overlays'
 
 interface PaymentItem {
   id: string
-registration_id: string
+  registration_id: string
+  payment_kind?: 'REGULAR' | 'RELAY'
   amount: number
   status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REJECTED'
   rejection_reason: string | null
@@ -70,31 +71,26 @@ function groupByAthlete(payments: PaymentItem[]) {
   }))
 }
 
-export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice, onVerifyPayment }: ModalRingkasanPembayaranProps) {
-  if (!isOpen || !invoice) return null
+export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice }: ModalRingkasanPembayaranProps) {
+  if (!invoice) return null
 
   const athleteGroups = groupByAthlete(invoice.payments)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white w-full max-w-[400px] rounded-3xl p-7 shadow-2xl relative flex flex-col gap-y-4 animate-in fade-in zoom-in-95 duration-200">
-
-        {/* Header Modal */}
-        <div className="flex items-center justify-between pb-1">
-          <h3 className="text-sm font-bold text-[#124747]">Ringkasan Pembayaran</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-900 hover:text-red-500 text-xl font-black p-1 cursor-pointer transition-colors"
-          >
-            <Icon icon="mdi:close" />
-          </button>
-        </div>
+    <AppDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+      title="Ringkasan Pembayaran"
+      description={invoice.invoice_number ?? undefined}
+      size="sm"
+    >
+      <div className="flex flex-col gap-y-4">
 
         {/* Info Tagihan */}
         <div className="flex flex-col gap-y-2 border-b border-gray-100 pb-4">
-          <h2 className="text-lg font-bold text-gray-900">{invoice.invoice_number}</h2>
-
-          <div className="flex justify-between items-center mt-2">
+          <div className="flex justify-between items-center">
             <span className="text-[11px] font-medium text-gray-500">Atlet Mendaftar</span>
             <span className="text-[11px] font-bold text-gray-900">{invoice.total_athletes}</span>
           </div>
@@ -121,7 +117,9 @@ export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice, onV
                 <div key={item.id} className="flex justify-between items-center">
                   <div className="flex flex-col">
                     <span className="text-[11px] font-bold text-gray-900">
-                      {item.distance_meters}m {item.stroke}
+                      {item.payment_kind === 'RELAY'
+                        ? item.category_name
+                        : `${item.distance_meters}m ${item.stroke}`}
                     </span>
                     <span className={`text-[8px] font-bold mt-0.5 px-1.5 py-0.5 rounded w-fit ${
                       item.status === 'SUCCESS' ? 'bg-[#E8F8F0] text-[#2ECC71]' :
@@ -130,7 +128,7 @@ export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice, onV
                     }`}>
                       {item.status === 'SUCCESS' ? 'Terverifikasi' :
                        item.status === 'REJECTED' || item.status === 'FAILED' ? 'Ditolak' :
-                       'Menunggu Verifikasi'}
+                       'Menunggu'}
                     </span>
                   </div>
                   <span className="text-[11px] font-medium text-gray-600">{formatCurrency(item.amount)}</span>
@@ -151,6 +149,14 @@ export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice, onV
           <span className="text-lg font-extrabold text-[#198182]">{formatCurrency(invoice.total_amount)}</span>
         </div>
 
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-full min-h-11 bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer"
+        >
+          Tutup
+        </button>
+
       </div>
 
       <style dangerouslySetInnerHTML={{ __html: `
@@ -168,6 +174,6 @@ export default function ModalRingkasanPembayaran({ isOpen, onClose, invoice, onV
           background: #d1d5db; 
         }
       `}} />
-    </div>
+    </AppDialog>
   )
 }

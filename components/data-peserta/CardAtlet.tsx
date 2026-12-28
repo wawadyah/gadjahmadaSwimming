@@ -22,7 +22,7 @@ const CardAtlet: React.FC<CardProps> = ({
   countTextColor
 }) => {
   return (
-    <div className='w-full drop-shadow-gsc bg-white rounded-2xl p-5 border border-gray-100 flex flex-col justify-between min-h-[182px]'>
+    <div className='w-full gsc-card p-5 flex flex-col justify-between min-h-[182px]'>
         <div>
             <div className="flex items-center gap-4 mb-4">
                 <div className=" bg-[#E0FFFF]l ">

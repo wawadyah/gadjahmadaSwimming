@@ -1,6 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const PUBLIC_ROUTES = [ '/rahasia','/login', '/register', '/api/auth/login', '/api/auth/register', '/reset-password', '/api/auth/send-otp', '/api/auth/verify-otp', '/api/auth/reset-password', '/api/auth/forgot-password', '/api/auth/verify-reset-otp']
+const PUBLIC_ROUTES = [
+  '/rahasia',
+  '/login',
+  '/register',
+  '/klasemen',
+  '/api/public/publications',
+  '/api/auth/login',
+  '/api/auth/register',
+  '/reset-password',
+  '/api/auth/send-otp',
+  '/api/auth/verify-otp',
+  '/api/auth/reset-password',
+  '/api/auth/forgot-password',
+  '/api/auth/verify-reset-otp',
+]
 
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
@@ -56,12 +70,12 @@ export default function middleware(req: NextRequest) {
     return NextResponse.redirect(new URL('/login', req.url))
   }
 
-  // Otorisasi Role untuk halaman UI
+  // Otorisasi Role untuk halaman UI (tidak memperluas akses ADMIN, MANAGER, atau REFEREE)
   if (!pathname.startsWith('/api/')) {
     if (pathname.startsWith('/superadmin') && role !== 'SUPER_ADMIN') {
       return NextResponse.redirect(new URL('/login', req.url))
     }
-    if (pathname.startsWith('/admin') && role !== 'ADMIN') {
+    if (pathname.startsWith('/admin') && role !== 'ADMIN' && role !== 'SUPER_ADMIN') {
       return NextResponse.redirect(new URL('/login', req.url))
     }
     if (pathname.startsWith('/wasit') && role !== 'REFEREE') {

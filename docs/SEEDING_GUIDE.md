@@ -29,7 +29,7 @@ Semua akun dummy menggunakan password `password123` kecuali akun Superadmin dan 
 | Role | Email | Username | Password | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | `SUPER_ADMIN` | `azwanarindra@gmail.com` | `superadmin` | `azwatambahtingg1` | Aktif |
-| `ADMIN` | `gadjahmadasc@gmail.com` | `Admin` | `gsc1000nomer` | Aktif |
+| `ADMIN` | `gadjahmadasc@gmail.com` | `Admin` | `    ` | Aktif |
 | `ADMIN` | `admin2@gsc-dev.local` | `admingsc002` | `password123` | Aktif |
 | `REFEREE` | `wasit@gsc.com` | `wasitgsc001` | `password123` | Aktif |
 | `REFEREE` | `wasit2@gsc-dev.local` | `wasitgsc002` | `password123` | Aktif |

@@ -1,0 +1,203 @@
+DISTRIBUSI ATLET PER INSTANSI
+======================================================================
+
+Total atlet     : 141
+Total instansi  : 49
+
+1. UNIVERSITAS GADJAH MADA
+   Atlet      : 14
+   Persentase : 9.93%
+
+2. UNIVERSITAS NEGERI JAKARTA
+   Atlet      : 12
+   Persentase : 8.51%
+
+3. UNIVERSITAS PADJADJARAN
+   Atlet      : 12
+   Persentase : 8.51%
+
+4. AKADEMI KEPOLISIAN
+   Atlet      : 8
+   Persentase : 5.67%
+
+5. UNIVERSITAS AIRLANGGA
+   Atlet      : 8
+   Persentase : 5.67%
+
+6. UNIVERSITAS DIPONEGORO
+   Atlet      : 8
+   Persentase : 5.67%
+
+7. UNIVERSITAS NEGERI YOGYAKARTA
+   Atlet      : 7
+   Persentase : 4.96%
+
+8. UNIVERSITAS NEGERI SEMARANG
+   Atlet      : 6
+   Persentase : 4.26%
+
+9. UNIVERSITAS NEGERI SEBELAS MARET
+   Atlet      : 5
+   Persentase : 3.55%
+
+10. UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+   Atlet      : 5
+   Persentase : 3.55%
+
+11. SMA BUDI MULIA DUA
+   Atlet      : 4
+   Persentase : 2.84%
+
+12. SMA NEGERI 1 PENGASIH
+   Atlet      : 4
+   Persentase : 2.84%
+
+13. SMA NEGERI 4 YOGYAKARTA
+   Atlet      : 4
+   Persentase : 2.84%
+
+14. UNIVERSITAS STIKUBANK
+   Atlet      : 4
+   Persentase : 2.84%
+
+15. UNIVERSITAS SEBELAS MARET
+   Atlet      : 3
+   Persentase : 2.13%
+
+16. SMA NEGERI 1 GAMPING
+   Atlet      : 2
+   Persentase : 1.42%
+
+17. SMA NEGERI 1 SEWON
+   Atlet      : 2
+   Persentase : 1.42%
+
+18. SMA NEGERI 2 NGAGLIK
+   Atlet      : 2
+   Persentase : 1.42%
+
+19. INSTITUT TEKNOLOGI SEPULUH NOPEMBER
+   Atlet      : 1
+   Persentase : 0.71%
+
+20. MA NEGERI 1 KEBUMEN
+   Atlet      : 1
+   Persentase : 0.71%
+
+21. MA SUNAN PANDANARAN
+   Atlet      : 1
+   Persentase : 0.71%
+
+22. MADRASAH ALIYAH NEGERI 2 YOGYAKARTA
+   Atlet      : 1
+   Persentase : 0.71%
+
+23. PKBM BINA KARYA SUNAN PANDANARAN
+   Atlet      : 1
+   Persentase : 0.71%
+
+24. POLITEKNIK LPP
+   Atlet      : 1
+   Persentase : 0.71%
+
+25. POLITEKNIK PEMBANGUNAN PERTANIAN YOGYAKARTA - MAGELANG
+   Atlet      : 1
+   Persentase : 0.71%
+
+26. SMA 1 GAMPING
+   Atlet      : 1
+   Persentase : 0.71%
+
+27. SMA BOPKRI 2 YOGYAKARTA
+   Atlet      : 1
+   Persentase : 0.71%
+
+28. SMA BOPKRI SATU YOGYAKARTA
+   Atlet      : 1
+   Persentase : 0.71%
+
+29. SMA KESATUAN BANGSA YOGYAKARTA
+   Atlet      : 1
+   Persentase : 0.71%
+
+30. SMA KOLESE DE BRITTO
+   Atlet      : 1
+   Persentase : 0.71%
+
+31. SMA NEGERI 1 KALASAN
+   Atlet      : 1
+   Persentase : 0.71%
+
+32. SMA NEGERI 1 KASIHAN
+   Atlet      : 1
+   Persentase : 0.71%
+
+33. SMA NEGERI 1 WATES
+   Atlet      : 1
+   Persentase : 0.71%
+
+34. SMA NEGERI 10 YOGYAKARTA
+   Atlet      : 1
+   Persentase : 0.71%
+
+35. SMA NEGERI 2 KEBUMEN
+   Atlet      : 1
+   Persentase : 0.71%
+
+36. SMA NEGERI 2 PLAYEN
+   Atlet      : 1
+   Persentase : 0.71%
+
+37. SMA NEGERI 2 PURWOREJO
+   Atlet      : 1
+   Persentase : 0.71%
+
+38. SMK MUHAMMADIYAH PRAMBANAN
+   Atlet      : 1
+   Persentase : 0.71%
+
+39. SMK NEGERI 1 WONOSARI
+   Atlet      : 1
+   Persentase : 0.71%
+
+40. UIN SUNAN KALIJAGA YOGYAKARTA
+   Atlet      : 1
+   Persentase : 0.71%
+
+41. UNIVERSITAS ADHYAKSA
+   Atlet      : 1
+   Persentase : 0.71%
+
+42. UNIVERSITAS ATMA JAYA YOGYAKARTA
+   Atlet      : 1
+   Persentase : 0.71%
+
+43. UNIVERSITAS INDONESIA
+   Atlet      : 1
+   Persentase : 0.71%
+
+44. UNIVERSITAS ISLAM INDONESIA
+   Atlet      : 1
+   Persentase : 0.71%
+
+45. UNIVERSITAS NEGERI SURABAYA 5 MAGETAN
+   Atlet      : 1
+   Persentase : 0.71%
+
+46. UNIVERSITAS NGUDI WALUYO
+   Atlet      : 1
+   Persentase : 0.71%
+
+47. UNIVERSITAS PENDIDIKAN GANESHA
+   Atlet      : 1
+   Persentase : 0.71%
+
+48. UNIVERSITAS PERTAMINA
+   Atlet      : 1
+   Persentase : 0.71%
+
+49. UNIVERSITAS TUNAS PEMBANGUNAN
+   Atlet      : 1
+   Persentase : 0.71%
+
+======================================================================

@@ -1,0 +1,84 @@
+# STATISTIK - INSTANSI
+==========================================================================================
+RANKING INSTANSI
+==========================================================================================
+   1. UNIVERSITAS NEGERI JAKARTA | 9 atlet | 24 event | Emas 5 | Perak 7 | Perunggu 4 | DQ 0
+   2. UNIVERSITAS PADJADJARAN | 9 atlet | 19 event | Emas 7 | Perak 5 | Perunggu 3 | DQ 0
+   3. SMA NEGERI 1 SEWON | 2 atlet | 9 event | Emas 7 | Perak 1 | Perunggu 0 | DQ 0
+   4. SMA NEGERI 4 YOGYAKARTA | 2 atlet | 7 event | Emas 2 | Perak 2 | Perunggu 2 | DQ 0
+   5. UNIVERSITAS INDONESIA | 1 atlet | 5 event | Emas 4 | Perak 0 | Perunggu 1 | DQ 0
+   6. MADE BUDIARTINI BANDEM UNIVERSITAS PENDIDIKAN GANESHA | 1 atlet | 7 event | Emas 2 | Perak 2 | Perunggu 1 | DQ 0
+   7. MA VARDANA PRIYANDONO UNIVERSITAS NEGERI YOGYAKARTA | 1 atlet | 5 event | Emas 1 | Perak 3 | Perunggu 1 | DQ 0
+   8. SMA NEGERI 2 PLAYEN | 1 atlet | 4 event | Emas 2 | Perak 1 | Perunggu 1 | DQ 0
+   9. UNIVERSITAS GADJAH MADA | 9 atlet | 13 event | Emas 0 | Perak 2 | Perunggu 2 | DQ 0
+  10. MADRASAH ALIYAH NEGERI 2 YOGYAKARTA | 1 atlet | 3 event | Emas 3 | Perak 0 | Perunggu 0 | DQ 0
+  11. MAN JOKO HUTOMO UNIVERSITAS AIRLANGGA | 1 atlet | 3 event | Emas 2 | Perak 1 | Perunggu 0 | DQ 0
+  12. SMA BOPKRI 2 YOGYAKARTA | 1 atlet | 3 event | Emas 2 | Perak 1 | Perunggu 0 | DQ 0
+  13. SMA NEGERI 1 GAMPING | 3 atlet | 4 event | Emas 2 | Perak 0 | Perunggu 1 | DQ 0
+  14. MAD AKSA PRADYPTA SMA NEGERI 4 YOGYAKARTA | 1 atlet | 3 event | Emas 1 | Perak 1 | Perunggu 1 | DQ 0
+  15. SMA BOPKRI SATU YOGYAKARTA | 1 atlet | 3 event | Emas 1 | Perak 1 | Perunggu 1 | DQ 0
+  16. SMA KOLESE DE BRITTO | 1 atlet | 6 event | Emas 1 | Perak 1 | Perunggu 1 | DQ 0
+  17. SMA NEGERI 1 KASIHAN | 1 atlet | 3 event | Emas 1 | Perak 1 | Perunggu 1 | DQ 0
+  18. MAULANA RAHARJA SMA KESATUAN BANGSA YOGYAKARTA | 1 atlet | 4 event | Emas 0 | Perak 2 | Perunggu 1 | DQ 0
+  19. PKBM BINA KARYA SUNAN PANDANARAN | 1 atlet | 3 event | Emas 0 | Perak 2 | Perunggu 1 | DQ 0
+  20. UNIVERSITAS STIKUBANK | 3 atlet | 5 event | Emas 1 | Perak 1 | Perunggu 0 | DQ 0
+  21. MAN ADITYA ARSITO SMA NEGERI 2 NGAGLIK | 1 atlet | 2 event | Emas 1 | Perak 1 | Perunggu 0 | DQ 0
+  22. MADHANI UNIVERSITAS PADJADJARAN | 1 atlet | 3 event | Emas 1 | Perak 0 | Perunggu 1 | DQ 0
+  23. MAD ABYAN IRSYAD UNIVERSITAS NEGERI SEMARANG | 1 atlet | 4 event | Emas 0 | Perak 1 | Perunggu 1 | DQ 0
+  24. MAD SYATHO MAN 1 KEBUMEN | 1 atlet | 4 event | Emas 0 | Perak 1 | Perunggu 1 | DQ 0
+  25. MADHAN PUTRA UIN SUNAN KALIJAGA YOGYAKARTA | 1 atlet | 8 event | Emas 0 | Perak 1 | Perunggu 1 | DQ 0
+  26. SMA LABSCHOOL UNY | 1 atlet | 2 event | Emas 0 | Perak 1 | Perunggu 1 | DQ 0
+  27. SMA NEGERI 1 WATES | 1 atlet | 2 event | Emas 0 | Perak 1 | Perunggu 1 | DQ 0
+  28. UNIVERSITAS NGUDI WALUYO | 1 atlet | 5 event | Emas 0 | Perak 1 | Perunggu 1 | DQ 0
+  29. MAHARANI UNIVERSITAS DIPONEGORO | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 2 | DQ 0
+  30. SMA NEGERI 1 PENGASIH | 4 atlet | 4 event | Emas 1 | Perak 0 | Perunggu 0 | DQ 0
+  31. MALIKIL ALIM UNIVERSITAS STIKUBANK | 1 atlet | 2 event | Emas 1 | Perak 0 | Perunggu 0 | DQ 0
+  32. SMA BUDI MULIA DUA | 3 atlet | 3 event | Emas 0 | Perak 1 | Perunggu 0 | DQ 0
+  33. MAR PRAMOEDYA SMA LABSCHOOL UNY | 1 atlet | 1 event | Emas 0 | Perak 1 | Perunggu 0 | DQ 0
+  34. SMA NEGERI 2 KEBUMEN | 1 atlet | 1 event | Emas 0 | Perak 1 | Perunggu 0 | DQ 0
+  35. SMA SMA NEGERI 2 NGAGLIK | 1 atlet | 1 event | Emas 0 | Perak 1 | Perunggu 0 | DQ 0
+  36. MAN UNIVERSITAS GADJAH MADA | 2 atlet | 4 event | Emas 0 | Perak 0 | Perunggu 1 | DQ 0
+  37. MA ZARLI UNIVERSITAS NEGERI JAKARTA | 1 atlet | 3 event | Emas 0 | Perak 0 | Perunggu 1 | DQ 0
+  38. MAD UNIVERSITAS NEGERI JAKARTA | 1 atlet | 4 event | Emas 0 | Perak 0 | Perunggu 1 | DQ 0
+  39. MANA SMK NEGERI 1 WONOSARI | 1 atlet | 3 event | Emas 0 | Perak 0 | Perunggu 1 | DQ 0
+  40. MARIMBI UNESA 5 MAGETAN | 1 atlet | 3 event | Emas 0 | Perak 0 | Perunggu 1 | DQ 0
+  41. MARTA UNIVERSITAS GADJAH MADA | 1 atlet | 3 event | Emas 0 | Perak 0 | Perunggu 1 | DQ 0
+  42. SMA NEGRI 10 YOGYAKARTA | 1 atlet | 1 event | Emas 0 | Perak 0 | Perunggu 1 | DQ 0
+  43. UNIVERSITAS PERTAMINA | 1 atlet | 5 event | Emas 0 | Perak 0 | Perunggu 1 | DQ 0
+  44. AKADEMI KEPOLISIAN | 6 atlet | 13 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  45. UNIVERSITAS DIPONEGORO | 6 atlet | 8 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  46. UNIVERSITAS SEBELAS MARET | 6 atlet | 10 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  47. UNIVERSITAS AIRLANGGA | 4 atlet | 6 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  48. UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA | 3 atlet | 8 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  49. UNIVERSITAS NEGERI SEMARANG | 2 atlet | 6 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  50. INSTITUT TEKNOLOGI SEPULUH NOPEMBER | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  51. MA SMA NEGERI 1 KALASAN | 1 atlet | 1 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  52. MA SUNAN PANDANARAN | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  53. MA UNIVERSITAS SEBELAS MARET | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  54. MAD AKHTAR UNIVERSITAS GADJAH MADA | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  55. MAD FAJAR NUGROHO AKADEMI KEPOLISIAN | 1 atlet | 1 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  56. MAD FARIZ AL FAREL UNIVERSITAS DIPONEGORO | 1 atlet | 3 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  57. MAD GANIS SAYOGYO UNIVERSITAS AIRLANGGA | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  58. MAD LAGUNA ARYANTA UNIVERSITAS NEGERI SEMARANG | 1 atlet | 3 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  59. MAD NGAFIF SYUKRI UNIVERSITAS NEGERI SEMARANG | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  60. MAD RAMADHAN ISLAMI PUTRA UNIVERSITAS PADJADJARAN | 1 atlet | 3 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  61. MAD RIFQI HUMAM ALREDO UNIVERSITAS SEBELAS MARET | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  62. MAD RIZAL FADHILAH UNIVERSITAS PADJADJARAN | 1 atlet | 3 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  63. MAD SATRIA GUMILANG UNIVERSITAS NEGERI JAKARTA | 1 atlet | 1 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  64. MADANIA PRIHATNI UNIVERSITAS NEGERI YOGYAKARTA | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  65. MAHESSA KURNIAWAN SMA NEGRI 4 YOGYAKARTA | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  66. MAJA UNIVERSITAS TUNAS PEMBANGUNAN | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  67. MARBISUK PANDJAITAN AKADEMI KEPOLISIAN | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  68. MARCELIA SUNDAWA UNIVERSITAS AIRLANGGA | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  69. MARCHMAURREL DIRANGGA AL SHERARD UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA | 1 atlet | 1 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  70. MARTA LULA ANISA UNIVERSITAS GADJAH MADA | 1 atlet | 1 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  71. MAWATI UNIVERSITAS NEGERI SEMARANG | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  72. POLITEKNIK LPP | 1 atlet | 1 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  73. SMA DIMITRI HADI SULISTYO SMA LABSCHOOL UNY | 1 atlet | 1 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  74. SMA NEGERI 2 PURWOREJO | 1 atlet | 4 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  75. SMK MUHAMMADIYAH PRAMBANAN | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 1
+  76. UNIVERSITAS ADHYAKSA | 1 atlet | 3 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  77. UNIVERSITAS ATMA JAYA YOGYAKARTA | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 1
+  78. UNIVERSITAS ISLAM INDONESIA | 1 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  79. UNIVERSITAS NEGERI YOGYAKARTA | 1 atlet | 1 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0
+  80. SPARING PARTNER | 0 atlet | 2 event | Emas 0 | Perak 0 | Perunggu 0 | DQ 0

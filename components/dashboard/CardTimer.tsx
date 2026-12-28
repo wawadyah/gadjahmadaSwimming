@@ -1,6 +1,7 @@
 'use client'
 import React, { useState, useEffect, useRef } from 'react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { Skeleton } from '@/components/ui/loading'
 
 interface TimeLeft {
   days: number
@@ -80,7 +81,7 @@ function CardTimer() {
   // Expired state
   if (!isLoading && timeLeft?.isExpired) {
     return (
-      <div className="w-full bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col items-center justify-center min-h-[130px]">
+      <div className="w-full gsc-card p-6 flex flex-col items-center justify-center min-h-[130px]">
         <div className="flex flex-col items-center text-[#E63946]">
           <p className="text-sm font-black text-center">Pendaftaran Telah Ditutup</p>
           <p className="text-[10px] text-gray-400 mt-0.5 text-center">Batas waktu pendaftaran sudah berakhir</p>
@@ -110,9 +111,11 @@ function CardTimer() {
       </h3>
 
       {isLoading ? (
-        <div className="flex items-center gap-x-2 text-gray-400">
-          <div className="w-4 h-4 border-2 border-[#198182] border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs">Memuat...</span>
+        <div className="flex items-center justify-center gap-x-2">
+          <Skeleton className="w-12 sm:w-16 h-8 sm:h-12 rounded-lg" />
+          <Skeleton className="w-12 sm:w-16 h-8 sm:h-12 rounded-lg" />
+          <Skeleton className="w-12 sm:w-16 h-8 sm:h-12 rounded-lg" />
+          <Skeleton className="w-12 sm:w-16 h-8 sm:h-12 rounded-lg" />
         </div>
       ) : (
         <div className="flex items-center gap-x-1 sm:gap-x-2">

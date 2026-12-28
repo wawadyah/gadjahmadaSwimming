@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
 import { normalizeInstitution } from '@/lib/formatInstitution'
+import { resolveAthleteAccess, sanitizeAthleteForAccess } from '@/lib/athleteAuth'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function extractToken(req: NextRequest): string {
   const authHeader = req.headers.get('authorization')
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest) {
     if (!token) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
     let decoded: any
-    try { decoded = jwt.verify(token, SECRET) }
+    try { decoded = jwt.verify(token, getJwtSecret()) }
     catch { return NextResponse.json({ message: 'Invalid token' }, { status: 401 }) }
 
     const role = decoded.role
@@ -31,7 +32,12 @@ export async function GET(req: NextRequest) {
     const skip = (page - 1) * limit
 
     const where: any = {}
-    if (role === 'MANAGER') where.manager_id = userId
+    if (role === 'MANAGER') {
+      where.OR = [
+        { manager_id: userId },
+        { relationships: { some: { user_id: userId, is_active: true } } },
+      ]
+    }
 
     // Status filter — map dari query ke enum Prisma
     // AthleteStatus: PENDING | VERIFIED | REJECTED
@@ -60,13 +66,21 @@ export async function GET(req: NextRequest) {
           manager: {
             select: { id: true, name: true, phone: true },
           },
+          ...(role === 'MANAGER'
+            ? {
+                relationships: {
+                  where: { user_id: userId, is_active: true },
+                  select: { user_id: true, permission: true, is_active: true },
+                },
+              }
+            : {}),
           registrations: {
             select: {
               id: true,
               bib_number: true,
               status: true,
               category: {
-                select: { id: true, name: true, stroke: true, distance_meters: true },
+                select: { id: true, name: true, stroke: true, distance_meters: true, event_number_id: true },
               },
               payment: {
                 select: { status: true }
@@ -81,9 +95,26 @@ export async function GET(req: NextRequest) {
       prisma.athlete.count({ where }),
     ])
 
+    const sanitizedAthletes = athletes.map((athlete) => {
+      const { relationships = [], ...rest } = athlete as typeof athlete & {
+        relationships?: Array<{
+          user_id: string
+          permission: 'OWNER' | 'MANAGE' | 'VIEW'
+          is_active: boolean
+        }>
+      }
+      if (role !== 'MANAGER') return rest
+      const access = resolveAthleteAccess({
+        managerId: athlete.manager_id,
+        userId,
+        relationships,
+      })
+      return sanitizeAthleteForAccess(rest, access, role)
+    })
+
     return NextResponse.json({
       success: true,
-      data: athletes,
+      data: sanitizedAthletes,
       pagination: {
         page,
         limit,
@@ -107,7 +138,7 @@ export async function POST(req: NextRequest) {
     if (!token) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
     let decoded: any
-    try { decoded = jwt.verify(token, SECRET) }
+    try { decoded = jwt.verify(token, getJwtSecret()) }
     catch { return NextResponse.json({ message: 'Invalid token' }, { status: 401 }) }
 
     if (decoded.role !== 'MANAGER') {
@@ -182,6 +213,14 @@ export async function POST(req: NextRequest) {
             documents: {
               createMany: { data: documentData },
             },
+            relationships: {
+              create: {
+                user_id: managerId,
+                relationship_type: 'MANAGER',
+                permission: 'OWNER',
+                is_active: true,
+              },
+            },
           },
           include: { documents: true },
         })
@@ -210,7 +249,7 @@ export async function PATCH(req: NextRequest) {
     if (!token) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
     let decoded: any
-    try { decoded = jwt.verify(token, SECRET) }
+    try { decoded = jwt.verify(token, getJwtSecret()) }
     catch { return NextResponse.json({ message: 'Invalid token' }, { status: 401 }) }
 
     if (decoded.role !== 'ADMIN' && decoded.role !== 'SUPER_ADMIN') {

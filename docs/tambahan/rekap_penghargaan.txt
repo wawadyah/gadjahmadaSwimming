@@ -1,0 +1,217 @@
+===============================================================================================
+        REKAPITULASI PENGHARGAAN JUARA RENANG (PROSES PYTHON)
+===============================================================================================
+
+[ PERENANG TERBAIK SMA PUTRA ] (Khusus Nomor Perorangan)
+RANK  NAMA ATLET                        INSTITUSI                             EMAS  PERAK PRG   TOTAL 
+------------------------------------------------------------------------------------------------------
+1     MUH ALIF ABDI NEGARA              SMA NEGERI 1 SEWON                    2     1     0     3     
+2     ARYANSYAH NUR ARSYAD              MADRASAH ALIYAH NEGERI 2 YOGYAKARTA   2     0     0     2     
+3     MOCHAMMAD AKSA PRADYPTA           SMA NEGERI 4 YOGYAKARTA               1     1     1     3     
+3     NAJMI ATHWI FATHIN                SMA NEGERI 2 PLAYEN                   1     1     1     3     
+5     NORMAN ADITYA ARSITO              SMA NEGERI 2 NGAGLIK                  1     1     0     2     
+6     ADELLINO PUTRA ADRIANTOKO         SMA NEGERI 1 GAMPING                  1     0     0     1     
+7     DIONISIUS CHANDRA KURNIAWAN       SMA BOPKRI SATU YOGYAKARTA            0     1     1     2     
+7     GINANJAR MUHAMMAD SYATHO          MAN 1 KEBUMEN                         0     1     1     2     
+7     SATRIA SYAIKH MAULANA RAHARJA     SMA KESATUAN BANGSA YOGYAKARTA        0     1     1     2     
+10    AGASTYA DAMAR PRAMOEDYA           SMA LABSCHOOL UNY                     0     1     0     1     
+11    ALOYSIUS FREDERICK CLYTON AGUNG   SMA KOLESE DE BRITTO                  0     0     1     1     
+11    MARVEL NUR PUTRA PERMANA          SMK NEGERI 1 WONOSARI                 0     0     1     1     
+11    NATHANIEL ADRIAN YOSUA            SMA NEGERI 1 GAMPING                  0     0     1     1     
+-     ABDULLAH KISHA VIENTIANE DEYUNO   MA SUNAN PANDANARAN                   0     0     0     0     
+-     AXEL KEZI SANTOSO                 SMA NEGERI 1 PENGASIH                 0     0     0     0     
+-     BHISMA DIMITRI HADI SULISTYO      SMA LABSCHOOL UNY                     0     0     0     0     
+-     FABREGAS AZMI NARARYA             SMK MUHAMMADIYAH PRAMBANAN            0     0     0     0     
+-     IBRAHIM SHAH AKBAR                SMA BUDI MULIA DUA                    0     0     0     0     
+-     MAULA AKSA PRAMADHA               SMA BUDI MULIA DUA                    0     0     0     0     
+-     RAFA ADITYA NUGRAHA               SMA NEGERI 2 PURWOREJO                0     0     0     0     
+-     REZVAN NARENDRA                   SMA NEGERI 1 PENGASIH                 0     0     0     0     
+-     SHAIN MAHESSA KURNIAWAN           SMA NEGRI 4 YOGYAKARTA                0     0     0     0     
+
+[ PERENANG TERBAIK SMA PUTRI ] (Khusus Nomor Perorangan)
+RANK  NAMA ATLET                        INSTITUSI                             EMAS  PERAK PRG   TOTAL 
+------------------------------------------------------------------------------------------------------
+1     NACHRASYA ALINEA AZWA             SMA NEGERI 1 SEWON                    5     0     0     5     
+2     FAHRIZA DEWI FITRIANI             SMA NEGERI 4 YOGYAKARTA               1     1     2     4     
+3     ALEESYA DANIA NUGRAHENI           SMA NEGERI 4 YOGYAKARTA               1     0     0     1     
+4     ALOYSIA NAYUNDYA PUTRI UMBARA     SMA LABSCHOOL UNY                     0     1     1     2     
+4     ASFA AULIA WULANDARI              SMA NEGERI 1 KASIHAN                  0     1     1     2     
+4     KINARA RAFATHIYA AILA             PKBM BINA KARYA SUNAN PANDANARAN      0     1     1     2     
+4     WIAN WIGUNI EKOHADI               SMA NEGERI 1 WATES                    0     1     1     2     
+8     INDIRA KHANSA ADWA KHARISMA       SMA NEGERI 2 NGAGLIK                  0     1     0     1     
+8     MAYSA AMELDA KRISANTI             SMA BOPKRI 2 YOGYAKARTA               0     1     0     1     
+10    MALVA LATISHA                     SMA NEGRI 10 YOGYAKARTA               0     0     1     1     
+-     ARIMBI PRAMESWARI LISTYANI        SMA LABSCHOOL UNY                     0     0     0     0     
+-     GRACE APRILIA LEISUBUN            SMA NEGERI 1 GAMPING                  0     0     0     0     
+-     NAHARI NIHAYATUR RAHMA            SMA NEGERI 1 KALASAN                  0     0     0     0     
+-     NAJLA RIZKI AGUSTINA              SMA NEGERI 1 PENGASIH                 0     0     0     0     
+-     NATHANIA ALUNA KINANTHI           SMA NEGERI 2 KEBUMEN                  0     0     0     0     
+-     PRAMESTI AQILA DARLENE            SMA BUDI MULIA DUA                    0     0     0     0     
+-     RANAA RAISYA DHIYA'ULHAQ          SMA NEGERI 1 PENGASIH                 0     0     0     0     
+-     SHAKIRA RAHMADHANI                SMA BUDI MULIA DUA                    0     0     0     0     
+
+[ PERENANG TERBAIK PT PUTRA ] (Khusus Nomor Perorangan)
+RANK  NAMA ATLET                        INSTITUSI                             EMAS  PERAK PRG   TOTAL 
+------------------------------------------------------------------------------------------------------
+1     EMIRSHAH AFLACH FADHIL            UNIVERSITAS INDONESIA                 4     0     1     5     
+2     SYAHREZA AZHAR NASUTION           UNIVERSITAS NEGERI JAKARTA            2     1     2     5     
+3     OTTOHARMAN JOKO HUTOMO            UNIVERSITAS AIRLANGGA                 2     1     0     3     
+4     RAMA VARDANA PRIYANDONO           UNIVERSITAS NEGERI YOGYAKARTA         1     3     1     5     
+5     ZELDI OKTAVIANSYAH                UNIVERSITAS NEGERI JAKARTA            1     2     0     3     
+6     SEBASTIAN FREDERICK HARSONO       UNIVERSITAS STIKUBANK                 1     0     0     1     
+6     SHOBRUL MALIKIL ALIM              UNIVERSITAS STIKUBANK                 1     0     0     1     
+8     BRYAN RAMADHAN PUTRA              UIN SUNAN KALIJAGA YOGYAKARTA         0     1     1     2     
+8     DZAHABI FALAH ABDILLAH            UNIVERSITAS NEGERI JAKARTA            0     1     1     2     
+8     ERVIN ALVIANA                     UNIVERSITAS PADJADJARAN               0     1     1     2     
+8     MUHAMMAD ABYAN IRSYAD             UNIVERSITAS NEGERI SEMARANG           0     1     1     2     
+12    ALVINO DIKA WIJAYA                UNIVERSITAS STIKUBANK                 0     1     0     1     
+13    DAFFA ARRIDHO PRATAMA ZARLI       UNIVERSITAS NEGERI JAKARTA            0     0     1     1     
+13    IRSYAD TAUFIQURRAHMAN             UNIVERSITAS GADJAH MADA               0     0     1     1     
+13    KHALIF ZULFAHMI AHMAD             UNIVERSITAS NEGERI JAKARTA            0     0     1     1     
+13    XAVIERO SHAFREY PARENGKUAN        UNIVERSITAS PERTAMINA                 0     0     1     1     
+-     ABDILLAH KURDI                    UNIVERSITAS ISLAM INDONESIA           0     0     0     0     
+-     AKRAM ZIYAD                       POLITEKNIK LPP                        0     0     0     0     
+-     ALDYAZ BUDI PRATAMA               UNIVERSITAS SEBELAS MARET             0     0     0     0     
+-     ALEXANDER BRAMANTIO WIDIANTO      INSTITUT TEKNOLOGI SEPULUH NOPEMBER   0     0     0     0     
+-     ANDI RHAFLI SIDUPPA               UNIVERSITAS PEMBANGUNAN NASIONAL VET  0     0     0     0     
+-     ANDIKA BINTANG ATMAJA             UNIVERSITAS TUNAS PEMBANGUNAN         0     0     0     0     
+-     ARGALANG ICHSANANDRI              UNIVERSITAS SEBELAS MARET             0     0     0     0     
+-     ATHAR RAJENDRA PUTRA              UNIVERSITAS SEBELAS MARET             0     0     0     0     
+-     ATHAYA RAISSYAFI                  UNIVERSITAS SEBELAS MARET             0     0     0     0     
+-     AWWALINUUR RAAFI ARYADI           UNIVERSITAS DIPONEGORO                0     0     0     0     
+-     BARA MARBISUK PANDJAITAN          AKADEMI KEPOLISIAN                    0     0     0     0     
+-     DAINOVIEN MARCHMAURREL DIRANGGA   UNIVERSITAS PEMBANGUNAN NASIONAL VET  0     0     0     0     
+-     DANISH RAFIE PURWANTONO           UNIVERSITAS AIRLANGGA                 0     0     0     0     
+-     DANUR WINDO                       UNIVERSITAS DIPONEGORO                0     0     0     0     
+-     DIFIE MUHAMMAD AKHTAR             UNIVERSITAS GADJAH MADA               0     0     0     0     
+-     DZULKIFLI RASYIQ                  UNIVERSITAS PADJADJARAN               0     0     0     0     
+-     FRANCESCO XAVIER RAJA KARO SEKAL  AKADEMI KEPOLISIAN                    0     0     0     0     
+-     GLENN BRANDON HALOMOAN SINAGA     UNIVERSITAS PADJADJARAN               0     0     0     0     
+-     I GEDE SHRI SUBAGIA SUNO H.       UNIVERSITAS ATMA JAYA YOGYAKARTA      0     0     0     0     
+-     JAVIER FARHAN SYARIF              UNIVERSITAS SEBELAS MARET             0     0     0     0     
+-     JEREMY RAFAEL SANTOSO             UNIVERSITAS DIPONEGORO                0     0     0     0     
+-     M. HARSEN NUR FADLI               AKADEMI KEPOLISIAN                    0     0     0     0     
+-     M. RIDWAN                         UNIVERSITAS NEGERI SEMARANG           0     0     0     0     
+-     MARCELLO GAMALIEL PINAYUNGAN      UNIVERSITAS AIRLANGGA                 0     0     0     0     
+-     MOCHAMMAD RIZAL FADHILAH          UNIVERSITAS PADJADJARAN               0     0     0     0     
+-     MOHAMMAD FAJAR NUGROHO            AKADEMI KEPOLISIAN                    0     0     0     0     
+-     MUHAMAD NGAFIF SYUKRI             UNIVERSITAS NEGERI SEMARANG           0     0     0     0     
+-     MUHAMAD SATRIA GUMILANG           UNIVERSITAS NEGERI JAKARTA            0     0     0     0     
+-     MUHAMMAD FARIZ AL FAREL           UNIVERSITAS DIPONEGORO                0     0     0     0     
+-     MUHAMMAD GANIS SAYOGYO            UNIVERSITAS AIRLANGGA                 0     0     0     0     
+-     MUHAMMAD LAGUNA ARYANTA           UNIVERSITAS NEGERI SEMARANG           0     0     0     0     
+-     MUHAMMAD RAMADHAN ISLAMI PUTRA    UNIVERSITAS PADJADJARAN               0     0     0     0     
+-     MUHAMMAD RIFQI HUMAM ALREDO       UNIVERSITAS SEBELAS MARET             0     0     0     0     
+-     NARA NANDHITYA IQBAL              UNIVERSITAS GADJAH MADA               0     0     0     0     
+-     NAUFAL ADRIAN AGDYANSYACH         UNIVERSITAS DIPONEGORO                0     0     0     0     
+-     NAUFAL RIZKY NUGROHO              AKADEMI KEPOLISIAN                    0     0     0     0     
+-     PARLINDUNGAN MULIA NST            AKADEMI KEPOLISIAN                    0     0     0     0     
+-     RADITYA DAMARIS                   POLITEKNIK PEMBANGUNAN PERTANIAN YOG  0     0     0     0     
+-     RAFA IBRAHIM SIREGAR              UNIVERSITAS ADHYAKSA                  0     0     0     0     
+-     RASYAD SATYA MUTTAQIN             UNIVERSITAS PADJADJARAN               0     0     0     0     
+-     RIDHO FADHURROHMAN                UNIVERSITAS GADJAH MADA               0     0     0     0     
+-     SAMUEL REVAN HARSONO              UNIVERSITAS STIKUBANK                 0     0     0     0     
+-     SEPTIAN NUR SYABANA               UNIVERSITAS NEGERI YOGYAKARTA         0     0     0     0     
+-     SULTHAN SIRAJH DHAIFULLAH         UNIVERSITAS PEMBANGUNAN NASIONAL VET  0     0     0     0     
+
+[ PERENANG TERBAIK PT PUTRI ] (Khusus Nomor Perorangan)
+RANK  NAMA ATLET                        INSTITUSI                             EMAS  PERAK PRG   TOTAL 
+------------------------------------------------------------------------------------------------------
+1     ALEGRA LINETTE SRUY               UNIVERSITAS PADJADJARAN               5     0     0     5     
+2     HUTAPEA, FENESIA CLEOPATRA        UNIVERSITAS PADJADJARAN               2     2     1     5     
+2     LUH MADE BUDIARTINI BANDEM        UNIVERSITAS PENDIDIKAN GANESHA        2     2     1     5     
+4     MAYCHEILLA RINDU ANDIRA           UNIVERSITAS NEGERI JAKARTA            1     1     1     3     
+5     SHADILLA RIZKI RAMADHANI          UNIVERSITAS PADJADJARAN               1     0     1     2     
+6     TANIA SHIFA AQILA                 UNIVERSITAS NEGERI JAKARTA            1     0     0     1     
+7     AULIYA KHAIRUNNISA                UNIVERSITAS GADJAH MADA               0     2     1     3     
+7     MUTIARA SHAFIRA ISLAMI PUTRI      UNIVERSITAS PADJADJARAN               0     2     1     3     
+9     KHAIRUNNISA ALYA AZIZAH           UNIVERSITAS NEGERI JAKARTA            0     2     0     2     
+10    NAYLA SHOFIARANI                  UNIVERSITAS NGUDI WALUYO              0     1     1     2     
+11    PUTU DYASTI ANINDYA MAHARANI      UNIVERSITAS DIPONEGORO                0     0     2     2     
+12    DAYANG AYU MARIMBI                UNESA 5 MAGETAN                       0     0     1     1     
+12    EIFFELYN KARINZA KUMARTA          UNIVERSITAS GADJAH MADA               0     0     1     1     
+12    SYABILLA RIZKIA PUTRI R           UNIVERSITAS GADJAH MADA               0     0     1     1     
+-     ALIKA DAFFA ZAHROTUSSITA          UNIVERSITAS SEBELAS MARET             0     0     0     0     
+-     ALIVIA PRAMESTI                   UNIVERSITAS SEBELAS MARET             0     0     0     0     
+-     ALVINA ALYA SALSABILA             AKADEMI KEPOLISIAN                    0     0     0     0     
+-     ANANDA MAHARANI                   UNIVERSITAS PEMBANGUNAN NASIONAL VET  0     0     0     0     
+-     ANINDYA HAZA LARIZQUNA MINNAFADI  UNIVERSITAS GADJAH MADA               0     0     0     0     
+-     ARRCHELA AL FAJR SUPRIADI         UNIVERSITAS NEGERI JAKARTA            0     0     0     0     
+-     BERNADETHA AMELIA WIDIANTO        UNIVERSITAS AIRLANGGA                 0     0     0     0     
+-     BRILLIANT SYAH LUTHAR             UNIVERSITAS GADJAH MADA               0     0     0     0     
+-     CHELSEA HANI MARCELIA SUNDAWA     UNIVERSITAS AIRLANGGA                 0     0     0     0     
+-     CLAUDIA IVONNE PURWANTO           UNIVERSITAS NEGERI SEMARANG           0     0     0     0     
+-     DANESS DEWI FORTUNA WIDODO        UNIVERSITAS AIRLANGGA                 0     0     0     0     
+-     DEAN KAYLA AVERILL AGISCA PUTRI   UNIVERSITAS AIRLANGGA                 0     0     0     0     
+-     DENITA DWITIYA MARTA LULA ANISA   UNIVERSITAS GADJAH MADA               0     0     0     0     
+-     KAFKA MU'IZZA                     UNIVERSITAS PADJADJARAN               0     0     0     0     
+-     LUCIENNE BENEDETTA VALERIE ARIVI  UNIVERSITAS NEGERI JAKARTA            0     0     0     0     
+-     NAYLA GRIZHELDA PUTRI SALSABILA   UNIVERSITAS GADJAH MADA               0     0     0     0     
+-     NAYLA LATISHA KURNIA              UNIVERSITAS PADJADJARAN               0     0     0     0     
+-     NAYRA ALIIFA ASMORO               UNIVERSITAS DIPONEGORO                0     0     0     0     
+-     PARISHA BANDERASH                 UNIVERSITAS NEGERI JAKARTA            0     0     0     0     
+-     PRADIPTA CAHYA ANGGRAINI          UNIVERSITAS GADJAH MADA               0     0     0     0     
+-     RAISYA GHANTARI                   UNIVERSITAS DIPONEGORO                0     0     0     0     
+-     RESTIKA ARI FATMAWATI             UNIVERSITAS NEGERI SEMARANG           0     0     0     0     
+-     RISNA RAMADANIA PRIHATNI          UNIVERSITAS NEGERI YOGYAKARTA         0     0     0     0     
+-     SHIFI SHIFNA JAYYID               UNIVERSITAS GADJAH MADA               0     0     0     0     
+-     VIONA ALTA ZEVINA                 AKADEMI KEPOLISIAN                    0     0     0     0     
+-     ZHAFIRA PUTRI ATHA NASYA          UNIVERSITAS GADJAH MADA               0     0     0     0     
+
+[ SMA TERBAIK (INDIVIDU + ESTAFET) ] (Aturan Baru: Estafet Dihitung)
+RANK  NAMA INSTITUSI                          INDIV     ESTAFET   EMAS  PERAK PRG   TOTAL 
+------------------------------------------------------------------------------------------
+1     SMA NEGERI 1 SEWON                      7-1-0     0-0-0     7     1     0     8     
+2     SMA NEGERI 4 YOGYAKARTA                 3-2-3     1-0-0     4     2     3     9     
+3     MADRASAH ALIYAH NEGERI 2 YOGYAKARTA     2-0-0     0-0-0     2     0     0     2     
+4     SMA LABSCHOOL UNY                       0-2-1     1-0-0     1     2     1     4     
+5     SMA NEGERI 2 NGAGLIK                    1-2-0     0-0-0     1     2     0     3     
+6     SMA NEGERI 2 PLAYEN                     1-1-1     0-0-0     1     1     1     3     
+7     SMA NEGERI 1 GAMPING                    1-0-1     0-0-0     1     0     1     2     
+8     MAN 1 KEBUMEN                           0-1-1     0-0-0     0     1     1     2     
+8     PKBM BINA KARYA SUNAN PANDANARAN        0-1-1     0-0-0     0     1     1     2     
+8     SMA BOPKRI SATU YOGYAKARTA              0-1-1     0-0-0     0     1     1     2     
+8     SMA KESATUAN BANGSA YOGYAKARTA          0-1-1     0-0-0     0     1     1     2     
+8     SMA NEGERI 1 KASIHAN                    0-1-1     0-0-0     0     1     1     2     
+8     SMA NEGERI 1 WATES                      0-1-1     0-0-0     0     1     1     2     
+14    SMA BOPKRI 2 YOGYAKARTA                 0-1-0     0-0-0     0     1     0     1     
+14    SMA BUDI MULIA DUA                      0-0-0     0-1-0     0     1     0     1     
+14    SMA NEGERI 1 PENGASIH                   0-0-0     0-1-0     0     1     0     1     
+17    SMA KOLESE DE BRITTO                    0-0-1     0-0-0     0     0     1     1     
+17    SMA NEGRI 10 YOGYAKARTA                 0-0-1     0-0-0     0     0     1     1     
+17    SMK NEGERI 1 WONOSARI                   0-0-1     0-0-0     0     0     1     1     
+-     MA SUNAN PANDANARAN                     0-0-0     0-0-0     0     0     0     0     
+-     SMA NEGERI 1 KALASAN                    0-0-0     0-0-0     0     0     0     0     
+-     SMA NEGERI 2 KEBUMEN                    0-0-0     0-0-0     0     0     0     0     
+-     SMA NEGERI 2 PURWOREJO                  0-0-0     0-0-0     0     0     0     0     
+-     SMA NEGRI 4 YOGYAKARTA                  0-0-0     0-0-0     0     0     0     0     
+-     SMK MUHAMMADIYAH PRAMBANAN              0-0-0     0-0-0     0     0     0     0     
+-     SPARING PARTNER                         0-0-0     0-0-0     0     0     0     0     
+
+[ PT TERBAIK (INDIVIDU + ESTAFET) ] (Aturan Baru: Estafet Dihitung)
+RANK  NAMA INSTITUSI                          INDIV     ESTAFET   EMAS  PERAK PRG   TOTAL 
+------------------------------------------------------------------------------------------
+1     UNIVERSITAS PADJADJARAN                 8-5-4     0-2-0     8     7     4     19    
+2     UNIVERSITAS NEGERI JAKARTA              5-7-6     2-0-2     7     7     8     22    
+3     UNIVERSITAS INDONESIA                   4-0-1     0-0-0     4     0     1     5     
+4     UNIVERSITAS PENDIDIKAN GANESHA          2-2-1     0-0-0     2     2     1     5     
+5     UNIVERSITAS AIRLANGGA                   2-1-0     0-0-0     2     1     0     3     
+5     UNIVERSITAS STIKUBANK                   2-1-0     0-0-0     2     1     0     3     
+7     UNIVERSITAS NEGERI YOGYAKARTA           1-3-1     0-0-0     1     3     1     5     
+8     UNIVERSITAS GADJAH MADA                 0-2-4     0-0-0     0     2     4     6     
+9     UIN SUNAN KALIJAGA YOGYAKARTA           0-1-1     0-0-0     0     1     1     2     
+9     UNIVERSITAS NEGERI SEMARANG             0-1-1     0-0-0     0     1     1     2     
+9     UNIVERSITAS NGUDI WALUYO                0-1-1     0-0-0     0     1     1     2     
+12    UNIVERSITAS DIPONEGORO                  0-0-2     0-0-0     0     0     2     2     
+13    UNESA 5 MAGETAN                         0-0-1     0-0-0     0     0     1     1     
+13    UNIVERSITAS PERTAMINA                   0-0-1     0-0-0     0     0     1     1     
+-     AKADEMI KEPOLISIAN                      0-0-0     0-0-0     0     0     0     0     
+-     INSTITUT TEKNOLOGI SEPULUH NOPEMBER     0-0-0     0-0-0     0     0     0     0     
+-     POLITEKNIK LPP                          0-0-0     0-0-0     0     0     0     0     
+-     POLITEKNIK PEMBANGUNAN PERTANIAN YOGYA  0-0-0     0-0-0     0     0     0     0     
+-     UNIVERSITAS ADHYAKSA                    0-0-0     0-0-0     0     0     0     0     
+-     UNIVERSITAS ATMA JAYA YOGYAKARTA        0-0-0     0-0-0     0     0     0     0     
+-     UNIVERSITAS ISLAM INDONESIA             0-0-0     0-0-0     0     0     0     0     
+-     UNIVERSITAS PEMBANGUNAN NASIONAL VETER  0-0-0     0-0-0     0     0     0     0     
+-     UNIVERSITAS SEBELAS MARET               0-0-0     0-0-0     0     0     0     0     
+-     UNIVERSITAS TUNAS PEMBANGUNAN           0-0-0     0-0-0     0     0     0     0     

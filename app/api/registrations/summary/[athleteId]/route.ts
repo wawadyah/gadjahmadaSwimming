@@ -1,25 +1,11 @@
 // app/api/registrations/summary/[athleteId]/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import jwt from 'jsonwebtoken'
-
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
-
-function extractToken(req: NextRequest): string {
-  const authHeader = req.headers.get('authorization')
-  if (authHeader?.startsWith('Bearer ')) return authHeader.split(' ')[1]
-  return req.cookies.get('auth_token')?.value || ''
-}
-
-function getDecoded(req: NextRequest): { id: string; role: string } | null {
-  const token = extractToken(req)
-  if (!token) return null
-  try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
-  } catch {
-    return null
-  }
-}
+import {
+  canViewAthlete,
+  getAthleteAccess,
+  resolveRequestUser,
+} from '@/lib/athleteAuth'
 
 // ==================== GET ====================
 // Ringkasan registrasi yang BELUM punya Payment untuk 1 atlet —
@@ -29,7 +15,7 @@ export async function GET(
   { params }: { params: Promise<{ athleteId: string }> }
 ) {
   try {
-    const decoded = getDecoded(req)
+    const decoded = resolveRequestUser(req)
     if (!decoded) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
     const { athleteId } = await params
@@ -42,8 +28,12 @@ export async function GET(
       return NextResponse.json({ message: 'Atlet tidak ditemukan' }, { status: 404 })
     }
 
-    // Manager hanya boleh lihat ringkasan atletnya sendiri
-    if (decoded.role === 'MANAGER' && athlete.manager_id !== decoded.id) {
+    if (decoded.role === 'MANAGER') {
+      const { access } = await getAthleteAccess(athleteId, decoded.id)
+      if (!canViewAthlete(access)) {
+        return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
+      }
+    } else if (decoded.role !== 'ADMIN' && decoded.role !== 'SUPER_ADMIN') {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
     }
 
@@ -76,15 +66,17 @@ export async function GET(
         stroke: r.category.stroke,
         distance_meters: r.category.distance_meters,
         seed_time: r.seed_time,
+        participation_type: r.participation_type,
         fee_amount: r.fee_amount,
       })),
       total_lomba: registrations.length,
       total_amount: totalAmount,
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('❌ GET registrations/summary error:', error)
+    const message = error instanceof Error ? error.message : 'Internal server error'
     return NextResponse.json(
-      { success: false, message: error.message || 'Internal server error' },
+      { success: false, message },
       { status: 500 }
     )
   }

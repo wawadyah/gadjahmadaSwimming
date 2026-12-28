@@ -1,0 +1,388 @@
+# STATISTIK - EVENT
+==========================================================================================
+SEMUA EVENT
+==========================================================================================
+
+ACARA 101 - 200M GAYA BEBAS PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 200M GAYA BEBAS
+Kategori       : PT, SMA
+Total entry    : 12
+Atlet unik     : 12
+Instansi       : 11
+Finish         : 12
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 02:13.31
+Tercepat        : 02:00.53
+Terlambat       : 02:33.78
+
+ACARA 102 - 200M GAYA BEBAS PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 200M GAYA BEBAS
+Kategori       : PT, SMA
+Total entry    : 13
+Atlet unik     : 13
+Instansi       : 10
+Finish         : 13
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 02:30.92
+Tercepat        : 02:16.69
+Terlambat       : 02:55.91
+
+ACARA 103 - 100M GAYA PUNGGUNG PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 100M GAYA PUNGGUNG
+Kategori       : PT, SMA
+Total entry    : 9
+Atlet unik     : 9
+Instansi       : 9
+Finish         : 8
+DQ             : 1
+Relay          : 0
+Rata-rata waktu : 01:08.79
+Tercepat        : 01:04.09
+Terlambat       : 01:16.84
+
+ACARA 104 - 100M GAYA PUNGGUNG PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 100M GAYA PUNGGUNG
+Kategori       : PT, SMA
+Total entry    : 12
+Atlet unik     : 12
+Instansi       : 10
+Finish         : 12
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 01:21.63
+Tercepat        : 01:11.41
+Terlambat       : 01:37.28
+
+ACARA 105 - 100M GAYA DADA PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 100M GAYA DADA
+Kategori       : PT, SMA
+Total entry    : 15
+Atlet unik     : 15
+Instansi       : 14
+Finish         : 15
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 01:15.99
+Tercepat        : 01:06.91
+Terlambat       : 01:26.84
+
+ACARA 106 - 100M GAYA DADA PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 100M GAYA DADA
+Kategori       : PT, SMA
+Total entry    : 12
+Atlet unik     : 12
+Instansi       : 12
+Finish         : 12
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 01:33.77
+Tercepat        : 01:22.09
+Terlambat       : 01:47.98
+
+ACARA 107 - 100M GAYA BEBAS PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 100M GAYA BEBAS
+Kategori       : PT, SMA
+Total entry    : 17
+Atlet unik     : 17
+Instansi       : 15
+Finish         : 17
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 01:01.31
+Tercepat        : 00:55.91
+Terlambat       : 01:14.38
+
+ACARA 108 - 100M GAYA BEBAS PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 100M GAYA BEBAS
+Kategori       : PT, SMA
+Total entry    : 14
+Atlet unik     : 14
+Instansi       : 10
+Finish         : 14
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 01:08.06
+Tercepat        : 01:03.41
+Terlambat       : 01:16.94
+
+ACARA 109 - 100M GAYA KUPU-KUPU PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 100M GAYA KUPU-KUPU
+Kategori       : PT, SMA
+Total entry    : 10
+Atlet unik     : 10
+Instansi       : 10
+Finish         : 10
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 01:04.30
+Tercepat        : 00:57.72
+Terlambat       : 01:17.91
+
+ACARA 110 - 100M GAYA KUPU-KUPU PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 100M GAYA KUPU-KUPU
+Kategori       : PT, SMA
+Total entry    : 9
+Atlet unik     : 9
+Instansi       : 8
+Finish         : 9
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 01:17.87
+Tercepat        : 01:08.13
+Terlambat       : 01:45.06
+
+ACARA 111 - 200M GAYA PUNGGUNG PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 200M GAYA PUNGGUNG
+Kategori       : PT, SMA
+Total entry    : 10
+Atlet unik     : 10
+Instansi       : 10
+Finish         : 10
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 02:37.63
+Tercepat        : 02:23.05
+Terlambat       : 03:03.19
+
+ACARA 112 - 200M GAYA PUNGGUNG PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 200M GAYA PUNGGUNG
+Kategori       : PT, SMA
+Total entry    : 7
+Atlet unik     : 7
+Instansi       : 5
+Finish         : 7
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 02:51.42
+Tercepat        : 02:37.50
+Terlambat       : 03:07.53
+
+ACARA 113 - 50M GAYA DADA PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 50M GAYA DADA
+Kategori       : PT, SMA
+Total entry    : 34
+Atlet unik     : 34
+Instansi       : 29
+Finish         : 33
+DQ             : 1
+Relay          : 0
+Rata-rata waktu : 00:35.94
+Tercepat        : 00:29.91
+Terlambat       : 00:48.69
+
+ACARA 114 - 50M GAYA DADA PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 50M GAYA DADA
+Kategori       : PT, SMA
+Total entry    : 13
+Atlet unik     : 13
+Instansi       : 10
+Finish         : 13
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 00:41.44
+Tercepat        : 00:35.63
+Terlambat       : 00:48.66
+
+ACARA 115 - 200M GAYA GANTI PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 200M GAYA GANTI
+Kategori       : PT, SMA
+Total entry    : 12
+Atlet unik     : 12
+Instansi       : 11
+Finish         : 12
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 02:30.17
+Tercepat        : 02:18.09
+Terlambat       : 02:49.25
+
+ACARA 116 - 200M GAYA GANTI PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 200M GAYA GANTI
+Kategori       : PT, SMA
+Total entry    : 10
+Atlet unik     : 10
+Instansi       : 8
+Finish         : 10
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 02:59.37
+Tercepat        : 02:37.63
+Terlambat       : 03:38.50
+
+ACARA 117 - 50M GAYA KUPU-KUPU PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 50M GAYA KUPU-KUPU
+Kategori       : PT, SMA
+Total entry    : 28
+Atlet unik     : 28
+Instansi       : 26
+Finish         : 28
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 00:29.76
+Tercepat        : 00:25.63
+Terlambat       : 00:53.44
+
+ACARA 118 - 50M GAYA KUPU-KUPU PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 50M GAYA KUPU-KUPU
+Kategori       : PT, SMA
+Total entry    : 21
+Atlet unik     : 21
+Instansi       : 13
+Finish         : 21
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 00:35.42
+Tercepat        : 00:30.50
+Terlambat       : 01:04.31
+
+ACARA 119 - 50M GAYA PUNGGUNG PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 50M GAYA PUNGGUNG
+Kategori       : PT, SMA
+Total entry    : 12
+Atlet unik     : 12
+Instansi       : 11
+Finish         : 12
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 00:32.11
+Tercepat        : 00:29.13
+Terlambat       : 00:38.38
+
+ACARA 120 - 50M GAYA PUNGGUNG PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 50M GAYA PUNGGUNG
+Kategori       : PT, SMA
+Total entry    : 17
+Atlet unik     : 17
+Instansi       : 12
+Finish         : 17
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 00:38.16
+Tercepat        : 00:32.06
+Terlambat       : 00:59.66
+
+ACARA 121 - 200M GAYA DADA PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 200M GAYA DADA
+Kategori       : PT, SMA
+Total entry    : 13
+Atlet unik     : 13
+Instansi       : 12
+Finish         : 13
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 02:52.86
+Tercepat        : 02:31.44
+Terlambat       : 03:20.59
+
+ACARA 122 - 200M GAYA DADA PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 200M GAYA DADA
+Kategori       : PT, SMA
+Total entry    : 5
+Atlet unik     : 5
+Instansi       : 5
+Finish         : 5
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 03:04.82
+Tercepat        : 02:56.25
+Terlambat       : 03:16.69
+
+ACARA 123 - 50M GAYA BEBAS PUTRA
+------------------------------------------------------------------------------------------
+Gender         : PUTRA
+Gaya           : 50M GAYA BEBAS
+Kategori       : PT, SMA
+Total entry    : 46
+Atlet unik     : 46
+Instansi       : 37
+Finish         : 46
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 00:29.53
+Tercepat        : 00:24.50
+Terlambat       : 00:50.31
+
+ACARA 124 - 50M GAYA BEBAS PUTRI
+------------------------------------------------------------------------------------------
+Gender         : PUTRI
+Gaya           : 50M GAYA BEBAS
+Kategori       : PT, SMA
+Total entry    : 25
+Atlet unik     : 25
+Instansi       : 15
+Finish         : 25
+DQ             : 0
+Relay          : 0
+Rata-rata waktu : 00:32.61
+Tercepat        : 00:28.91
+Terlambat       : 00:44.81
+
+ACARA 125 - 50M 4 X 50 M ESTAFET GAYA BEBAS CAMPURAN
+------------------------------------------------------------------------------------------
+Gender         : CAMPURAN
+Gaya           : 50M 4 X 50 M ESTAFET GAYA BEBAS
+Kategori       : SMA
+Total entry    : 1
+Atlet unik     : 0
+Instansi       : 1
+Finish         : 0
+DQ             : 0
+Relay          : 1
+
+ACARA 126 - 50M 4 X 50 M ESTAFET GAYA GANTI CAMPURAN
+------------------------------------------------------------------------------------------
+Gender         : CAMPURAN
+Gaya           : 50M 4 X 50 M ESTAFET GAYA GANTI
+Kategori       : SMA
+Total entry    : 1
+Atlet unik     : 0
+Instansi       : 1
+Finish         : 0
+DQ             : 0
+Relay          : 1

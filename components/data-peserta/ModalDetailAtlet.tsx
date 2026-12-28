@@ -1,7 +1,9 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { Icon } from '@iconify/react'
+import { notify } from '@/lib/toast'
+import { AppDialog } from '@/components/ui/overlays'
 
 interface DocumentItem {
   id: string
@@ -36,6 +38,8 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
   const [editFullName, setEditFullName] = useState('')
   const [editGender, setEditGender] = useState<'MALE' | 'FEMALE'>('MALE')
   const [isSaving, setIsSaving] = useState(false)
+  const saveLockRef = useRef(false)
+  const uploadLockRef = useRef(false)
 
   // Sync state saat modal dibuka
   React.useEffect(() => {
@@ -47,20 +51,19 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
   }, [athlete, isOpen])
 
   const handleSave = async () => {
-    if (!athlete) return
+    if (!athlete || saveLockRef.current || isSaving) return
     if (!editFullName.trim()) {
-      alert('Nama tidak boleh kosong')
+      notify.warning('Nama tidak boleh kosong')
       return
     }
 
+    saveLockRef.current = true
     try {
       setIsSaving(true)
       const res = await fetch(`/api/athletes/${athlete.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-role': 'MANAGER',
-          'x-user-id': athlete.manager_id || '',
         },
         body: JSON.stringify({
           full_name: editFullName,
@@ -69,7 +72,7 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
       })
 
       if (!res.ok) {
-        const error = await res.json()
+        const error = await res.json().catch(() => ({}))
         throw new Error(error.message || 'Gagal menyimpan data')
       }
 
@@ -79,14 +82,16 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
       // Update local state temporarily for UX
       athlete.full_name = editFullName
       athlete.gender = editGender
+      notify.success('Data atlet berhasil diperbarui')
     } catch (error: any) {
-      alert(error.message)
+      notify.error(error?.message || 'Gagal menyimpan data')
     } finally {
+      saveLockRef.current = false
       setIsSaving(false)
     }
   }
 
-  if (!isOpen || !athlete) return null
+  if (!athlete) return null
 
   const getDocLabel = (type: string) => {
     if (type === 'STUDENT_CARD') return 'Dokumen Kartu Pelajar / Surat Keterangan'
@@ -100,8 +105,21 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
 
   const handleReupload = async (e: React.ChangeEvent<HTMLInputElement>, docType: string) => {
     const file = e.target.files?.[0]
-    if (!file) return
+    if (!file || uploadLockRef.current || isUploading) return
 
+    const isAllowed = file.type === 'application/pdf' || file.type.startsWith('image/')
+    if (!isAllowed) {
+      notify.warning('Format berkas harus PDF atau gambar (PNG/JPG).')
+      e.target.value = ''
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      notify.warning('Ukuran maksimal berkas adalah 5MB.')
+      e.target.value = ''
+      return
+    }
+
+    uploadLockRef.current = true
     try {
       setIsUploading(docType)
       
@@ -112,15 +130,11 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
 
       const uploadRes = await fetch('/api/upload', {
         method: 'POST',
-        headers: {
-          'x-user-role': 'MANAGER',
-          'x-user-id': athlete.manager_id || '',
-        },
         body: formData,
       })
 
       if (!uploadRes.ok) {
-        const err = await uploadRes.json()
+        const err = await uploadRes.json().catch(() => ({}))
         throw new Error(err.message || 'Gagal mengunggah file ke server')
       }
 
@@ -131,8 +145,6 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-role': 'MANAGER',
-          'x-user-id': athlete.manager_id || '',
         },
         body: JSON.stringify({
           doc_type: docType,
@@ -142,19 +154,18 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
       })
 
       if (response.ok) {
-        // 💡 1. Jalankan refresh data agar list di halaman utama terupdate
+        notify.success('Dokumen berhasil diunggah ulang dan menunggu verifikasi.')
         if (onRefreshData) onRefreshData()
-        
-        // 💡 2. Langsung tutup modal secara otomatis tanpa alert banner
-        onClose() 
+        onClose()
       } else {
-        const err = await response.json()
-        alert(`Gagal mengunggah: ${err.message}`)
+        const err = await response.json().catch(() => ({}))
+        notify.error(`Gagal mengunggah: ${err.message || 'Terjadi kesalahan'}`)
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error(error)
-      alert('Terjadi kesalahan koneksi saat mengunggah berkas.')
+      notify.error(error?.message || 'Terjadi kesalahan koneksi saat mengunggah berkas.')
     } finally {
+      uploadLockRef.current = false
       setIsUploading(null)
     }
   }
@@ -162,16 +173,16 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
   const requiredDocTypes = ['STUDENT_CARD', 'CERTIFICATE']
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 animate-in fade-in duration-150">
-      <div className="bg-white w-full max-w-[540px] rounded-2xl shadow-2xl overflow-hidden relative flex flex-col p-6 animate-in zoom-in-95 duration-200">
-        
-        {/* Header Modal */}
-        <div className="flex items-center justify-between mb-5 border-b border-gray-100 pb-3">
-          <h2 className="text-lg font-bold text-[#124747]">Detail Atlet</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer">
-            <Icon icon="mdi:close" className="text-2xl" />
-          </button>
-        </div>
+    <AppDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isSaving && !isUploading) onClose()
+      }}
+      title="Detail Atlet"
+      size="md"
+      disableBackdropDismiss={isSaving || Boolean(isUploading)}
+    >
+      <div className="flex flex-col">
 
         {/* Form Read-only Informasi Utama */}
         <div className="space-y-4 mb-6 relative">
@@ -316,14 +327,16 @@ export default function ModalDetailAtlet({ isOpen, onClose, athlete, onRefreshDa
         {/* Footer Tombol Navigasi Bawah */}
         <div className="flex items-center justify-end gap-x-3 mt-6 border-t border-gray-100 pt-4">
           <button 
+            type="button"
             onClick={onClose} 
-            className="px-5 py-2.5 border border-gray-300 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+            disabled={isSaving || Boolean(isUploading)}
+            className="min-h-11 px-5 py-2.5 border border-gray-300 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-50"
           >
             Tutup
           </button>
         </div>
 
       </div>
-    </div>
+    </AppDialog>
   )
 }

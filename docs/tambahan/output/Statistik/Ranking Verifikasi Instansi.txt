@@ -1,0 +1,200 @@
+RANKING VERIFIKASI INSTANSI
+======================================================================
+
+1. UNIVERSITAS GADJAH MADA
+   Terverifikasi : 14/14
+   Persentase    : 100.00%
+
+2. UNIVERSITAS PADJADJARAN
+   Terverifikasi : 12/12
+   Persentase    : 100.00%
+
+3. AKADEMI KEPOLISIAN
+   Terverifikasi : 8/8
+   Persentase    : 100.00%
+
+4. UNIVERSITAS AIRLANGGA
+   Terverifikasi : 8/8
+   Persentase    : 100.00%
+
+5. UNIVERSITAS DIPONEGORO
+   Terverifikasi : 8/8
+   Persentase    : 100.00%
+
+6. UNIVERSITAS NEGERI YOGYAKARTA
+   Terverifikasi : 7/7
+   Persentase    : 100.00%
+
+7. UNIVERSITAS NEGERI SEMARANG
+   Terverifikasi : 6/6
+   Persentase    : 100.00%
+
+8. UNIVERSITAS NEGERI SEBELAS MARET
+   Terverifikasi : 5/5
+   Persentase    : 100.00%
+
+9. UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA
+   Terverifikasi : 5/5
+   Persentase    : 100.00%
+
+10. UNIVERSITAS STIKUBANK
+   Terverifikasi : 4/4
+   Persentase    : 100.00%
+
+11. UNIVERSITAS SEBELAS MARET
+   Terverifikasi : 3/3
+   Persentase    : 100.00%
+
+12. SMA NEGERI 1 SEWON
+   Terverifikasi : 2/2
+   Persentase    : 100.00%
+
+13. SMA NEGERI 2 NGAGLIK
+   Terverifikasi : 2/2
+   Persentase    : 100.00%
+
+14. INSTITUT TEKNOLOGI SEPULUH NOPEMBER
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+15. MA NEGERI 1 KEBUMEN
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+16. MA SUNAN PANDANARAN
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+17. MADRASAH ALIYAH NEGERI 2 YOGYAKARTA
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+18. PKBM BINA KARYA SUNAN PANDANARAN
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+19. POLITEKNIK LPP
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+20. POLITEKNIK PEMBANGUNAN PERTANIAN YOGYAKARTA - MAGELANG
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+21. SMA 1 GAMPING
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+22. SMA BOPKRI SATU YOGYAKARTA
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+23. SMA KESATUAN BANGSA YOGYAKARTA
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+24. SMA KOLESE DE BRITTO
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+25. SMA NEGERI 1 KALASAN
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+26. SMA NEGERI 1 KASIHAN
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+27. SMA NEGERI 1 WATES
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+28. SMA NEGERI 10 YOGYAKARTA
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+29. SMA NEGERI 2 KEBUMEN
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+30. SMA NEGERI 2 PLAYEN
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+31. SMA NEGERI 2 PURWOREJO
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+32. SMK MUHAMMADIYAH PRAMBANAN
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+33. SMK NEGERI 1 WONOSARI
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+34. UIN SUNAN KALIJAGA YOGYAKARTA
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+35. UNIVERSITAS ADHYAKSA
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+36. UNIVERSITAS ATMA JAYA YOGYAKARTA
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+37. UNIVERSITAS INDONESIA
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+38. UNIVERSITAS NEGERI SURABAYA 5 MAGETAN
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+39. UNIVERSITAS NGUDI WALUYO
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+40. UNIVERSITAS PENDIDIKAN GANESHA
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+41. UNIVERSITAS PERTAMINA
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+42. UNIVERSITAS TUNAS PEMBANGUNAN
+   Terverifikasi : 1/1
+   Persentase    : 100.00%
+
+43. UNIVERSITAS NEGERI JAKARTA
+   Terverifikasi : 11/12
+   Persentase    : 91.67%
+
+44. SMA BUDI MULIA DUA
+   Terverifikasi : 3/4
+   Persentase    : 75.00%
+
+45. SMA NEGERI 1 PENGASIH
+   Terverifikasi : 3/4
+   Persentase    : 75.00%
+
+46. SMA NEGERI 4 YOGYAKARTA
+   Terverifikasi : 2/4
+   Persentase    : 50.00%
+
+47. SMA NEGERI 1 GAMPING
+   Terverifikasi : 1/2
+   Persentase    : 50.00%
+
+48. SMA BOPKRI 2 YOGYAKARTA
+   Terverifikasi : 0/1
+   Persentase    : 0.00%
+
+49. UNIVERSITAS ISLAM INDONESIA
+   Terverifikasi : 0/1
+   Persentase    : 0.00%
+
+======================================================================

@@ -1,9 +1,13 @@
 // app/api/manager/buku-acara/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import {
+  RACE_RESULT_PARTICIPANT_INCLUDE,
+  mapRaceResultParticipant,
+} from '@/lib/raceResultMapper'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function extractToken(req: NextRequest): string {
   const authHeader = req.headers.get('authorization')
@@ -15,7 +19,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
   const token = extractToken(req)
   if (!token) return null
   try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
+    return jwt.verify(token, getJwtSecret()) as { id: string; role: string }
   } catch {
     return null
   }
@@ -74,24 +78,7 @@ export async function GET(
       include: {
         results: {
           orderBy: { lane_number: 'asc' },
-          include: {
-            registration: {
-              select: {
-                bib_number: true,
-                seed_time: true,
-                athlete: {
-                  select: {
-                    full_name: true,
-                    student_id: true,
-                    institution: true,
-                    institution_type: true,
-                    age: true,
-                    gender: true,
-                  },
-                },
-              },
-            },
-          },
+          include: RACE_RESULT_PARTICIPANT_INCLUDE,
         },
       },
     })
@@ -100,24 +87,31 @@ export async function GET(
       id: heat.id,
       heat_number: heat.heat_number,
       status: heat.status,
-      results: heat.results.map((r) => ({
-        lane_number: r.lane_number,
-        athlete_name: r.registration.athlete.full_name,
-        institution: r.registration.athlete.institution,
-        institution_type: r.registration.athlete.institution_type,
-        student_id: r.registration.athlete.student_id,
-        age: r.registration.athlete.age,
-        gender: r.registration.athlete.gender,
-        bib_number: r.registration.bib_number,
-        seed_time: r.registration.seed_time,
-      })),
+      results: heat.results.map((r) => {
+        const p = mapRaceResultParticipant(r)
+        return {
+          lane_number: r.lane_number,
+          athlete_name: p.athlete_name,
+          team_name: p.team_name,
+          relay_team_id: p.relay_team_id,
+          relay_members: p.relay_members,
+          institution: p.institution,
+          institution_type: p.institution_type,
+          student_id: p.student_id,
+          age: p.age,
+          gender: p.gender,
+          bib_number: p.bib_number,
+          seed_time: p.seed_time,
+        }
+      }),
     }))
 
     return NextResponse.json({ success: true, data: mappedHeats })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('❌ GET manager/buku-acara detail error:', error)
+    const message = error instanceof Error ? error.message : 'Internal server error'
     return NextResponse.json(
-      { success: false, message: error.message || 'Internal server error' },
+      { success: false, message },
       { status: 500 }
     )
   }

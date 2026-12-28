@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
+import {
+  RACE_RESULT_PARTICIPANT_INCLUDE,
+  mapRaceResultParticipant,
+} from '@/lib/raceResultMapper'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function extractToken(req: NextRequest): string {
   const authHeader = req.headers.get('authorization')
@@ -14,7 +18,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
   const token = extractToken(req)
   if (!token) return null
   try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
+    return jwt.verify(token, getJwtSecret()) as { id: string; role: string }
   } catch {
     return null
   }
@@ -37,39 +41,40 @@ export async function GET(
       where: { id: heatId },
       include: {
         results: {
-          include: {
-            registration: {
-              include: {
-                athlete: true
-              }
-            }
-          }
-        }
-      }
+          include: RACE_RESULT_PARTICIPANT_INCLUDE,
+        },
+      },
     })
 
     if (!heat) {
       return NextResponse.json({ message: 'Heat tidak ditemukan' }, { status: 404 })
     }
 
-    const formattedResults = heat.results.map((r) => ({
-      id: r.id,
-      lane_number: r.lane_number,
-      finish_time: r.finish_time,
-      is_disqualified: r.is_disqualified,
-      athlete_name: r.registration.athlete.full_name,
-      institution: r.registration.athlete.institution,
-      institution_type: r.registration.athlete.institution_type,
-    }))
+    const formattedResults = heat.results.map((r) => {
+      const p = mapRaceResultParticipant(r)
+      return {
+        id: r.id,
+        lane_number: r.lane_number,
+        finish_time: r.finish_time,
+        is_disqualified: r.is_disqualified,
+        athlete_name: p.athlete_name,
+        team_name: p.team_name,
+        relay_team_id: p.relay_team_id,
+        relay_members: p.relay_members,
+        institution: p.institution,
+        institution_type: p.institution_type,
+      }
+    })
 
     return NextResponse.json({
       success: true,
       data: formattedResults
     })
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('❌ GET admin/hasil-acara/heat/[id] error:', error)
+    const message = error instanceof Error ? error.message : 'Internal server error'
     return NextResponse.json(
-      { success: false, message: error.message || 'Internal server error' },
+      { success: false, message },
       { status: 500 }
     )
   }

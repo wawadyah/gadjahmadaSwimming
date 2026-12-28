@@ -1,0 +1,158 @@
+# STATISTIK - INSTANSI
+
+================================================================================
+TOP 50 INSTANSI - JUMLAH ATLET
+================================================================================
+  1. UNIVERSITAS GADJAH MADA | 14 atlet | 55 entry | 21 event
+  2. UNIVERSITAS PADJADJARAN | 12 atlet | 69 entry | 24 event
+  3. UNIVERSITAS NEGERI JAKARTA | 12 atlet | 66 entry | 26 event
+  4. AKADEMI KEPOLISIAN | 8 atlet | 25 entry | 14 event
+  5. UNIVERSITAS DIPONEGORO | 8 atlet | 25 entry | 12 event
+  6. UNIVERSITAS AIRLANGGA | 8 atlet | 24 entry | 12 event
+  7. UNIVERSITAS SEBELAS MARET | 8 atlet | 22 entry | 13 event
+  8. UNIVERSITAS NEGERI SEMARANG | 6 atlet | 27 entry | 15 event
+  9. SMA NEGERI 4 YOGYAKARTA | 4 atlet | 17 entry | 12 event
+ 10. SMA BUDI MULIA DUA | 4 atlet | 16 entry | 8 event
+ 11. UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA | 4 atlet | 11 entry | 9 event
+ 12. SMA LABSCHOOL UNY | 4 atlet | 9 entry | 6 event
+ 13. SMA NEGERI 1 PENGASIH | 4 atlet | 9 entry | 5 event
+ 14. UNIVERSITAS STIKUBANK | 4 atlet | 8 entry | 7 event
+ 15. UNIVERSITAS NEGERI YOGYAKARTA | 3 atlet | 11 entry | 10 event
+ 16. SMA NEGERI 1 GAMPING | 3 atlet | 7 entry | 5 event
+ 17. SMA NEGERI 1 SEWON | 2 atlet | 9 entry | 9 event
+ 18. SMA NEGERI 2 NGAGLIK | 2 atlet | 6 entry | 5 event
+ 19. UIN SUNAN KALIJAGA YOGYAKARTA | 1 atlet | 8 entry | 8 event
+ 20. UNIVERSITAS PENDIDIKAN GANESHA | 1 atlet | 7 entry | 7 event
+ 21. SMA KOLESE DE BRITTO | 1 atlet | 6 entry | 6 event
+ 22. SMA NEGERI 2 PLAYEN | 1 atlet | 5 entry | 5 event
+ 23. SMA NEGERI 2 PURWOREJO | 1 atlet | 5 entry | 5 event
+ 24. UNIVERSITAS INDONESIA | 1 atlet | 5 entry | 5 event
+ 25. UNIVERSITAS NGUDI WALUYO | 1 atlet | 5 entry | 5 event
+ 26. UNIVERSITAS PERTAMINA | 1 atlet | 5 entry | 5 event
+ 27. MADRASAH ALIYAH NEGERI 2 YOGYAKARTA | 1 atlet | 4 entry | 4 event
+ 28. MAN 1 KEBUMEN | 1 atlet | 4 entry | 4 event
+ 29. SMA BOPKRI 2 YOGYAKARTA | 1 atlet | 4 entry | 4 event
+ 30. SMA KESATUAN BANGSA YOGYAKARTA | 1 atlet | 4 entry | 4 event
+ 31. INSTITUT TEKNOLOGI SEPULUH NOPEMBER | 1 atlet | 3 entry | 3 event
+ 32. PKBM BINA KARYA SUNAN PANDANARAN | 1 atlet | 3 entry | 3 event
+ 33. SMA BOPKRI SATU YOGYAKARTA | 1 atlet | 3 entry | 3 event
+ 34. SMA NEGERI 1 KASIHAN | 1 atlet | 3 entry | 3 event
+ 35. SMKN 1 WONOSARI | 1 atlet | 3 entry | 3 event
+ 36. UNESA 5 MAGETAN | 1 atlet | 3 entry | 3 event
+ 37. UNIVERSITAS ADHYAKSA | 1 atlet | 3 entry | 3 event
+ 38. MA SUNAN PANDANARAN | 1 atlet | 2 entry | 2 event
+ 39. POLITEKNIK PEMBANGUNAN PERTANIAN YOGYAKARTA - MAGELANG | 1 atlet | 2 entry | 2 event
+ 40. SMA NEGERI 1 WATES | 1 atlet | 2 entry | 2 event
+ 41. SMA NEGERI 2 KEBUMEN | 1 atlet | 2 entry | 2 event
+ 42. SMA NEGRI 4 YOGYAKARTA | 1 atlet | 2 entry | 2 event
+ 43. SMK MUHAMMADIYAH PRAMBANAN | 1 atlet | 2 entry | 2 event
+ 44. UNIVERSITAS ATMA JAYA YOGYAKARTA | 1 atlet | 2 entry | 2 event
+ 45. UNIVERSITAS ISLAM INDONESIA | 1 atlet | 2 entry | 2 event
+ 46. UNIVERSITAS TUNAS PEMBANGUNAN | 1 atlet | 2 entry | 2 event
+ 47. SMA NEGERI 1 KALASAN | 1 atlet | 1 entry | 1 event
+ 48. SMA NEGRI 10 YOGYAKARTA | 1 atlet | 1 entry | 1 event
+
+================================================================================
+TOP 50 INSTANSI - JUMLAH ENTRY
+================================================================================
+  1. UNIVERSITAS PADJADJARAN | 69 entry | 12 atlet | 24 event
+  2. UNIVERSITAS NEGERI JAKARTA | 66 entry | 12 atlet | 26 event
+  3. UNIVERSITAS GADJAH MADA | 55 entry | 14 atlet | 21 event
+  4. UNIVERSITAS NEGERI SEMARANG | 27 entry | 6 atlet | 15 event
+  5. AKADEMI KEPOLISIAN | 25 entry | 8 atlet | 14 event
+  6. UNIVERSITAS DIPONEGORO | 25 entry | 8 atlet | 12 event
+  7. UNIVERSITAS AIRLANGGA | 24 entry | 8 atlet | 12 event
+  8. UNIVERSITAS SEBELAS MARET | 22 entry | 8 atlet | 13 event
+  9. SMA NEGERI 4 YOGYAKARTA | 17 entry | 4 atlet | 12 event
+ 10. SMA BUDI MULIA DUA | 16 entry | 4 atlet | 8 event
+ 11. UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA | 11 entry | 4 atlet | 9 event
+ 12. UNIVERSITAS NEGERI YOGYAKARTA | 11 entry | 3 atlet | 10 event
+ 13. SMA LABSCHOOL UNY | 9 entry | 4 atlet | 6 event
+ 14. SMA NEGERI 1 PENGASIH | 9 entry | 4 atlet | 5 event
+ 15. SMA NEGERI 1 SEWON | 9 entry | 2 atlet | 9 event
+ 16. UNIVERSITAS STIKUBANK | 8 entry | 4 atlet | 7 event
+ 17. UIN SUNAN KALIJAGA YOGYAKARTA | 8 entry | 1 atlet | 8 event
+ 18. SMA NEGERI 1 GAMPING | 7 entry | 3 atlet | 5 event
+ 19. UNIVERSITAS PENDIDIKAN GANESHA | 7 entry | 1 atlet | 7 event
+ 20. SMA NEGERI 2 NGAGLIK | 6 entry | 2 atlet | 5 event
+ 21. SMA KOLESE DE BRITTO | 6 entry | 1 atlet | 6 event
+ 22. SMA NEGERI 2 PLAYEN | 5 entry | 1 atlet | 5 event
+ 23. SMA NEGERI 2 PURWOREJO | 5 entry | 1 atlet | 5 event
+ 24. UNIVERSITAS INDONESIA | 5 entry | 1 atlet | 5 event
+ 25. UNIVERSITAS NGUDI WALUYO | 5 entry | 1 atlet | 5 event
+ 26. UNIVERSITAS PERTAMINA | 5 entry | 1 atlet | 5 event
+ 27. MADRASAH ALIYAH NEGERI 2 YOGYAKARTA | 4 entry | 1 atlet | 4 event
+ 28. MAN 1 KEBUMEN | 4 entry | 1 atlet | 4 event
+ 29. SMA BOPKRI 2 YOGYAKARTA | 4 entry | 1 atlet | 4 event
+ 30. SMA KESATUAN BANGSA YOGYAKARTA | 4 entry | 1 atlet | 4 event
+ 31. INSTITUT TEKNOLOGI SEPULUH NOPEMBER | 3 entry | 1 atlet | 3 event
+ 32. PKBM BINA KARYA SUNAN PANDANARAN | 3 entry | 1 atlet | 3 event
+ 33. SMA BOPKRI SATU YOGYAKARTA | 3 entry | 1 atlet | 3 event
+ 34. SMA NEGERI 1 KASIHAN | 3 entry | 1 atlet | 3 event
+ 35. SMKN 1 WONOSARI | 3 entry | 1 atlet | 3 event
+ 36. UNESA 5 MAGETAN | 3 entry | 1 atlet | 3 event
+ 37. UNIVERSITAS ADHYAKSA | 3 entry | 1 atlet | 3 event
+ 38. MA SUNAN PANDANARAN | 2 entry | 1 atlet | 2 event
+ 39. POLITEKNIK PEMBANGUNAN PERTANIAN YOGYAKARTA - MAGELANG | 2 entry | 1 atlet | 2 event
+ 40. SMA NEGERI 1 WATES | 2 entry | 1 atlet | 2 event
+ 41. SMA NEGERI 2 KEBUMEN | 2 entry | 1 atlet | 2 event
+ 42. SMA NEGRI 4 YOGYAKARTA | 2 entry | 1 atlet | 2 event
+ 43. SMK MUHAMMADIYAH PRAMBANAN | 2 entry | 1 atlet | 2 event
+ 44. UNIVERSITAS ATMA JAYA YOGYAKARTA | 2 entry | 1 atlet | 2 event
+ 45. UNIVERSITAS ISLAM INDONESIA | 2 entry | 1 atlet | 2 event
+ 46. UNIVERSITAS TUNAS PEMBANGUNAN | 2 entry | 1 atlet | 2 event
+ 47. SMA NEGERI 1 KALASAN | 1 entry | 1 atlet | 1 event
+ 48. SMA NEGRI 10 YOGYAKARTA | 1 entry | 1 atlet | 1 event
+
+================================================================================
+SEMUA INSTANSI
+================================================================================
+   1. AKADEMI KEPOLISIAN | 8 atlet | 25 entry | 14 event
+   2. INSTITUT TEKNOLOGI SEPULUH NOPEMBER | 1 atlet | 3 entry | 3 event
+   3. MA SUNAN PANDANARAN | 1 atlet | 2 entry | 2 event
+   4. MADRASAH ALIYAH NEGERI 2 YOGYAKARTA | 1 atlet | 4 entry | 4 event
+   5. MAN 1 KEBUMEN | 1 atlet | 4 entry | 4 event
+   6. PKBM BINA KARYA SUNAN PANDANARAN | 1 atlet | 3 entry | 3 event
+   7. POLITEKNIK PEMBANGUNAN PERTANIAN YOGYAKARTA - MAGELANG | 1 atlet | 2 entry | 2 event
+   8. SMA BOPKRI 2 YOGYAKARTA | 1 atlet | 4 entry | 4 event
+   9. SMA BOPKRI SATU YOGYAKARTA | 1 atlet | 3 entry | 3 event
+  10. SMA BUDI MULIA DUA | 4 atlet | 16 entry | 8 event
+  11. SMA KESATUAN BANGSA YOGYAKARTA | 1 atlet | 4 entry | 4 event
+  12. SMA KOLESE DE BRITTO | 1 atlet | 6 entry | 6 event
+  13. SMA LABSCHOOL UNY | 4 atlet | 9 entry | 6 event
+  14. SMA NEGERI 1 GAMPING | 3 atlet | 7 entry | 5 event
+  15. SMA NEGERI 1 KALASAN | 1 atlet | 1 entry | 1 event
+  16. SMA NEGERI 1 KASIHAN | 1 atlet | 3 entry | 3 event
+  17. SMA NEGERI 1 PENGASIH | 4 atlet | 9 entry | 5 event
+  18. SMA NEGERI 1 SEWON | 2 atlet | 9 entry | 9 event
+  19. SMA NEGERI 1 WATES | 1 atlet | 2 entry | 2 event
+  20. SMA NEGERI 2 KEBUMEN | 1 atlet | 2 entry | 2 event
+  21. SMA NEGERI 2 NGAGLIK | 2 atlet | 6 entry | 5 event
+  22. SMA NEGERI 2 PLAYEN | 1 atlet | 5 entry | 5 event
+  23. SMA NEGERI 2 PURWOREJO | 1 atlet | 5 entry | 5 event
+  24. SMA NEGERI 4 YOGYAKARTA | 4 atlet | 17 entry | 12 event
+  25. SMA NEGRI 10 YOGYAKARTA | 1 atlet | 1 entry | 1 event
+  26. SMA NEGRI 4 YOGYAKARTA | 1 atlet | 2 entry | 2 event
+  27. SMK MUHAMMADIYAH PRAMBANAN | 1 atlet | 2 entry | 2 event
+  28. SMKN 1 WONOSARI | 1 atlet | 3 entry | 3 event
+  29. UIN SUNAN KALIJAGA YOGYAKARTA | 1 atlet | 8 entry | 8 event
+  30. UNESA 5 MAGETAN | 1 atlet | 3 entry | 3 event
+  31. UNIVERSITAS ADHYAKSA | 1 atlet | 3 entry | 3 event
+  32. UNIVERSITAS AIRLANGGA | 8 atlet | 24 entry | 12 event
+  33. UNIVERSITAS ATMA JAYA YOGYAKARTA | 1 atlet | 2 entry | 2 event
+  34. UNIVERSITAS DIPONEGORO | 8 atlet | 25 entry | 12 event
+  35. UNIVERSITAS GADJAH MADA | 14 atlet | 55 entry | 21 event
+  36. UNIVERSITAS INDONESIA | 1 atlet | 5 entry | 5 event
+  37. UNIVERSITAS ISLAM INDONESIA | 1 atlet | 2 entry | 2 event
+  38. UNIVERSITAS NEGERI JAKARTA | 12 atlet | 66 entry | 26 event
+  39. UNIVERSITAS NEGERI SEMARANG | 6 atlet | 27 entry | 15 event
+  40. UNIVERSITAS NEGERI YOGYAKARTA | 3 atlet | 11 entry | 10 event
+  41. UNIVERSITAS NGUDI WALUYO | 1 atlet | 5 entry | 5 event
+  42. UNIVERSITAS PADJADJARAN | 12 atlet | 69 entry | 24 event
+  43. UNIVERSITAS PEMBANGUNAN NASIONAL VETERAN YOGYAKARTA | 4 atlet | 11 entry | 9 event
+  44. UNIVERSITAS PENDIDIKAN GANESHA | 1 atlet | 7 entry | 7 event
+  45. UNIVERSITAS PERTAMINA | 1 atlet | 5 entry | 5 event
+  46. UNIVERSITAS SEBELAS MARET | 8 atlet | 22 entry | 13 event
+  47. UNIVERSITAS STIKUBANK | 4 atlet | 8 entry | 7 event
+  48. UNIVERSITAS TUNAS PEMBANGUNAN | 1 atlet | 2 entry | 2 event
+

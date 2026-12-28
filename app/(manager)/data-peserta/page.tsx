@@ -95,7 +95,7 @@ const Page = (props: Props) => {
     <div className='flex min-h-screen bg-[#F4F9F9]'>
       {/* SIDEBAR FIXED */}
       {/* PANEL CONTENT UTAMA */}
-      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col'>
+      <main className='px-4 md:pl-[290px] md:pr-8 pt-20 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:py-8 w-full min-h-screen flex flex-col overflow-x-hidden'>
         <div>
           <div className='mb-6 flex justify-between items-center'>
             <div>
@@ -131,7 +131,7 @@ const Page = (props: Props) => {
           
           <Link 
             href="/data-peserta/tambah-atlet" 
-            className="bg-[#198182] hover:bg-[#124747] text-white text-sm font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-x-2 flex-shrink-0 shadow-sm transition-colors cursor-pointer"
+            className="w-full sm:w-auto min-h-11 bg-[#198182] hover:bg-[#124747] text-white text-sm font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-x-2 flex-shrink-0 shadow-sm transition-colors cursor-pointer"
           >
             <span className="text-base font-black leading-none">+</span> 
             <span className="leading-none">Tambah Atlet</span>

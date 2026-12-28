@@ -1,0 +1,18 @@
+# STATISTIK - RINGKASAN
+
+================================================================================
+RINGKASAN KESELURUHAN
+================================================================================
+Total event       : 26
+Total heat        : 66
+Total instansi    : 48
+Total atlet unik  : 140
+Total entry       : 519
+
+================================================================================
+PENGERTIAN
+================================================================================
+Atlet unik = kombinasi NAMA + INSTANSI.
+Entry = satu keikutsertaan pada satu event.
+Satu atlet dapat memiliki beberapa entry.
+

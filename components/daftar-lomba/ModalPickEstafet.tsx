@@ -1,8 +1,10 @@
 'use client'
-import React, { useState, useEffect, useCallback } from 'react'
-import { createPortal } from 'react-dom'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { notify } from '@/lib/toast'
+import { AppDialog } from '@/components/ui/overlays'
+import { CardSkeleton } from '@/components/ui/loading'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -55,10 +57,8 @@ export default function ModalPickEstafet({
   const [athletes, setAthletes]       = useState<AthleteOption[]>([])
   const [categories, setCategories]   = useState<SwimmingCategory[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const submitLockRef = useRef(false)
   const [loadingData, setLoadingData] = useState(true)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => setMounted(true), [])
 
   // Daftar nomor estafet yang sedang dikonfigurasi
   const [entries, setEntries] = useState<EstafetEntry[]>([
@@ -142,8 +142,6 @@ export default function ModalPickEstafet({
     }
   }, [isOpen]) // eslint-disable-line
 
-  if (!isOpen) return null
-
   // ── Helpers ───────────────────────────────────────────────────────────────
 
   const updateEntry = (id: number, patch: Partial<EstafetEntry>) =>
@@ -190,11 +188,11 @@ export default function ModalPickEstafet({
         const newAthlete = athletes.find(a => a.id === athleteId)
         
         if (newAthlete?.gender === 'MALE' && currentMaleCount >= 2) {
-          alert('Untuk kategori Mix, maksimal hanya diperbolehkan 2 atlet putra.')
+          notify.warning('Untuk kategori Mix, maksimal hanya diperbolehkan 2 atlet putra.')
           return
         }
         if (newAthlete?.gender === 'FEMALE' && currentFemaleCount >= 2) {
-          alert('Untuk kategori Mix, maksimal hanya diperbolehkan 2 atlet putri.')
+          notify.warning('Untuk kategori Mix, maksimal hanya diperbolehkan 2 atlet putri.')
           return
         }
       }
@@ -214,7 +212,7 @@ export default function ModalPickEstafet({
     const existingTeams = Math.floor(dbEstafetRegs / TEAM_SIZE)
 
     if (existingTeams + entries.length >= 10) {
-      alert("Sistem membatasi maksimal 10 tim estafet per manager.")
+      notify.warning("Sistem membatasi maksimal 10 tim estafet per manager.")
       return
     }
 
@@ -267,8 +265,10 @@ export default function ModalPickEstafet({
   // ── Submit ────────────────────────────────────────────────────────────────
 
   async function handleSubmit() {
+    if (submitLockRef.current || isSubmitting) return
+
     const err = validate()
-    if (err) { alert(err); return }
+    if (err) { notify.warning(err); return }
 
     const dbEstafetRegs = athletes.reduce((acc, a) => 
       acc + (a.registrations ? a.registrations.filter(r => categories.some(c => c.id === r.category?.id || c.id === r.category_id)).length : 0)
@@ -276,10 +276,11 @@ export default function ModalPickEstafet({
     const existingTeams = Math.floor(dbEstafetRegs / TEAM_SIZE)
 
     if (existingTeams + entries.length > 10) {
-      alert("Sistem membatasi maksimal 10 tim estafet per manager.")
+      notify.warning("Sistem membatasi maksimal 10 tim estafet per manager.")
       return
     }
 
+    submitLockRef.current = true
     try {
       setIsSubmitting(true)
 
@@ -305,47 +306,40 @@ export default function ModalPickEstafet({
             }),
           })
           if (!res.ok) {
-            const errData = await res.json()
+            const errData = await res.json().catch(() => ({}))
             throw new Error(errData.message || 'Gagal mendaftarkan atlet estafet')
           }
         }
       }
 
-      alert('Pendaftaran estafet berhasil! Nomor lomba masuk ke keranjang pembayaran.')
+      notify.success('Pendaftaran estafet berhasil! Nomor lomba masuk ke keranjang pembayaran.')
       onSubmit?.()
     } catch (error: any) {
-      alert(error.message || 'Terjadi kesalahan saat mendaftarkan estafet.')
+      notify.error(error?.message || 'Terjadi kesalahan saat mendaftarkan estafet.')
     } finally {
+      submitLockRef.current = false
       setIsSubmitting(false)
     }
   }
 
-  if (!isOpen || !mounted) return null
-
-  const modalContent = (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white w-full max-w-[580px] flex flex-col rounded-3xl p-7 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 max-h-[90vh]">
-
-        {/* Header */}
-        <div className="flex items-center justify-between mb-1 shrink-0">
-          <div>
-            <h3 className="text-base font-bold text-[#124747]">Pilih Nomor Lomba Estafet</h3>
-            <p className="text-[10px] text-gray-400 font-medium mt-0.5">
-              Setiap nomor estafet wajib diisi tepat <span className="font-bold text-[#198182]">{TEAM_SIZE} atlet</span>
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 text-lg font-bold p-1 cursor-pointer transition-colors"
-          >
-            ✕
-          </button>
-        </div>
+  return (
+    <AppDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isSubmitting) onClose()
+      }}
+      title="Pilih Nomor Lomba Estafet"
+      description={`Setiap nomor estafet wajib diisi tepat ${TEAM_SIZE} atlet`}
+      size="lg"
+      disableBackdropDismiss={isSubmitting}
+    >
+      <div className="flex flex-col">
 
         {/* Loading */}
         {loadingData ? (
-          <div className="flex-1 flex items-center justify-center py-16 text-xs text-gray-400">
-            Memuat data atlet & kategori...
+          <div className="py-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <CardSkeleton lines={4} />
+            <CardSkeleton lines={4} />
           </div>
         ) : (
           <>
@@ -628,18 +622,22 @@ export default function ModalPickEstafet({
             </div>
 
             {/* Tombol aksi */}
-            <div className="flex items-center gap-x-4 shrink-0 mt-4 px-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 mt-4">
               <button
+                type="button"
                 onClick={addEntry}
-                className="flex-1 bg-[#124747] text-white font-bold text-[11px] py-3 rounded-lg flex items-center justify-center gap-x-2 transition-all cursor-pointer hover:bg-[#0a2e2e]"
+                disabled={isSubmitting}
+                className="flex-1 min-h-11 bg-[#124747] text-white font-bold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-x-2 transition-all cursor-pointer hover:bg-[#0a2e2e] disabled:opacity-50"
               >
                 <Icon icon="mdi:plus" className="text-base" /> Tambah Nomor
               </button>
 
               <button
+                type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting || entries.some(e => e.selectedAthleteIds.length !== TEAM_SIZE || !e.category_id)}
-                className="flex-1 bg-white text-[#124747] border border-[#124747] disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed font-bold text-[11px] py-3 rounded-lg flex items-center justify-center gap-x-2 transition-all cursor-pointer hover:bg-gray-50"
+                aria-busy={isSubmitting}
+                className="flex-1 min-h-11 bg-white text-[#124747] border border-[#124747] disabled:border-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed font-bold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-x-2 transition-all cursor-pointer hover:bg-gray-50"
               >
                 {isSubmitting ? (
                   <><Icon icon="mdi:loading" className="animate-spin text-base" /> Mendaftarkan...</>
@@ -658,8 +656,6 @@ export default function ModalPickEstafet({
         .custom-scrollbar-horizontal::-webkit-scrollbar-thumb { background: #9CA3AF; border-radius: 10px; }
         .custom-scrollbar-horizontal::-webkit-scrollbar-thumb:hover { background: #6B7280; }
       `}} />
-    </div>
+    </AppDialog>
   )
-
-  return createPortal(modalContent, document.body)
 }

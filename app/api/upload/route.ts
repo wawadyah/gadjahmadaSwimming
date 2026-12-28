@@ -1,14 +1,9 @@
 // app/api/upload/route.ts
 import { NextResponse, NextRequest } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
-import jwt from 'jsonwebtoken'
-
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-)
+import { verifyJwt } from '@/lib/jwt'
+import { checkRateLimit, rateLimitExceededResponse } from '@/lib/rateLimit'
+import { validatePaymentProofFile } from '@/lib/relayPayment'
+import { uploadAsset } from '@/lib/storage'
 
 const DOC_TYPE_LABEL: Record<string, string> = {
   STUDENT_CARD:  'Surat Keterangan Mahasiswa Aktif',
@@ -48,10 +43,16 @@ export async function POST(req: NextRequest) {
 
     if (!token) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
 
+    let decoded: { id?: string }
     try {
-      jwt.verify(token, SECRET)
+      decoded = verifyJwt<{ id?: string }>(token)
     } catch {
       return NextResponse.json({ message: 'Invalid token' }, { status: 401 })
+    }
+
+    const rl = checkRateLimit(`upload:${decoded.id || 'anon'}`, 30, 10 * 60 * 1000)
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(rl.retryAfterSeconds)
     }
 
     // ── Parse FormData ───────────────────────────────────────────────────────
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
     let formData: FormData
     try {
       formData = await req.formData()
-    } catch (parseError: any) {
+    } catch (parseError: unknown) {
       console.error('❌ Gagal parse FormData:', parseError)
       console.error('Content-Type diterima:', req.headers.get('content-type'))
       return NextResponse.json(
@@ -103,27 +104,21 @@ export async function POST(req: NextRequest) {
         ))
 
       const folderTarget = isPayment ? 'payments' : 'atlet'
+      if (isPayment) {
+        const validation = validatePaymentProofFile(buffer, file.name, file.type)
+        if (!validation.valid) {
+          return NextResponse.json(
+            { success: false, message: validation.message },
+            { status: 400 }
+          )
+        }
+      }
       const filePath     = `${folderTarget}/${fileName}`
 
       console.log('📤 Uploading ke folder:', folderTarget, '-> Path:', filePath)
 
-      const { error: uploadError } = await supabase.storage
-        .from('gsc-assets')
-        .upload(filePath, buffer, {
-          contentType: file.type,
-          upsert: true,
-        })
-
-      if (uploadError) {
-        console.error(`Supabase upload error untuk ${file.name}:`, uploadError)
-        throw new Error(`Gagal mengunggah ${file.name}: ${uploadError.message}`)
-      }
-
-      const { data: urlData } = supabase.storage
-        .from('gsc-assets')
-        .getPublicUrl(filePath)
-
-      uploadedUrls.push(urlData.publicUrl)
+      const publicUrl = await uploadAsset(filePath, buffer, file.type)
+      uploadedUrls.push(publicUrl)
     }
 
     return NextResponse.json({
@@ -132,10 +127,12 @@ export async function POST(req: NextRequest) {
       imageUrls: uploadedUrls,
     })
     
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('❌ Upload Error:', error)
+    const message =
+      error instanceof Error ? error.message : 'Gagal memproses unggahan dokumen.'
     return NextResponse.json(
-      { success: false, message: error.message || 'Gagal memproses unggahan dokumen.' },
+      { success: false, message },
       { status: 500 }
     )
   }

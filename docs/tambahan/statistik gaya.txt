@@ -1,0 +1,144 @@
+# STATISTIK - GAYA
+==========================================================================================
+STATISTIK PER GAYA
+==========================================================================================
+
+100M GAYA BEBAS
+------------------------------------------------------------------------------------------
+Entry          : 31
+Atlet unik     : 31
+Instansi       : 21
+Event          : 2
+DQ             : 0
+Rata-rata waktu : 01:04.35
+Tercepat        : 00:55.91 | SYAHREZA AZHAR NASUTION
+
+100M GAYA DADA
+------------------------------------------------------------------------------------------
+Entry          : 27
+Atlet unik     : 27
+Instansi       : 22
+Event          : 2
+DQ             : 0
+Rata-rata waktu : 01:23.89
+Tercepat        : 01:06.91 | EMIRSHAH AFLACH FADHIL
+
+100M GAYA KUPU-KUPU
+------------------------------------------------------------------------------------------
+Entry          : 19
+Atlet unik     : 19
+Instansi       : 17
+Event          : 2
+DQ             : 0
+Rata-rata waktu : 01:10.73
+Tercepat        : 00:57.72 | SHOBRUL
+
+100M GAYA PUNGGUNG
+------------------------------------------------------------------------------------------
+Entry          : 21
+Atlet unik     : 21
+Instansi       : 18
+Event          : 2
+DQ             : 1
+Rata-rata waktu : 01:16.49
+Tercepat        : 01:04.09 | OTTOHAR
+
+200M GAYA BEBAS
+------------------------------------------------------------------------------------------
+Entry          : 25
+Atlet unik     : 25
+Instansi       : 19
+Event          : 2
+DQ             : 0
+Rata-rata waktu : 02:22.47
+Tercepat        : 02:00.53 | RA
+
+200M GAYA DADA
+------------------------------------------------------------------------------------------
+Entry          : 18
+Atlet unik     : 18
+Instansi       : 15
+Event          : 2
+DQ             : 0
+Rata-rata waktu : 02:56.19
+Tercepat        : 02:31.44 | ZELDI OKTAVIANSYAH
+
+200M GAYA GANTI
+------------------------------------------------------------------------------------------
+Entry          : 22
+Atlet unik     : 22
+Instansi       : 17
+Event          : 2
+DQ             : 0
+Rata-rata waktu : 02:43.45
+Tercepat        : 02:18.09 | SEBASTIAN FREDERICK HARSONO
+
+200M GAYA PUNGGUNG
+------------------------------------------------------------------------------------------
+Entry          : 17
+Atlet unik     : 17
+Instansi       : 14
+Event          : 2
+DQ             : 0
+Rata-rata waktu : 02:43.31
+Tercepat        : 02:23.05 | SYAHREZA AZHAR NASUTION
+
+50M 4 X 50 M ESTAFET GAYA BEBAS
+------------------------------------------------------------------------------------------
+Entry          : 1
+Atlet unik     : 1
+Instansi       : 1
+Event          : 1
+DQ             : 0
+Rata-rata waktu : 01:54.59
+Tercepat        : 01:54.59 | SP
+
+50M 4 X 50 M ESTAFET GAYA GANTI
+------------------------------------------------------------------------------------------
+Entry          : 1
+Atlet unik     : 1
+Instansi       : 1
+Event          : 1
+DQ             : 0
+Rata-rata waktu : 02:07.22
+Tercepat        : 02:07.22 | SP
+
+50M GAYA BEBAS
+------------------------------------------------------------------------------------------
+Entry          : 71
+Atlet unik     : 71
+Instansi       : 46
+Event          : 2
+DQ             : 0
+Rata-rata waktu : 00:30.61
+Tercepat        : 00:24.50 | EMIRSHAH AFLACH FADHIL
+
+50M GAYA DADA
+------------------------------------------------------------------------------------------
+Entry          : 47
+Atlet unik     : 47
+Instansi       : 34
+Event          : 2
+DQ             : 1
+Rata-rata waktu : 00:37.50
+Tercepat        : 00:29.91 | EMIRSHAH AFLACH FADHIL
+
+50M GAYA KUPU-KUPU
+------------------------------------------------------------------------------------------
+Entry          : 49
+Atlet unik     : 49
+Instansi       : 32
+Event          : 2
+DQ             : 0
+Rata-rata waktu : 00:32.18
+Tercepat        : 00:25.63 | EMIRSHAH AFLACH FADHIL
+
+50M GAYA PUNGGUNG
+------------------------------------------------------------------------------------------
+Entry          : 29
+Atlet unik     : 29
+Instansi       : 21
+Event          : 2
+DQ             : 0
+Rata-rata waktu : 00:35.66
+Tercepat        : 00:29.13 | OTTOHAR

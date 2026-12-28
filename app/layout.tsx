@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
-import SessionManager from "@/components/SessionManager";
-import NumberInputWheelGuard from "@/components/NumberInputWheelGuard";
+import AppProviders from "@/components/providers/AppProviders";
 
 const instrumentSans = Instrument_Sans({
-  variable: "--font-geist-sans",
+  variable: "--font-instrument",
   subsets: ["latin"],
   weight: ['400', '500', '600', '700'],
 });
@@ -60,9 +59,7 @@ export default function RootLayout({
       className={`${instrumentSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <SessionManager />
-        <NumberInputWheelGuard />
-        {children}
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

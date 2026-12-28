@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { signJwt } from '@/lib/jwt'
+import { checkRateLimit, getClientIpKey, rateLimitExceededResponse } from '@/lib/rateLimit'
 import bcrypt from 'bcryptjs'
-import jwt from 'jsonwebtoken'
-
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 export async function POST(req: Request) {
   try {
@@ -11,6 +10,12 @@ export async function POST(req: Request) {
 
     if (!email || !password || !name || !phone || !otp) {
       return NextResponse.json({ error: 'Semua data wajib diisi' }, { status: 400 })
+    }
+
+    const rateKey = `register:${getClientIpKey(req)}:${String(email).trim().toLowerCase()}`
+    const rate = checkRateLimit(rateKey, 10, 15 * 60 * 1000)
+    if (!rate.allowed) {
+      return rateLimitExceededResponse(rate.retryAfterSeconds)
     }
 
     // 1. Verifikasi OTP
@@ -55,7 +60,7 @@ export async function POST(req: Request) {
     })
 
     // 6. Buat JWT Token agar bisa langsung login
-    const token = jwt.sign(
+    const token = signJwt(
       {
         id: newUser.id,
         email: newUser.email,
@@ -63,7 +68,6 @@ export async function POST(req: Request) {
         role: newUser.role,
         name: newUser.name
       },
-      JWT_SECRET,
       { expiresIn: '2h' } // Token berlaku 2 jam
     )
 
@@ -101,10 +105,11 @@ export async function POST(req: Request) {
 
     return response
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Register Error:', error)
     // Cek jika username email duplicate di database (meskipun sudah dicek di awal, bisa terjadi race condition)
-    if (error.code === 'P2002') {
+    const prismaError = error as { code?: string }
+    if (prismaError?.code === 'P2002') {
       return NextResponse.json({ error: 'Email atau username sudah terdaftar.' }, { status: 400 })
     }
     return NextResponse.json({ error: 'Terjadi kesalahan pada server' }, { status: 500 })

@@ -3,6 +3,8 @@ import Image from 'next/image'
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { Icon } from '@iconify/react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { CardSkeleton, TableSkeleton, ProgressIndicator } from '@/components/ui/loading'
+import { notify } from '@/lib/toast'
 import { getCategoryNumber } from '@/lib/sortRundown'
 import { toTitleCase } from '@/lib/formatName'
 import { normalizeInstitutionName } from '@/lib/formatInstitution'
@@ -16,6 +18,7 @@ import { prependCoverPage } from '@/lib/pdfCover'
 
 interface CategoryItem {
   id: string
+  event_number?: number
   name: string
   stroke: string
   distance_meters: number
@@ -25,9 +28,21 @@ interface CategoryItem {
   is_published: boolean
 }
 
+interface RelayMemberItem {
+  id: string
+  full_name: string
+  gender: string
+  institution: string
+  institution_type: string
+  age?: number
+  student_id?: string
+}
+
 interface AthleteRow {
   lane_number: number
   athlete_name: string
+  team_name?: string | null
+  relay_members?: RelayMemberItem[]
   institution: string
   institution_type: string // 'SMA' | 'Perguruan Tinggi'
   student_id: string
@@ -82,9 +97,12 @@ export default function BukuAcaraPage() {
         if (data.length > 0 && !activeCategory) {
           setActiveCategory(data[0])
         }
+      } else {
+        notify.error('Gagal memuat daftar nomor lomba.')
       }
     } catch (err) {
       console.error('Gagal memuat daftar kategori:', err)
+      notify.error('Gagal memuat daftar nomor lomba.')
     } finally {
       setIsLoadingCategories(false)
     }
@@ -191,6 +209,7 @@ export default function BukuAcaraPage() {
 
   // ─── FUNGSI UNDUH PDF SEMUA NOMOR LOMBA ────────────────────────────────────
   const downloadAllBukuAcara = async () => {
+    if (isExporting) return;
     try {
       setIsExporting(true);
       
@@ -201,7 +220,7 @@ export default function BukuAcaraPage() {
       const allCategories: CategoryItem[] = resCatJson.data || [];
 
       if (allCategories.length === 0) {
-        alert("Tidak ada nomor lomba yang bisa diunduh.");
+        notify.warning('Tidak ada nomor lomba yang bisa diunduh.');
         return;
       }
 
@@ -305,7 +324,9 @@ export default function BukuAcaraPage() {
           doc.text(`— Heat ${heat.heat_number}`, 16, currentY);
           currentY += 4;
 
-          const isRelay = heat.results.some((row: any, i: number, arr: any[]) => arr.indexOf(arr.find((r: any) => r.lane_number === row.lane_number)!) !== i);
+          const isRelay =
+            heat.results.some((r: any) => Boolean(r.team_name) || (Array.isArray(r.relay_members) && r.relay_members.length > 0)) ||
+            heat.results.some((row: any, i: number, arr: any[]) => arr.indexOf(arr.find((r: any) => r.lane_number === row.lane_number)!) !== i);
 
           if (heat.results.length > 0) {
             if (isRelay) {
@@ -317,22 +338,34 @@ export default function BukuAcaraPage() {
               
               const relayBody: any[] = [];
               Array.from(grouped.entries()).forEach(([lane, members]) => {
+                const namedTeam = members.find((m: any) => Boolean(m.team_name));
                 const defaultTeamName = `${normalizeInstitutionName(members[0]?.institution)} - Tim ${lane}`;
-                const teamName = teamNamesMap.get(`${heat.heat_number}-${lane}`) || defaultTeamName;
+                const teamName = namedTeam?.team_name || teamNamesMap.get(`${heat.heat_number}-${lane}`) || defaultTeamName;
                 
                 relayBody.push([
                   { content: teamName.toUpperCase(), colSpan: 3, styles: { fillColor: [230, 243, 243], fontStyle: 'bold', textColor: [25, 129, 130], halign: 'center' } },
                   { content: formatSeedTime(members[0]?.seed_time), styles: { fillColor: [230, 243, 243], fontStyle: 'bold', textColor: [25, 129, 130], halign: 'center' } }
                 ]);
                 
-                members.forEach((m: any) => {
-                  relayBody.push([
-                    m.lane_number.toString(),
-                    toTitleCase(m.athlete_name) + `\n(${m.student_id})`,
-                    normalizeInstitutionName(m.institution),
-                    ""
-                  ]);
-                });
+                if (namedTeam && Array.isArray(namedTeam.relay_members) && namedTeam.relay_members.length > 0) {
+                  namedTeam.relay_members.forEach((rm: any) => {
+                    relayBody.push([
+                      namedTeam.lane_number.toString(),
+                      toTitleCase(rm.full_name) + (rm.student_id ? `\n(${rm.student_id})` : ''),
+                      normalizeInstitutionName(rm.institution),
+                      ""
+                    ]);
+                  });
+                } else {
+                  members.forEach((m: any) => {
+                    relayBody.push([
+                      m.lane_number.toString(),
+                      toTitleCase(m.athlete_name) + `\n(${m.student_id})`,
+                      normalizeInstitutionName(m.institution),
+                      ""
+                    ]);
+                  });
+                }
               });
               
               autoTable(doc, {
@@ -369,10 +402,11 @@ export default function BukuAcaraPage() {
 
       // 4. Unduh File langsung ke Browser komputer pendaftar
       doc.save(`Buku_Acara_Official_${new Date().toISOString().split('T')[0]}.pdf`);
+      notify.success('Buku Acara PDF berhasil diunduh!');
 
     } catch (error) {
       console.error("Gagal mengunduh berkas PDF buku acara:", error);
-      alert("Terjadi kesalahan sistem saat memproses berkas PDF.");
+      notify.error('Terjadi kesalahan sistem saat memproses berkas PDF.');
     } finally {
       setIsExporting(false);
     }
@@ -384,8 +418,10 @@ export default function BukuAcaraPage() {
   }) => {
     if (!rows || rows.length === 0) return null
 
-    // Cek apakah ada lintasan yang digunakan lebih dari 1 orang (indikasi Estafet)
-    const isRelay = rows.some((row, i, arr) => arr.indexOf(arr.find(r => r.lane_number === row.lane_number)!) !== i)
+    // Cek apakah ada lintasan yang digunakan lebih dari 1 orang atau punya RelayTeam
+    const isRelay =
+      rows.some((row) => Boolean(row.team_name) || (Array.isArray(row.relay_members) && row.relay_members.length > 0)) ||
+      rows.some((row, i, arr) => arr.indexOf(arr.find(r => r.lane_number === row.lane_number)!) !== i)
 
     if (isRelay) {
       // Group berdasarkan lane_number
@@ -414,10 +450,20 @@ export default function BukuAcaraPage() {
             </thead>
             <tbody className='divide-y divide-gray-100/50'>
               {Array.from(grouped.entries()).map(([lane, members]) => {
+                const namedTeam = members.find((m) => Boolean(m.team_name))
                 const institution = members[0]?.institution || 'Lainnya'
                 const defaultTeamName = `${institution} - Tim ${lane}`
-                const teamName = teamNamesMap.get(`${heatNum}-${lane}`) || defaultTeamName;
+                const teamName = namedTeam?.team_name || teamNamesMap.get(`${heatNum}-${lane}`) || defaultTeamName;
                 const seedTime = formatSeedTime(members[0]?.seed_time)
+                const memberRows =
+                  namedTeam && Array.isArray(namedTeam.relay_members) && namedTeam.relay_members.length > 0
+                    ? namedTeam.relay_members.map((rm) => ({
+                        lane_number: namedTeam.lane_number,
+                        athlete_name: rm.full_name,
+                        student_id: rm.student_id || '',
+                        institution: normalizeInstitutionName(rm.institution),
+                      }))
+                    : members
   
                 return (
                   <React.Fragment key={lane}>
@@ -430,7 +476,7 @@ export default function BukuAcaraPage() {
                         {seedTime}
                       </td>
                     </tr>
-                    {members.map((row, idx) => (
+                    {memberRows.map((row, idx) => (
                       <tr key={idx} className='hover:bg-gray-50/50 transition-colors'>
                         <td className='py-3 px-6 text-center'>
                           <span className='text-xs font-bold text-[#2ECC71]'>{row.lane_number}</span>
@@ -493,7 +539,7 @@ export default function BukuAcaraPage() {
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
+      <main className='px-4 md:pl-[290px] md:pr-8 pt-20 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:py-8 w-full min-h-screen flex flex-col gap-y-6 overflow-x-hidden'>
 
         {/* Header Title */}
         <div className='flex flex-col sm:flex-row justify-between sm:items-center gap-4 w-full'>
@@ -509,22 +555,34 @@ export default function BukuAcaraPage() {
         <div className='flex flex-col xl:flex-row gap-6 items-start w-full min-w-0'>
 
           {/* ── Kiri: Daftar Nomor Lomba ────────────────────────────────── */}
-          <div className='w-full xl:w-[300px] flex-shrink-0 bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex flex-col'>
+          <div className='w-full xl:w-[300px] flex-shrink-0 gsc-card p-5 flex flex-col'>
             {/* Bagian Header yang Ditambahkan Icon Download sesuai lampiran gambar */}
             <div className='flex items-center justify-between mb-4'>
               <h3 className='text-[13px] font-bold text-gray-900'>Daftar Nomor Lomba</h3>
-              <button 
+              <button
+                type="button"
+                aria-label="Unduh Seluruh Buku Acara PDF"
                 onClick={downloadAllBukuAcara}
                 disabled={isExporting}
                 title="Unduh Seluruh Buku Acara (PDF)"
-                className={`p-1.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-[#198182] transition-colors cursor-pointer ${isExporting ? 'opacity-40 cursor-not-allowed' : ''}`}
+                className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 hover:text-[#198182] transition-colors focus-visible:outline-2 focus-visible:outline-blue-gsc cursor-pointer ${isExporting ? 'opacity-40 cursor-not-allowed' : ''}`}
               >
-                <Icon icon={isExporting ? "material-symbols:upload-rounded" : "material-symbols:upload-rounded"} className="text-base transform rotate-180" />
+                <Icon icon={isExporting ? 'mdi:loading' : 'material-symbols:upload-rounded'} className={`text-base ${isExporting ? 'animate-spin motion-reduce:animate-none' : 'transform rotate-180'}`} />
               </button>
             </div>
 
-            {isLoadingCategories ? (
-              <div className='py-8 text-center text-xs text-gray-400'>Memuat...</div>
+            {isLoadingCategories && categories.length > 0 && (
+              <div className="mb-3">
+                <ProgressIndicator label="Memperbarui daftar..." />
+              </div>
+            )}
+
+            {isLoadingCategories && categories.length === 0 ? (
+              <div className='flex flex-col gap-y-2'>
+                <CardSkeleton minHeightClass="min-h-[72px]" lines={1} label="Memuat daftar nomor lomba..." />
+                <CardSkeleton minHeightClass="min-h-[72px]" lines={1} label="Memuat daftar nomor lomba..." />
+                <CardSkeleton minHeightClass="min-h-[72px]" lines={1} label="Memuat daftar nomor lomba..." />
+              </div>
             ) : categories.length === 0 ? (
               <div className='py-8 text-center flex flex-col items-center gap-y-2'>
                 <Icon icon="mdi:calendar-clock-outline" className='text-gray-200 text-4xl' />
@@ -551,6 +609,9 @@ export default function BukuAcaraPage() {
                       }`}>
                       <div className='flex flex-col gap-y-1'>
                         <span className={`text-[11px] font-bold ${isDisabled ? 'text-gray-400' : isActive ? 'text-[#198182]' : 'text-gray-800'}`}>
+                          <span className='text-[#198182] font-black mr-1.5 tabular-nums'>
+                            #{cat.event_number ?? getCategoryNumber(cat.distance_meters, cat.stroke, cat.gender)}
+                          </span>
                           {cat.distance_meters}m {cat.stroke}
                         </span>
                         <span className={`text-[10px] font-semibold ${isDisabled ? 'text-gray-300' : isActive ? 'text-[#198182]/80' : 'text-gray-500'}`}>
@@ -575,17 +636,21 @@ export default function BukuAcaraPage() {
                 </span>
                 <div className='flex gap-x-2'>
                   <button
+                    type="button"
+                    aria-label="Halaman sebelumnya"
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage(p => p - 1)}
-                    className={`text-lg transition-colors ${
-                      currentPage === 1 ? 'text-gray-200 cursor-not-allowed' : 'text-gray-400 hover:text-[#198182] cursor-pointer'
+                    className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-gray-200 text-lg transition-colors focus-visible:outline-2 focus-visible:outline-blue-gsc ${
+                      currentPage === 1 ? 'text-gray-200 cursor-not-allowed' : 'text-gray-500 hover:text-[#198182] cursor-pointer'
                     }`}>
                     <Icon icon="mdi:chevron-left" />
                   </button>
                   <button
+                    type="button"
+                    aria-label="Halaman berikutnya"
                     disabled={currentPage === pagination.totalPages}
                     onClick={() => setCurrentPage(p => p + 1)}
-                    className={`text-lg transition-colors ${
+                    className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-gray-200 text-lg transition-colors focus-visible:outline-2 focus-visible:outline-blue-gsc ${
                       currentPage === pagination.totalPages ? 'text-gray-200 cursor-not-allowed' : 'text-[#198182] hover:opacity-80 cursor-pointer'
                     }`}>
                     <Icon icon="mdi:chevron-right" />
@@ -596,7 +661,7 @@ export default function BukuAcaraPage() {
           </div>
 
           {/* ── Kanan: Detail Heat & Lintasan ───────────────────────────── */}
-          <div className='flex-1 w-full min-w-0 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col'>
+          <div className='flex-1 w-full min-w-0 gsc-table-card flex flex-col'>
             {/* Header */}
             {(!isPublished || !activeCategory) ? (
               <div className='bg-[#198182] px-6 py-4'>
@@ -606,6 +671,7 @@ export default function BukuAcaraPage() {
               <div className='bg-[#198182] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between flex-shrink-0 gap-2'>
                 <div className='flex items-center gap-x-4'>
                   <h2 className='text-sm font-bold text-white'>
+                    #{activeCategory.event_number ?? getCategoryNumber(activeCategory.distance_meters, activeCategory.stroke, activeCategory.gender)}{' '}
                     {activeCategory.distance_meters}m {activeCategory.stroke}
                   </h2>
                   <span className='text-xs font-medium text-white/80'>
@@ -633,8 +699,8 @@ export default function BukuAcaraPage() {
                   </div>
                 </div>
               ) : isLoadingDetail ? (
-                <div className='py-16 text-center text-xs text-gray-400'>
-                  Memuat lintasan...
+                <div className='p-4'>
+                  <TableSkeleton rows={5} columns={4} label="Memuat detail lintasan..." />
                 </div>
               ) : heatGroups.length === 0 ? (
                 <div className='py-16 text-center flex flex-col items-center gap-y-3'>

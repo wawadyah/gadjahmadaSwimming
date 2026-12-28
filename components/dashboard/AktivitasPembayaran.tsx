@@ -75,7 +75,7 @@ const AktivitasPembayaran = () => {
   }, [getPaymentData])
 
   return (
-    <div className="w-full drop-shadow-gsc col-span-2 bg-white rounded-2xl py-5 px-8 border border-gray-100 flex flex-col justify-between min-h-[220px] text-[#124747] font-bold">
+    <div className="w-full gsc-card col-span-2 py-5 px-8 flex flex-col justify-between min-h-[220px] text-[#124747] font-bold">
       <p className="text-sm font-bold text-[#124747]">Aktivitas Pembayaran</p>
       
       <div className="grid grid-cols-2 gap-x-8 mt-2">

@@ -1,0 +1,36 @@
+KUALITAS DATA
+======================================================================
+
+DATA AWAL
+----------------------------------------------------------------------
+Total data RAW           : 169
+Data berhasil dibaca     : 169
+Data tidak terbaca       : 0
+
+DUPLIKASI
+----------------------------------------------------------------------
+Atlet nama duplikat      : 39
+Atlet nama sangat mirip  : 18
+ID terduplikasi          : 0
+
+DATA DIKECUALIKAN
+----------------------------------------------------------------------
+Data dummy/salah input   : 5
+Instansi tidak wajar    : 4
+
+ANOMALI
+----------------------------------------------------------------------
+Nama tidak wajar         : 0
+ID tidak sesuai          : 0
+Instansi tidak wajar    : 4
+Status tidak sesuai      : 0
+Data tidak terbaca       : 0
+
+DATA BERSIH FINAL
+----------------------------------------------------------------------
+Total data awal          : 169
+Total dikeluarkan        : 28
+Total data bersih        : 141
+Kualitas data bersih     : 83.43%
+
+======================================================================

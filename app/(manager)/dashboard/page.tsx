@@ -2,6 +2,9 @@
 
 import Image from 'next/image'
 import React, { useState, useEffect, useCallback } from 'react'
+import { Icon } from '@iconify/react'
+import { motion, useReducedMotion } from 'motion/react'
+import { notify } from '@/lib/toast'
 import CardAtlet from '@/components/dashboard/CardAtlet'
 import CardLomba from '@/components/dashboard/CardLomba'
 import AktivitasPembayaran from '@/components/dashboard/AktivitasPembayaran'
@@ -20,6 +23,7 @@ export default function DashboardPage() {
   })
   const [totalRegistrations, setTotalRegistrations] = useState(0)
   const [loading, setLoading] = useState(true)
+  const prefersReducedMotion = useReducedMotion()
 
   const fetchDashboardData = useCallback(async () => {
     try {
@@ -45,6 +49,7 @@ export default function DashboardPage() {
       setLoading(false)
     } catch (error) {
       console.error(error)
+      notify.error('Gagal memuat data dashboard.')
       setLoading(false)
     }
   }, [])
@@ -55,26 +60,34 @@ export default function DashboardPage() {
 
   return (
     <div className='flex min-h-screen bg-[#F4F9F9]'>
-      <main className="md:pl-[290px] px-4 sm:px-6 md:pr-8 py-6 md:py-8 w-full min-h-screen">
+      <main className="md:pl-[290px] px-4 sm:px-6 md:pr-8 pt-20 pb-8 md:py-8 w-full min-h-screen overflow-x-hidden">
         {/* Header */}
-        <div className='mb-6 flex flex-wrap items-center justify-between gap-3'>
+        <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
           <div>
             <h1 className='text-2xl lg:text-3xl font-bold text-[#124747]'>Dashboard</h1>
             <p className='text-xs text-gray-400 mt-1'>Ringkasan Informasi pendaftaran dan aktivitas tim Anda</p>
           </div>
           <div className='flex items-center gap-3'>
             <button
+              type="button"
               onClick={fetchDashboardData}
-              className="px-4 py-2 bg-white border border-gray-200 text-xs font-semibold text-gray-600 rounded-xl hover:bg-gray-50 transition-colors"
+              disabled={loading}
+              aria-busy={loading}
+              className="min-h-11 px-4 py-2 bg-white border border-gray-200 text-xs font-semibold text-gray-600 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-60"
             >
-              Refresh Data
+              {loading ? 'Memperbarui...' : 'Refresh Data'}
             </button>
             <Image src="/logo_gsc.png" alt="Logo" width={48} height={48} className="object-contain hidden sm:block" />
           </div>
         </div>
 
         {/* Grid Kartu */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 items-start">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22 }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 items-start"
+        >
           <CardAtlet stats={athleteStats} isLoading={loading} />
 
           <CardLomba
@@ -100,7 +113,7 @@ export default function DashboardPage() {
           <div className="col-span-1 sm:col-span-2 lg:col-span-4 mt-2">
             <AlertFooter />
           </div>
-        </div>
+        </motion.div>
       </main>
     </div>
   )

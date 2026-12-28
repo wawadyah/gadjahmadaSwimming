@@ -79,6 +79,7 @@ async function main() {
       const medals = ['emas', 'silver', 'perunggu'];
 
       medalWinners.forEach((r, idx) => {
+        if (!r.registration?.athlete) return;
         const medalType = medals[idx];
         const athlete = r.registration.athlete;
         const gender = athlete.gender === 'MALE' ? 'MALE' : 'FEMALE';

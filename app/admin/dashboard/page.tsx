@@ -2,14 +2,25 @@
 
 import React, { useState, useEffect } from 'react'
 import { Icon } from '@iconify/react'
-import Image from 'next/image'
 import Link from 'next/link'
+import NumberFlow, { usePrefersReducedMotion } from '@number-flow/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { Skeleton } from '@/components/ui/loading'
+import {
+  AdminPageLayout,
+  AdminPageHeader,
+  AdminStatCard,
+  AdminPagination,
+} from '@/components/admin/ui'
+import { notify } from '@/lib/toast'
+import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
 // Struktur interface TypeScript agar sesuai dengan data API
 interface LogWasit {
   id: string
   pesan: string
   jam: string
+  tanggal?: string
 }
 
 interface DashboardData {
@@ -28,6 +39,9 @@ interface DashboardData {
   perluTindakan: {
     dokumenPerluDitinjau: number
     dokumenHarusDirevisi: number
+    pembayaranMenunggu?: number
+    estafetMenunggu?: number
+    hasilMenungguKurasi?: number
   }
   aktivitasWasit: LogWasit[]
 }
@@ -36,20 +50,32 @@ export default function AdminDashboard() {
   // State untuk menyimpan data dan status loading
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [logPage, setLogPage] = useState<number>(1)
+  const [logsPerPage, setLogsPerPage] = useState<number>(5)
+
+  const prefersReducedMotion = useReducedMotion()
+  const numberReducedMotion = usePrefersReducedMotion()
+  const disableNumberAnim = Boolean(prefersReducedMotion || numberReducedMotion)
 
   // Ambil data secara real-time saat komponen dimuat
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const response = await fetch('/api/admin/dashboard')
+        setErrorMsg(null)
+        const response = await fetchWithAuth('/api/admin/dashboard', { method: 'GET' })
         if (response.ok) {
           const result = await response.json()
           if (result.success) {
             setData(result.data)
+            return
           }
         }
+        throw new Error('Gagal memuat data dashboard admin.')
       } catch (error) {
         console.error('Gagal mengambil data dashboard:', error)
+        setErrorMsg('Gagal memuat data dashboard. Silakan muat ulang halaman.')
+        notify.error('Gagal memuat data dashboard admin.')
       } finally {
         setLoading(false)
       }
@@ -58,98 +84,88 @@ export default function AdminDashboard() {
     fetchDashboardData()
   }, [])
 
+  const allLogs = data?.aktivitasWasit ?? []
+  const totalLogPages = Math.max(1, Math.ceil(allLogs.length / logsPerPage))
+  const safeLogPage = Math.min(logPage, totalLogPages)
+  const paginatedLogs = allLogs.slice(
+    (safeLogPage - 1) * logsPerPage,
+    safeLogPage * logsPerPage
+  )
+
   return (
-    <>
-      <main className='px-4 md:pl-[290px] md:pr-8 py-6 md:py-8 w-full min-h-screen flex flex-col gap-y-6'>
-        
-        {/* Header Title & Top Right Logo */}
-        <div className='flex items-center md:items-start justify-between'>
-          <div className='flex flex-col gap-y-1.5'>
-            <h1 className='text-[28px] font-extrabold text-[#198182] tracking-tight'>Dashboard</h1>
-            <p className='text-xs text-gray-500 font-medium'>Ringkasan Informasi pendaftaran dan aktivitas tim Anda</p>
-          </div>
-          <Image src="/logo_gsc.png" alt="Logo" width={59} height={59} className="object-contain" />
+    <AdminPageLayout>
+      <AdminPageHeader title="Dashboard" showLogo={false} />
+
+      {errorMsg && (
+        <div role="alert" className='bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-3 rounded-xl'>
+          {errorMsg}
         </div>
+      )}
 
-        {/* 4 Top Cards (Statistik Statis/Dinamis Lainnya) */}
-        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
-          {/* Card 1: Total Atlet */}
-          <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
-            <div className='flex items-center gap-x-4'>
-              <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl'>
-                <Icon icon="mdi:users" />
-              </div>
-              <div className='flex flex-col'>
-                <span className='text-3xl font-extrabold text-[#198182]'>
-                  {loading ? '...' : data?.statistik.totalAtlet || 0}
-                </span>
-                <span className='text-xs font-bold text-gray-500 leading-tight'>Total Atlet<br/>Terdaftar</span>
-              </div>
-            </div>
-            <div className='bg-gray-50 rounded-lg px-3 py-2'>
-              <span className='text-[10px] font-bold text-gray-700'>Seluruh atlet dari berbagai tim</span>
-            </div>
-          </div>
+      {/* 4 Top Cards */}
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22 }}
+        className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'
+      >
+        <AdminStatCard
+          label="Total Atlet"
+          icon="mdi:users"
+          tone="info"
+          value={
+            loading ? <Skeleton className="h-7 w-16 rounded-lg" /> : (
+              <NumberFlow value={data?.statistik.totalAtlet || 0} locales="id-ID" animated={!disableNumberAnim} />
+            )
+          }
+        />
 
-          {/* Card 2: Total Manajer */}
-          <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
-            <div className='flex items-center gap-x-4'>
-              <div className='w-12 h-12 rounded-full bg-[#E8F8F0] text-[#2ECC71] flex items-center justify-center text-2xl'>
-                <Icon icon="gridicons:user" />
-              </div>
-              <div className='flex flex-col'>
-                <span className='text-3xl font-extrabold text-[#198182]'>
-                  {loading ? '...' : data?.statistik.totalManajer || 0}
+        <AdminStatCard
+          label="Manajer Terdaftar"
+          icon="gridicons:user"
+          tone="success"
+          value={
+            loading ? <Skeleton className="h-7 w-16 rounded-lg" /> : (
+              <NumberFlow value={data?.statistik.totalManajer || 0} locales="id-ID" animated={!disableNumberAnim} />
+            )
+          }
+          meta={
+            loading ? <Skeleton className="h-3.5 w-28 rounded" /> : (
+              <span className="flex items-center gap-2 tabular-nums">
+                <span className="text-[#C20003] font-semibold">
+                  <NumberFlow value={data?.statistik.manajerNonAktif || 0} locales="id-ID" animated={!disableNumberAnim} /> nonaktif
                 </span>
-                <span className='text-xs font-bold text-gray-500 leading-tight'>Manajer<br/>Terdaftar</span>
-              </div>
-            </div>
-            <div className='bg-[#FFF9E6]/50 rounded-lg px-3 py-2 flex flex-col'>
-              <span className='text-[10px] font-bold text-[#C20003]'>
-                {loading ? '...' : data?.statistik.manajerNonAktif || 0} Akun Nonaktif
+                <span className="text-gray-300">·</span>
+                <span>
+                  <NumberFlow value={data?.statistik.manajerAktif || 0} locales="id-ID" animated={!disableNumberAnim} /> aktif
+                </span>
               </span>
-              <span className='text-[10px] font-medium text-gray-600'>
-                {loading ? '...' : data?.statistik.manajerAktif || 0} Akun Aktif
-              </span>
-            </div>
-          </div>
+            )
+          }
+        />
 
-          {/* Card 3: Total Wasit */}
-          <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
-            <div className='flex items-center gap-x-4'>
-              <div className='w-12 h-12 rounded-full bg-[#FFF9E6] text-[#F39C12] flex items-center justify-center text-2xl'>
-                <Icon icon="mdi:whistle" />
-              </div>
-              <div className='flex flex-col'>
-                <span className='text-3xl font-extrabold text-[#198182]'>
-                  {loading ? '...' : data?.statistik.totalWasit || 0}
-                </span>
-                <span className='text-xs font-bold text-gray-500 leading-tight'>Total Wasit<br/>Bertugas</span>
-              </div>
-            </div>
-            <div className='bg-gray-50 rounded-lg px-3 py-2'>
-              <span className='text-[9px] font-medium text-gray-500 leading-tight block'>Seluruh juri dan wasit yang memimpin lomba</span>
-            </div>
-          </div>
+        <AdminStatCard
+          label="Total Wasit"
+          icon="mdi:whistle"
+          tone="warning"
+          value={
+            loading ? <Skeleton className="h-7 w-16 rounded-lg" /> : (
+              <NumberFlow value={data?.statistik.totalWasit || 0} locales="id-ID" animated={!disableNumberAnim} />
+            )
+          }
+        />
 
-          {/* Card 4: Klub Berpartisipasi */}
-          <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4 justify-between'>
-            <div className='flex items-center gap-x-4'>
-              <div className='w-12 h-12 rounded-full bg-[#E6F3F3] text-[#198182] flex items-center justify-center text-2xl'>
-                <Icon icon="mdi:flag-variant" />
-              </div>
-              <div className='flex flex-col'>
-                <span className='text-3xl font-extrabold text-[#198182]'>
-                  {loading ? '...' : data?.statistik.totalKlub || 0}
-                </span>
-                <span className='text-xs font-bold text-gray-500 leading-tight'>Klub / Tim<br/>Berpartisipasi</span>
-              </div>
-            </div>
-            <div className='bg-gray-50 rounded-lg px-3 py-2'>
-              <span className='text-[9px] font-medium text-gray-500 leading-tight block'>Jumlah institusi, sekolah, atau klub yang mendaftar</span>
-            </div>
-          </div>
-        </div>
+        <AdminStatCard
+          label="Klub / Tim"
+          icon="mdi:flag-variant"
+          tone="info"
+          value={
+            loading ? <Skeleton className="h-7 w-16 rounded-lg" /> : (
+              <NumberFlow value={data?.statistik.totalKlub || 0} locales="id-ID" animated={!disableNumberAnim} />
+            )
+          }
+        />
+      </motion.div>
 
         {/* Main Content Grid */}
         <div className='grid grid-cols-1 lg:grid-cols-2 gap-6 items-start'>
@@ -157,13 +173,12 @@ export default function AdminDashboard() {
           {/* Left Panel: Aktivitas Wasit (Dinamis) */}
           <div className='col-span-1 lg:col-span-1 flex flex-col gap-y-4'>
             <h2 className='text-lg font-bold text-gray-900 ml-1'>Aktivitas Wasit</h2>
-            <div className='bg-white rounded-2xl p-6 border border-gray-100 drop-shadow-gsc flex flex-col'>
-              
-              <div className='flex flex-col gap-y-6'>
+            <div className='gsc-card overflow-hidden flex flex-col'>
+              <div className='p-6 flex flex-col gap-y-5 min-h-[280px]'>
                 {loading ? (
                   // Skeleton Loading saat data sedang diambil
-                  [1, 2, 3].map((n) => (
-                    <div key={n} className='animate-pulse flex items-start gap-x-4 pb-4 border-b border-gray-50'>
+                  [1, 2, 3, 4, 5].map((n) => (
+                    <div key={n} className='animate-pulse flex items-start gap-x-4 pb-4 border-b border-gray-50 last:border-0 last:pb-0'>
                       <div className='w-10 h-10 bg-gray-200 rounded-xl flex-shrink-0'></div>
                       <div className='flex-1 space-y-2 py-1'>
                         <div className='h-3 bg-gray-200 rounded w-3/4'></div>
@@ -171,33 +186,56 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                   ))
-                ) : data && data.aktivitasWasit.length > 0 ? (
-                  // 💡 PANGGIL DATA LOG WASIT DI SINI
-                  data.aktivitasWasit.map((log) => (
-                    <div key={log.id} className='flex items-start gap-x-4 border-b border-gray-50 pb-4 last:border-0 last:pb-0'>
-                      <div className='w-10 h-10 rounded-xl bg-[#DFFFFF] flex items-center justify-center text-[#198182] text-xl flex-shrink-0'>
-                        <Icon icon="fa7-solid:file-import" />
-                      </div>
-                      <div className='flex flex-col flex-1 mt-0.5'>
-                        <p className='text-[13px] font-bold text-gray-800 leading-tight'>
-                          {log.pesan}
-                        </p>
-                        <p className='text-[11px] text-gray-500 font-medium mt-1'>Batas komplain pertandingan hanya 15 Menit!</p>
-                      </div>
-                      <span className='text-[11px] font-bold text-gray-900 mt-1'>{log.jam}</span>
-                    </div>
-                  ))
+                ) : paginatedLogs.length > 0 ? (
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`${safeLogPage}-${logsPerPage}`}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16 }}
+                      className='flex flex-col gap-y-4'
+                    >
+                      {paginatedLogs.map((log) => (
+                        <div key={log.id} className='flex items-start gap-x-3.5 border-b border-gray-100/80 pb-3.5 last:border-0 last:pb-0'>
+                          <div className='w-9 h-9 rounded-xl bg-[#DFFFFF] flex items-center justify-center text-[#198182] text-lg flex-shrink-0'>
+                            <Icon icon="fa7-solid:file-import" />
+                          </div>
+                          <div className='flex flex-col flex-1 mt-0.5 min-w-0'>
+                            <p className='text-[13px] font-bold text-gray-800 leading-snug'>
+                              {log.pesan}
+                            </p>
+                          </div>
+                          <div className='flex flex-col items-end shrink-0 mt-0.5 tabular-nums'>
+                            <span className='text-[11px] font-bold text-gray-900'>{log.jam}</span>
+                            {log.tanggal && (
+                              <span className='text-[10px] font-medium text-gray-400'>{log.tanggal}</span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </motion.div>
+                  </AnimatePresence>
                 ) : (
-                  <p className='text-xs text-gray-400 text-center py-4'>Belum ada aktivitas wasit hari ini.</p>
+                  <p className='text-xs text-gray-400 text-center py-8'>Belum ada aktivitas wasit tercatat.</p>
                 )}
               </div>
 
-              {/* Pagination Arrows */}
-              <div className='flex justify-end gap-x-4 mt-6 pt-4 border-t border-gray-100'>
-                <button className='text-gray-400 hover:text-[#198182] transition-colors cursor-pointer'><Icon icon="mdi:chevron-left" className='text-xl' /></button>
-                <button className='text-[#198182] hover:opacity-80 transition-opacity cursor-pointer'><Icon icon="mdi:chevron-right" className='text-xl' /></button>
-              </div>
-
+              {!loading && allLogs.length > 0 && (
+                <AdminPagination
+                  currentPage={safeLogPage}
+                  totalPages={totalLogPages}
+                  totalItems={allLogs.length}
+                  pageSize={logsPerPage}
+                  onPageChange={setLogPage}
+                  onPageSizeChange={(size) => {
+                    setLogsPerPage(size)
+                    setLogPage(1)
+                  }}
+                  pageSizeOptions={[3, 5, 10]}
+                  sticky={false}
+                />
+              )}
             </div>
           </div>
 
@@ -207,7 +245,7 @@ export default function AdminDashboard() {
             {/* Laporan Singkat */}
             <div className='flex flex-col gap-y-3'>
               <h2 className='text-lg font-bold text-gray-900 ml-1'>Laporan Singkat</h2>
-              <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-4'>
+              <div className='gsc-card p-5 flex flex-col gap-y-4'>
                 <div className='flex items-center justify-between gap-x-2'>
                   
                   {/* Item 1 */}
@@ -216,9 +254,11 @@ export default function AdminDashboard() {
                       <Icon icon="mdi:account-group" />
                     </div>
                     <div className='flex flex-col'>
-                      <span className='text-3xl md:text-[34px] font-bold text-[#198182] leading-none mb-1 tracking-tight'>
-                        {loading ? '...' : data?.laporanSingkat.totalPendaftaran || 0}
-                      </span>
+                      <div className='text-3xl md:text-[34px] font-bold text-[#198182] leading-none mb-1 tracking-tight tabular-nums'>
+                        {loading ? <Skeleton className="h-8 w-16 rounded-lg mb-1" /> : (
+                          <NumberFlow value={data?.laporanSingkat.totalPendaftaran || 0} locales="id-ID" animated={!disableNumberAnim} />
+                        )}
+                      </div>
                       <span className='text-[10px] md:text-[11px] text-[#198182] leading-tight'>
                         Total Pendaftaran<br/><span className='font-bold'>Nomor Lomba</span>
                       </span>
@@ -236,12 +276,19 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                     <div className='flex flex-col'>
-                      <span className='text-[10px] md:text-[11px] font-bold text-gray-800 leading-none mb-1'>Nomor Lomba</span>
-                      <span className='text-lg md:text-[22px] font-bold text-[#198182] tracking-tight leading-none mb-1.5' title={loading ? 'Rp...' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(data?.laporanSingkat.totalUangTerverifikasi || 0)}>
-                        {loading ? 'Rp...' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(data?.laporanSingkat.totalUangTerverifikasi || 0)}
-                      </span>
-                      <span className='bg-[#198182] hover:bg-[#124747] transition-colors cursor-pointer text-white text-[9px] font-bold px-2 py-1 rounded flex items-center gap-x-1 w-fit shadow-sm'>
-                        <Icon icon="mdi:swap-horizontal" className='text-xs' /> Terverifikasi
+                      <span className='text-[10px] md:text-[11px] font-bold text-gray-600 leading-none mb-1'>Pembayaran Terverifikasi</span>
+                      <div className='text-lg md:text-[22px] font-bold text-[#198182] tracking-tight leading-none mb-1.5 tabular-nums' title={loading ? 'Memuat...' : new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(data?.laporanSingkat.totalUangTerverifikasi || 0)}>
+                        {loading ? <Skeleton className="h-6 w-28 rounded-lg mb-1" /> : (
+                          <NumberFlow
+                            value={data?.laporanSingkat.totalUangTerverifikasi || 0}
+                            locales="id-ID"
+                            format={{ style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }}
+                            animated={!disableNumberAnim}
+                          />
+                        )}
+                      </div>
+                      <span className='bg-[#E8F8F0] text-[#2ECC71] text-[10px] font-bold px-2.5 py-0.5 rounded-full w-fit'>
+                        Lunas
                       </span>
                     </div>
                   </div>
@@ -250,10 +297,11 @@ export default function AdminDashboard() {
                 <div className='border-t border-gray-100 mt-2 mb-1'></div>
                 
                 <button 
+                  type="button"
                   onClick={() => window.open('/api/export-excel', '_blank')}
-                  className='w-full bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-x-2 cursor-pointer'
+                  className='w-full h-10 bg-[#198182] hover:bg-[#124747] text-white text-xs font-bold rounded-xl transition-colors flex items-center justify-center gap-x-2 cursor-pointer'
                 >
-                  <Icon icon="mdi:file-excel-box" className="text-base" /> Export Data Excel
+                  <Icon icon="mdi:file-excel-box" className="text-base" /> Unduh Data Excel
                 </button>
               </div>
             </div>
@@ -261,50 +309,70 @@ export default function AdminDashboard() {
             {/* Perlu Tindakan */}
             <div className='flex flex-col gap-y-3'>
               <h2 className='text-lg font-bold text-gray-900 ml-1'>Perlu Tindakan</h2>
-              <div className='bg-white rounded-2xl p-5 border border-gray-100 drop-shadow-gsc flex flex-col gap-y-3'>
-                
-                {/* Yellow Alert 1 */}
-                <Link href="/admin/verif-docs" className='bg-[#FFF9E6] border border-[#FDEBD0] rounded-xl p-3.5 flex items-center justify-between cursor-pointer hover:shadow-sm transition-all'>
-                  <div className='flex items-center gap-x-3'>
-                    <div className='w-8 h-8 rounded-full bg-[#FAD7A1] text-[#D35400] flex items-center justify-center text-lg flex-shrink-0'>
-                      <Icon icon="ion:document" />
+              <div className='gsc-card p-5 flex flex-col gap-y-2.5'>
+                {[
+                  {
+                    href: '/admin/verif-docs',
+                    icon: 'ion:document',
+                    count: data?.perluTindakan.dokumenPerluDitinjau ?? 0,
+                    label: 'Dokumen Menunggu',
+                    wrap: 'bg-[#FFF9E6] border-[#FDEBD0] hover:bg-[#FFF5D6]',
+                    badge: 'bg-[#FAD7A1] text-[#D35400]',
+                    arrow: 'text-[#D35400]',
+                  },
+                  {
+                    href: '/admin/verif-docs',
+                    icon: 'ion:document',
+                    count: data?.perluTindakan.dokumenHarusDirevisi ?? 0,
+                    label: 'Dokumen Perlu Revisi',
+                    wrap: 'bg-[#FCE8E6] border-[#FADBD8] hover:bg-[#FADBD8]/70',
+                    badge: 'bg-[#F5B7B1] text-[#C20003]',
+                    arrow: 'text-[#C20003]',
+                  },
+                  {
+                    href: '/admin/verif-payment',
+                    icon: 'mdi:cash-clock',
+                    count: data?.perluTindakan.pembayaranMenunggu ?? 0,
+                    label: 'Pembayaran Menunggu',
+                    wrap: 'bg-[#FFF9E6] border-[#FDEBD0] hover:bg-[#FFF5D6]',
+                    badge: 'bg-[#FAD7A1] text-[#D35400]',
+                    arrow: 'text-[#D35400]',
+                  },
+                  {
+                    href: '/admin/hasil-acara',
+                    icon: 'mdi:trophy-outline',
+                    count: data?.perluTindakan.hasilMenungguKurasi ?? 0,
+                    label: 'Hasil Menunggu Kurasi',
+                    wrap: 'bg-[#E6F3F3] border-[#CBE7E7] hover:bg-[#D9EFEF]',
+                    badge: 'bg-[#BFE3E3] text-[#124747]',
+                    arrow: 'text-[#198182]',
+                  },
+                ].map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={`border rounded-xl p-3 flex items-center justify-between cursor-pointer transition-colors ${item.wrap}`}
+                  >
+                    <div className='flex items-center gap-x-3'>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-base flex-shrink-0 ${item.badge}`}>
+                        <Icon icon={item.icon} />
+                      </div>
+                      <div className='text-xs font-bold text-gray-900 tabular-nums'>
+                        {loading ? <Skeleton className="h-3.5 w-36 rounded inline-block" /> : (
+                          <><NumberFlow value={item.count} locales="id-ID" animated={!disableNumberAnim} /> {item.label}</>
+                        )}
+                      </div>
                     </div>
-                    <div className='flex flex-col'>
-                      <span className='text-[11px] font-bold text-gray-900'>
-                        {loading ? '...' : data?.perluTindakan.dokumenPerluDitinjau || 0} Dokumen Atlet Perlu Ditinjau
-                      </span>
-                      <span className='text-[9px] font-medium text-gray-600'>Segera verifikasi dokumen atlet terbaru</span>
-                    </div>
-                  </div>
-                  <Icon icon="mdi:arrow-right" className='text-[#D35400]' />
-                </Link>
-
-                {/* Red Alert 1 */}
-                <Link href="/admin/verif-docs" className='bg-[#FCE8E6] border border-[#FADBD8] rounded-xl p-3.5 flex items-center justify-between cursor-pointer hover:shadow-sm transition-all'>
-                  <div className='flex items-center gap-x-3'>
-                    <div className='w-8 h-8 rounded-full bg-[#F5B7B1] text-[#C20003] flex items-center justify-center text-lg flex-shrink-0'>
-                      <Icon icon="ion:document" />
-                    </div>
-                    <div className='flex flex-col'>
-                      <span className='text-[11px] font-bold text-gray-900'>
-                        {loading ? '...' : data?.perluTindakan.dokumenHarusDirevisi || 0} Dokumen Atlet Harus Direvisi
-                      </span>
-                      <span className='text-[9px] font-medium text-gray-600'>Pantau Atlet yang Harus Merevisi Dokumen</span>
-                    </div>
-                  </div>
-                  <Icon icon="mdi:arrow-right" className='text-[#C20003]' />
-                </Link>
-
+                    <Icon icon="mdi:arrow-right" className={item.arrow} />
+                  </Link>
+                ))}
               </div>
             </div>
 
           </div>
         </div>
 
-      </main>
-    
-  
-    </>
+    </AdminPageLayout>
   )
 }
 

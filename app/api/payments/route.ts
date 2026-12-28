@@ -21,8 +21,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
+import { canManageAthlete, resolveAthleteAccess } from '@/lib/athleteAuth'
+import { checkRegistrationOpen } from '@/lib/registrationWindow'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function extractToken(req: NextRequest): string {
   const authHeader = req.headers.get('authorization')
@@ -34,7 +36,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
   const token = extractToken(req)
   if (!token) return null
   try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
+    return jwt.verify(token, getJwtSecret()) as { id: string; role: string }
   } catch {
     return null
   }
@@ -64,22 +66,43 @@ function buildInvoiceKey(payment: { manager_id: string; invoice_number: string |
 // dilakukan di aplikasi (bukan murni groupBy SQL) karena kunci invoice
 // adalah hasil kombinasi manager_id+invoice_number dengan fallback khusus
 // untuk data lama — bukan struktur native di database.
-async function computeGlobalSummary(whereClause: any) {
-  const allPayments = await prisma.payment.findMany({
-    where: whereClause,
-    select: {
-      manager_id: true,
-      invoice_number: true,
-      submitted_at: true,
-      status: true,
-      amount: true,
-      registration: {
-        select: {
-          category: { select: { distance_meters: true, gender: true } },
+function mapRelayPaymentStatusToUnified(status: string): 'PENDING' | 'SUCCESS' | 'REJECTED' {
+  switch (status) {
+    case 'PAID':
+      return 'SUCCESS'
+    case 'REJECTED':
+      return 'REJECTED'
+    case 'PENDING_VERIFICATION':
+    default:
+      return 'PENDING'
+  }
+}
+
+async function computeGlobalSummary(whereClause: any, relayWhereClause: any) {
+  const [allPayments, allRelayPayments] = await Promise.all([
+    prisma.payment.findMany({
+      where: whereClause,
+      select: {
+        manager_id: true,
+        invoice_number: true,
+        submitted_at: true,
+        status: true,
+        amount: true,
+        registration: {
+          select: {
+            category: { select: { distance_meters: true, gender: true } },
+          },
         },
       },
-    },
-  })
+    }),
+    prisma.relayPayment.findMany({
+      where: relayWhereClause,
+      select: {
+        status: true,
+        amount: true,
+      },
+    }),
+  ])
 
   const invoiceStatusMap = new Map<string, Set<string>>()
 
@@ -116,6 +139,18 @@ async function computeGlobalSummary(whereClause: any) {
     else pendingIndividualCount++
   }
 
+  for (const rp of allRelayPayments) {
+    if (rp.status === 'PENDING_VERIFICATION') {
+      pendingCount++
+      pendingRelayCount++
+      pendingTotalAmount += Number(rp.amount)
+    } else if (rp.status === 'REJECTED') {
+      revisiCount++
+    } else if (rp.status === 'PAID') {
+      verifiedCount++
+    }
+  }
+
   return {
     pending_count: pendingCount,
     revisi_count: revisiCount,
@@ -138,11 +173,11 @@ export async function GET(req: NextRequest) {
     const statusFilter = searchParams.get('status') // PENDING | SUCCESS | FAILED | REJECTED | null
 
     const whereClause = decoded.role === 'MANAGER' ? { manager_id: decoded.id } : {}
+    const relayWhereClause = decoded.role === 'MANAGER' ? { payer_user_id: decoded.id } : {}
 
-    // Query list (dibatasi `limit`, untuk tampilan) dan query summary
-    // (TANPA limit, untuk angka 4 card) dijalankan PARALEL — saling
-    // independen, summary tidak terpengaruh oleh limit/filter status list.
-    const [payments, summary] = await Promise.all([
+    // Query list (dibatasi `limit`, untuk tampilan), relay payments, dan query summary
+    // (TANPA limit, untuk angka 4 card) dijalankan PARALEL.
+    const [payments, relayPayments, summary] = await Promise.all([
       prisma.payment.findMany({
         where: whereClause,
         take: limit,
@@ -161,7 +196,38 @@ export async function GET(req: NextRequest) {
           },
         },
       }),
-      computeGlobalSummary(whereClause),
+      prisma.relayPayment.findMany({
+        where: relayWhereClause,
+        take: limit,
+        orderBy: { submitted_at: 'desc' },
+        include: {
+          payer: { select: { id: true, name: true, phone: true } },
+          relay_team: {
+            select: {
+              id: true,
+              team_name: true,
+              invite_code: true,
+              participation_type: true,
+              event_number: {
+                select: {
+                  event_number: true,
+                  name: true,
+                  stroke: true,
+                  distance_meters: true,
+                },
+              },
+              members: {
+                where: { membership_status: 'CONFIRMED' },
+                select: {
+                  athlete: { select: { full_name: true, institution: true } },
+                },
+                orderBy: { created_at: 'asc' },
+              },
+            },
+          },
+        },
+      }),
+      computeGlobalSummary(whereClause, relayWhereClause),
     ])
 
     // ── Grouping ────────────────────────────────────────────────────────────
@@ -224,7 +290,7 @@ export async function GET(req: NextRequest) {
     // `summary` (4 card ringkasan) SUDAH dihitung terpisah di atas lewat
     // computeGlobalSummary() — TIDAK dihitung ulang dari sini, supaya tidak
     // ikut terbatasi oleh `limit` query list ini.
-    const allInvoices = Array.from(invoiceMap.values()).map((invoice) => {
+    const regularInvoices = Array.from(invoiceMap.values()).map((invoice) => {
       const statuses = new Set<string>(invoice.payments.map((p: any) => p.status))
       let status = 'SUCCESS'
       if (statuses.has('PENDING')) {
@@ -236,12 +302,65 @@ export async function GET(req: NextRequest) {
       } else {
         status = [...statuses][0] || 'SUCCESS'
       }
+      invoice.payment_kind = 'REGULAR'
       invoice.status = status
       invoice.total_amount = Math.floor(invoice.total_amount / 1000) * 1000 // Menghilangkan 3 digit kode unik
       // Daftar status unik disertakan agar frontend bisa menampilkan breakdown bila perlu
       invoice.status_breakdown = [...statuses]
       return invoice
     })
+
+    const mappedRelayInvoices = relayPayments.map((rp) => {
+      const unifiedStatus = mapRelayPaymentStatusToUnified(rp.status)
+      const memberNames = rp.relay_team.members.map((m) => m.athlete.full_name)
+      const uniqueInstitutions = Array.from(
+        new Set(rp.relay_team.members.map((m) => m.athlete.institution).filter(Boolean))
+      )
+      const teamLabel = memberNames.length > 0
+        ? `${rp.relay_team.team_name} (${memberNames.join(', ')})`
+        : rp.relay_team.team_name
+      const amount = Number(rp.amount)
+
+      return {
+        invoice_key: `relay::${rp.id}`,
+        invoice_number: rp.invoice_number,
+        payment_kind: 'RELAY',
+        relay_payment_id: rp.id,
+        relay_team_id: rp.relay_team.id,
+        relay_team_name: rp.relay_team.team_name,
+        participation_type: rp.relay_team.participation_type,
+        manager: rp.payer,
+        screenshot_path: rp.screenshot_path,
+        submitted_at: rp.submitted_at,
+        status: unifiedStatus,
+        status_breakdown: [unifiedStatus],
+        total_amount: amount,
+        total_athletes: Math.max(rp.relay_team.members.length, 4),
+        total_categories: 1,
+        total_individual: 0,
+        total_relay: 1,
+        payments: [
+          {
+            id: rp.id,
+            registration_id: rp.relay_team.id,
+            payment_kind: 'RELAY',
+            amount,
+            status: unifiedStatus,
+            rejection_reason: rp.rejection_reason,
+            screenshot_path: rp.screenshot_path,
+            submitted_at: rp.submitted_at,
+            athlete_name: teamLabel,
+            institution: uniqueInstitutions.join(' / ') || '-',
+            category_name: `No. ${rp.relay_team.event_number.event_number} — ${rp.relay_team.event_number.name}`,
+            stroke: rp.relay_team.event_number.stroke,
+            distance_meters: rp.relay_team.event_number.distance_meters,
+            bib_number: rp.relay_team.invite_code,
+          },
+        ],
+      }
+    })
+
+    const allInvoices = [...regularInvoices, ...mappedRelayInvoices]
 
     // ── Filter LIST berdasarkan tab aktif (TIDAK memengaruhi summary di atas) ──
     // PENTING: filter berdasarkan APAKAH INVOICE MEMILIKI payment dengan
@@ -348,6 +467,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
     }
 
+    const regWindow = await checkRegistrationOpen()
+    if (!regWindow.open) {
+      return NextResponse.json(
+        { message: regWindow.message || 'Pendaftaran telah ditutup oleh panitia.' },
+        { status: 403 }
+      )
+    }
+
     const body = await req.json()
     const { registration_ids, screenshot_path, amount } = body
 
@@ -359,6 +486,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'screenshot_path wajib diisi' }, { status: 400 })
     }
 
+    const uniqueRegistrationIds = Array.from(
+      new Set(
+        registration_ids.filter(
+          (id): id is string => typeof id === 'string' && id.trim().length > 0
+        )
+      )
+    )
+    if (uniqueRegistrationIds.length !== registration_ids.length) {
+      return NextResponse.json(
+        { message: 'Daftar registration_ids tidak valid atau duplikat' },
+        { status: 400 }
+      )
+    }
+
     // Generate Invoice Number
     const timestamp = new Date().toISOString().slice(0, 10).replace(/-/g, '')
     const uniqueSuffix = Math.floor(100000 + Math.random() * 900000)
@@ -366,38 +507,104 @@ export async function POST(req: NextRequest) {
 
     // Hitung nominal per item (pastikan dikonversi ke tipe data Number/Float untuk Prisma)
     const totalAmount = amount ? Number(amount) : 0
-    const baseItemAmount = Math.floor(totalAmount / registration_ids.length)
-    const remainder = totalAmount % registration_ids.length
+    const baseItemAmount = Math.floor(totalAmount / uniqueRegistrationIds.length)
+    const remainder = totalAmount % uniqueRegistrationIds.length
+
+    class PaymentValidationError extends Error {
+      status: number
+      constructor(message: string, status: number) {
+        super(message)
+        this.status = status
+      }
+    }
 
     // Jalankan database transaction
-    await prisma.$transaction(async (tx) => {
-      // 1. Create rows di tabel Payment
-      for (let i = 0; i < registration_ids.length; i++) {
-        const regId = registration_ids[i]
-        // Tambahkan sisa bagi (remainder) ke item pertama agar total_amount presisi 100%
-        const finalAmount = i === 0 ? baseItemAmount + remainder : baseItemAmount
-
-        await tx.payment.create({
-          data: {
-            registration_id: regId,
-            manager_id: decoded.id,
-            invoice_number: invoiceNumber,
-            amount: finalAmount, // Prisma Decimal/Float menerima format Number JS
-            screenshot_path: screenshot_path,
-            status: 'PENDING',
-            submitted_at: new Date(),
+    try {
+      await prisma.$transaction(async (tx) => {
+        const registrations = await tx.registration.findMany({
+          where: { id: { in: uniqueRegistrationIds } },
+          include: {
+            payment: { select: { id: true } },
+            athlete: {
+              select: {
+                id: true,
+                manager_id: true,
+                relationships: {
+                  where: { user_id: decoded.id, is_active: true },
+                  select: { user_id: true, permission: true, is_active: true },
+                },
+              },
+            },
           },
         })
-      }
 
-      // 2. Update status di tabel Registration
-      // Catatan: Jika di schema Anda statusnya menggunakan enum capital, 
-      // pastikan nilainya sesuai (misal: 'PENDING' atau 'PENDING_APPROVAL')
-      await tx.registration.updateMany({
-        where: { id: { in: registration_ids } },
-        data: { status: 'PENDING' }, 
+        if (registrations.length !== uniqueRegistrationIds.length) {
+          throw new PaymentValidationError(
+            'Sebagian atau seluruh registration_ids tidak ditemukan',
+            404
+          )
+        }
+
+        const isAdmin = decoded.role === 'ADMIN' || decoded.role === 'SUPER_ADMIN'
+        for (const reg of registrations) {
+          if (reg.payment) {
+            throw new PaymentValidationError(
+              `Registrasi ${reg.id} sudah memiliki pembayaran`,
+              400
+            )
+          }
+          if (!isAdmin) {
+            if (decoded.role !== 'MANAGER') {
+              throw new PaymentValidationError('Forbidden', 403)
+            }
+            const access = resolveAthleteAccess({
+              managerId: reg.athlete.manager_id,
+              userId: decoded.id,
+              relationships: reg.athlete.relationships,
+            })
+            if (!canManageAthlete(access)) {
+              throw new PaymentValidationError(
+                'Forbidden: Anda tidak memiliki kewenangan mengelola atlet pada salah satu registrasi',
+                403
+              )
+            }
+          }
+        }
+
+        // 1. Create rows di tabel Payment
+        for (let i = 0; i < uniqueRegistrationIds.length; i++) {
+          const regId = uniqueRegistrationIds[i]
+          // Tambahkan sisa bagi (remainder) ke item pertama agar total_amount presisi 100%
+          const finalAmount = i === 0 ? baseItemAmount + remainder : baseItemAmount
+
+          await tx.payment.create({
+            data: {
+              registration_id: regId,
+              manager_id: decoded.id,
+              invoice_number: invoiceNumber,
+              amount: finalAmount,
+              screenshot_path: screenshot_path,
+              status: 'PENDING',
+              submitted_at: new Date(),
+            },
+          })
+        }
+
+        // 2. Update status di tabel Registration
+        await tx.registration.updateMany({
+          where: { id: { in: uniqueRegistrationIds } },
+          data: { status: 'PENDING' },
+        })
       })
-    })
+    } catch (txErr) {
+      if (txErr instanceof PaymentValidationError) {
+        return NextResponse.json(
+          { success: false, message: txErr.message },
+          { status: txErr.status }
+        )
+      }
+      throw txErr
+    }
 
     return NextResponse.json({
       success: true,

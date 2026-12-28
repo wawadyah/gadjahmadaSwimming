@@ -22,7 +22,7 @@ export interface HeatAssignment<T> {
   registration: T
 }
 
-function seedTimeToSortableCentis(seedTime: string | null | undefined): number {
+export function seedTimeToSortableCentis(seedTime: string | null | undefined): number {
   const formatted = formatSeedTime(seedTime)
   if (formatted === '59:99:99') return Number.MAX_SAFE_INTEGER
   const parsed = parseSwimTimeToCentiseconds(formatted)

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { checkRateLimit, getClientIpKey, rateLimitExceededResponse } from '@/lib/rateLimit'
 import bcrypt from 'bcryptjs'
 
 export async function POST(req: Request) {
@@ -8,6 +9,15 @@ export async function POST(req: Request) {
 
     if (!email || !password || !otp) {
       return NextResponse.json({ error: 'Semua data wajib diisi' }, { status: 400 })
+    }
+
+    const rl = checkRateLimit(
+      `reset-password:${getClientIpKey(req)}:${String(email).trim().toLowerCase()}`,
+      10,
+      15 * 60 * 1000
+    )
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(rl.retryAfterSeconds)
     }
 
     // 1. Verifikasi OTP

@@ -1,6 +1,7 @@
 'use client'
 import React, { useState, useRef } from 'react'
 import { Icon } from '@iconify/react'
+import { notify } from '@/lib/toast'
 
 export interface AthleteFileItem {
   doc_type: 'STUDENT_CARD' | 'CERTIFICATE'
@@ -56,11 +57,11 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
 
   const validateAndSetFile = (athleteIndex: number, fileIndex: number, file: File | null) => {
     if (file && file.type !== 'application/pdf') {
-      alert('Hanya file PDF yang diperbolehkan untuk dokumen ini.')
+      notify.warning('Hanya file PDF yang diperbolehkan untuk dokumen ini.')
       return
     }
     if (file && file.size > 5 * 1024 * 1024) {
-      alert('Ukuran maksimal file adalah 5MB.')
+      notify.warning('Ukuran maksimal file adalah 5MB.')
       return
     }
     handleFileChange(athleteIndex, fileIndex, file)
@@ -113,15 +114,16 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
 
   const handleFinalSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (isLoading) return
     const hasEmptyField = athletes.some(a => !a.fullName.trim() || !a.age || !a.student_id.trim())
     if (hasEmptyField) {
-      alert('Harap lengkapi nama, umur, dan NIS/NIM setiap atlet!')
+      notify.warning('Harap lengkapi nama, umur, dan NIS/NIM setiap atlet.')
       return
     }
 
     const hasMissingFiles = athletes.some(a => a.files.some(f => !f.file))
     if (hasMissingFiles) {
-      alert('Harap unggah seluruh dokumen persyaratan (Surat Keterangan & Akta Kelahiran) untuk setiap atlet!')
+      notify.warning('Harap unggah seluruh dokumen persyaratan (Surat Keterangan & Akta Kelahiran) untuk setiap atlet.')
       return
     }
     onSubmit(athletes)
@@ -148,14 +150,13 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
       <div 
         ref={scrollRef}
         onScroll={handleScroll}
-        className="w-full flex overflow-x-auto snap-x snap-mandatory gap-x-8 hide-scrollbar scroll-smooth relative z-10 pt-4 pb-28"
-        style={{ paddingLeft: 'calc(50% - 280px)', paddingRight: 'calc(50% - 280px)' }}
+        className="w-full flex overflow-x-auto snap-x snap-mandatory gap-x-4 sm:gap-x-8 hide-scrollbar scroll-smooth relative z-10 pt-4 pb-28 px-4 sm:px-[max(1rem,calc(50%-280px))]"
       >
         {athletes.map((athlete, index) => {
           const isActive = index === activeIndex
           return (
             <div key={athlete.id}
-              className={`w-full max-w-[560px] shrink-0 snap-center rounded-[24px] p-8 flex flex-col transition-all duration-500 ease-out border ${
+              className={`w-full max-w-[560px] shrink-0 snap-center rounded-[24px] p-5 sm:p-8 flex flex-col transition-all duration-500 ease-out border ${
                 isActive 
                   ? 'bg-white shadow-[0_12px_40px_rgba(0,0,0,0.06)] border-transparent scale-100 opacity-100 z-20' 
                   : 'bg-white/60 border-gray-100 scale-[0.85] opacity-40 z-10 pointer-events-none'
@@ -258,22 +259,22 @@ export default function FormDokumen({ onBack, onSubmit, isLoading }: FormDokumen
       </div>
 
       {/* Floating Action Buttons */}
-      <div className="fixed bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-x-4 z-50 pointer-events-auto shadow-2xl rounded-xl p-1 bg-white/70 backdrop-blur-md border border-white/40">
+      <div className="fixed bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 flex flex-wrap sm:flex-nowrap items-center justify-center gap-2 sm:gap-x-4 z-50 pointer-events-auto shadow-2xl rounded-xl p-1.5 bg-white/80 backdrop-blur-md border border-white/40 w-[calc(100%-2rem)] sm:w-auto max-w-2xl">
         
         {onBack && (
-          <button type="button" onClick={onBack}
-            className="bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center gap-x-2 px-6 py-3.5 rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer hover:-translate-y-0.5">
+          <button type="button" onClick={onBack} disabled={isLoading}
+            className="min-h-11 bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center gap-x-2 px-4 sm:px-6 py-3 rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer hover:-translate-y-0.5 disabled:opacity-50">
             <Icon icon="mdi:chevron-left" className="text-lg" /> Kembali
           </button>
         )}
 
-        <button type="button" onClick={handleAddAthlete}
-          className="bg-[#198182] hover:bg-[#124747] text-white flex items-center gap-x-2 px-6 py-3.5 rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer hover:-translate-y-0.5">
+        <button type="button" onClick={handleAddAthlete} disabled={isLoading}
+          className="min-h-11 bg-[#198182] hover:bg-[#124747] text-white flex items-center justify-center gap-x-2 px-4 sm:px-6 py-3 rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer hover:-translate-y-0.5 disabled:opacity-50">
           <Icon icon="mdi:plus" className="text-lg" /> Tambah Daftar Atlet
         </button>
 
-        <button type="submit" disabled={isLoading}
-          className="bg-white hover:bg-gray-50 text-[#198182] flex items-center gap-x-2 px-6 py-3.5 rounded-xl text-xs font-bold transition-all shadow-md disabled:opacity-50 cursor-pointer hover:-translate-y-0.5">
+        <button type="submit" disabled={isLoading} aria-busy={isLoading}
+          className="min-h-11 bg-white hover:bg-gray-50 text-[#198182] border border-[#198182]/20 flex items-center justify-center gap-x-2 px-4 sm:px-6 py-3 rounded-xl text-xs font-bold transition-all shadow-md disabled:opacity-50 cursor-pointer hover:-translate-y-0.5">
           <Icon icon="mdi:content-save-outline" className="text-lg" />
           {isLoading ? 'Menyimpan...' : 'Simpan Daftar Atlet'}
         </button>

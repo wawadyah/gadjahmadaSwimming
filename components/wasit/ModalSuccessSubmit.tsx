@@ -1,6 +1,7 @@
 'use client'
 import React from 'react'
 import { Icon } from '@iconify/react'
+import { AppDialog } from '@/components/ui/overlays'
 
 interface ModalSuccessSubmitProps {
   isOpen: boolean;
@@ -9,20 +10,17 @@ interface ModalSuccessSubmitProps {
 }
 
 export default function ModalSuccessSubmit({ isOpen, onClose, heatInfo }: ModalSuccessSubmitProps) {
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white w-full max-w-[400px] rounded-3xl p-8 shadow-2xl relative flex flex-col items-center gap-y-6 animate-in fade-in zoom-in-95 duration-200 text-center">
-        
-        <button 
-          onClick={onClose}
-          className="absolute right-6 top-6 text-gray-400 hover:text-gray-900 transition-colors"
-        >
-          <Icon icon="mdi:close" className="text-xl font-bold" />
-        </button>
-
-        <div className="w-24 h-24 bg-[#2ECC71] rounded-full flex items-center justify-center text-white mt-4 shadow-lg shadow-[#2ECC71]/30">
+    <AppDialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+      title="Data Berhasil Dikirim"
+      size="sm"
+    >
+      <div className="flex flex-col items-center gap-y-5 text-center py-2">
+        <div className="w-24 h-24 bg-[#2ECC71] rounded-full flex items-center justify-center text-white mt-2 shadow-lg shadow-[#2ECC71]/30">
           <Icon icon="mdi:check-decagram" className="text-6xl" />
         </div>
 
@@ -30,14 +28,14 @@ export default function ModalSuccessSubmit({ isOpen, onClose, heatInfo }: ModalS
           Data {heatInfo} berhasil dikirim!
         </h3>
 
-        <button 
+        <button
+          type="button"
           onClick={onClose}
-          className="bg-[#198182] hover:bg-[#124747] text-white font-bold text-xs py-3 px-8 rounded-xl transition-colors cursor-pointer shadow-md mt-2"
+          className="w-full sm:w-auto min-h-11 bg-[#198182] hover:bg-[#124747] text-white font-bold text-xs py-3 px-8 rounded-xl transition-colors cursor-pointer shadow-md mt-1"
         >
           Lihat Data
         </button>
-
       </div>
-    </div>
+    </AppDialog>
   )
 }

@@ -3,6 +3,8 @@ import * as bcrypt from 'bcryptjs'
 import { Pool } from 'pg'
 import { PrismaPg } from '@prisma/adapter-pg'
 import {
+  AthletePermission,
+  AthleteRelationType,
   AthleteStatus,
   BookType,
   DocStatus,
@@ -47,6 +49,7 @@ async function cleanDatabase() {
     await tx.payment.deleteMany({})
     await tx.registration.deleteMany({})
     await tx.athleteDocument.deleteMany({})
+    await tx.athleteRelationship.deleteMany({})
     await tx.athlete.deleteMany({})
     await tx.swimmingCategory.deleteMany({})
     await tx.refereeLog.deleteMany({})
@@ -358,6 +361,27 @@ async function main() {
             verified_by: status !== AthleteStatus.PENDING ? verifierId : null,
             verified_at: verifiedAt,
             created_at: createdAt,
+          },
+        })
+
+        await tx.athleteRelationship.upsert({
+          where: {
+            athlete_id_user_id: {
+              athlete_id: athleteId,
+              user_id: managerId,
+            },
+          },
+          update: {
+            relationship_type: AthleteRelationType.MANAGER,
+            permission: AthletePermission.OWNER,
+            is_active: true,
+          },
+          create: {
+            athlete_id: athleteId,
+            user_id: managerId,
+            relationship_type: AthleteRelationType.MANAGER,
+            permission: AthletePermission.OWNER,
+            is_active: true,
           },
         })
 

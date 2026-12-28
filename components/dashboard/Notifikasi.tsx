@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { Icon } from '@iconify/react'
+import { CardSkeleton } from '@/components/ui/loading'
+import { notify } from '@/lib/toast'
 
 // Definisikan Interface sesuai dengan schema tabel database Anda
 interface NotificationItem {
@@ -25,9 +27,12 @@ const Notifikasi = () => {
       if (res.ok) {
         const result = await res.json()
         setNotifications(result.data || [])
+      } else {
+        notify.error('Gagal memuat notifikasi terbaru.')
       }
     } catch (error) {
       console.error('Gagal mengambil data dari tabel notifikasi:', error)
+      notify.error('Gagal memuat notifikasi terbaru.')
     } finally {
       setIsLoading(false)
     }
@@ -74,13 +79,15 @@ const Notifikasi = () => {
   }
 
   return (
-    <div className="w-full drop-shadow-gsc col-span-2 bg-white rounded-2xl py-6 px-8 flex flex-col gap-y-4">
+    <div className="w-full gsc-card col-span-2 py-6 px-8 flex flex-col gap-y-4">
       {/* Header dengan tombol refresh kecil */}
       <div className="flex items-center justify-between">
         <p className="text-base font-bold text-blue-gsc">Notifikasi Terbaru</p>
-        <button 
+        <button
+          type="button"
           onClick={fetchNotifications}
-          className="text-xs font-semibold text-gray-400 hover:text-blue-gsc transition-colors"
+          aria-label="Muat ulang notifikasi"
+          className="min-h-10 px-3 inline-flex items-center text-xs font-semibold text-gray-400 hover:text-blue-gsc transition-colors cursor-pointer rounded-lg"
         >
           Refresh
         </button>
@@ -88,7 +95,10 @@ const Notifikasi = () => {
       
       <div className="flex flex-col gap-y-3.5 max-h-[450px] overflow-y-auto pr-1">
         {isLoading ? (
-          <p className="text-xs text-gray-400 text-center py-6">Memuat data dari database...</p>
+          <div className="space-y-3">
+            <CardSkeleton lines={2} showAvatar minHeightClass="min-h-[80px]" label="Memuat notifikasi..." />
+            <CardSkeleton lines={2} showAvatar minHeightClass="min-h-[80px]" label="Memuat notifikasi..." />
+          </div>
         ) : notifications.length === 0 ? (
           <p className="text-xs text-gray-400 text-center py-6">Tidak ada notifikasi dari tabel database.</p>
         ) : (

@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { compareHasilAcara, deriveCategoryEventStatus, resolveEventNumber } from '@/lib/eventStatus'
 import jwt from 'jsonwebtoken'
+import { getJwtSecret } from '@/lib/jwt'
 
-const SECRET = process.env.JWT_SECRET || 'super-secret-key'
 
 function extractToken(req: NextRequest): string {
   const authHeader = req.headers.get('authorization')
@@ -15,7 +15,7 @@ function getDecoded(req: NextRequest): { id: string; role: string } | null {
   const token = extractToken(req)
   if (!token) return null
   try {
-    return jwt.verify(token, SECRET) as { id: string; role: string }
+    return jwt.verify(token, getJwtSecret()) as { id: string; role: string }
   } catch {
     return null
   }
@@ -26,6 +26,9 @@ export async function GET(req: NextRequest) {
   try {
     const decoded = getDecoded(req)
     if (!decoded) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    if (decoded.role !== 'ADMIN' && decoded.role !== 'SUPER_ADMIN') {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 })
+    }
 
     // 1. Ambil kategori yang sudah dikurasi (untuk Hasil Sementara dan Final)
     // 1. Ambil SEMUA kategori (untuk Hasil Sementara dan Final)
@@ -63,6 +66,7 @@ export async function GET(req: NextRequest) {
       if (!groupedMap.has(key)) {
         groupedMap.set(key, {
           id: cat.id,
+          _primaryHasHeats: cat.race_heats.length > 0,
           event_number: evNum,
           master_name: cat.event_number?.name ?? null,
           name: cat.event_number?.name ?? cat.name.replace(/\s*\((SMA|PERGURUAN TINGGI)\)\s*/gi, '').trim(),
@@ -78,6 +82,11 @@ export async function GET(req: NextRequest) {
         })
       } else {
         const existing = groupedMap.get(key)
+        // Prefer the sibling category that actually owns RaceHeats as the primary ID
+        if (!existing._primaryHasHeats && cat.race_heats.length > 0) {
+          existing.id = cat.id
+          existing._primaryHasHeats = true
+        }
         existing._heats.push(...cat.race_heats)
         if (eb?.is_final) existing.is_final = true
         if (eb?.is_curated) existing.is_curated = true
@@ -91,12 +100,15 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    let dataTerkurasi = Array.from(groupedMap.values()).map(({ _heats, ...rest }) => ({
-      ...rest,
-      event_status: deriveCategoryEventStatus(_heats),
-      total_heats: _heats.length,
-      finished_heats: _heats.filter((h: any) => h.status === 'FINISHED').length,
-    }))
+    let dataTerkurasi = Array.from(groupedMap.values()).map(({ _heats, _primaryHasHeats: _unused, ...rest }) => {
+      void _unused
+      return {
+        ...rest,
+        event_status: deriveCategoryEventStatus(_heats),
+        total_heats: _heats.length,
+        finished_heats: _heats.filter((h: any) => h.status === 'FINISHED').length,
+      }
+    })
 
     // Urutkan: Sedang berlangsung -> Selesai -> Belum berlangsung, lalu nomor lomba ASC
     dataTerkurasi = dataTerkurasi.sort(compareHasilAcara)
